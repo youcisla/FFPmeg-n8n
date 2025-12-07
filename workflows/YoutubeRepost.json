@@ -11,53 +11,37 @@
           ]
         }
       },
-      "id": "3055a641-6792-48cd-9b23-bc9f71055395",
+      "id": "80f08c7f-5b43-4426-884c-84757e696278",
       "name": "Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1.1,
       "position": [
-        -3152,
-        592
+        -3296,
+        -112
       ]
     },
     {
       "parameters": {
-        "operation": "get",
-        "channelId": "UCkM6NQ2Wg_rkNIROQcZTPsw"
-      },
-      "type": "n8n-nodes-base.youTube",
-      "typeVersion": 1,
-      "position": [
-        -2928,
-        592
-      ],
-      "id": "8d24e30d-f4f4-4bb3-9035-1e0e458121a8",
-      "name": "Get a channel",
-      "credentials": {
-        "youTubeOAuth2Api": {
-          "id": "NzDLFlk9aDXlNSmq",
-          "name": "Malika YouTube account"
-        }
-      }
-    },
-    {
-      "parameters": {
         "resource": "video",
-        "filters": {},
+        "limit": 3,
+        "filters": {
+          "channelId": "UCkM6NQ2Wg_rkNIROQcZTPsw"
+        },
         "options": {}
       },
       "type": "n8n-nodes-base.youTube",
       "typeVersion": 1,
       "position": [
-        -2704,
-        592
+        -3072,
+        -112
       ],
-      "id": "7dff1106-53e1-4679-8c47-5af7f5c8281c",
+      "id": "08b0331f-609a-40dc-adc2-700b0f9b2d7c",
       "name": "Get many videos",
+      "alwaysOutputData": true,
       "credentials": {
         "youTubeOAuth2Api": {
           "id": "NzDLFlk9aDXlNSmq",
-          "name": "Malika YouTube account"
+          "name": "Lfkih YouTube account"
         }
       }
     },
@@ -67,15 +51,16 @@
           "options": {
             "caseSensitive": true,
             "leftValue": "",
-            "typeValidation": "strict"
+            "typeValidation": "strict",
+            "version": 1
           },
           "conditions": [
             {
               "id": "has-items",
-              "leftValue": "={{ $json }}",
+              "leftValue": "={{ $json.snippet.title }}",
               "rightValue": "",
               "operator": {
-                "type": "object",
+                "type": "string",
                 "operation": "notEmpty"
               }
             }
@@ -84,65 +69,52 @@
         },
         "options": {}
       },
-      "id": "78891163-920e-4d9f-aa28-342b550da47f",
+      "id": "a2d3d3a3-30dd-4a3e-921e-08eb088d9cd4",
       "name": "Filter Valid Videos",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        -2480,
-        592
+        -2848,
+        -112
       ]
     },
     {
       "parameters": {
-        "jsCode": "// Sort items by published date (newest first)\nconst items = $input.all();\n\nif (!items || items.length === 0) {\n  return [];\n}\n\nconst sortedItems = items.sort((a, b) => {\n  const dateA = new Date(a.json.snippet.publishedAt);\n  const dateB = new Date(b.json.snippet.publishedAt);\n  return dateB - dateA; // Newest first\n});\n\nconst newestVideo = sortedItems[0];\n\nconst videoId = newestVideo.json.snippet.resourceId?.videoId || newestVideo.json.id;\nconst title = newestVideo.json.snippet.title;\nconst description = newestVideo.json.snippet.description || '';\nconst publishedAt = newestVideo.json.snippet.publishedAt;\n\nreturn [\n  {\n    json: {\n      videoId,\n      title,\n      description,\n      sourcePublishedAt: publishedAt,\n      processingTimestamp: new Date().toISOString()\n    }\n  }\n];"
+        "jsCode": "// Sort items by published date (newest first)\nconst items = $input.all();\n\nif (!items || items.length === 0) {\n  return [];\n}\n\nconst sortedItems = items.sort((a, b) => {\n  const dateA = new Date(a.json.snippet.publishedAt);\n  const dateB = new Date(b.json.snippet.publishedAt);\n  return dateB - dateA; // Newest first\n});\n\nconst newestVideo = sortedItems[0];\n\nconst videoId = newestVideo.json.snippet.resourceId?.videoId || newestVideo.json.id?.videoId || newestVideo.json.id;\nconst title = newestVideo.json.snippet.title;\nconst description = newestVideo.json.snippet.description || '';\nconst publishedAt = newestVideo.json.snippet.publishedAt;\n\nreturn [\n  {\n    json: {\n      videoId,\n      title,\n      description,\n      sourcePublishedAt: publishedAt,\n      processingTimestamp: new Date().toISOString()\n    }\n  }\n];"
       },
-      "id": "0474aae9-28e1-44bb-aba2-ec065ac474a0",
+      "id": "05bb0a6b-17cc-4538-9cdf-1fc402b1a6c6",
       "name": "Get Newest Video Only",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2256,
-        496
+        -2624,
+        -208
       ]
     },
     {
       "parameters": {
-        "jsCode": "const data = this.getWorkflowStaticData('global');\n\nif (!Array.isArray(data.repostedIds)) {\n  data.repostedIds = [];\n}\n\nconst videoId = $json.videoId;\n\nif (data.repostedIds.includes(videoId)) {\n  console.log(`Video ${videoId} already reposted. Skipping.`);\n  return [];\n}\n\ndata.repostedIds.push(videoId);\n\nreturn [$input.item];"
+        "jsCode": "const data = $getWorkflowStaticData('global');\n\nif (!Array.isArray(data.repostedIds)) {\n  data.repostedIds = [];\n}\n\nconst videoId = $json.videoId;\n\nif (data.repostedIds.includes(videoId)) {\n  console.log(`Video ${videoId} already reposted. Skipping.`);\n  return [];\n}\n\ndata.repostedIds.push(videoId);\n\nreturn [$input.item];"
       },
-      "id": "365e6ee8-a2f9-4dd0-a42f-56375d039fa8",
+      "id": "e17e831c-eb36-4b6e-ad50-653c8a98085f",
       "name": "Skip Already Reposted",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2032,
-        496
+        -2400,
+        -208
       ]
     },
     {
       "parameters": {
         "jsCode": "return [\n  {\n    json: {\n      ...$json,\n      url: `https://www.youtube.com/watch?v=${$json.videoId}`\n    }\n  }\n];"
       },
-      "id": "c3d3d8c4-1129-4875-9946-d3428e3c5f10",
+      "id": "1b5bb3ae-d1cc-4d08-8a9d-7a93d76569ae",
       "name": "Build Video URL",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1808,
-        496
-      ]
-    },
-    {
-      "parameters": {
-        "jsCode": "// Parse the direct URL from yt-dlp output\nconst directUrl = $input.first().json.stdout.trim();\n\nreturn [\n  {\n    json: {\n      ...$json,\n      directVideoUrl: directUrl\n    }\n  }\n];"
-      },
-      "id": "49615aec-6d17-47a3-8c26-f9dbcdfbcaf6",
-      "name": "Parse Video URL",
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -1360,
-        496
+        -2176,
+        -208
       ]
     },
     {
@@ -167,128 +139,130 @@
         },
         "options": {}
       },
-      "id": "3011bce1-a137-4e8d-b271-5442788c75c0",
+      "id": "e40706b9-66a1-49d1-85ab-901039b01e47",
       "name": "Check Upload Success",
       "type": "n8n-nodes-base.if",
       "typeVersion": 2,
       "position": [
-        -688,
-        496
+        -1056,
+        -208
       ]
     },
     {
       "parameters": {
         "jsCode": "const newVideoId = $json.id;\nconst timestamp = new Date().toISOString();\n\nconst logMessage = `✅ Video Repost Success!\\nNew: https://youtube.com/watch?v=${newVideoId}\\nTimestamp: ${timestamp}`;\n\nconsole.log(logMessage);\n\nreturn [\n  {\n    json: {\n      success: true,\n      newVideoId,\n      newVideoUrl: `https://youtube.com/watch?v=${newVideoId}`,\n      timestamp,\n      logMessage\n    }\n  }\n];"
       },
-      "id": "f4c1fb08-ca9e-4670-90d8-296e0ded4f03",
+      "id": "c8d14b97-c2c1-46df-b95c-be2a626be1e6",
       "name": "Success Logger",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -464,
-        400
+        -832,
+        -304
       ]
     },
     {
       "parameters": {
         "jsCode": "const error = $json.error || 'Unknown error';\nconst message = $json.message || '';\nconst timestamp = new Date().toISOString();\n\nconst logMessage = `❌ Video Repost Failed!\\nError: ${error}\\nMessage: ${message}\\nTimestamp: ${timestamp}`;\n\nconsole.error(logMessage);\n\nreturn [\n  {\n    json: {\n      success: false,\n      error,\n      message,\n      timestamp,\n      logMessage\n    }\n  }\n];"
       },
-      "id": "49339558-e907-4f70-bd2e-234f5b269233",
+      "id": "f77d884a-ecb1-439d-8bb6-fe062e12fad2",
       "name": "Error Logger",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -464,
-        592
+        -832,
+        -112
       ]
     },
     {
       "parameters": {
         "jsCode": "const logMessage = '⚠️  No new videos found to repost';\nconsole.log(logMessage);\n\nreturn [\n  {\n    json: {\n      success: false,\n      reason: 'no_new_videos',\n      timestamp: new Date().toISOString(),\n      logMessage\n    }\n  }\n];"
       },
-      "id": "e9fdb152-ec06-40d4-8dce-5defdd67d241",
+      "id": "5d589e33-3f30-45bc-a5e8-ea910c06a04e",
       "name": "No Videos Logger",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2256,
-        688
+        -2624,
+        -16
       ]
     },
     {
       "parameters": {
-        "command": "={{ '/home/node/.n8n/yt-dlp -f best --get-url \"' + $json.url + '\"' }}",
-        "options": {
-          "shell": "/bin/sh"
-        }
+        "command": "={{ '/home/node/.n8n/yt-dlp --no-check-certificate -f \"best[ext=mp4]/best\" -o \"/files/%(id)s.%(ext)s\" --print filename --no-simulate \"' + $json.url + '\"' }}"
       },
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -1584,
-        496
+        -1952,
+        -208
       ],
-      "id": "b3b97dae-8c0f-452c-99fe-9b67292c9258",
-      "name": "Get Direct Video URL"
+      "id": "a3ab420e-37f3-497b-94d8-e91d6af51bfe",
+      "name": "Download Video to Disk"
     },
     {
       "parameters": {
-        "resource": "media"
+        "jsCode": "// Parse the filename from yt-dlp output\nconst filename = $input.first().json.stdout.trim();\n\nreturn [\n  {\n    json: {\n      ...$json,\n      videoFilePath: filename\n    }\n  }\n];"
       },
-      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "5bf87785-7fb1-4533-8305-3b489a5e9ef3",
+      "name": "Parse Filename",
+      "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1136,
-        496
-      ],
-      "id": "29befe5b-ba01-4c5c-b075-334d420d180f",
-      "name": "Upload media",
-      "credentials": {
-        "blotatoApi": {
-          "id": "WmaelzG2p0KC2qbI",
-          "name": "Blotato account"
-        }
-      }
+        -1728,
+        -208
+      ]
     },
     {
       "parameters": {
-        "platform": "youtube",
-        "accountId": {
-          "__rl": true,
-          "mode": "list",
-          "value": ""
-        },
+        "filePath": "={{ $json.videoFilePath }}"
+      },
+      "id": "b3d04781-e057-42c4-8a8d-f06628486f8e",
+      "name": "Read Video File",
+      "type": "n8n-nodes-base.readBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        -1504,
+        -208
+      ]
+    },
+    {
+      "parameters": {
+        "resource": "video",
+        "filters": {},
         "options": {}
       },
-      "type": "@blotato/n8n-nodes-blotato.blotato",
-      "typeVersion": 2,
+      "id": "9588aae8-e6e1-4fc1-adda-bdec5415f682",
+      "name": "YouTube Upload",
+      "type": "n8n-nodes-base.youTube",
+      "typeVersion": 1,
       "position": [
-        -912,
-        496
+        -1280,
+        -208
       ],
-      "id": "30b32f72-c726-45ba-9171-b241e221b462",
-      "name": "Create post",
       "credentials": {
-        "blotatoApi": {
-          "id": "WmaelzG2p0KC2qbI",
-          "name": "Blotato account"
+        "youTubeOAuth2Api": {
+          "id": "NzDLFlk9aDXlNSmq",
+          "name": "Lfkih YouTube account"
         }
       }
+    },
+    {
+      "parameters": {
+        "command": "={{ 'rm ' + $json.videoFilePath }}"
+      },
+      "id": "c3365987-9d14-4a06-ad0a-04ad9324d01b",
+      "name": "Delete Video",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -608,
+        -208
+      ]
     }
   ],
   "connections": {
     "Schedule Trigger": {
-      "main": [
-        [
-          {
-            "node": "Get a channel",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get a channel": {
       "main": [
         [
           {
@@ -354,18 +328,7 @@
       "main": [
         [
           {
-            "node": "Get Direct Video URL",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Parse Video URL": {
-      "main": [
-        [
-          {
-            "node": "Upload media",
+            "node": "Download Video to Disk",
             "type": "main",
             "index": 0
           }
@@ -390,29 +353,62 @@
         ]
       ]
     },
-    "Get Direct Video URL": {
+    "Success Logger": {
       "main": [
         [
           {
-            "node": "Parse Video URL",
+            "node": "Delete Video",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Upload media": {
+    "Error Logger": {
       "main": [
         [
           {
-            "node": "Create post",
+            "node": "Delete Video",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Create post": {
+    "Download Video to Disk": {
+      "main": [
+        [
+          {
+            "node": "Parse Filename",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Filename": {
+      "main": [
+        [
+          {
+            "node": "Read Video File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Video File": {
+      "main": [
+        [
+          {
+            "node": "YouTube Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "YouTube Upload": {
       "main": [
         [
           {
