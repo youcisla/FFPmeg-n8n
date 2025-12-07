@@ -1,0 +1,40 @@
+# n8n data directories - exclude databases and runtime files
+n8n_data/database.sqlite
+n8n_data/*.journal
+n8n_data/*.log
+n8n_data/binaryData/
+n8n_data/git/
+n8n_data/ssh/
+
+n8n_backup/database.sqlite
+n8n_backup/*.journal
+n8n_backup/*.log
+n8n_backup/binaryData/
+n8n_backup/git/
+n8n_backup/ssh/
+
+# Downloaded/processed video files
+n8n_files/
+*.mp4
+*.mkv
+*.avi
+*.mov
+
+# Node modules
+**/node_modules/
+
+# Config files with potentially sensitive data
+n8n_data/config
+n8n_backup/config
+
+# OS files
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
