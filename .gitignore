@@ -5,6 +5,7 @@ n8n_data/*.log
 n8n_data/binaryData/
 n8n_data/git/
 n8n_data/ssh/
+n8n_data/yt-dlp
 
 n8n_backup/database.sqlite
 n8n_backup/*.journal
@@ -12,6 +13,7 @@ n8n_backup/*.log
 n8n_backup/binaryData/
 n8n_backup/git/
 n8n_backup/ssh/
+n8n_backup/yt-dlp
 
 # Downloaded/processed video files
 n8n_files/
