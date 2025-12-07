@@ -1,4 +1,7 @@
 {
+  "name": "YoutubeRepost",
+  "active": false,
+  "versionId": "35b80b43-41c3-4217-8c46-17367332153c",
   "nodes": [
     {
       "parameters": {
@@ -18,6 +21,17 @@
       "position": [
         -3296,
         -112
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "cli-trigger-id",
+      "name": "Execute Workflow Trigger",
+      "type": "n8n-nodes-base.executeWorkflowTrigger",
+      "typeVersion": 1,
+      "position": [
+        -3296,
+        -250
       ]
     },
     {
@@ -189,7 +203,7 @@
     },
     {
       "parameters": {
-        "command": "={{ '/home/node/.n8n/yt-dlp --no-check-certificate -f \"best[ext=mp4]/best\" -o \"/files/%(id)s.%(ext)s\" --print filename --no-simulate \"' + $json.url + '\"' }}"
+        "command": "={{ '/home/node/.n8n/yt-dlp --no-check-certificate -f \"best[ext=mp4][height<=1080]/best[ext=mp4][height<=720]/best[ext=mp4]\" -o \"/files/%(id)s.%(ext)s\" --print filename --no-simulate \"' + $json.url + '\"' }}"
       },
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
@@ -229,8 +243,12 @@
     {
       "parameters": {
         "resource": "video",
-        "filters": {},
-        "options": {}
+        "operation": "upload",
+        "binaryData": true,
+        "binaryPropertyName": "data",
+        "title": "={{ $('Get Newest Video Only').first().json.title }}",
+        "description": "={{ $('Get Newest Video Only').first().json.description }}",
+        "privacyStatus": "public"
       },
       "id": "9588aae8-e6e1-4fc1-adda-bdec5415f682",
       "name": "YouTube Upload",
@@ -263,6 +281,17 @@
   ],
   "connections": {
     "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get many videos",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Execute Workflow Trigger": {
       "main": [
         [
           {
