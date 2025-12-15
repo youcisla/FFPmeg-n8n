@@ -1,379 +1,360 @@
 {
-    "nodes": [
-        {
-            "parameters": {},
-            "id": "f011eead-cb65-48d1-8bad-2fd410c9be24",
-            "name": "When clicking \"Execute Workflow\"",
-            "type": "n8n-nodes-base.manualTrigger",
-            "typeVersion": 1,
-            "position": [
-                -1408,
-                16
-            ]
-        },
-        {
-            "parameters": {
-                "jsCode": "return [\n  {\n    json: {\n      order: 0,\n      taskId: \"5a4df0b0fe18c6ac650ae479773784e2\",\n      title: \"Shakira\"\n    }\n  },\n  {\n    json: {\n      order: 1,\n      taskId: \"bb944071d90d28f84f5671e30616c444\",\n      title: \"The Rock & Taylor Swift\"\n    }\n  },\n  {\n    json: {\n      order: 2,\n      taskId: \"444debc90ae6dc9b46e75411fab3b2b1\",\n      title: \"The Rock & Taylor Swift\"\n    }\n  },\n  {\n    json: {\n      order: 3,\n      taskId: \"a952d452f1359c477b99906b388ab7d6\",\n      title: \"The Rock & Taylor Swift\"\n    }\n  },\n  {\n    json: {\n      order: 4,\n      taskId: \"4c5d6cbc0fd9ab0da893a76ff7f463eb\",\n      title: \"The Rock & Taylor Swift\"\n    }\n  }\n];"
-            },
-            "id": "ffc4660b-da1b-4d59-b437-ffbd51a29bd0",
-            "name": "Define Task IDs",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -1184,
-                -80
-            ]
-        },
-        {
-            "parameters": {
-                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpHeaderAuth",
-                "sendQuery": true,
-                "queryParameters": {
-                    "parameters": [
-                        {
-                            "name": "taskId",
-                            "value": "={{ $json.taskId }}"
-                        }
-                    ]
-                },
-                "options": {
-                    "continueOnFail": true
-                }
-            },
-            "id": "5dde7b77-99d6-4ed3-80cc-6f4dfc29ec8c",
-            "name": "Get Task Info (Kie.ai)",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -960,
-                -80
-            ],
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "jsCode": "// Validate JSON and filter out failed tasks\nreturn items.filter(item => {\n  try {\n    if (!item.json.data || !item.json.data.resultJson) return false;\n    \n    const result = JSON.parse(item.json.data.resultJson);\n    if (result && result.resultUrls && result.resultUrls.length > 0) {\n        // Save the valid URL for the next node\n        item.json.videoUrl = result.resultUrls[0];\n        return true;\n    }\n  } catch(e) {}\n  return false;\n});"
-            },
-            "id": "validate-parse",
-            "name": "Validate & Parse",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -848,
-                -80
-            ]
-        },
-        {
-            "parameters": {
-                "url": "={{ $json.videoUrl }}",
-                "options": {
-                    "response": {
-                        "response": {
-                            "responseFormat": "file",
-                            "outputPropertyName": "videoFile"
-                        }
-                    }
-                }
-            },
-            "id": "168a8bdf-cc89-424c-bde0-621e70566a46",
-            "name": "Download Video",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -736,
-                -80
-            ]
-        },
-        {
-            "parameters": {
-                "fileName": "=/files/input_{{ $('Define Task IDs').item.json.taskId }}.mp4",
-                "dataPropertyName": "videoFile",
-                "options": {}
-            },
-            "id": "ad5ab1de-0ed3-46b0-a469-91a2c2342060",
-            "name": "Write to Disk",
-            "type": "n8n-nodes-base.writeBinaryFile",
-            "typeVersion": 1,
-            "position": [
-                -512,
-                -80
-            ]
-        },
-        {
-            "parameters": {
-                "command": "=ffmpeg -i /files/input_{{ $('Define Task IDs').item.json.taskId }}.mp4 -vf \"scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=30,drawtext=text={{ $('Define Task IDs').item.json.title.replace(/'/g, '') }}:fontcolor=white:fontsize=64:x=(w-text_w)/2:y=100:box=1:boxcolor=black@0.5:boxborderw=10\" -t 10 /files/chunk_{{ $('Define Task IDs').item.json.taskId }}.mp4 -y"
-            },
-            "id": "b6cf250c-4fab-420e-a985-0dbd98943404",
-            "name": "Standardize Chunk",
-            "type": "n8n-nodes-base.executeCommand",
-            "typeVersion": 1,
-            "position": [
-                -288,
-                -80
-            ],
-            "notes": "Resizes to 720x1280 AND burns the specific title from the input list onto the video."
-        },
-        {
-            "parameters": {
-                "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Tours/Enthusiast/Tours_-_01_-_Enthusiast.mp3",
-                "options": {
-                    "response": {
-                        "response": {
-                            "responseFormat": "file",
-                            "outputPropertyName": "musicFile"
-                        }
-                    }
-                }
-            },
-            "id": "1439f6d9-b4f1-44b8-9969-616b2c10c54e",
-            "name": "Download Sample Music",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                160,
-                112
-            ],
-            "notes": "Downloads a royalty-free track."
-        },
-        {
-            "parameters": {
-                "fileName": "/files/music_track.mp3",
-                "dataPropertyName": "musicFile",
-                "options": {}
-            },
-            "id": "c10b4690-da36-4b67-bf0d-a600706eb7f8",
-            "name": "Save Music",
-            "type": "n8n-nodes-base.writeBinaryFile",
-            "typeVersion": 1,
-            "position": [
-                384,
-                112
-            ]
-        },
-        {
-            "parameters": {
-                "jsCode": "// Acts as a barrier: waits for all items, then passes them through.\nreturn items;"
-            },
-            "id": "fc401e0c-886d-4d3f-98ee-b9376c27323a",
-            "name": "Aggregate Barrier",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -64,
-                -80
-            ]
-        },
-        {
-            "parameters": {
-                "jsCode": "// Prepare the concat list for FFmpeg\n// We access the 'Define Task IDs' node directly to get the ground-truth list of tasks.\n// This ensures that even if aggregation is quirky, we rebuild the full list based on input intent.\nconst tasks = $('Define Task IDs').all();\nconst sortedTasks = tasks.sort((a, b) => a.json.order - b.json.order);\nconst lines = sortedTasks.map(t => `file '/files/chunk_${t.json.taskId}.mp4'`);\n// Create the content\nconst fileContent = lines.join('\\n');// Return as BINARY data so Write Binary File can use it directly\nconst buffer = Buffer.from(fileContent, 'utf8');\n\nreturn [\n  {\n    json: {\n      fileName: 'concat_list.txt'\n    },\n    binary: {\n      data: {\n        data: buffer.toString('base64'),\n        mimeType: 'text/plain',\n        fileExtension: 'txt',\n        fileName: 'concat_list.txt'\n      }\n    }\n  }\n];"
-            },
-            "id": "db9e1cae-2282-4713-a47d-8439a7e12b4a",
-            "name": "Generate File List",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                160,
-                -80
-            ]
-        },
-        {
-            "parameters": {
-                "fileName": "/files/concat_list.txt",
-                "options": {}
-            },
-            "id": "0b65a405-8027-4389-9958-e73205c6d31c",
-            "name": "Write List",
-            "type": "n8n-nodes-base.writeBinaryFile",
-            "typeVersion": 1,
-            "position": [
-                384,
-                -80
-            ]
-        },
-        {
-            "parameters": {},
-            "id": "2ee66793-afb2-4416-b338-1baa274ab8f2",
-            "name": "Merge Branches",
-            "type": "n8n-nodes-base.merge",
-            "typeVersion": 2,
-            "position": [
-                608,
-                16
-            ]
-        },
-        {
-            "parameters": {
-                "command": "ffmpeg -f concat -safe 0 -i /files/concat_list.txt -stream_loop -1 -i /files/music_track.mp3 -filter_complex \"[1:a]volume=0.3[a]\" -map 0:v -map \"[a]\" -t 50 /files/final_merged_output.mp4 -y"
-            },
-            "id": "91336cfc-60d9-42d0-b2e1-d29e5b9eb21a",
-            "name": "Render Final Video",
-            "type": "n8n-nodes-base.executeCommand",
-            "typeVersion": 1,
-            "position": [
-                832,
-                16
-            ]
-        }
-    ],
-    "connections": {
-        "When clicking \"Execute Workflow\"": {
-            "main": [
-                [
-                    {
-                        "node": "Define Task IDs",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Download Sample Music",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Define Task IDs": {
-            "main": [
-                [
-                    {
-                        "node": "Get Task Info (Kie.ai)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Get Task Info (Kie.ai)": {
-            "main": [
-                [
-                    {
-                        "node": "Validate & Parse",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Validate & Parse": {
-            "main": [
-                [
-                    {
-                        "node": "Download Video",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Download Video": {
-            "main": [
-                [
-                    {
-                        "node": "Write to Disk",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Write to Disk": {
-            "main": [
-                [
-                    {
-                        "node": "Standardize Chunk",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Standardize Chunk": {
-            "main": [
-                [
-                    {
-                        "node": "Aggregate Barrier",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Download Sample Music": {
-            "main": [
-                [
-                    {
-                        "node": "Save Music",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Save Music": {
-            "main": [
-                [
-                    {
-                        "node": "Merge Branches",
-                        "type": "main",
-                        "index": 1
-                    }
-                ]
-            ]
-        },
-        "Aggregate Barrier": {
-            "main": [
-                [
-                    {
-                        "node": "Generate File List",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Generate File List": {
-            "main": [
-                [
-                    {
-                        "node": "Write List",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Write List": {
-            "main": [
-                [
-                    {
-                        "node": "Merge Branches",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Merge Branches": {
-            "main": [
-                [
-                    {
-                        "node": "Render Final Video",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        }
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "cbc1d049-c9b7-4cc0-96da-c08cdeb8f89f",
+      "name": "When clicking \"Execute Workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        -1872,
+        -192
+      ]
     },
-    "pinData": {},
-    "meta": {
-        "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+    {
+      "parameters": {
+        "jsCode": "return [\n  {\n    json: {\n      order: 0,\n      taskId: \"5a4df0b0fe18c6ac650ae479773784e2\",\n      title: \"Shakira\"\n    }\n  },\n  {\n    json: {\n      order: 1,\n      taskId: \"bb944071d90d28f84f5671e30616c444\",\n      title: \"The Rock & Taylor Swift\"\n    }\n  },\n  {\n    json: {\n      order: 2,\n      taskId: \"444debc90ae6dc9b46e75411fab3b2b1\",\n      title: \"The Rock & Taylor Swift\"\n    }\n  },\n  {\n    json: {\n      order: 3,\n      taskId: \"a952d452f1359c477b99906b388ab7d6\",\n      title: \"The Rock & Taylor Swift\"\n    }\n  },\n  {\n    json: {\n      order: 4,\n      taskId: \"4c5d6cbc0fd9ab0da893a76ff7f463eb\",\n      title: \"The Rock & Taylor Swift\"\n    }\n  }\n];"
+      },
+      "id": "f07fcd80-4750-4ac3-a606-7715a5fc17dc",
+      "name": "Define Task IDs",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1648,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "0b4f0cd6-6b2f-4575-acff-5663cbfe058a",
+      "name": "Get Task Info (Kie.ai)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -1424,
+        -288
+      ],
+      "retryOnFail": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Restore context from original source and filter\nconst originalTasks = $('Define Task IDs').all();\n\nreturn items.map((item, index) => {\n    // Restore the ID and Title from the source node\n    if (originalTasks[index]) {\n        item.json.taskId = originalTasks[index].json.taskId;\n        item.json.title = originalTasks[index].json.title;\n    }\n    return item;\n}).filter(item => {\n  try {\n    if (!item.json.data || !item.json.data.resultJson) return false;\n    \n    const result = JSON.parse(item.json.data.resultJson);\n    if (result && result.resultUrls && result.resultUrls.length > 0) {\n        item.json.videoUrl = result.resultUrls[0];\n        return true;\n    }\n  } catch(e) {}\n  return false;\n});"
+      },
+      "id": "e2fcb72f-9d29-473e-84ac-86dffa421cb7",
+      "name": "Validate & Parse",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -1200,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.videoUrl }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "videoFile"
+            }
+          }
+        }
+      },
+      "id": "6c90df04-bf7e-40aa-a4a2-327a0ca8060a",
+      "name": "Download Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -976,
+        -288
+      ],
+      "retryOnFail": true,
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "fileName": "=/files/input_{{ $json.taskId }}.mp4",
+        "dataPropertyName": "videoFile",
+        "options": {}
+      },
+      "id": "6ef7a900-c774-4ed4-836e-4a8d0f879a92",
+      "name": "Write to Disk",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        -752,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "executeOnce": false,
+        "command": "=ffmpeg -y -i \"/files/input_{{$json.taskId}}.mp4\" -t 10 -vf \"scale=720:1280:force_original_aspect_ratio=decrease,pad=720:1280:(ow-iw)/2:(oh-ih)/2,fps=30,drawtext=text='{{$json.title}}':fontcolor=white:fontsize=64:x=(w-text_w)/2:y=100:box=1:boxcolor=black@0.5:boxborderw=10\" -an -c:v libx264 -profile:v high -level 4.1 -pix_fmt yuv420p -r 30 -g 60 -keyint_min 60 -sc_threshold 0 \"/files/chunk_{{$json.taskId}}.mp4\""
+      },
+      "id": "c7a46d70-3a43-459d-a347-bb4f1fb1dc7d",
+      "name": "Standardize Chunk",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        -288
+      ],
+      "notes": "Standardizes format/codec/gop and burns title."
+    },
+    {
+      "parameters": {
+        "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Tours/Enthusiast/Tours_-_01_-_Enthusiast.mp3",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "musicFile"
+            }
+          }
+        }
+      },
+      "id": "aec94b7e-c958-41ef-a748-f1cdb853fa50",
+      "name": "Download Sample Music",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -304,
+        -96
+      ],
+      "retryOnFail": true,
+      "onError": "continueErrorOutput",
+      "notes": "Downloads a royalty-free track."
+    },
+    {
+      "parameters": {
+        "fileName": "/files/music_track.mp3",
+        "dataPropertyName": "musicFile",
+        "options": {}
+      },
+      "id": "577a23ad-c26c-4631-95c2-b35054fbaae8",
+      "name": "Save Music",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -96
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aggregates all chunks into a single concat file list\n// We must reference the upstream node to get the taskId, because 'Standardize Chunk' output drops it.\nconst all = $('Validate & Parse').all();\n\n// Sort by order to ensure correct sequence\nall.sort((a,b) => (a.json.order ?? 0) - (b.json.order ?? 0));\n\nconst lines = all.map(i => `file '/files/chunk_${i.json.taskId}.mp4'`);\nconst content = lines.join('\\n');\n\nreturn [{\n  json: { fileName: 'concat_list.txt' },\n  binary: {\n    data: {\n      data: Buffer.from(content, 'utf8').toString('base64'),\n      mimeType: 'text/plain',\n      fileName: 'concat_list.txt',\n    }\n  }\n}];"
+      },
+      "id": "a4db906f-4e1f-489a-92cf-b17fd410c7cb",
+      "name": "Generate File List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -304,
+        -288
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "/files/concat_list.txt",
+        "options": {}
+      },
+      "id": "9d79d11e-fbee-4d91-988d-bc3dc4baedc0",
+      "name": "Write List",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        -80,
+        -288
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1dc57531-db71-44e8-8544-9b0a63e81432",
+      "name": "Merge Branches",
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 2,
+      "position": [
+        144,
+        -192
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -f concat -safe 0 -i /files/concat_list.txt -stream_loop -1 -i /files/music_track.mp3 -filter_complex \"[1:a]volume=0.3[a]\" -map 0:v -map \"[a]\" -t 50 -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k /files/final_merged_output.mp4"
+      },
+      "id": "71bc69b3-6043-4754-83f8-775494769bd2",
+      "name": "Render Final Video",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        368,
+        -192
+      ]
     }
+  ],
+  "connections": {
+    "When clicking \"Execute Workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Define Task IDs",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Download Sample Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Task IDs": {
+      "main": [
+        [
+          {
+            "node": "Get Task Info (Kie.ai)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Task Info (Kie.ai)": {
+      "main": [
+        [
+          {
+            "node": "Validate & Parse",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate & Parse": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Write to Disk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write to Disk": {
+      "main": [
+        [
+          {
+            "node": "Standardize Chunk",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standardize Chunk": {
+      "main": [
+        [
+          {
+            "node": "Generate File List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Sample Music": {
+      "main": [
+        [
+          {
+            "node": "Save Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Music": {
+      "main": [
+        [
+          {
+            "node": "Merge Branches",
+            "type": "main",
+            "index": 1
+          }
+        ]
+      ]
+    },
+    "Generate File List": {
+      "main": [
+        [
+          {
+            "node": "Write List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write List": {
+      "main": [
+        [
+          {
+            "node": "Merge Branches",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Merge Branches": {
+      "main": [
+        [
+          {
+            "node": "Render Final Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+  }
 }
