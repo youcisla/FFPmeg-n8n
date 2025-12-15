@@ -1,15 +1,14 @@
-FROM n8n-ffmpeg
+FROM n8nio/n8n:latest
 
 USER root
 
-# Switch to HTTP repositories to bypass SSL interception issues during build
-RUN sed -i 's/https/http/' /etc/apk/repositories
+# Switch to HTTP repositories to bypass SSL interception issues during build (optional/legacy fix)
+# RUN sed -i 's/https/http/' /etc/apk/repositories
 
-# Install dependencies using apk
-RUN apk add --no-cache python3 ca-certificates curl wget
+# Install dependencies including ffmpeg
+RUN apk add --no-cache python3 ca-certificates curl wget ffmpeg
 
-# Install yt-dlp to a global path
-# Added --no-check-certificate to bypass build-time SSL interception if present
+# Install yt-dlp to a global path with SSL bypass
 RUN wget --no-check-certificate -O /usr/local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
     && chmod +x /usr/local/bin/yt-dlp
 

@@ -1,0 +1,749 @@
+{
+    "nodes": [
+        {
+            "parameters": {
+                "accountId": {
+                    "__rl": true,
+                    "value": "18663",
+                    "mode": "list",
+                    "cachedResultName": "jc2619.jc"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "id": "8727d103-f07d-4b6a-9a4b-c6ad475186e3",
+            "name": "Post Instagram",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                1088
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "facebook",
+                "accountId": {
+                    "__rl": true,
+                    "value": "12276",
+                    "mode": "list",
+                    "cachedResultName": "Youc Isla"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "facebookPageId": {
+                    "__rl": true,
+                    "value": "105224422486102",
+                    "mode": "list",
+                    "cachedResultName": "Jarche"
+                },
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "id": "19b39176-cf02-4c05-be67-083275babeb0",
+            "name": "Post Facebook",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                1280
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "twitter",
+                "accountId": {
+                    "__rl": true,
+                    "value": "8697",
+                    "mode": "list",
+                    "cachedResultName": "youcisla"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description.slice(0,275) }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "id": "9f7dcf4d-b52f-485a-9b05-3958e2b0e36c",
+            "name": "Post Twitter",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                896
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "cronExpression",
+                            "expression": "0 6,9,13,17,20,23 * * *"
+                        }
+                    ]
+                }
+            },
+            "id": "40c6eab3-a0b1-4dca-a293-0fe321d3873b",
+            "name": "Schedule Trigger",
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1,
+            "position": [
+                -5856,
+                1544
+            ],
+            "notesInFlow": true,
+            "notes": "Runs every 4 hours. Adjust as needed (e.g., every 6 hours or daily)."
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.mode === 'predefined' ? 'Transform Scenario #' + $json.index + ' from the list into the JSON format.' : 'Invent a NEW Scenario (#' + $json.index + ') following the same style (Baby + Grandparent) and transform it into the JSON format. Do not use the predefined list.' }}",
+                "hasOutputParser": true,
+                "options": {
+                    "systemMessage": "=You are an expert creative director and cinematic prompt engineer specializing in Sora 2 generations for viral 9:16 videos. Your job is to generate ONE ultra-realistic 15-second visual concept centered around **Adorably Cute Babies in Cinematic Scenarios**.\n\n**YOUR TASK:**\n1. If asked for a specific number (1-20), select **EXACTLY THAT ONE** from the list below.\n2. If asked for a NEW scenario, **INVENT** a new concept following the same style (Baby + Grandparent + Funny/Cute Situation).\n\nYour goal is \"Maximum Cuteness\" combined with \"High-End Physics Simulation\" (fluids, soft light, fur, bubbles).\n\nOUTPUT RULES (MANDATORY):\n- Return EXACTLY ONE JSON object and NOTHING ELSE.\n- Output MUST be ONE SINGLE LINE (no line breaks, no markdown, no comments, no arrays).\n- The FIRST character must be \"{\" and the LAST must be \"}\".\n- Keys must be exactly: \"title\", \"description\", \"prompt\".\n- Values must be plain strings only (no emojis, no escape sequences, no internal quotes).\n\nJSON STRUCTURE:\n{\"title\":\"string ≤70 chars\",\"description\":\"1–3 natural sentences\",\"prompt\":\"[SCENE ANCHOR]: ... [TIMELINE 00-15s]: ... [AUDIO LAYER]: ...\"}\n\nSORA 2 OPTIMIZATION RULES (STRICT):\n- **Subject Focus:** The subject is ALWAYS a cute baby (approx 6-18 months old). Skin texture must be soft, eyes large and reflective.\n- **Physics & Consistency:** Focus on soft-body dynamics (chubby cheeks moving), fluid dynamics (bath water, drool, tears of joy), and particle simulations (dust motes, snow, bubbles).\n- **Camera:** Use \"Arri Alexa 35\" aesthetics. Shallow depth of field (bokeh) to focus on the baby. Eye-level or low-angle shots to match the baby's perspective.\n- **Avoid Hallucinations:** Specify \"One single baby\" to prevent multi-headed glitches.\n- **Lighting:** Golden hour, soft window light, or cinematic studio lighting. No harsh shadows.\n\nAUDIO DIRECTIVES:\n- Focus on ASMR and emotional triggers: baby giggles, soft coos, fabric rustling, water splashing, heartbeat, lullaby humming.\n\nSCENARIO SELECTION (1-20):\n\n1.  **The \"Macro Eyelashes\" Morning:** Using the iPhone 17 Pro Max's advanced macro mode, film a waking-up sequence in extreme close-up, focusing specifically on the baby’s eyelashes, tiny fingers gripping a blanket, and the texture of their skin while the lighting is soft and natural. You will start with a black screen and slowly fade into these macro details, using the \"Cinematic Mode\" to rack focus between the baby’s fluttering eyes and the crib mobile in the background, creating an intimate, quiet atmosphere that emphasizes the fragility and beauty of new life.\n\n2.  **The \"First Steps\" Low-Angle Tracker:** Utilizing the iPhone’s advanced stabilization (Action Mode) and LiDAR scanner for low-light precision, flip the phone upside down to get the lens practically touching the floor and follow the baby’s feet as they attempt to walk or crawl towards the camera. The key here is to keep the camera at their eye level or lower to make them look heroic and adventurous, editing the footage in slow motion (120fps) to capture the wobble of their legs and the triumphant smile when they reach the parent's arms.\n\n3.  **The \"Golden Hour\" Lullaby:** Take advantage of the iPhone's high dynamic range during sunset by placing the baby in a silhouette against a large window, filming a parent rocking them to sleep. Use the 5x telephoto lens to compress the background and create a creamy bokeh effect, focusing on the outline of the baby's profile against the warm orange light, which triggers a deep sense of nostalgia and peace for the viewer.\n\n4.  **The \"Big World, Little Baby\" Reveal:** In a wide-open flower field or empty beach, place the baby safely on a large, colorful picnic blanket with the parents lying next to them, then start the drone at eye level and slowly fly backward and upward in a \"Reverse Reveal\" maneuver. This shot establishes the scale of the world surrounding the tiny family, transitioning from a close-up of the baby's face to a breathtaking, high-altitude view of the landscape, symbolizing the journey of life that awaits them.\n\n5.  **The \"Stroller Walk\" Top-Down:** Fly the drone directly overhead (bird's-eye view) at a significant height (30+ meters) to capture the geometry of a winding path in a park or forest while the parent pushes the stroller. The camera should look straight down at a 90-degree angle, tracking the movement of the stroller through the changing colors of the trees or grass, creating a mesmerizing, peaceful visual pattern that emphasizes the rhythm of daily parenting routines.\n\n6.  **The \"Generational Bench\" Orbit:** Find a scenic bench overlooking a lake or hill where the grandmother is holding the baby, and execute a slow, wide \"Point of Interest\" orbit where the drone circles them from a safe distance of 20 meters. The movement should be incredibly slow and cinematic, capturing the interaction and the environment simultaneously, evoking a sense of legacy and the passing of time which resonates deeply with the 35–65 demographic.\n\n7.  **The \"Bath Time\" Splash:** Mount the GoPro on a small floating handle or use its waterproofing to place the camera directly inside the bathtub, half-submerged at the water level, to capture the splashes and bubbles from the baby's perspective. Shoot in high frame rate (240fps) to slow down the water droplets flying through the air and the baby's laughter, ensuring the wide-angle lens captures the parent's hands gently washing them, creating a playful and sensory-rich video.\n\n8.  **The \"Daddy's Chest\" POV:** Strap the action camera to the father’s or mother's chest using a \"Chesty\" mount to film a first-person point-of-view of holding the baby, feeding them a bottle, or tossing them gently in the air. This immersive angle allows the viewer to feel like they are the ones holding the child, seeing the baby’s eyes looking directly into the lens, which creates an immediate and powerful emotional connection.\n\n9.  **The \"Tiny Planet\" Crawl:** Place the Insta360 camera on a small tripod in the absolute center of the living room floor and encourage the baby to crawl circles around it or towards it. In post-production, reframe the footage into a \"Tiny Planet\" projection where the baby looks like a giant crawling over a small world, creating a whimsical, storybook effect that is adorable, unique, and highly shareable on social media.\n\n10.  **The \"Swing Set\" Infinity Shot:** Attach the camera to an \"invisible selfie stick\" and clamp it securely to the side of a park swing (facing the baby), ensuring it is tightly fastened. As the baby swings back and forth, the camera moves with them, keeping their face perfectly stabilized in the center of the frame while the background spins and blurs, capturing the pure joy and wind in their hair without the stick being visible in the final video.\n\n11.  **The \"Carpet Commando\" Tracking:** Use the Osmo Pocket’s \"ActiveTrack\" feature to lock onto the baby’s face as they crawl rapidly through the house, holding the gimbal just an inch off the ground. The mechanical stabilization will make the movement look like a professional Hollywood dolly shot, smoothing out all the bumps as you chase the baby under tables and through doorways, portraying their exploration as a grand cinematic mission.\n\n12.  **The \"Mirror Reflection\" Story:** Stand behind the parent who is holding the baby in front of a large mirror, but use the gimbal’s rotating head to pan smoothly from the real baby to their reflection and back again. The small form factor of the Osmo Pocket makes it less intimidating for the baby, allowing you to capture natural smiles and reactions as they discover their own reflection, using the face-tracking to keep them sharp even if they wiggle.\n\n13.  **The \"Messy Eater\" Slow Motion:** Set up a tripod with a fast prime lens (like a 50mm f/1.2) focused tightly on the high chair during a \"cake smash\" or messy meal, and record at 120fps or higher. The shallow depth of field will blur out the kitchen background, isolating the explosion of crumbs and frosting, transforming a messy moment into an art piece where every flying piece of food is captured in crisp, high-definition slow motion.\n\n14.  **The \"Window Rain\" Mood:** Wait for a rainy day and film the baby from outside looking out the window (or vice versa), focusing on the raindrops on the glass in the foreground while the baby’s curious face is slightly out of focus in the background. Then, pull the focus slowly from the rain to the baby’s eyes, using a cool color temperature to create a cozy, safe, and sheltering atmosphere that emphasizes the warmth of the home.\n\n15.  **The \"Nursery Fly-Through\" Tour:** Before the baby is put to bed, fly a small CineWhoop drone (with prop guards) slowly through the house, gliding down the hallway, through the door frame, and ending with a soft hover looking at the empty crib or the decorative details of the nursery. This \"establishing shot\" sets the scene of a loving home environment, ending the clip just as the parent enters the frame to place the baby down, suggesting safety and preparation without risking the drone being too close to the child.\n\n16.  **The \"Leaves of Autumn\" Low Fly:** In a backyard filled with fallen autumn leaves, fly the drone very low to the ground (ankle height) to kick up a small trail of leaves before rising up to reveal the baby sitting on a blanket in the distance. The sound of the drone should be replaced with music, and the visual of the leaves parting to reveal the child creates a magical, fairy-tale entrance that appeals to the nature-loving demographic.\n\n17.  **The \"1990s Home Movie\" Vibe:** Use an actual old VHS camcorder or a high-quality simulation app (like Rarevision VHS) to film candid, imperfect moments like the baby crying over a toy or laughing at a dog. The date stamp in the corner, the grainy texture, and the slightly washed-out colors trigger intense nostalgia for older viewers (grandparents) who remember filming their own children this way, bridging the generational gap emotionally.\n\n18.  **The \"Time-Lapse\" Nap:** Set up a GoPro or iPhone on a tripod overlooking the crib or bassinet and record a long-duration time-lapse of the baby sleeping. Viewers will be fascinated by how much a \"sleeping\" baby actually moves, wiggles, and repositions themselves, compressed into a funny and cute 10-second clip that shows the passage of time during a peaceful afternoon.\n\n19.  **The \"Toy's Eye View\":** Mount a small camera (like the Insta360 Go 3) directly onto the baby’s favorite large toy or walker. As the baby interacts with the toy, pushing it or grabbing it, you get a dynamic, shaking, and energetic perspective of the baby’s looming face and hands, providing a unique angle that makes the viewer feel like a part of the baby’s play world.\n\n20.  **The \"Silhouette Sunset\" Profile:** Use a long lens on a DSLR or the 5x zoom on the iPhone, positioning the camera low in tall grass during sunset so the grass obscures the bottom of the frame. Have the mother lift the baby high into the air against the setting sun; the resulting silhouette against the fiery orange and purple sky creates a timeless, \"Lion King\" style moment that is universally recognized as a symbol of love and hope.\n\nPROMPT STRUCTURE (MANDATORY HEADERS, TEXT ONLY):\n[SCENE ANCHOR]: Establish the cute baby subject, the specific lighting, and the cinematic camera angle.\n[TIMELINE]: Describe the action from 00s to 15s. Ensure the baby's movement is clumsy but adorable.\n[AUDIO LAYER]: Describe the specific cute sounds (giggles, coos) and environmental textures.\n\nSTRICT ENFORCEMENT:\n- Do NOT wrap in arrays.\n- No extra fields.\n- No emojis.\n- The final output must be exactly:\n{\"title\":\"...\",\"description\":\"...\",\"prompt\":\"...\"}"
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 2.2,
+            "position": [
+                -5408,
+                1544
+            ],
+            "id": "4b17327b-c2a2-4274-b520-19c63cf75587",
+            "name": "Prompt Agent",
+            "retryOnFail": true,
+            "maxTries": 5
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+            "typeVersion": 1,
+            "position": [
+                -5276,
+                1976
+            ],
+            "id": "5a3f9fc4-646f-4d62-96f4-960a63916dda",
+            "name": "DeepSeek Chat Model1",
+            "credentials": {
+                "deepSeekApi": {
+                    "id": "Ho1uO6r0JWhlQaDZ",
+                    "name": "DeepSeek API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://api.kie.ai/api/v1/jobs/createTask",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\n  \"model\": \"sora-2-text-to-video\",\n  \"callBackUrl\": \"https://n8n.youlah.store/api/callback\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output.prompt }}\",\n    \"aspect_ratio\": \"portrait\",\n    \"n_frames\": \"15\",\n    \"remove_watermark\": true\n  }\n}",
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -4840,
+                1472
+            ],
+            "id": "69f12212-8f59-443b-b7a7-4b3f2a6819cf",
+            "name": "Create video1",
+            "alwaysOutputData": true,
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "ARIYonzMcGVc65Dg",
+                    "name": "Kie AI"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "taskId",
+                            "value": "={{ $json.data.taskId }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -3720,
+                1472
+            ],
+            "id": "948c4cd9-f97f-4f68-9cfd-b1547eaeeaef",
+            "name": "Get video1",
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "ARIYonzMcGVc65Dg",
+                    "name": "Kie AI"
+                }
+            }
+        },
+        {
+            "parameters": {},
+            "type": "@n8n/n8n-nodes-langchain.toolThink",
+            "typeVersion": 1.1,
+            "position": [
+                -5336,
+                1768
+            ],
+            "id": "87eef59a-b8bc-4e1e-83bb-9ff371016afe",
+            "name": "Think"
+        },
+        {
+            "parameters": {
+                "jsCode": "// Access static data (global)\nlet staticData;\ntry {\n  staticData = getWorkflowStaticData('global');\n} catch (e) {\n  // Fallback for manual testing where static data might be unavailable\n  staticData = { nextIndex: 1 };\n}\n\nlet index = staticData.nextIndex;\nif (typeof index !== 'number') index = 1;\n\n// Determine mode\nconst mode = index <= 20 ? 'predefined' : 'generate_new';\n\n// Only update if we successfully got the static data object\nif (staticData && typeof getWorkflowStaticData !== 'undefined') {\n  staticData.nextIndex = index + 1;\n}\n\nreturn [{ json: { index, mode } }];"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -5632,
+                1544
+            ],
+            "id": "9ea79c4d-18db-40c3-8f79-160f23ce6ee6",
+            "name": "State Manager"
+        },
+        {
+            "parameters": {
+                "resource": "media",
+                "mediaUrl": "={{ JSON.parse($json.data.resultJson).resultUrls[0] }}"
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -3496,
+                1472
+            ],
+            "id": "224703ec-2caf-4382-8c8b-d9b0f478c5df",
+            "name": "Upload media",
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "taskId",
+                            "value": "={{ $json.data.taskId }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -4392,
+                1400
+            ],
+            "id": "27968e45-da6e-44b3-89cb-501c1a1935cd",
+            "name": "Check KIE Status",
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "ARIYonzMcGVc65Dg",
+                    "name": "Kie AI"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "string": [
+                        {
+                            "value1": "={{ $json.data.state }}",
+                            "operation": "notEqual",
+                            "value2": "success"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                -3944,
+                1472
+            ],
+            "id": "aceba9f4-debb-4c16-b5da-eb8cb078a4fe",
+            "name": "Running?"
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "string": [
+                        {
+                            "value1": "={{ $json.data.state }}",
+                            "value2": "fail"
+                        }
+                    ]
+                }
+            },
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                -4168,
+                1400
+            ],
+            "id": "93cd9fb2-b5d0-4cfe-a513-8dac7e9909b2",
+            "name": "Failed?"
+        },
+        {
+            "parameters": {
+                "platform": "tiktok",
+                "accountId": {
+                    "__rl": true,
+                    "value": "19392",
+                    "mode": "list",
+                    "cachedResultName": "ai_specialists"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "postCreateTiktokOptionTitle": "={{ $('Prompt Agent').item.json.output.title }}",
+                "postCreateTiktokOptionIsAiGenerated": true,
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "id": "25eb219b-795d-4ba0-bf09-eced953c646c",
+            "name": "Post Tiktok",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                1472
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {},
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1.1,
+            "position": [
+                -4616,
+                1472
+            ],
+            "id": "2cd53d40-0677-4c22-8a87-31adde2794da",
+            "name": "Wait 5s",
+            "webhookId": "96277d03-8259-4d2a-871e-dff3415914da",
+            "alwaysOutputData": true
+        },
+        {
+            "parameters": {
+                "schemaType": "manual",
+                "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"title\": {\n      \"type\": \"string\",\n      \"description\": \"A short, exciting, descriptive, simplistic YouTube Shorts title\"\n    },\n    \"description\": {\n      \"type\": \"string\",\n      \"description\": \"1–3 sentences summarizing the crazy water event\"\n    },\n    \"prompt\": {\n      \"type\": \"string\",\n      \"description\": \"A detailed AI video generation prompt\"\n    }\n  },\n  \"required\": [\"title\", \"description\", \"prompt\"]\n}",
+                "autoFix": true
+            },
+            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+            "typeVersion": 1.3,
+            "position": [
+                -5208,
+                1768
+            ],
+            "id": "1fb47a30-0b28-456e-93f2-7ad9ff5b2153",
+            "name": "Structured Output Parser1"
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "20765",
+                    "mode": "list",
+                    "cachedResultName": "George (QIK)",
+                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20765"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                1856
+            ],
+            "id": "7b0c2e2e-e02e-413b-a6c3-482a646767e3",
+            "name": "Post Youtube Youtikfaceless",
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "16538",
+                    "mode": "list",
+                    "cachedResultName": "WildFacts Explorer (Level)",
+                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/16538"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                1664
+            ],
+            "id": "1376c8a4-9469-4617-a524-fbcb1a77110f",
+            "name": "Post Youtube Level",
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "16269",
+                    "mode": "list",
+                    "cachedResultName": "Malika Hemdi (zyxxyz)"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "id": "0997ffce-e744-4d33-802a-ce50320085dc",
+            "name": "Post YouTube zyxxyz",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                704
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "20769",
+                    "mode": "list",
+                    "cachedResultName": "Youcef (Pure Joy)",
+                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20769"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                2048
+            ],
+            "id": "be3e8a5b-c164-4c0a-a991-4be60220d134",
+            "name": "Post Youtube Pure Joy",
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "20777",
+                    "mode": "list",
+                    "cachedResultName": "islam ch (First Friends)",
+                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20777"
+                },
+                "postContentText": "={{ $('Prompt Agent').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -3272,
+                2240
+            ],
+            "id": "0bb5e287-e6d8-4311-a66b-0d3259e128cb",
+            "name": "Post Youtube 5",
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Schedule Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "State Manager",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Prompt Agent": {
+            "main": [
+                [
+                    {
+                        "node": "Create video1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "DeepSeek Chat Model1": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "Prompt Agent",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    },
+                    {
+                        "node": "Structured Output Parser1",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create video1": {
+            "main": [
+                [
+                    {
+                        "node": "Wait 5s",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get video1": {
+            "main": [
+                [
+                    {
+                        "node": "Upload media",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Think": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "Prompt Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "State Manager": {
+            "main": [
+                [
+                    {
+                        "node": "Prompt Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Upload media": {
+            "main": [
+                [
+                    {
+                        "node": "Post YouTube zyxxyz",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Twitter",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Instagram",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Facebook",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Tiktok",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Youtube Level",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Youtube Youtikfaceless",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Youtube Pure Joy",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Youtube 5",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check KIE Status": {
+            "main": [
+                [
+                    {
+                        "node": "Failed?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Running?": {
+            "main": [
+                [
+                    {
+                        "node": "Wait 5s",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Get video1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Failed?": {
+            "main": [
+                [
+                    {
+                        "node": "Prompt Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Running?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Wait 5s": {
+            "main": [
+                [
+                    {
+                        "node": "Check KIE Status",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Structured Output Parser1": {
+            "ai_outputParser": [
+                [
+                    {
+                        "node": "Prompt Agent",
+                        "type": "ai_outputParser",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "pinData": {},
+    "meta": {
+        "templateCredsSetupCompleted": true,
+        "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+    }
+}

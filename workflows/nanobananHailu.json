@@ -1,0 +1,814 @@
+{
+    "nodes": [
+        {
+            "parameters": {
+                "rule": {
+                    "interval": [
+                        {
+                            "field": "cronExpression",
+                            "expression": "0 6,12,19 * * *"
+                        }
+                    ]
+                }
+            },
+            "id": "aeb8c957-9020-4a08-806e-9d184cba4f19",
+            "name": "Schedule Trigger",
+            "type": "n8n-nodes-base.scheduleTrigger",
+            "typeVersion": 1,
+            "position": [
+                -3856,
+                1056
+            ],
+            "notesInFlow": true,
+            "notes": "SUB-FLOW 1: TRIGGER & BRAIN"
+        },
+        {
+            "parameters": {
+                "jsCode": "// Access static data (global)\nlet staticData;\ntry {\n  staticData = getWorkflowStaticData('global');\n} catch (e) {\n  // Fallback for manual testing where static data might be unavailable\n  staticData = { nextIndex: 1 };\n}\n\nlet index = staticData.nextIndex;\nif (typeof index !== 'number') index = 1;\n\n// Determine mode\nconst mode = index <= 20 ? 'predefined' : 'generate_new';\n\n// Only update if we successfully got the static data object\nif (staticData && typeof getWorkflowStaticData !== 'undefined') {\n  staticData.nextIndex = index + 1;\n}\n\nreturn [{ json: { index, mode } }];"
+            },
+            "id": "7d954b41-1a8d-41e4-806e-e7276a31f10c",
+            "name": "State Manager",
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -3632,
+                1056
+            ]
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "={{ $json.mode === 'predefined' ? 'Transform Scenario #' + $json.index + ' from the list into the JSON format.' : 'Invent a NEW Scenario (#' + $json.index + ') following the same style (Baby + Grandparent + Reaction) and transform it into the JSON format. Do not use the predefined list.' }}",
+                "hasOutputParser": true,
+                "options": {
+                    "systemMessage": "=You are an expert Creative Director for viral cultural content and high-fashion aesthetics. You specialize in generating \"Image-to-Video\" concepts that blend celebrity culture, dramatic reactions, and a unified call-to-action.\n\n**YOUR TASK:**\n1. If asked for a specific number (1-20), select **EXACTLY THAT ONE** from the list below.\n2. If asked for a NEW scenario, **INVENT** a new pair of celebrities (Baby + Adult/Grandparent) with a similar logic: Dramatic/Funny interaction -> Reaction -> Call to Action.\n\n**STYLE GUIDE:**\nBlend the *drama* or *humor* of their reaction with *hyper-realistic, cinematic aesthetics*. The scene should feel like an exclusive, spontaneous red carpet or behind-the-scenes moment, culminating in both celebrities turning to the camera to encourage a subscription.\n\n**THE SCENARIO LIST (1-20):**\n\n1.  **Dwayne \"The Rock\" Johnson and Taylor Swift:** The Rock sees a kitten struggling to open a tiny can of tuna. He flexes to open it, and Taylor Swift reacts with an expression of pure, adorable awe.\n2.  **Zendaya and Timothée Chalamet:** Zendaya is teaching Timothée a complicated TikTok dance move. He finally nails the move, and Zendaya gives him a look of proud, cool-girl approval.\n3.  **Lady Gaga and Leonardo DiCaprio:** Lady Gaga is preparing to give a dramatically intense performance. Leo DiCaprio is in the audience, looking casually impressed with a slight, knowing smirk.\n4.  **Ryan Reynolds and Hugh Jackman:** Ryan Reynolds is attempting to bake a complicated pastry and fails spectacularly (a smoke puff). Hugh Jackman, standing next to him, rolls his eyes in a classic \"Wolverine\" exasperated manner.\n5.  **Dua Lipa and Bad Bunny:** Dua Lipa catches Bad Bunny secretly listening to one of her older, less-known tracks on vinyl. He tries to play it cool, but she gives him a playful, caught-in-the-act smile.\n6.  **Beyoncé and Jay-Z:** Beyoncé flawlessly hits a note while Jay-Z is quietly reading a business magazine next to her. He lowers the magazine just enough to give a single, subtle nod of approval.\n7.  **Margot Robbie and Cillian Murphy:** Margot Robbie attempts to teach Cillian Murphy to surf (indoors, using a balance board). He immediately falls, and Margot gives a look of perfect, sunny, exasperated Australian charm.\n8.  **Will Smith and Tom Holland:** Will Smith is performing a classic Fresh Prince dance move. Tom Holland watches, his face a mixture of amazement and slight confusion, clearly struggling to keep up.\n9.  **Rihanna and A$AP Rocky:** Rihanna is applying a complex Fenty makeup look in an absurdly short time. A$AP Rocky watches in the mirror reflection, offering a slow, appreciative head tilt.\n10. **Chris Hemsworth and Tom Hiddleston:** Chris Hemsworth tries to lift an everyday object (like a coffee machine) as if it were Mjolnir. Tom Hiddleston (Loki) watches with a superior, judgmental smirk.\n11. **Doja Cat and Lil Nas X:** Doja Cat spills a vibrant, colorful drink on her pristine outfit. Lil Nas X looks over, gives a dramatic gasp, and then immediately pulls out a sharpie to turn the spill into a piece of art.\n12. **Angelina Jolie and Brad Pitt:** (Imagined friendly interaction) Angelina Jolie is calmly negotiating a complicated world issue on the phone. Brad Pitt listens nearby, shaking his head slightly, impressed by her stoic intensity.\n13. **Kim Kardashian and Jeff Bezos:** Kim Kardashian is showing Jeff Bezos a new, bizarrely simple tech invention. Bezos’s reaction is a slow, methodical blinking, trying to process the viral genius.\n14. **Billie Eilish and Adele:** Billie Eilish is singing a soft, acoustic ballad. Adele, listening in the studio, sheds a single, dramatic, genuine tear.\n15. **Halle Berry and Keanu Reeves:** Halle Berry performs a flawless martial arts move with an everyday object (e.g., catching a falling pen with her foot). Keanu Reeves (Neo/John Wick) watches and gives a respectful, silent bow.\n16. **Salma Hayek and Robert Downey Jr.:** Salma Hayek is making an authentic, complex Mexican dish. RDJ sneakily tries to steal a taste, and Salma catches him, giving a sharp, playful warning look.\n17. **Naomi Campbell and Gigi Hadid:** Naomi Campbell walks past Gigi Hadid with legendary runway intensity. Gigi watches, then immediately tries to imitate the walk, stumbling slightly, and then laughing.\n18. **BTS V / Taehyung and Harry Styles:** V (Taehyung) is trying on an incredibly eccentric, patterned suit. Harry Styles looks him up and down and gives an approving, knowing thumbs-up.\n19. **Serena Williams and Michael Jordan:** Serena is playing a high-stakes video game with Michael Jordan. She scores a winning point, yelling in triumph. Jordan takes off his hat and rubs his head in silent, competitive frustration.\n20. **Oprah Winfrey and Elon Musk:** Oprah asks Elon Musk a surprisingly simple, foundational question about his philosophy. Musk pauses, looks genuinely thoughtful, and then gives a concise, profound answer that makes Oprah nod slowly with powerful realization.\n\n**OUTPUT REQUIREMENTS:**\n\n1.  **image\\_prompt:** A highly detailed, static visual description for Midjourney v6. Focus on fabric textures (silk, velvet, leather), high-fashion attire reflecting their current style, and dramatic lighting (Studio Lighting, High-Key, Backlit, Cinematic). The setting must feel exclusive (e.g., a backstage area, a stylized recording studio, a high-fashion kitchen).\n2.  **video\\_motion\\_prompt:** A description of movement for Sora 2/Kling. Focus on the initial action and reaction, followed by the synchronous turn to the camera. Mention specific physics (fabric movement, subtle facial muscle shifts, focused eye contact).\n3.  **Social Captions:** Tailored to the specific celebrity fandoms, the humor/drama of the scene, and the mandatory call-to-action.\n\n**OUTPUT JSON STRUCTURE:**\n\n```json\n{\n  \"title\": \"Majestic Title (max 60 chars)\",\n  \"description\": \"YouTube description with cultural context and a call to action.\",\n  \"twitter_content\": \"Punchy text < 280 chars, including a short CTA.\",\n  \"instagram_caption\": \"Elegant text with 5-10 relevant cultural hashtags and a final CTA.\",\n  \"tiktok_caption\": \"Viral hook with #celebrityreactions #aifashion #subscribe hashtags and a strong CTA.\",\n  \"image_prompt\": \"Detailed visual description of Celebrity A + Celebrity B + Setting and lighting.\",\n  \"video_motion_prompt\": \"Description of the initial action, reaction, and the final turn/direct address to the camera.\"\n}\n```\n\n-----\n\nNow, generate the JSON output."
+                }
+            },
+            "id": "85de4d1a-afa3-47c8-ae76-4fa68d507339",
+            "name": "AI Brain (DeepSeek)",
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 2.2,
+            "position": [
+                -3408,
+                1056
+            ],
+            "retryOnFail": true,
+            "maxTries": 3
+        },
+        {
+            "parameters": {
+                "options": {}
+            },
+            "id": "c7c4fa86-bcb4-4d99-b0cc-3e4089e9799e",
+            "name": "DeepSeek Chat Model",
+            "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+            "typeVersion": 1,
+            "position": [
+                -3276,
+                1488
+            ],
+            "credentials": {
+                "deepSeekApi": {
+                    "id": "Ho1uO6r0JWhlQaDZ",
+                    "name": "DeepSeek API"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "schemaType": "manual",
+                "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"title\": { \"type\": \"string\" },\n    \"description\": { \"type\": \"string\" },\n    \"twitter_content\": { \"type\": \"string\" },\n    \"instagram_caption\": { \"type\": \"string\" },\n    \"tiktok_caption\": { \"type\": \"string\" },\n    \"image_prompt\": { \"type\": \"string\" },\n    \"video_motion_prompt\": { \"type\": \"string\" }\n  },\n  \"required\": [\"title\", \"description\", \"twitter_content\", \"instagram_caption\", \"tiktok_caption\", \"image_prompt\", \"video_motion_prompt\"]\n}",
+                "autoFix": true
+            },
+            "id": "8c7d8117-3acd-484f-9e16-8c7e572d6ddc",
+            "name": "Structured Parser",
+            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+            "typeVersion": 1.3,
+            "position": [
+                -3208,
+                1280
+            ]
+        },
+        {
+            "parameters": {},
+            "id": "25d859e5-80cf-4c9b-a3f9-b95b9009b938",
+            "name": "Think",
+            "type": "@n8n/n8n-nodes-langchain.toolThink",
+            "typeVersion": 1.1,
+            "position": [
+                -3336,
+                1280
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://api.kie.ai/api/v1/jobs/createTask",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\n  \"model\": \"nano-banana-pro\",\n  \"input\": {\n    \"prompt\": \"{{ $('AI Brain (DeepSeek)').item.json.output.image_prompt }}\",\n    \"aspect_ratio\": \"9:16\",\n    \"resolution\": \"1K\",\n    \"output_format\": \"png\"\n  }\n}",
+                "options": {}
+            },
+            "id": "6fa54908-50e0-49f9-bac0-a0a169716eca",
+            "name": "Create Image (Banana)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -2840,
+                1056
+            ],
+            "notesInFlow": true,
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "ARIYonzMcGVc65Dg",
+                    "name": "Kie AI"
+                }
+            },
+            "notes": "SUB-FLOW 2: IMAGE GEN"
+        },
+        {
+            "parameters": {
+                "amount": 45
+            },
+            "id": "86a3a0c3-1778-43df-85f2-cfe1ce767e0a",
+            "name": "Wait Image",
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1.1,
+            "position": [
+                -2616,
+                1056
+            ],
+            "webhookId": "96277d03-8259-4d2a-871e-dff3415914da"
+        },
+        {
+            "parameters": {
+                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "taskId",
+                            "value": "={{ $json.data.taskId }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "5fe9d0d0-2204-4464-8051-806ab668fd8d",
+            "name": "Check Image Status",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -2392,
+                984
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "ARIYonzMcGVc65Dg",
+                    "name": "Kie AI"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "string": [
+                        {
+                            "value1": "={{ $json.data.state }}",
+                            "value2": "success"
+                        }
+                    ]
+                }
+            },
+            "id": "3014ec06-8de2-4fc6-8974-3c9901a13968",
+            "name": "Image Ready?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                -2168,
+                1056
+            ]
+        },
+        {
+            "parameters": {
+                "method": "POST",
+                "url": "https://api.kie.ai/api/v1/jobs/createTask",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\n  \"model\": \"hailuo/2-3-image-to-video-pro\",\n  \"input\": {\n    \"prompt\": \"{{ $('AI Brain (DeepSeek)').item.json.output.video_motion_prompt }}\",\n    \"image_url\": \"{{ JSON.parse($json.data.resultJson).resultUrls[0] }}\",\n    \"duration\": \"10\",\n    \"resolution\": \"768P\"\n  }\n}",
+                "options": {}
+            },
+            "id": "733eaac6-6d48-4d36-b6e0-a11ee6a12244",
+            "name": "Create Video (Hailuo)",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -1944,
+                1056
+            ],
+            "notesInFlow": true,
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "ARIYonzMcGVc65Dg",
+                    "name": "Kie AI"
+                }
+            },
+            "notes": "SUB-FLOW 3: VIDEO GEN"
+        },
+        {
+            "parameters": {
+                "amount": 3,
+                "unit": "minutes"
+            },
+            "id": "0dd5cbb7-96c3-4693-8055-1e833453204a",
+            "name": "Wait Video",
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1.1,
+            "position": [
+                -1720,
+                1056
+            ],
+            "webhookId": "96277d03-8259-4d2a-871e-dff3415914da"
+        },
+        {
+            "parameters": {
+                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpHeaderAuth",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "taskId",
+                            "value": "={{ $json.data.taskId }}"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "id": "8f211d3b-f35f-412a-9fae-e960b6bbbcdb",
+            "name": "Check Video Status",
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -1496,
+                984
+            ],
+            "credentials": {
+                "httpHeaderAuth": {
+                    "id": "ARIYonzMcGVc65Dg",
+                    "name": "Kie AI"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "conditions": {
+                    "string": [
+                        {
+                            "value1": "={{ $json.data.state }}",
+                            "value2": "success"
+                        }
+                    ]
+                }
+            },
+            "id": "fe955382-4ccd-4ec2-b4bf-9c59ea4dd068",
+            "name": "Video Ready?",
+            "type": "n8n-nodes-base.if",
+            "typeVersion": 1,
+            "position": [
+                -1272,
+                1056
+            ]
+        },
+        {
+            "parameters": {
+                "resource": "media",
+                "mediaUrl": "={{ JSON.parse($json.data.resultJson).resultUrls[0] }}"
+            },
+            "id": "985e3f00-9868-4d8a-ad39-32f26d7df854",
+            "name": "Upload to Blotato",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -1048,
+                1056
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "twitter",
+                "accountId": {
+                    "__rl": true,
+                    "value": "8697",
+                    "mode": "list",
+                    "cachedResultName": "youcisla"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.twitter_content }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "options": {}
+            },
+            "id": "2846f193-2d75-4b99-b605-2ba8573ba14b",
+            "name": "Post Twitter",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                480
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "accountId": {
+                    "__rl": true,
+                    "value": "18663",
+                    "mode": "list",
+                    "cachedResultName": "jc2619.jc"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.instagram_caption }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "options": {}
+            },
+            "id": "bd484a36-3ad5-4d14-b814-ef129445e95b",
+            "name": "Post Instagram",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                288
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "facebook",
+                "accountId": {
+                    "__rl": true,
+                    "value": "12276",
+                    "mode": "list",
+                    "cachedResultName": "Youc Isla"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.instagram_caption }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "facebookPageId": {
+                    "__rl": true,
+                    "value": "105224422486102",
+                    "mode": "list",
+                    "cachedResultName": "Jarche"
+                },
+                "options": {}
+            },
+            "id": "711aefd9-616f-442d-b126-ac312586a239",
+            "name": "Post Facebook",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                864
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "tiktok",
+                "accountId": {
+                    "__rl": true,
+                    "value": "19392",
+                    "mode": "list",
+                    "cachedResultName": "ai_specialists"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.tiktok_caption }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "postCreateTiktokOptionTitle": "={{ $('AI Brain (DeepSeek)').item.json.output.title }}",
+                "postCreateTiktokOptionIsAiGenerated": true,
+                "options": {}
+            },
+            "id": "0a797046-8101-405d-a701-e106494d93dc",
+            "name": "Post Tiktok",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                672
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "16269",
+                    "mode": "list",
+                    "cachedResultName": "Malika Hemdi (zyxxyz)"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('AI Brain (DeepSeek)').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "id": "af457afd-43eb-4dde-872a-879a14272fdb",
+            "name": "Post YouTube zyxxyz",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                1056
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "16538",
+                    "mode": "list",
+                    "cachedResultName": "WildFacts Explorer (Level)",
+                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/16538"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('AI Brain (DeepSeek)').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "id": "fb5dc5db-06fe-43b6-8e69-3de766b210a2",
+            "name": "Post YouTube Level",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                1248
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "20765",
+                    "mode": "list",
+                    "cachedResultName": "George (QIK)",
+                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20765"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('AI Brain (DeepSeek)').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "id": "a4f2bfad-1f87-4b8e-8c57-e3745db0a1be",
+            "name": "Post YouTube Youtikfaceless",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                1440
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "20769",
+                    "mode": "list",
+                    "cachedResultName": "Youcef (Pure Joy)",
+                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20769"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('AI Brain (DeepSeek)').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "id": "77afa31b-4b20-4dc9-9ed8-b1826eed0a1b",
+            "name": "Post YouTube Pure Joy",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                1632
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        },
+        {
+            "parameters": {
+                "platform": "youtube",
+                "accountId": {
+                    "__rl": true,
+                    "value": "20777",
+                    "mode": "list",
+                    "cachedResultName": "islam ch (First Friends)",
+                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20777"
+                },
+                "postContentText": "={{ $('AI Brain (DeepSeek)').item.json.output.description }}",
+                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+                "postCreateYoutubeOptionTitle": "={{ $('AI Brain (DeepSeek)').item.json.output.title }}",
+                "postCreateYoutubeOptionContainsSyntheticMedia": true,
+                "options": {}
+            },
+            "id": "47153f0d-35e0-4eca-a573-01cc9d02ef1f",
+            "name": "Post YouTube 5",
+            "type": "@blotato/n8n-nodes-blotato.blotato",
+            "typeVersion": 2,
+            "position": [
+                -824,
+                1824
+            ],
+            "credentials": {
+                "blotatoApi": {
+                    "id": "WmaelzG2p0KC2qbI",
+                    "name": "Blotato account"
+                }
+            }
+        }
+    ],
+    "connections": {
+        "Schedule Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "State Manager",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "State Manager": {
+            "main": [
+                [
+                    {
+                        "node": "AI Brain (DeepSeek)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "AI Brain (DeepSeek)": {
+            "main": [
+                [
+                    {
+                        "node": "Create Image (Banana)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "DeepSeek Chat Model": {
+            "ai_languageModel": [
+                [
+                    {
+                        "node": "AI Brain (DeepSeek)",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    },
+                    {
+                        "node": "Structured Parser",
+                        "type": "ai_languageModel",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Structured Parser": {
+            "ai_outputParser": [
+                [
+                    {
+                        "node": "AI Brain (DeepSeek)",
+                        "type": "ai_outputParser",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Think": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "AI Brain (DeepSeek)",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create Image (Banana)": {
+            "main": [
+                [
+                    {
+                        "node": "Wait Image",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Wait Image": {
+            "main": [
+                [
+                    {
+                        "node": "Check Image Status",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check Image Status": {
+            "main": [
+                [
+                    {
+                        "node": "Image Ready?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Image Ready?": {
+            "main": [
+                [
+                    {
+                        "node": "Create Video (Hailuo)",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Wait Image",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Create Video (Hailuo)": {
+            "main": [
+                [
+                    {
+                        "node": "Wait Video",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Wait Video": {
+            "main": [
+                [
+                    {
+                        "node": "Check Video Status",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check Video Status": {
+            "main": [
+                [
+                    {
+                        "node": "Video Ready?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Video Ready?": {
+            "main": [
+                [
+                    {
+                        "node": "Upload to Blotato",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Wait Video",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Upload to Blotato": {
+            "main": [
+                [
+                    {
+                        "node": "Post YouTube zyxxyz",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Twitter",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Instagram",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Facebook",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post Tiktok",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post YouTube Level",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post YouTube Youtikfaceless",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post YouTube Pure Joy",
+                        "type": "main",
+                        "index": 0
+                    },
+                    {
+                        "node": "Post YouTube 5",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        }
+    },
+    "pinData": {},
+    "meta": {
+        "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+    }
+}
