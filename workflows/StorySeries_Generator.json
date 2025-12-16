@@ -1,5 +1,5 @@
 {
-    "name": "Story Series Generator (Local Wan2.1)",
+    "name": "Story Series Generator (Docker Wan2.1)",
     "nodes": [
         {
             "parameters": {},
@@ -114,12 +114,19 @@
         },
         {
             "parameters": {
-                "command": "=python \"C:/Users/Y.chehboub/Downloads/n8n_FFPmeg/Wan2.1/generate.py\" --task t2i-14B --size 720*1280 --ckpt_dir \"C:/Users/Y.chehboub/Downloads/n8n_FFPmeg/Wan2.1/Wan2.1-T2V-14B\" --prompt \"{{$json.image_prompt}} --ar 9:16\" --save_file \"/files/scene_img_{{$json.scene_number}}.png\" --offload_model True"
+                "method": "POST",
+                "url": "http://wan2.1-api:8000/t2i",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\n  \"prompt\": \"{{$json.image_prompt}}\",\n  \"size\": \"720*1280\",\n  \"output_path\": \"/files/scene_img_{{$json.scene_number}}.png\",\n  \"ckpt_dir\": \"/app/Wan2.1/Wan2.1-T2V-14B\"\n}",
+                "options": {
+                    "timeout": 600000
+                }
             },
             "id": "gen-image-wan",
             "name": "Gen Image (Wan T2I)",
-            "type": "n8n-nodes-base.executeCommand",
-            "typeVersion": 1,
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
             "position": [
                 260,
                 0
@@ -152,12 +159,19 @@
         },
         {
             "parameters": {
-                "command": "=python \"C:/Users/Y.chehboub/Downloads/n8n_FFPmeg/Wan2.1/generate.py\" --task i2v-14B --size 720*1280 --ckpt_dir \"C:/Users/Y.chehboub/Downloads/n8n_FFPmeg/Wan2.1/Wan2.1-I2V-14B\" --image \"/files/scene_img_{{$json.scene_number}}.png\" --prompt \"{{$json.motion_prompt}}\" --save_file \"/files/story_raw_{{$json.scene_number}}.mp4\" --offload_model True --sample_steps 20"
+                "method": "POST",
+                "url": "http://wan2.1-api:8000/i2v",
+                "sendBody": true,
+                "specifyBody": "json",
+                "jsonBody": "={\n  \"prompt\": \"{{$json.motion_prompt}}\",\n  \"image_path\": \"/files/scene_img_{{$json.scene_number}}.png\",\n  \"size\": \"720*1280\",\n  \"output_path\": \"/files/story_raw_{{$json.scene_number}}.mp4\",\n  \"ckpt_dir\": \"/app/Wan2.1/Wan2.1-I2V-14B-720P\"\n}",
+                "options": {
+                    "timeout": 1200000
+                }
             },
             "id": "gen-video-wan",
             "name": "Gen Video (Wan I2V)",
-            "type": "n8n-nodes-base.executeCommand",
-            "typeVersion": 1,
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
             "position": [
                 920,
                 0
@@ -176,7 +190,7 @@
         },
         {
             "parameters": {
-                "jsCode": "// Re-gather all items for standardization\n// We need to ensure we process ALL scenes that were generated\nreturn $('Flatten Scenes').all();"
+                "jsCode": "return $('Flatten Scenes').all();"
             },
             "id": "agg-for-std",
             "name": "Agg For Std",
