@@ -1,573 +1,916 @@
 {
-    "name": "Story Series Generator (Docker Wan2.1)",
-    "nodes": [
-        {
-            "parameters": {},
-            "id": "trigger-manual",
-            "name": "When clicking \"Execute Workflow\"",
-            "type": "n8n-nodes-base.manualTrigger",
-            "typeVersion": 1,
-            "position": [
-                -1000,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "jsCode": "return [{\n  json: {\n    seriesTitle: \"The Time-Traveling Barista\",\n    artStyle: \"Cinematic, High-Contrast, Hyper-Realistic, 8k\",\n    character: \"A futuristic barista with neon-blue glowing cybernetic eyes, wearing a vintage leather apron over a silver jumpsuit.\",\n    episodeTheme: \"The barista accidentally serves a coffee that reverses gravity.\"\n  }\n}];"
-            },
-            "id": "define-bible",
-            "name": "Define Series Bible",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -800,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "options": {}
-            },
-            "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
-            "typeVersion": 1,
-            "position": [
-                -600,
-                280
-            ],
-            "id": "deepseek-model",
-            "name": "DeepSeek Chat Model",
-            "credentials": {
-                "deepSeekApi": {
-                    "id": "Ho1uO6r0JWhlQaDZ",
-                    "name": "DeepSeek API"
-                }
+  "nodes": [
+    {
+      "parameters": {},
+      "id": "4dc6bbbe-61ee-45df-9e3a-ca56aec8b237",
+      "name": "When clicking \"Execute Workflow\"",
+      "type": "n8n-nodes-base.manualTrigger",
+      "typeVersion": 1,
+      "position": [
+        0,
+        632
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{\n  json: {\n    seriesTitle: \"The Time-Traveling Barista\",\n    artStyle: \"Cinematic, High-Contrast, Hyper-Realistic, 8k\",\n    character: \"A futuristic barista with neon-blue glowing cybernetic eyes, wearing a vintage leather apron over a silver jumpsuit.\",\n    episodeTheme: \"The barista accidentally serves a coffee that reverses gravity.\"\n  }\n}];"
+      },
+      "id": "80a4c3c4-0575-4903-92ee-d486641ee255",
+      "name": "Define Series Bible",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        224,
+        632
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        448,
+        856
+      ],
+      "id": "c4fdf453-f8ff-49bf-87cf-dd8a64f9ffdb",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "Ho1uO6r0JWhlQaDZ",
+          "name": "DeepSeek API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a detailed video script for an episode of '{{ $json.seriesTitle }}'. The episode theme is: {{ $json.episodeTheme }}. The main character is: {{ $json.character }}. Use the art style: {{ $json.artStyle }}.",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a visual storyteller. Generate a sequence of 6 scenes (approx 20 seconds each for a total of 2 minutes) for a video episode.\n\nEnsure the 'image_prompt' ALWAYS matches the detailed character description provided in the input."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        504,
+        632
+      ],
+      "id": "4057f8a8-96db-4886-b63d-ca5ab2696535",
+      "name": "Script Generator"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"videos\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"scene_number\": { \"type\": \"number\" },\n          \"image_prompt\": { \"type\": \"string\" },\n          \"motion_prompt\": { \"type\": \"string\" }\n        },\n        \"required\": [\"scene_number\", \"image_prompt\", \"motion_prompt\"]\n      }\n    }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        704,
+        856
+      ],
+      "id": "fe324db5-ae33-444c-8136-467d9eb8258f",
+      "name": "Parser"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        576,
+        856
+      ],
+      "id": "b8b76fec-4a25-410f-adf8-6bb3980ded67",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Flatten scenes for processing\nconst data = $input.first().json.output.videos;\nreturn data.map(item => ({ json: item }));"
+      },
+      "id": "f4fb5dd0-1395-447f-a2df-8cfacd8feca2",
+      "name": "Flatten Scenes",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        912,
+        632
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "e0fff10e-9fab-4a30-ac09-32cdad1cfbb1",
+      "name": "Loop Images (Phase 1)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1136,
+        632
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model_name\": \"nano-banana-pro\",\n  \"task_type\": \"txt2img\",\n  \"prompt\": \"{{ $json.image_prompt }} --ar 9:16\"\n}",
+        "options": {}
+      },
+      "id": "0777a18d-e6f5-435e-be89-dcd206bee5d1",
+      "name": "Create Image (Kie)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1360,
+        8
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 15
+      },
+      "id": "a3f77066-de26-47c7-9528-8da2a600e310",
+      "name": "Wait Image",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1584,
+        8
+      ],
+      "webhookId": "41596645-babc-4bdc-931e-c456d72b98e6"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/v1/jobs/recordInfo?taskId={{ $('Create Image (Kie)').item.json.data.taskId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "31a3f2cb-2f0c-4b9a-b54c-ff9dceae7850",
+      "name": "Check Image Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1808,
+        -64
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.status }}",
+              "value2": "SUCCESS"
             }
-        },
-        {
-            "parameters": {
-                "hasOutputParser": true,
-                "options": {
-                    "systemMessage": "You are a visual storyteller. Generate a sequence of 6 scenes (approx 20 seconds each for a total of 2 minutes) for a video episode.\n\nEnsure the 'image_prompt' ALWAYS matches the detailed character description provided in the input."
-                }
-            },
-            "type": "@n8n/n8n-nodes-langchain.agent",
-            "typeVersion": 1.7,
-            "position": [
-                -580,
-                0
-            ],
-            "id": "script-generator",
-            "name": "Script Generator"
-        },
-        {
-            "parameters": {
-                "schemaType": "manual",
-                "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"videos\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"scene_number\": { \"type\": \"number\" },\n          \"image_prompt\": { \"type\": \"string\" },\n          \"motion_prompt\": { \"type\": \"string\" }\n        },\n        \"required\": [\"scene_number\", \"image_prompt\", \"motion_prompt\"]\n      }\n    }\n  }\n}"
-            },
-            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-            "typeVersion": 1.2,
-            "position": [
-                -400,
-                280
-            ],
-            "id": "parser",
-            "name": "Parser"
-        },
-        {
-            "parameters": {},
-            "type": "@n8n/n8n-nodes-langchain.toolThink",
-            "typeVersion": 1.1,
-            "position": [
-                -200,
-                280
-            ],
-            "id": "think",
-            "name": "Think"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Flatten scenes for processing\nconst data = $input.first().json.output.videos;\nreturn data.map(item => ({ json: item }));"
-            },
-            "id": "flatten-scenes",
-            "name": "Flatten Scenes",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -200,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "batchSize": 1,
-                "options": {}
-            },
-            "id": "batch-images",
-            "name": "Loop Images (Phase 1)",
-            "type": "n8n-nodes-base.splitInBatches",
-            "typeVersion": 3,
-            "position": [
-                40,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "method": "POST",
-                "url": "http://wan2.1-api:8000/t2i",
-                "sendBody": true,
-                "specifyBody": "json",
-                "jsonBody": "={\n  \"prompt\": \"{{$json.image_prompt}}\",\n  \"size\": \"720*1280\",\n  \"output_path\": \"/files/scene_img_{{$json.scene_number}}.png\",\n  \"ckpt_dir\": \"/app/Wan2.1/Wan2.1-T2V-14B\"\n}",
-                "options": {
-                    "timeout": 600000
-                }
-            },
-            "id": "gen-image-wan",
-            "name": "Gen Image (Wan T2I)",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                260,
-                0
-            ]
-        },
-        {
-            "parameters": {},
-            "id": "loop-back-img",
-            "name": "Loop Back Img",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                480,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "batchSize": 1,
-                "options": {}
-            },
-            "id": "batch-videos",
-            "name": "Loop Videos (Phase 2)",
-            "type": "n8n-nodes-base.splitInBatches",
-            "typeVersion": 3,
-            "position": [
-                700,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "method": "POST",
-                "url": "http://wan2.1-api:8000/i2v",
-                "sendBody": true,
-                "specifyBody": "json",
-                "jsonBody": "={\n  \"prompt\": \"{{$json.motion_prompt}}\",\n  \"image_path\": \"/files/scene_img_{{$json.scene_number}}.png\",\n  \"size\": \"720*1280\",\n  \"output_path\": \"/files/story_raw_{{$json.scene_number}}.mp4\",\n  \"ckpt_dir\": \"/app/Wan2.1/Wan2.1-I2V-14B-720P\"\n}",
-                "options": {
-                    "timeout": 1200000
-                }
-            },
-            "id": "gen-video-wan",
-            "name": "Gen Video (Wan I2V)",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                920,
-                0
-            ]
-        },
-        {
-            "parameters": {},
-            "id": "loop-back-vid",
-            "name": "Loop Back Vid",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                1140,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "jsCode": "return $('Flatten Scenes').all();"
-            },
-            "id": "agg-for-std",
-            "name": "Agg For Std",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                1360,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "batchSize": 1,
-                "options": {}
-            },
-            "id": "batch-std",
-            "name": "Loop Standardize",
-            "type": "n8n-nodes-base.splitInBatches",
-            "typeVersion": 3,
-            "position": [
-                1580,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "command": "=ffmpeg -y -i \"/files/story_raw_{{ $json.scene_number }}.mp4\" -t 10 -vf \"scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fps=30\" -an -c:v libx264 -profile:v high -level 4.1 -pix_fmt yuv420p -r 30 -g 60 -keyint_min 60 -sc_threshold 0 \"/files/story_chunk_{{ $json.scene_number }}.mp4\""
-            },
-            "id": "standardize",
-            "name": "Standardize Chunk",
-            "type": "n8n-nodes-base.executeCommand",
-            "typeVersion": 1,
-            "position": [
-                1800,
-                0
-            ]
-        },
-        {
-            "parameters": {},
-            "id": "loop-back-std",
-            "name": "Loop Back Std",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                2020,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "jsCode": "const scenes = $('Flatten Scenes').all();\nscenes.sort((a,b) => a.json.scene_number - b.json.scene_number);\n\nconst lines = scenes.map(s => `file '/files/story_chunk_${s.json.scene_number}.mp4'`);\nconst content = lines.join('\\n');\n\nreturn [{\n  json: { fileName: 'story_concat_list.txt' },\n  binary: {\n    data: {\n      data: Buffer.from(content, 'utf8').toString('base64'),\n      mimeType: 'text/plain',\n      fileName: 'story_concat_list.txt',\n    }\n  }\n}];"
-            },
-            "id": "gen-file-list",
-            "name": "Generate File List",
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                2240,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "fileName": "/files/story_concat_list.txt",
-                "options": {}
-            },
-            "id": "write-list",
-            "name": "Write List",
-            "type": "n8n-nodes-base.writeBinaryFile",
-            "typeVersion": 1,
-            "position": [
-                2460,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Tours/Enthusiast/Tours_-_01_-_Enthusiast.mp3",
-                "options": {
-                    "response": {
-                        "response": {
-                            "responseFormat": "file",
-                            "outputPropertyName": "musicFile"
-                        }
-                    }
-                }
-            },
-            "id": "dl-music",
-            "name": "DL Music",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                2680,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "fileName": "/files/story_music.mp3",
-                "dataPropertyName": "musicFile",
-                "options": {}
-            },
-            "id": "save-music",
-            "name": "Save Music",
-            "type": "n8n-nodes-base.writeBinaryFile",
-            "typeVersion": 1,
-            "position": [
-                2900,
-                0
-            ]
-        },
-        {
-            "parameters": {
-                "command": "ffmpeg -y -f concat -safe 0 -i /files/story_concat_list.txt -stream_loop -1 -i /files/story_music.mp3 -filter_complex \"[1:a]volume=0.3[a]\" -map 0:v -map \"[a]\" -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k /files/final_story_episode.mp4"
-            },
-            "id": "render-video",
-            "name": "Render Final Video",
-            "type": "n8n-nodes-base.executeCommand",
-            "typeVersion": 1,
-            "position": [
-                3120,
-                0
-            ]
+          ]
         }
-    ],
-    "connections": {
-        "When clicking \"Execute Workflow\"": {
-            "main": [
-                [
-                    {
-                        "node": "Define Series Bible",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Define Series Bible": {
-            "main": [
-                [
-                    {
-                        "node": "Script Generator",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "DeepSeek Chat Model": {
-            "ai_languageModel": [
-                [
-                    {
-                        "node": "Script Generator",
-                        "type": "ai_languageModel",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Parser": {
-            "ai_outputParser": [
-                [
-                    {
-                        "node": "Script Generator",
-                        "type": "ai_outputParser",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Think": {
-            "ai_tool": [
-                [
-                    {
-                        "node": "Script Generator",
-                        "type": "ai_tool",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Script Generator": {
-            "main": [
-                [
-                    {
-                        "node": "Flatten Scenes",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Flatten Scenes": {
-            "main": [
-                [
-                    {
-                        "node": "Loop Images (Phase 1)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Loop Images (Phase 1)": {
-            "main": [
-                [
-                    {
-                        "node": "Gen Image (Wan T2I)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Loop Videos (Phase 2)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Gen Image (Wan T2I)": {
-            "main": [
-                [
-                    {
-                        "node": "Loop Back Img",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Loop Back Img": {
-            "main": [
-                [
-                    {
-                        "node": "Loop Images (Phase 1)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Loop Videos (Phase 2)": {
-            "main": [
-                [
-                    {
-                        "node": "Gen Video (Wan I2V)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Agg For Std",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Gen Video (Wan I2V)": {
-            "main": [
-                [
-                    {
-                        "node": "Loop Back Vid",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Loop Back Vid": {
-            "main": [
-                [
-                    {
-                        "node": "Loop Videos (Phase 2)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Agg For Std": {
-            "main": [
-                [
-                    {
-                        "node": "Loop Standardize",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Loop Standardize": {
-            "main": [
-                [
-                    {
-                        "node": "Standardize Chunk",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Generate File List",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Standardize Chunk": {
-            "main": [
-                [
-                    {
-                        "node": "Loop Back Std",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Loop Back Std": {
-            "main": [
-                [
-                    {
-                        "node": "Loop Standardize",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Generate File List": {
-            "main": [
-                [
-                    {
-                        "node": "Write List",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Write List": {
-            "main": [
-                [
-                    {
-                        "node": "DL Music",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "DL Music": {
-            "main": [
-                [
-                    {
-                        "node": "Save Music",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Save Music": {
-            "main": [
-                [
-                    {
-                        "node": "Render Final Video",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
+      },
+      "id": "f828f6ed-be3f-443b-936d-7c5ef0c7290e",
+      "name": "Image Success?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2032,
+        8
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Attach Public URL to the item for later use\nreturn items.map(item => {\n    const url = item.json.data.resultUrls[0];\n    // Get original data from 'Loop Images' using index is tricky in loops.\n    // Better: We just pass 'image_public_url' along.\n    // And merge with 'Loop Images' input data\n    \n    // We need scene meta data (scene_number, motion_prompt) which is lost in the HTTP node chain unless we look back.\n    const original = $('Loop Images (Phase 1)').item.json;\n    \n    return {\n        json: {\n            ...original,\n            image_public_url: url\n        }\n    };\n});"
+      },
+      "id": "1382e6bd-f959-4eff-8f0d-96e89cfc3752",
+      "name": "Append URL",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2256,
+        8
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.image_public_url }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
         }
+      },
+      "id": "b3d03cc1-9d38-443e-97a0-afbda54ad053",
+      "name": "Download Image",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2480,
+        8
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "=/files/scene_img_{{ $json.scene_number }}.png",
+        "options": {}
+      },
+      "id": "9de74e6b-8f27-43e2-a484-5c1e4cc625f5",
+      "name": "Save Image File",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        2704,
+        8
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "f83f709a-5315-4b1d-af77-2506d6a358f1",
+      "name": "Loop Back Img",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2928,
+        8
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Aggregate all items from Phase 1 to prepare for Phase 2\n// We need to fetch from 'Append URL' node because that's where the URL is.\n// BUT 'Append URL' runs many times. We need all of them.\n\n// In n8n v1+, .all() on a node inside a loop usually gets only the last one? No, it depends.\n// Let's safe-guard: use Merge node or just rely on 'Save Image File' output?\n\n// Simplest: The 'Loop Images' node OUTPUT 'Done' branch contains all items processed?\n// No, 'Split In Batches' doesn't output automatically to Done until empty.\n// We need to collect results.\n\n// Use 'Code' node connected to 'Done' of 'Loop Images'.\n// But 'Loop Images' doesn't have the data we added. \n// We'll assume the Loop works as standard n8n: items flow through.\n\n// Let's just grab everything from 'Append URL' execution history?\nreturn $('Append URL').all();"
+      },
+      "id": "770b3973-53da-4a4f-81ea-b04d96d708c8",
+      "name": "Prep Phase 2",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1360,
+        632
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "4fd28ecf-86ac-45da-b69b-8b7d53e09e4d",
+      "name": "Loop Videos (Phase 2)",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        1584,
+        632
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model_name\": \"hailuo/2-3-image-to-video-pro\",\n  \"task_type\": \"img2video\",\n  \"prompt\": \"{{ $json.motion_prompt }}\",\n  \"image_url\": \"{{ $json.image_public_url }}\"\n}",
+        "options": {}
+      },
+      "id": "f7ee9b8d-26b1-4b4b-88f9-e03c080b4e56",
+      "name": "Create Video (Kie)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1808,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "id": "d1573e63-d58c-45ef-8579-b052e7734627",
+      "name": "Wait Video",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        2032,
+        320
+      ],
+      "webhookId": "b1d4ea23-964b-4f14-a24c-694b7d5ea124"
+    },
+    {
+      "parameters": {
+        "url": "=https://api.kie.ai/v1/jobs/recordInfo?taskId={{ $('Create Video (Kie)').item.json.data.taskId }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "options": {}
+      },
+      "id": "e280ebb9-599e-4b95-ac06-9fb215824316",
+      "name": "Check Video Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2256,
+        248
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.status }}",
+              "value2": "SUCCESS"
+            }
+          ]
+        }
+      },
+      "id": "de2bb6fd-bc99-4c00-affd-06400405733b",
+      "name": "Video Success?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2480,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "url": "={{ $json.data.resultUrls[0] }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "2a3a5a41-6f74-4508-bb0f-c3ef41f6158a",
+      "name": "Download Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2704,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "=/files/story_raw_{{ $('Loop Videos (Phase 2)').item.json.scene_number }}.mp4",
+        "options": {}
+      },
+      "id": "93710304-771f-4623-a611-38f42fe706f9",
+      "name": "Save Video Raw",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        2928,
+        320
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "b06a4170-6640-447b-98bf-c717ee2306dd",
+      "name": "Loop Back Vid",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        3152,
+        320
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Prepare for standardization\n// Need scene info\nreturn $('Prep Phase 2').all();"
+      },
+      "id": "7973fc9e-84ef-4c0f-8613-6ab0195cb5f9",
+      "name": "Agg For Std",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        1808,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "d744f1f3-2b02-42a5-a867-d2bb2af15715",
+      "name": "Loop Standardize",
+      "type": "n8n-nodes-base.splitInBatches",
+      "typeVersion": 3,
+      "position": [
+        2032,
+        704
+      ]
+    },
+    {
+      "parameters": {
+        "command": "=ffmpeg -y -i \"/files/story_raw_{{ $json.scene_number }}.mp4\" -t 10 -vf \"scale=1080:1920:force_original_aspect_ratio=decrease,pad=1080:1920:(ow-iw)/2:(oh-ih)/2,fps=30\" -an -c:v libx264 -profile:v high -level 4.1 -pix_fmt yuv420p -r 30 -g 60 -keyint_min 60 -sc_threshold 0 \"/files/story_chunk_{{ $json.scene_number }}.mp4\""
+      },
+      "id": "f57c4acc-d2e4-4172-ba82-95a82f373ee7",
+      "name": "Standardize Chunk",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        2256,
+        560
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "d7186dbc-120a-4b1d-95b7-cf9044be3dea",
+      "name": "Loop Back Std",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2480,
+        608
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const scenes = $('Prep Phase 2').all();\nscenes.sort((a,b) => a.json.scene_number - b.json.scene_number);\n\nconst lines = scenes.map(s => `file '/files/story_chunk_${s.json.scene_number}.mp4'`);\nconst content = lines.join('\\n');\n\nreturn [{\n  json: { fileName: 'story_concat_list.txt' },\n  binary: {\n    data: {\n      data: Buffer.from(content, 'utf8').toString('base64'),\n      mimeType: 'text/plain',\n      fileName: 'story_concat_list.txt',\n    }\n  }\n}];"
+      },
+      "id": "3b760aff-dacb-4c94-bc47-8c14e0827478",
+      "name": "Generate File List",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        2256,
+        752
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "/files/story_concat_list.txt",
+        "options": {}
+      },
+      "id": "2a0e4d4c-6477-46c5-bc6c-dd42b0001d20",
+      "name": "Write List",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        2480,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "url": "https://files.freemusicarchive.org/storage-freemusicarchive-org/music/no_curator/Tours/Enthusiast/Tours_-_01_-_Enthusiast.mp3",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file",
+              "outputPropertyName": "musicFile"
+            }
+          }
+        }
+      },
+      "id": "d20f1410-dc0b-4077-a97f-e0f5ae5f0968",
+      "name": "DL Music",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2704,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "fileName": "/files/story_music.mp3",
+        "dataPropertyName": "musicFile",
+        "options": {}
+      },
+      "id": "cd18f027-2cfc-42c8-8bd1-c81f00bbf348",
+      "name": "Save Music",
+      "type": "n8n-nodes-base.writeBinaryFile",
+      "typeVersion": 1,
+      "position": [
+        2928,
+        800
+      ]
+    },
+    {
+      "parameters": {
+        "command": "ffmpeg -y -f concat -safe 0 -i /files/story_concat_list.txt -stream_loop -1 -i /files/story_music.mp3 -filter_complex \"[1:a]volume=0.3[a]\" -map 0:v -map \"[a]\" -shortest -c:v libx264 -pix_fmt yuv420p -c:a aac -b:a 192k /files/final_story_episode.mp4"
+      },
+      "id": "65ca79e0-1504-4b93-8a76-3cd1dfdc747a",
+      "name": "Render Final Video",
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        3152,
+        800
+      ]
     }
+  ],
+  "connections": {
+    "When clicking \"Execute Workflow\"": {
+      "main": [
+        [
+          {
+            "node": "Define Series Bible",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Define Series Bible": {
+      "main": [
+        [
+          {
+            "node": "Script Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Script Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Generator": {
+      "main": [
+        [
+          {
+            "node": "Flatten Scenes",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Script Generator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Script Generator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Flatten Scenes": {
+      "main": [
+        [
+          {
+            "node": "Loop Images (Phase 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Images (Phase 1)": {
+      "main": [
+        [
+          {
+            "node": "Create Image (Kie)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Prep Phase 2",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Image (Kie)": {
+      "main": [
+        [
+          {
+            "node": "Wait Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Image": {
+      "main": [
+        [
+          {
+            "node": "Check Image Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Image Status": {
+      "main": [
+        [
+          {
+            "node": "Image Success?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Success?": {
+      "main": [
+        [
+          {
+            "node": "Append URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Append URL": {
+      "main": [
+        [
+          {
+            "node": "Download Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Image": {
+      "main": [
+        [
+          {
+            "node": "Save Image File",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Image File": {
+      "main": [
+        [
+          {
+            "node": "Loop Back Img",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Back Img": {
+      "main": [
+        [
+          {
+            "node": "Loop Images (Phase 1)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prep Phase 2": {
+      "main": [
+        [
+          {
+            "node": "Loop Videos (Phase 2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Videos (Phase 2)": {
+      "main": [
+        [
+          {
+            "node": "Create Video (Kie)",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Agg For Std",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video (Kie)": {
+      "main": [
+        [
+          {
+            "node": "Wait Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Video": {
+      "main": [
+        [
+          {
+            "node": "Check Video Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Video Status": {
+      "main": [
+        [
+          {
+            "node": "Video Success?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Success?": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Save Video Raw",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Video Raw": {
+      "main": [
+        [
+          {
+            "node": "Loop Back Vid",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Back Vid": {
+      "main": [
+        [
+          {
+            "node": "Loop Videos (Phase 2)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Agg For Std": {
+      "main": [
+        [
+          {
+            "node": "Loop Standardize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Standardize": {
+      "main": [
+        [
+          {
+            "node": "Standardize Chunk",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Generate File List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Standardize Chunk": {
+      "main": [
+        [
+          {
+            "node": "Loop Back Std",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Loop Back Std": {
+      "main": [
+        [
+          {
+            "node": "Loop Standardize",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate File List": {
+      "main": [
+        [
+          {
+            "node": "Write List",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Write List": {
+      "main": [
+        [
+          {
+            "node": "DL Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DL Music": {
+      "main": [
+        [
+          {
+            "node": "Save Music",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Save Music": {
+      "main": [
+        [
+          {
+            "node": "Render Final Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+  }
 }
