@@ -1,6 +1,7 @@
 services:
   n8n:
     image: n8nio/n8n:latest
+    # command: start --tunnel
     restart: always
     ports:
       - "5678:5678"
