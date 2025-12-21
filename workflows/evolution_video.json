@@ -1,5 +1,4 @@
 {
-  "name": "Ads Generator",
   "nodes": [
     {
       "parameters": {
@@ -18,7 +17,7 @@
         1248,
         880
       ],
-      "id": "fe59b2bf-abfd-4179-8f43-798130f81689",
+      "id": "9d2f7a5c-d7a1-404c-9b8d-a37c18e19287",
       "name": "Download Video"
     },
     {
@@ -31,7 +30,7 @@
         304,
         80
       ],
-      "id": "4e4208c2-faa7-4b1b-95dc-a7f2e17ba6d8",
+      "id": "65921787-01ce-40c6-a6de-2f1b89e7e5dc",
       "name": "Generate Directory Id"
     },
     {
@@ -44,7 +43,7 @@
         480,
         80
       ],
-      "id": "4e906927-1092-43a2-802c-c2902ee656a4",
+      "id": "06552148-fe90-44d6-80a7-55a7b334b554",
       "name": "Generate A Directory"
     },
     {
@@ -61,7 +60,7 @@
         608,
         1296
       ],
-      "id": "f3b927a4-0145-4351-bb62-085a86c239cd",
+      "id": "923dc1a3-405e-4460-963f-9e8cb011cf81",
       "name": "Convert to File"
     },
     {
@@ -84,7 +83,7 @@
         864,
         240
       ],
-      "id": "24a8a12a-e353-4fb6-8b6c-1351fad87d16",
+      "id": "22177801-a08c-4971-a82c-5a0814e58804",
       "name": "SPECIES PROMPT GENERATOR",
       "retryOnFail": true
     },
@@ -99,7 +98,7 @@
         688,
         240
       ],
-      "id": "c8380fd8-5b0a-4656-a30f-894f611ae89d",
+      "id": "7290c124-a5a9-4754-a92f-dce8a0e04955",
       "name": "Split Out"
     },
     {
@@ -112,7 +111,7 @@
         1200,
         240
       ],
-      "id": "f00afa07-f300-46af-b345-86d0e56f4a78",
+      "id": "71b472b8-2a30-4494-8a0d-c250c905518b",
       "name": "Number The Videos"
     },
     {
@@ -153,7 +152,7 @@
         1168,
         496
       ],
-      "id": "99a87058-777d-4f80-bbe3-87f0537d8098",
+      "id": "0e1a690e-8633-40f6-a49a-77e7c8de6020",
       "name": "Set Fields"
     },
     {
@@ -166,7 +165,7 @@
         1360,
         496
       ],
-      "id": "cdcfeba3-00dd-4722-8aca-fc1c4cde609c",
+      "id": "2519fe63-cc42-4a8a-b500-b2f137b2a245",
       "name": "Group Evolutions"
     },
     {
@@ -189,7 +188,7 @@
         112,
         880
       ],
-      "id": "c3a1b021-6a88-49b5-8158-730dc77355f1",
+      "id": "479add8c-76f5-46fe-a236-e8ab868fb292",
       "name": "Transition Prompt Generator",
       "retryOnFail": true
     },
@@ -204,7 +203,7 @@
         224,
         1296
       ],
-      "id": "e6f8a952-adcb-483d-ac51-0fd47ff375fb",
+      "id": "58afef1e-c747-4eae-af24-783a949f0dd0",
       "name": "Trim Videos to 5s "
     },
     {
@@ -217,7 +216,7 @@
         448,
         1296
       ],
-      "id": "94abd7e3-8f08-45f5-bd22-9f2398cd6173",
+      "id": "cfd1d740-6b51-4113-ad82-7cd05617424d",
       "name": "Generate Text File Content "
     },
     {
@@ -232,7 +231,7 @@
         768,
         1296
       ],
-      "id": "d3ae1818-deb7-4393-946a-6f4eeca62607",
+      "id": "1985aa94-e663-479d-9344-a76474effec1",
       "name": "Write Text File To Disk"
     },
     {
@@ -247,7 +246,7 @@
         48,
         1296
       ],
-      "id": "e11b1f62-163b-40ad-b592-262cb8ba9623",
+      "id": "d440d4a9-82d2-4ecc-b731-4679cb8f102c",
       "name": "Write Videos To Disk"
     },
     {
@@ -260,7 +259,7 @@
         928,
         1296
       ],
-      "id": "44e7060b-4ef6-4b34-aab2-37653e6eacd9",
+      "id": "df4d00d6-21b9-44fb-9ff8-1c14d765936b",
       "name": "Combine All Videos"
     },
     {
@@ -274,7 +273,7 @@
         1104,
         1296
       ],
-      "id": "c84b888e-bda5-4799-8a7d-3f345abee26b",
+      "id": "615f2560-4eb5-4314-8b00-55d5de53cf86",
       "name": "Merge Audio & Video"
     },
     {
@@ -287,7 +286,7 @@
         1840,
         1296
       ],
-      "id": "417b5cd3-1a79-4fac-bc01-2f30345a46bf",
+      "id": "c4d8ca50-8e57-4864-b4a3-df023bdb5e19",
       "name": "Add Captions To Video"
     },
     {
@@ -300,7 +299,7 @@
         1360,
         1296
       ],
-      "id": "d50440fe-e4e3-4f06-a851-019128a2fa20",
+      "id": "0877360b-5258-4c4e-b17c-113f09a14c5e",
       "name": "Generate On Screen Text "
     },
     {
@@ -317,7 +316,7 @@
         1520,
         1296
       ],
-      "id": "361f59d8-67fe-428c-b866-cccdfce06ae9",
+      "id": "7ce277fe-93fc-4472-acfb-43c65302d952",
       "name": "Convert to OST File"
     },
     {
@@ -332,7 +331,7 @@
         1664,
         1296
       ],
-      "id": "9559b91c-cf1d-4185-ae50-b49a991d50dd",
+      "id": "988e8b89-3607-4b1a-97aa-a12824b91df2",
       "name": "Write OST Text File To Disk"
     },
     {
@@ -348,33 +347,8 @@
         0,
         0
       ],
-      "id": "28adc545-530c-4ae8-b3a5-a10a166d27fc",
+      "id": "163f1042-7720-4f48-863b-99bb06ab33c4",
       "name": "Sticky Note"
-    },
-    {
-      "parameters": {
-        "model": {
-          "__rl": true,
-          "value": "gpt-5.2",
-          "mode": "list",
-          "cachedResultName": "gpt-5.2"
-        },
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.2,
-      "position": [
-        32,
-        976
-      ],
-      "id": "85381160-8761-4539-856a-ec8042846785",
-      "name": "GPT 4.1",
-      "credentials": {
-        "openAiApi": {
-          "id": "rgPB8Jbjioqz4WKD",
-          "name": "OpenAi account"
-        }
-      }
     },
     {
       "parameters": {
@@ -386,7 +360,7 @@
         1008,
         128
       ],
-      "id": "6e5984b0-b37d-450e-a3f5-d771621d36b5",
+      "id": "601a8334-ffd4-4ba9-ac65-a03e4f138704",
       "name": "Output"
     },
     {
@@ -402,7 +376,7 @@
         16,
         448
       ],
-      "id": "756c5b19-2c77-45fa-8074-75c548b2ecf4",
+      "id": "1678ae4e-2161-4c03-ad7f-54881f91df20",
       "name": "Sticky Note1"
     },
     {
@@ -418,7 +392,7 @@
         16,
         800
       ],
-      "id": "5dab40e1-b6be-43c2-8ec8-fd5aec92be90",
+      "id": "b9278f2b-1b08-489e-91d7-d708a26450a4",
       "name": "Sticky Note2"
     },
     {
@@ -434,7 +408,7 @@
         16,
         1184
       ],
-      "id": "d6bcfffa-c0af-4cea-ae9d-4e2aa7272c1c",
+      "id": "96bc5208-9f45-43a9-aae9-becf8cc15295",
       "name": "Sticky Note3"
     },
     {
@@ -449,7 +423,7 @@
         400,
         1184
       ],
-      "id": "03b35aee-660d-440a-a88a-653cdc55b2fe",
+      "id": "7a9c0987-e5a7-4c26-9615-742e53a5d542",
       "name": "Sticky Note4"
     },
     {
@@ -465,39 +439,14 @@
         1328,
         1184
       ],
-      "id": "548c244b-8e8b-448f-b357-a6b1f0f0d47a",
+      "id": "1cd8eada-df9c-49d1-b749-f1e809bbd6e5",
       "name": "Sticky Note5"
-    },
-    {
-      "parameters": {
-        "model": {
-          "__rl": true,
-          "value": "gpt-5.2",
-          "mode": "list",
-          "cachedResultName": "gpt-5.2"
-        },
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatOpenAi",
-      "typeVersion": 1.2,
-      "position": [
-        864,
-        128
-      ],
-      "id": "191398cd-8b18-46f6-9789-616ea608c207",
-      "name": "GPT 5.2",
-      "credentials": {
-        "openAiApi": {
-          "id": "rgPB8Jbjioqz4WKD",
-          "name": "OpenAi account"
-        }
-      }
     },
     {
       "parameters": {
         "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
+        "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -507,18 +456,9 @@
             }
           ]
         },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
         "options": {}
       },
-      "id": "aa92b72f-0b3c-417d-bc02-28ea3ec8ea08",
+      "id": "bbbbb19f-8505-45ed-912b-190345813c36",
       "name": "Obtain the generated status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
@@ -527,9 +467,9 @@
       ],
       "typeVersion": 4.2,
       "credentials": {
-        "httpBearerAuth": {
-          "id": "Bx3vh6p49LBiEryP",
-          "name": "KIE"
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
         }
       }
     },
@@ -538,22 +478,13 @@
         "method": "POST",
         "url": "https://api.kie.ai/api/v1/jobs/createTask",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"model\": \"google/nano-banana\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output.prompt }}\",\n\"image_size\": \"9:16\",\n\"output_format\": \"png\",\n\"resolution\": \"2K\"\n  }\n} ",
         "options": {}
       },
-      "id": "78df632b-57cf-4c32-bea9-d6ac5105cc90",
+      "id": "f6742b58-cc57-4780-82e0-e9f664e0753f",
       "name": "Send image Generation Request to KIE.AI API",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
@@ -562,9 +493,9 @@
       ],
       "typeVersion": 4.2,
       "credentials": {
-        "httpBearerAuth": {
-          "id": "Bx3vh6p49LBiEryP",
-          "name": "KIE"
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
         }
       }
     },
@@ -572,7 +503,7 @@
       "parameters": {
         "amount": 70
       },
-      "id": "060ac3d1-0afb-4965-bca2-832bbb2cf837",
+      "id": "ae3434b3-a68a-4f65-8d6b-af88b627347a",
       "name": "Wait for image Processing Completion",
       "type": "n8n-nodes-base.wait",
       "position": [
@@ -596,7 +527,7 @@
         },
         "options": {}
       },
-      "id": "38148f08-f4e8-40e4-bcf3-fa72bd908ff3",
+      "id": "bd68ceb3-e970-4397-a60b-404340b03ef8",
       "name": "Format and Display image Results",
       "type": "n8n-nodes-base.set",
       "position": [
@@ -622,7 +553,7 @@
         1008,
         496
       ],
-      "id": "1cb5ecc3-2096-4ae6-ad57-f7627ce55d0c",
+      "id": "cfd2e67c-9fcf-432c-ab24-6cf1c4eef026",
       "name": "Download Ad Image",
       "executeOnce": false,
       "retryOnFail": true
@@ -631,7 +562,7 @@
       "parameters": {
         "amount": 600
       },
-      "id": "5881023d-29b8-4280-9fee-66dec949c12c",
+      "id": "8327ba08-678d-450d-ba22-236bba2457a6",
       "name": "Wait for Video1",
       "type": "n8n-nodes-base.wait",
       "position": [
@@ -645,7 +576,7 @@
       "parameters": {
         "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
+        "genericAuthType": "httpHeaderAuth",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -655,18 +586,9 @@
             }
           ]
         },
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
         "options": {}
       },
-      "id": "6c9e50f9-471c-4902-8c19-1e763c161af9",
+      "id": "1e284ff6-d67f-4a69-8cde-aa7349afeb92",
       "name": "Get Status1",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
@@ -675,9 +597,9 @@
       ],
       "typeVersion": 4.2,
       "credentials": {
-        "httpBearerAuth": {
-          "id": "Bx3vh6p49LBiEryP",
-          "name": "KIE"
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
         }
       }
     },
@@ -712,7 +634,7 @@
         640,
         512
       ],
-      "id": "3f604068-b93f-4161-b223-caba61cf298f",
+      "id": "0a7f824a-c32e-4839-a9a3-8e6e0d958815",
       "name": "If"
     },
     {
@@ -746,7 +668,7 @@
         976,
         880
       ],
-      "id": "7667ed73-ad7c-401d-8e76-6b845e976250",
+      "id": "ae9c9881-1ef5-405e-a9ee-fb988372ab6f",
       "name": "If1"
     },
     {
@@ -757,7 +679,7 @@
         64,
         208
       ],
-      "id": "b428e92b-940c-4664-a772-184511cafaf4",
+      "id": "855d7772-3fc6-4bc7-b198-5f65e3451f0b",
       "name": "Execute"
     },
     {
@@ -765,22 +687,13 @@
         "method": "POST",
         "url": "https://api.kie.ai/api/v1/jobs/createTask",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpBearerAuth",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Content-Type",
-              "value": "application/json"
-            }
-          ]
-        },
+        "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={\n  \"model\": \"kling/v2-5-turbo-image-to-video-pro\",\n  \"input\": {\n  \"prompt\": \"{{ $json.text }}\",\n  \"image_url\": \"{{ $('Group Evolutions').item.json.from.imageUrl }}\",\n  \"tail_image_url\" : \"{{ $('Group Evolutions').item.json.to.imageUrl }}\",\n  \"aspect_ratio\": \"9:16\",\n  \"duration\": \"5\"\n  }\n}",
         "options": {}
       },
-      "id": "064768e2-a31e-4c86-9db5-b651b5e08f60",
+      "id": "84fbaeec-bfdf-4cfc-97ae-89a44dab5189",
       "name": "Generate Video",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
@@ -789,598 +702,51 @@
       ],
       "typeVersion": 4.2,
       "credentials": {
-        "httpBearerAuth": {
-          "id": "Bx3vh6p49LBiEryP",
-          "name": "KIE"
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        848,
+        128
+      ],
+      "id": "e4232a0d-c6ab-406d-8916-aa3b315eaf13",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "Ho1uO6r0JWhlQaDZ",
+          "name": "DeepSeek API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        96,
+        1024
+      ],
+      "id": "e66c06d6-959d-468f-adac-77f6e57019ee",
+      "name": "DeepSeek Chat Model1",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "Ho1uO6r0JWhlQaDZ",
+          "name": "DeepSeek API"
         }
       }
     }
   ],
-  "pinData": {
-    "Execute": [
-      {
-        "json": {
-          "title": "The Evolution Of Gorillas",
-          "species": [
-            "Haikouichthys",
-            "Tiktaalik",
-            "Ichthyostega",
-            "Megazostrodon",
-            "Purgatorius",
-            "Plesiadapis",
-            "Aegyptopithecus",
-            "Proconsul",
-            "Afropithecus",
-            "Chororapithecus abyssinicus",
-            "Gorilla gorilla",
-            "Gorilla beringei"
-          ]
-        }
-      }
-    ],
-    "Send image Generation Request to KIE.AI API": [
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "75cb008e783e007eae41d53d148180a7",
-            "recordId": "75cb008e783e007eae41d53d148180a7"
-          }
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "b4729f5af4aca3eb1de6ef837ab5765e",
-            "recordId": "b4729f5af4aca3eb1de6ef837ab5765e"
-          }
-        },
-        "pairedItem": {
-          "item": 1
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "d246c3704047fd2fa95a2a563a6c767a",
-            "recordId": "d246c3704047fd2fa95a2a563a6c767a"
-          }
-        },
-        "pairedItem": {
-          "item": 2
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "c3aca8eb023fe2ee5a462b1f37f02ee7",
-            "recordId": "c3aca8eb023fe2ee5a462b1f37f02ee7"
-          }
-        },
-        "pairedItem": {
-          "item": 3
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "831331eeacac4a4216287d21cce760c2",
-            "recordId": "831331eeacac4a4216287d21cce760c2"
-          }
-        },
-        "pairedItem": {
-          "item": 4
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "8a6984250d2322dfc58b27ba1f06d0a6",
-            "recordId": "8a6984250d2322dfc58b27ba1f06d0a6"
-          }
-        },
-        "pairedItem": {
-          "item": 5
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "57750e5d11c7a9267273b66a206c62ca",
-            "recordId": "57750e5d11c7a9267273b66a206c62ca"
-          }
-        },
-        "pairedItem": {
-          "item": 6
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "1621e461065b66fb29dc6d502abcc6be",
-            "recordId": "1621e461065b66fb29dc6d502abcc6be"
-          }
-        },
-        "pairedItem": {
-          "item": 7
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "0432613c5a76a15c1a28fe058ebb0b38",
-            "recordId": "0432613c5a76a15c1a28fe058ebb0b38"
-          }
-        },
-        "pairedItem": {
-          "item": 8
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "c6af5e8a82bfd7bac5e5e8df4b2fbdfa",
-            "recordId": "c6af5e8a82bfd7bac5e5e8df4b2fbdfa"
-          }
-        },
-        "pairedItem": {
-          "item": 9
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "7f29fb844b8eb900e58f0844491539ab",
-            "recordId": "7f29fb844b8eb900e58f0844491539ab"
-          }
-        },
-        "pairedItem": {
-          "item": 10
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "aa9a5272c3e61618ab05a7afa5623f0d",
-            "recordId": "aa9a5272c3e61618ab05a7afa5623f0d"
-          }
-        },
-        "pairedItem": {
-          "item": 11
-        }
-      }
-    ],
-    "SPECIES PROMPT GENERATOR": [
-      {
-        "json": {
-          "output": {
-            "species": "Haikouichthys",
-            "prompt": "An adult Haikouichthys is centered in the frame, fully underwater, angled toward the right, with the entire body fully visible in a relaxed swimming posture. The fish is demonstrating early vertebrate adaptations by showing distinct paired fin folds held slightly extended for stable, controlled movement, and a clearly visible row of gill openings along the side of the head. The body is slender and eel-like with a narrow tail fin, faint segmental muscle bands along the flanks, and a small head with simple eyes. The water is pale blue-green, slightly murky, with faint suspended particles visible. The seafloor beneath is a shallow Cambrian marine setting with fine gray-brown silt, scattered small rounded pebbles, and low patchy mats of microbial film; a few softly blurred frond-like algae forms and small benthic invertebrate shapes are present in the background for scale. Lighting is soft and directional from the upper left, casting subtle shadows that emphasize the matte texture of the skin and the body contours. The illustration is a classic, scientifically accurate detailed 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with only the subject in sharp focus and the background softly blurred, and no text or labels.",
-            "existed": 518,
-            "period": "Cambrian"
-          }
-        },
-        "pairedItem": {
-          "item": 0
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Tiktaalik",
-            "prompt": "An adult Tiktaalik is centered in the frame, fully visible, angled toward the right in a relaxed posture at the shallow edge of a Late Devonian river channel. The body is mostly supported in the water while the front fins press against a firm, muddy sandbar, clearly demonstrating the key adaptation of robust, limb-like fins bearing weight in shallow water. The head is broad and flat with dorsally placed eyes, and the neck region is shown with a distinct separation between head and shoulder area. The fin surfaces show bony internal supports as subtle contours under matte, fine scales, and the tail fin extends behind with a gentle curve. The environment shows slightly murky pale blue-green water with faint suspended particles visible, a rippled brown mudflat with wet sediment texture, scattered rounded pebbles, and sparse Devonian shoreline plants resembling low, simple vascular stems and small fern-like fronds. Soft directional lighting comes from the upper left, casting subtle shadows under the head and fins. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette, matte biological textures, and a gentle depth of field that keeps Tiktaalik in sharp focus while the background plants and riverbank are softly blurred. No text or labels.",
-            "existed": 375,
-            "period": "Devonian"
-          }
-        },
-        "pairedItem": {
-          "item": 1
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Ichthyostega",
-            "prompt": "An adult Ichthyostega is centered in the frame, fully visible and angled toward the right, resting in a relaxed low posture at the shallow edge of a Late Devonian freshwater swamp. The animal is demonstrating a key evolutionary adaptation by propping the front of its body up on robust, weight-bearing forelimbs while the hind limbs and long tail remain partly in the water, showing early tetrapod support and controlled movement between water and land. The body is broad and flattened with a thick neck, a wide head with upward-facing eyes, and matte, dark mottled skin with subtle scale-like texture. The environment shows muddy brown soil with wet silt, shallow slightly murky water with faint suspended particles visible, scattered waterlogged woody debris, and dense Devonian wetland plants including low clubmoss-like vegetation and tall horsetail-like stems; the immediate background is softly blurred. Lighting is soft and directional from the upper left, casting gentle shadows that define the limbs, ribs, and tail. The illustration is a detailed, scientifically accurate 3D reconstruction with a slightly desaturated, earthy color palette, matte biological textures, and a gentle depth of field, with no text or labels.",
-            "existed": 365,
-            "period": "Devonian"
-          }
-        },
-        "pairedItem": {
-          "item": 2
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Megazostrodon",
-            "prompt": "An adult Megazostrodon is centered in the frame, fully visible, angled toward the right in a low, relaxed quadrupedal stance on a dry forest floor. The subject is demonstrating a key evolutionary adaptation by using a slightly elongated snout to sniff and locate small insects among leaf litter, with the forepaws gently parting the loose debris. The body is covered in short, dense, matte fur with subtle brown and gray tones; the tail is moderately long and furred; the head shows a small mammaliaform skull shape with differentiated teeth visible in a slightly open mouth. The environment is a Late Triassic woodland with reddish-brown sandy soil, scattered dry leaf litter, small cycad plants, low fern clusters, and a few conifer-like trunks in the softly blurred background, with occasional small pebbles and weathered sandstone fragments on the ground. Lighting is soft and directional from the upper left, casting subtle shadows that emphasize the matte fur texture and the contours of the limbs and snout. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with no text or labels.",
-            "existed": 205,
-            "period": "Triassic"
-          }
-        },
-        "pairedItem": {
-          "item": 3
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Purgatorius",
-            "prompt": "An adult Purgatorius is centered in the frame, fully visible and angled toward the right, clinging in a relaxed posture to a rough-barked tree trunk with all four limbs. The animal is demonstrating an early primate-related adaptation by grasping a sturdy branch with curved fingers and toes while reaching its right forepaw toward a cluster of small, dark red berries, showing arboreal climbing and grasping ability. The subject has a small, slender body, a long balancing tail held slightly arched behind it, short dense matte fur in muted brown and gray tones, a narrow snout, small rounded ears, and forward-facing eyes. The environment is an early Paleocene woodland with damp, dark soil, scattered leaf litter, fallen decaying logs with matte textures, and low-growing fern-like plants and broad-leaved shrubs; a few rounded stones and a partially exposed pale sedimentary rock layer are visible near the base of the tree. Lighting is soft and directional from the upper left, casting gentle shadows that define the fur and limb contours. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, earthy color palette and a gentle depth of field, keeping only the subject in sharp focus while the immediate background is softly blurred, with no text or decorative elements.",
-            "existed": 66,
-            "period": "Paleocene"
-          }
-        },
-        "pairedItem": {
-          "item": 4
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Plesiadapis",
-            "prompt": "An adult Plesiadapis is centered in the frame, fully visible, angled toward the right, clinging in a relaxed posture on a thick tree trunk with bark texture clearly visible. The subject is demonstrating arboreal grasping and climbing, with strong curved claws gripping the bark and the body held close to the trunk; the head is turned slightly to the right with forward-facing eyes visible. The animal has dense, matte fur with slightly desaturated brown and gray tones, a long tail held gently downward for balance, and a short snout with small rounded ears. The environment is a Paleocene woodland with damp, dark brown soil, scattered leaf litter, and low ferns and broadleaf plants; a few softly blurred tree trunks and branches extend into the background, with muted green foliage and a light haze suggesting humid air. Lighting is soft and directional from the upper left, casting subtle shadows that describe the fur and limb anatomy. The illustration is a classic, high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, earthy color palette, matte biological textures, and a gentle depth of field that keeps only the subject in sharp focus, with no text or decorative elements.",
-            "existed": 58,
-            "period": "Paleocene"
-          }
-        },
-        "pairedItem": {
-          "item": 5
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Aegyptopithecus",
-            "prompt": "An adult Aegyptopithecus is centered in the frame, fully visible, angled toward the right, clinging in a relaxed posture to a thick tree branch with all four limbs. The subject is demonstrating arboreal grasping adaptation by holding a small cluster of ripe fruit in one hand while the other hand and both feet grip the branch with opposable digits; the long tail is held in a gentle curve for balance without wrapping the branch. The body is covered in short, dense, matte fur in muted brown and gray tones; the face shows a short muzzle, forward-facing eyes, and small rounded ears. The environment is a late Eocene North African riverine woodland with sandy, light-brown soil visible through gaps in the foliage, scattered rounded pebble clusters near a shallow water edge, and several broad-leaved trees with simple oval leaves; a few fern fronds and low shrubs sit beneath the branch. The water in the background is pale blue-green, slightly murky, with faint suspended particles visible. Lighting is soft and directional from the upper left, casting subtle shadows that emphasize the fur texture and the limb muscles. The illustration is a classic, high-quality, scientifically accurate reconstruction rendered in a detailed 3D style with a slightly desaturated, muted earthy color palette and a gentle depth of field, keeping only the subject in sharp focus while the immediate background is softly blurred. No text or labels.",
-            "existed": 30,
-            "period": "Eocene"
-          }
-        },
-        "pairedItem": {
-          "item": 6
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Proconsul",
-            "prompt": "An adult Proconsul is centered in the frame, fully visible, angled toward the right on a thick, horizontal tree branch in a warm early Miocene woodland. The subject is in a relaxed, anatomically plausible quadrupedal climbing posture with both hands gripping the bark and one foot placed forward, clearly demonstrating an early ape adaptation of grasping hands and feet for arboreal movement, with visible opposable thumbs and large, curved finger and toe bones. The body has short, dense, matte brown fur with slightly lighter fur on the underside; the face has a short snout, forward-facing eyes, and small ears, with a calm, neutral expression. The environment includes a layered woodland canopy with broadleaf trees, tangled lianas, and clusters of large ferns below; the ground far beneath shows reddish-brown soil with scattered rounded stones and leaf litter. Lighting is soft and directional from the upper left, casting gentle shadows that define the fur texture and limb anatomy. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with only the subject in sharp focus and the background softly blurred, and no text or labels.",
-            "existed": 19,
-            "period": "Miocene"
-          }
-        },
-        "pairedItem": {
-          "item": 7
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Afropithecus",
-            "prompt": "An adult Afropithecus is centered in the frame, fully visible, angled toward the right, perched in a stable, relaxed seated posture on a thick horizontal tree branch. The subject is demonstrating powerful chewing adaptation by holding a hard-shelled nut between both hands and biting into it with broad jaws and thick molar teeth, with small shell fragments visible near the mouth and on the branch. The face is angled toward the right with a shortened snout, robust jawline, and forward-facing eyes. The body has dense, dark brown matte fur with slightly lighter fur on the underside and inner limbs, and the hands and feet show strong grasping digits wrapped around the bark. The environment is an early Miocene African woodland with multiple medium-height trees, rough gray-brown bark, scattered lianas, and a ground layer of dry leaf litter and patchy reddish-brown soil visible through gaps in the foliage. In the softly blurred background there are additional tree trunks, low shrubs, and a few muted green fern clumps, with no modern human objects present. Lighting is soft and directional from the upper left, casting gentle shadows that emphasize the matte fur texture and the rough tree bark. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with the subject in sharp focus and the background softly blurred, and no text or labels.",
-            "existed": 17,
-            "period": "Miocene"
-          }
-        },
-        "pairedItem": {
-          "item": 8
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Chororapithecus abyssinicus",
-            "prompt": "An adult Chororapithecus abyssinicus is centered in the frame, fully visible, angled toward the right, resting in a stable, relaxed posture on a thick tree branch. The subject is demonstrating powerful grasping and climbing behavior by using long curved fingers and opposable thumbs to hold the branch while the other hand pulls leafy twigs closer to the mouth, showing an adaptation for arboreal locomotion and browsing. The body is covered in dense, matte dark brown fur with slightly lighter fur on the cheeks and underside, and the face shows a forward-facing gaze, a broad nose, and a strong jaw with thickened cheek region consistent with chewing tough plant material. The environment is a late Miocene Ethiopian woodland with reddish-brown soil visible through gaps in vegetation, scattered weathered volcanic rocks, and multiple broad-leaved trees and shrubs; a few dry leaves and small seed pods lie on a nearby branch, with the background softly blurred. Lighting is soft and directional from the upper left, casting gentle shadows that define the fur texture and the muscular limbs. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette, matte biological textures, and a gentle depth of field, with no text or decorative elements.",
-            "existed": 8,
-            "period": "Miocene"
-          }
-        },
-        "pairedItem": {
-          "item": 9
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Gorilla gorilla",
-            "prompt": "An adult Gorilla gorilla is centered in the frame, fully visible, angled toward the right in a relaxed knuckle-walking stance on the forest floor. The subject is demonstrating the evolutionary adaptation of powerful knuckle-walking locomotion and robust forelimb anatomy, with the weight supported on broad knuckles and the long arms slightly bent. The subject has dense, matte black fur with a broad chest, large shoulders, and a heavy jaw, and a calm facial expression with dark eyes directed toward the right. The environment is a realistic Central African lowland rainforest with dark brown, damp soil, scattered leaf litter, small fallen branches, and several large buttress tree trunks; softly blurred understory plants include broad-leafed tropical shrubs and low ferns. Lighting is soft and directional from the upper left, casting gentle shadows that define the fur texture and muscular form. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with no text or decorative elements.",
-            "existed": 0.5,
-            "period": "Pleistocene"
-          }
-        },
-        "pairedItem": {
-          "item": 10
-        }
-      },
-      {
-        "json": {
-          "output": {
-            "species": "Gorilla beringei",
-            "prompt": "An adult Gorilla beringei is centered in the frame, fully visible, angled toward the right in a relaxed seated posture on a damp forest floor. The subject is demonstrating deliberate knuckle-walking anatomy by resting weight on the broad knuckles of the front hands while the other hand gently pulls leafy stems toward the mouth, showing the evolutionary adaptation of powerful forelimbs and specialized hand posture for terrestrial movement and foraging. The face is angled toward the right with a pronounced brow ridge, wide nasal openings, and a calm expression; the body is covered in dense, matte black-brown fur with a slightly lighter gray area on the back typical of an adult male. The environment is a high-altitude montane forest with dark volcanic soil, scattered basalt rocks, low green herbaceous plants, and several large fern fronds, with softly blurred moss-covered tree trunks and bamboo-like stems in the background. The lighting is soft and directional from the upper left, casting subtle shadows that emphasize the fur texture and muscular shoulders. The illustration is a classic, scientifically accurate reconstruction rendered in a detailed 3D style with a slightly desaturated, earthy color palette and a gentle depth of field, with only the subject in sharp focus and the immediate background softly blurred. No text or labels.",
-            "existed": 0.02,
-            "period": "Holocene"
-          }
-        },
-        "pairedItem": {
-          "item": 11
-        }
-      }
-    ],
-    "Transition Prompt Generator": [
-      {
-        "json": {
-          "text": "An adult *Gorilla beringei* stays centered as it knuckle-walks in place toward the right, one hand intermittently drawing leafy stems to its mouth; as the forest floor scrolls past right-to-left, its dense fur subtly thins and slicks down, skin darkens to a matte aquatic texture, the torso elongates and narrows, shoulders and hips compress, and the limbs smoothly shorten and merge into continuous lateral fin folds. The face progressively streamlines: brow ridge softens, muzzle retracts, eyes reduce, and the neck blends into a small fishlike head as a row of gill openings appears and begins rhythmic pulsing; the spine flexion shifts from weight-bearing to sinuous lateral swimming, forming believable hybrid stages from semi-aquatic crawler to eel-like swimmer. In sync, volcanic soil and ferns gradually dissolve into flooding water, then fully into a pale blue-green murky Cambrian sea; basalt rocks become rounded pebbles, plants fade into microbial mats and frond-like algae silhouettes, and suspended particles drift by. The motion resolves as an adult *Haikouichthys* swims steadily to the right, centered, fins held slightly extended. **Single static locked-off camera, one unbroken take, treadmill-effect rightward motion with continuous biologically plausible morph and synchronized habitat transition.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult Haikouichthys swims steadily toward the right, centered as if on a treadmill while the Cambrian seafloor scrolls past right-to-left in pale blue‑green, particle-filled water. As it keeps a smooth tailbeat, its slender eel-like body gradually deepens and flattens; the paired fin folds thicken into more defined lobed fins, and the narrow tail fin broadens. Along the head, the row of gill openings subtly reorganizes as the skull widens; the eyes migrate slightly upward and the snout becomes broader, with a clearer neck-like separation emerging behind the head. The fins gain internal bony struts visible as gentle contours beneath matte scales, and the front pair begins pressing rhythmically into firmer sediment as the water shallows. In sync, gray-brown silt and microbial mats transition into a rippled muddy sandbar with wet sheen, more pebbles, and sparse Devonian shoreline stems and fern-like fronds replacing simple algae, all under soft upper-left light. By the end, a fully formed Tiktaalik braces its robust forefins on the mud at a Late Devonian river edge, still moving forward in place. **Single static locked camera, one unbroken take, centered subject moving right with background scrolling right-to-left, smooth continuous morph and environment shift.**"
-        }
-      },
-      {
-        "json": {
-          "text": "A centered adult Tiktaalik rhythmically hauls itself to the right in place, front fins planting and pushing on a firm muddy sandbar while its tail swishes in shallow, pale blue‑green Late Devonian water; suspended particles drift past as the riverbank scrolls right‑to‑left. As the forward strokes continue, the fin rays thicken into wrist-like joints, then broaden into proto-hands with distinct digits; the shoulder girdle enlarges, the neck becomes more muscular and defined, ribs subtly expand under matte scales, and the torso flattens into a sturdier, early-tetrapod profile. Hybrid stages show a progressively stronger forelimb lift as the hind region still drags and paddles. In sync, the sandy channel edge gradually becomes a wetter swamp margin: mud darkens to silty brown, pebbles give way to waterlogged woody debris, and sparse low stems transition into denser clubmoss-like groundcover and tall horsetail-like stands under the same soft upper-left light. The morph completes as an adult Ichthyostega props its front body on robust forelimbs while hind limbs and long tail remain partly in the water, continuing the rightward crawl. **Single static locked camera, one unbroken take; subject stays centered with treadmill motion as background scrolls right-to-left; smooth continuous morph with synchronized habitat transition.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult Ichthyostega stays centered as it prop-walks toward the right in a steady “treadmill” crawl, forelimbs pressing into wet silt while hind limbs and the long tail sweep through shallow, particle-clouded swamp water. As the stride continues, its broad flattened trunk subtly narrows and becomes more elevated; ribs and shoulders reorganize for a more efficient terrestrial gait; the neck lengthens, the head streamlines, and the eyes shift from upward-facing to more forward-oriented. Matte, mottled skin gradually dries and breaks into finer scales, then transitions into a faint downy covering that thickens into short, dense fur; the tail becomes more uniformly furred and less paddle-like. Digits refine and paws become more compact as the snout elongates and differentiated teeth become visible with gentle sniffing motions. In sync, muddy Devonian shallows with woody debris and clubmoss-horsetail wetlands dry into reddish sandy soil; water recedes into damp patches, leaf litter accumulates, cycads and ferns replace swamp plants, and conifer-like trunks appear as the Triassic woodland scrolls right-to-left. The fully formed Megazostrodon continues the same centered forward motion, nosing and lightly pawing through litter. **Single static locked camera, one unbroken take, subject centered with continuous motion, smooth biologically plausible morph, background evolves in sync.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult Megazostrodon pads to the right in a low, steady quadrupedal trot, centered as the forest floor scrolls right-to-left; it pauses mid-stride to sniff and rake leaf litter with delicate forepaws. While it keeps moving, its skull subtly refines: the snout narrows and lengthens, the eyes drift slightly forward, ears round, and the wrists and ankles become more flexible as digits grow longer and gently curve; the torso slims, the tail lengthens and becomes a more active counterbalance, and its gait transitions from ground-scurrying to confident climbing-like steps, passing through clear hybrid mammaliaform stages. In sync, the Late Triassic reddish sandy soil darkens and dampens, cycads and conifer-like trunks dissolve into broad-leaved understory and decaying logs, with a pale sedimentary layer emerging near a new rough-barked trunk. The fully formed Purgatorius continues rightward, gripping the trunk and reaching to pluck dark red berries with grasping fingers. **Single static locked camera, one unbroken take; subject centered with treadmill motion; smooth plausible morph and matching habitat shift; muted semi-realistic scientific 3D.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult Purgatorius clings to a rough-barked trunk while “climbing in place” toward the right, its curved fingers and toes alternately gripping as the woodland scrolls right-to-left like a treadmill; it reaches its right forepaw toward a small cluster of dark red berries. Mid-motion, its limbs thicken and lengthen, joints becoming more robust; curved digits subtly shift into stronger, more clawed grips, the torso deepens, and the head broadens as the narrow snout shortens, producing believable hybrid stages with increasingly forward-set eyes and denser, matte fur. The long balancing tail gradually drops to a gentler downward hang as the body hugs the bark more closely, transitioning into an adult Plesiadapis that continues the same steady climb. In sync, the early Paleocene forest subtly densifies: leaf litter and damp soil deepen in color, ferny groundcover gives way to more abundant broadleaf plants, extra trunks and branches drift by in soft blur, and a light humid haze becomes more apparent under the same upper-left soft lighting. **Single static locked camera, one unbroken take; subject centered climbing rightward with continuous biologically plausible morph while background scrolls right-to-left and evolves smoothly.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult Plesiadapis clings and climbs steadily to the right along a thick, bark-textured trunk, centered in frame as the woodland scrolls right-to-left. With each rhythmic reach, its curved claws shorten and flatten into broader fingertips; opposable digits gradually emerge, wrists and ankles become more flexible, and the limbs lengthen into a more primate-like grasp. The snout subtly shortens, the face broadens, and the eyes appear more forward-facing; fur remains dense and matte but refines in texture as the tail thickens then becomes more balanced and gently arced. Intermediate hybrids show partial nails and improving precision grip until it becomes an adult Aegyptopithecus, now moving hand-over-hand along a sturdy branch and briefly holding a small cluster of ripe fruit while the other hand and both feet grip securely. In sync, the Paleocene damp soil and leaf litter shift to lighter sandy ground with scattered pebbles; low ferns and broadleaf understory transition into late Eocene riverine woodland, and a pale blue-green, slightly murky water edge forms in the softly blurred background under the same upper-left soft light. **Single static locked camera, one unbroken take, centered subject “treadmill” motion to the right with smooth biological and environmental morphing.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult **Aegyptopithecus** clings and climbs steadily along a thick branch toward the right, centered in frame with a treadmill effect as the late Eocene riverine woodland scrolls past right-to-left; it briefly shifts the small fruit cluster to balance, showing opposable digits and a long tail arcing for stability. As it continues the rhythmic hand-over-hand motion, the morph begins smoothly: the tail subtly shortens and dwindles, the torso broadens and shoulders become more mobile, limb proportions adjust for stronger arboreal climbing, hands and feet enlarge with more curved digits, and the face refines with a shorter snout while maintaining forward-facing eyes; matte fur remains but shifts to warmer browns with a lighter underside, passing through clear hybrid stages. In sync, sandy pale soil and pebble clusters transition to richer reddish-brown forest floor far below, the murky blue-green water recedes, and the canopy thickens with tangled lianas and larger fern clusters, arriving in a warm early Miocene woodland. The fully formed **Proconsul** continues the same relaxed quadrupedal climbing gait, centered and calm. **Single static locked camera, no cuts, no camera motion; subject stays centered moving right as background scrolls; continuous biologically plausible morph with synchronized habitat transition.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult **Proconsul** climbs steadily to the right along a thick horizontal branch, hands and feet rhythmically gripping bark in a calm quadrupedal gait, staying centered as the woodland background scrolls right-to-left. While it moves, its face subtly shortens and broadens, the zygomatic arches and jaw deepen, and the muzzle becomes more compact; the neck and shoulders thicken slightly as the torso settles into a more stable, semi-seated perch between climbing cycles. The hands remain opposable and grasping, but the forearms and jaw muscles become more robust; the teeth transition through believable intermediate forms until broad molars and a heavier mandible appear. A hard-shelled nut materializes in its hands through the morph, and the now **Afropithecus** bites down with powerful chewing, with small shell fragments accumulating on the branch. In sync, the canopy shifts from liana-tangled broadleaf woodland to a slightly drier early Miocene African woodland: bark turns rougher gray-brown, understory ferns thin to scattered clumps, and leaf litter and patchy reddish soil become more visible through gaps. **Single static locked-off camera, one unbroken take, centered subject moving right with treadmill effect, smooth continuous morph and synchronized habitat transition.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult Afropithecus stays centered as it moves to the right in a steady branch-to-branch crawl, arms flexing and feet gripping bark while the woodland scrolls right-to-left behind it. It pauses mid-stride to brace a hard-shelled nut in both hands and bites down; as the chewing continues, the skull and face begin a smooth, plausible shift—snout subtly reshapes, cheek region thickens, the nose broadens, and the jawline and molar area transition toward tougher-foliage processing. Fingers lengthen and curve, thumbs become more opposable, and the shoulders and forelimbs read increasingly adapted for confident climbing and browsing; the nut fragments taper off as the hands gradually start drawing leafy twigs toward the mouth. In sync, early Miocene African woodland textures slowly grade into late Miocene Ethiopian woodland: trunks and lianas thin into broader-leaved trees and shrubs, reddish-brown soil becomes more prominent, and weathered volcanic rocks appear as the background continues to drift. The fully formed Chororapithecus abyssinicus completes the rightward crawl, one hand gripping the branch while the other pulls foliage to feed. **Single static locked camera, one unbroken take, treadmill-style centered subject moving right as a continuous, biologically plausible morph with smoothly evolving habitat.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult **Chororapithecus abyssinicus** stays centered as it **moves toward the right in a steady climbing “treadmill” rhythm** along a thick branch, alternating powerful hand-over-hand grips; while it reaches for leaves, its shoulders broaden and sink, the chest deepens, and the arms lengthen and thicken. The long curved fingers gradually shorten and stiffen, thumbs reposition, and the wrists become more weight-bearing; the face subtly widens, the jaw grows heavier, and the cheek region becomes more robust as dark brown fur slowly darkens toward matte black. The branch descends into a trunk and the forelimbs transition from grasping to **knuckle contact**, with intermediate hybrid postures as the torso becomes bulkier and the gait shifts into measured knuckle-walking. In sync, the late Miocene Ethiopian woodland scrolls right-to-left: reddish soil and volcanic rocks fade into darker damp earth, leaf litter increases, broad-leaved trees densify into buttress trunks, and the understory becomes lush with low ferns and tropical shrubs. The fully formed **Gorilla gorilla** continues calm knuckle-walking to the right on the rainforest floor. **Single static locked camera, one unbroken take, centered subject in continuous motion with smooth biological morph and synchronized habitat transition, no zoom/pan.**"
-        }
-      },
-      {
-        "json": {
-          "text": "An adult *Gorilla gorilla* knuckle-walks steadily toward the right in place, centered in frame, long arms swinging with heavy, controlled weight on broad knuckles; matte black fur ripples over a barrel chest and powerful shoulders as damp leaf litter and buttress-tree roots scroll right-to-left behind it in a Central African lowland rainforest. As the stride continues without pause, the skull subtly reshapes—brow ridge thickening, nasal openings widening—while the torso becomes slightly more compact and the coat shifts from deep black to black‑brown with a gradual silver-gray saddle emerging across the back; hands and wrists show a smoother, more specialized knuckle-support posture. Mid-morph hybrids knuckle-walk, then slow into a grounded seated stance while remaining centered, one hand still bearing weight on knuckles as the other begins calmly gathering leafy stems to the mouth. In sync, the forest floor transitions from damp soil and leaf litter to darker volcanic earth with scattered basalt rocks; broad-leaf understory gives way to low herbs, large fern fronds, mossy trunks, and bamboo-like stems, suggesting cooler montane air. The fully formed adult *Gorilla beringei* sits and forages calmly, angled right. **Single static locked camera, one unbroken take, centered subject moving right with treadmill background scroll, smooth continuous biologically plausible morph and matching habitat transition.**"
-        }
-      }
-    ],
-    "Generate Video": [
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "04a787432a6cb504f47e9eb6c0f26f4b",
-            "recordId": "04a787432a6cb504f47e9eb6c0f26f4b"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "4cfcfb4e152fdd0da954dabd172ca76e",
-            "recordId": "4cfcfb4e152fdd0da954dabd172ca76e"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "998f4b5610cd97efa7d163fdc0f55365",
-            "recordId": "998f4b5610cd97efa7d163fdc0f55365"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "01b57abdcbdd2d1ef7ec383eff3fb2b8",
-            "recordId": "01b57abdcbdd2d1ef7ec383eff3fb2b8"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "679bfbbf17d6046cf555dd87c1ebe15b",
-            "recordId": "679bfbbf17d6046cf555dd87c1ebe15b"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "6361cb821055ed74b03bf048188b3526",
-            "recordId": "6361cb821055ed74b03bf048188b3526"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "69f3b94b75fbf669ebd926e551e3e3a8",
-            "recordId": "69f3b94b75fbf669ebd926e551e3e3a8"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "8721f575f2db98565b2bc2d5efb6b63c",
-            "recordId": "8721f575f2db98565b2bc2d5efb6b63c"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "370161350ffbc0670a09b1b6f676410e",
-            "recordId": "370161350ffbc0670a09b1b6f676410e"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "f94b29f5dae9680d2d338e77059c443f",
-            "recordId": "f94b29f5dae9680d2d338e77059c443f"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "f585ef0540c598713e6d87684f020f82",
-            "recordId": "f585ef0540c598713e6d87684f020f82"
-          }
-        }
-      },
-      {
-        "json": {
-          "code": 200,
-          "msg": "success",
-          "data": {
-            "taskId": "a23001aa0b8bee7805a69594810ab398",
-            "recordId": "a23001aa0b8bee7805a69594810ab398"
-          }
-        }
-      }
-    ],
-    "Format and Display image Results": [
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047917225_igzatl_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047913936_ckwt4i_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047917573_m3fank_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047920066_sntpxt_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047914407_irkhi7_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047914196_2yhw98_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047915064_08gcyi_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047915012_e8alkd_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047915581_kbv1rq_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047914385_8dtj73_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047917714_h71ivy_9x16_576x1024.png\"]}"
-        }
-      },
-      {
-        "json": {
-          "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047917619_1pu3yq_9x16_576x1024.png\"]}"
-        }
-      }
-    ]
-  },
   "connections": {
     "Download Video": {
       "main": [
@@ -1426,22 +792,22 @@
         ]
       ]
     },
-    "Split Out": {
+    "SPECIES PROMPT GENERATOR": {
       "main": [
         [
           {
-            "node": "SPECIES PROMPT GENERATOR",
+            "node": "Number The Videos",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "SPECIES PROMPT GENERATOR": {
+    "Split Out": {
       "main": [
         [
           {
-            "node": "Number The Videos",
+            "node": "SPECIES PROMPT GENERATOR",
             "type": "main",
             "index": 0
           }
@@ -1591,34 +957,12 @@
         ]
       ]
     },
-    "GPT 4.1": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "Transition Prompt Generator",
-            "type": "ai_languageModel",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Output": {
       "ai_outputParser": [
         [
           {
             "node": "SPECIES PROMPT GENERATOR",
             "type": "ai_outputParser",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "GPT 5.2": {
-      "ai_languageModel": [
-        [
-          {
-            "node": "SPECIES PROMPT GENERATOR",
-            "type": "ai_languageModel",
             "index": 0
           }
         ]
@@ -1635,22 +979,22 @@
         ]
       ]
     },
-    "Wait for image Processing Completion": {
+    "Send image Generation Request to KIE.AI API": {
       "main": [
         [
           {
-            "node": "Obtain the generated status",
+            "node": "Wait for image Processing Completion",
             "type": "main",
             "index": 0
           }
         ]
       ]
     },
-    "Send image Generation Request to KIE.AI API": {
+    "Wait for image Processing Completion": {
       "main": [
         [
           {
-            "node": "Wait for image Processing Completion",
+            "node": "Obtain the generated status",
             "type": "main",
             "index": 0
           }
@@ -1763,17 +1107,423 @@
           }
         ]
       ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "SPECIES PROMPT GENERATOR",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Transition Prompt Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "active": false,
-  "settings": {
-    "executionOrder": "v1"
+  "pinData": {
+    "SPECIES PROMPT GENERATOR": [
+      {
+        "output": {
+          "species": "Haikouichthys",
+          "prompt": "An adult Haikouichthys is centered in the frame, fully underwater, angled toward the right, with the entire body fully visible in a relaxed swimming posture. The fish is demonstrating early vertebrate adaptations by showing distinct paired fin folds held slightly extended for stable, controlled movement, and a clearly visible row of gill openings along the side of the head. The body is slender and eel-like with a narrow tail fin, faint segmental muscle bands along the flanks, and a small head with simple eyes. The water is pale blue-green, slightly murky, with faint suspended particles visible. The seafloor beneath is a shallow Cambrian marine setting with fine gray-brown silt, scattered small rounded pebbles, and low patchy mats of microbial film; a few softly blurred frond-like algae forms and small benthic invertebrate shapes are present in the background for scale. Lighting is soft and directional from the upper left, casting subtle shadows that emphasize the matte texture of the skin and the body contours. The illustration is a classic, scientifically accurate detailed 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with only the subject in sharp focus and the background softly blurred, and no text or labels.",
+          "existed": 518,
+          "period": "Cambrian"
+        }
+      },
+      {
+        "output": {
+          "species": "Tiktaalik",
+          "prompt": "An adult Tiktaalik is centered in the frame, fully visible, angled toward the right in a relaxed posture at the shallow edge of a Late Devonian river channel. The body is mostly supported in the water while the front fins press against a firm, muddy sandbar, clearly demonstrating the key adaptation of robust, limb-like fins bearing weight in shallow water. The head is broad and flat with dorsally placed eyes, and the neck region is shown with a distinct separation between head and shoulder area. The fin surfaces show bony internal supports as subtle contours under matte, fine scales, and the tail fin extends behind with a gentle curve. The environment shows slightly murky pale blue-green water with faint suspended particles visible, a rippled brown mudflat with wet sediment texture, scattered rounded pebbles, and sparse Devonian shoreline plants resembling low, simple vascular stems and small fern-like fronds. Soft directional lighting comes from the upper left, casting subtle shadows under the head and fins. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette, matte biological textures, and a gentle depth of field that keeps Tiktaalik in sharp focus while the background plants and riverbank are softly blurred. No text or labels.",
+          "existed": 375,
+          "period": "Devonian"
+        }
+      },
+      {
+        "output": {
+          "species": "Ichthyostega",
+          "prompt": "An adult Ichthyostega is centered in the frame, fully visible and angled toward the right, resting in a relaxed low posture at the shallow edge of a Late Devonian freshwater swamp. The animal is demonstrating a key evolutionary adaptation by propping the front of its body up on robust, weight-bearing forelimbs while the hind limbs and long tail remain partly in the water, showing early tetrapod support and controlled movement between water and land. The body is broad and flattened with a thick neck, a wide head with upward-facing eyes, and matte, dark mottled skin with subtle scale-like texture. The environment shows muddy brown soil with wet silt, shallow slightly murky water with faint suspended particles visible, scattered waterlogged woody debris, and dense Devonian wetland plants including low clubmoss-like vegetation and tall horsetail-like stems; the immediate background is softly blurred. Lighting is soft and directional from the upper left, casting gentle shadows that define the limbs, ribs, and tail. The illustration is a detailed, scientifically accurate 3D reconstruction with a slightly desaturated, earthy color palette, matte biological textures, and a gentle depth of field, with no text or labels.",
+          "existed": 365,
+          "period": "Devonian"
+        }
+      },
+      {
+        "output": {
+          "species": "Megazostrodon",
+          "prompt": "An adult Megazostrodon is centered in the frame, fully visible, angled toward the right in a low, relaxed quadrupedal stance on a dry forest floor. The subject is demonstrating a key evolutionary adaptation by using a slightly elongated snout to sniff and locate small insects among leaf litter, with the forepaws gently parting the loose debris. The body is covered in short, dense, matte fur with subtle brown and gray tones; the tail is moderately long and furred; the head shows a small mammaliaform skull shape with differentiated teeth visible in a slightly open mouth. The environment is a Late Triassic woodland with reddish-brown sandy soil, scattered dry leaf litter, small cycad plants, low fern clusters, and a few conifer-like trunks in the softly blurred background, with occasional small pebbles and weathered sandstone fragments on the ground. Lighting is soft and directional from the upper left, casting subtle shadows that emphasize the matte fur texture and the contours of the limbs and snout. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with no text or labels.",
+          "existed": 205,
+          "period": "Triassic"
+        }
+      },
+      {
+        "output": {
+          "species": "Purgatorius",
+          "prompt": "An adult Purgatorius is centered in the frame, fully visible and angled toward the right, clinging in a relaxed posture to a rough-barked tree trunk with all four limbs. The animal is demonstrating an early primate-related adaptation by grasping a sturdy branch with curved fingers and toes while reaching its right forepaw toward a cluster of small, dark red berries, showing arboreal climbing and grasping ability. The subject has a small, slender body, a long balancing tail held slightly arched behind it, short dense matte fur in muted brown and gray tones, a narrow snout, small rounded ears, and forward-facing eyes. The environment is an early Paleocene woodland with damp, dark soil, scattered leaf litter, fallen decaying logs with matte textures, and low-growing fern-like plants and broad-leaved shrubs; a few rounded stones and a partially exposed pale sedimentary rock layer are visible near the base of the tree. Lighting is soft and directional from the upper left, casting gentle shadows that define the fur and limb contours. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, earthy color palette and a gentle depth of field, keeping only the subject in sharp focus while the immediate background is softly blurred, with no text or decorative elements.",
+          "existed": 66,
+          "period": "Paleocene"
+        }
+      },
+      {
+        "output": {
+          "species": "Plesiadapis",
+          "prompt": "An adult Plesiadapis is centered in the frame, fully visible, angled toward the right, clinging in a relaxed posture on a thick tree trunk with bark texture clearly visible. The subject is demonstrating arboreal grasping and climbing, with strong curved claws gripping the bark and the body held close to the trunk; the head is turned slightly to the right with forward-facing eyes visible. The animal has dense, matte fur with slightly desaturated brown and gray tones, a long tail held gently downward for balance, and a short snout with small rounded ears. The environment is a Paleocene woodland with damp, dark brown soil, scattered leaf litter, and low ferns and broadleaf plants; a few softly blurred tree trunks and branches extend into the background, with muted green foliage and a light haze suggesting humid air. Lighting is soft and directional from the upper left, casting subtle shadows that describe the fur and limb anatomy. The illustration is a classic, high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, earthy color palette, matte biological textures, and a gentle depth of field that keeps only the subject in sharp focus, with no text or decorative elements.",
+          "existed": 58,
+          "period": "Paleocene"
+        }
+      },
+      {
+        "output": {
+          "species": "Aegyptopithecus",
+          "prompt": "An adult Aegyptopithecus is centered in the frame, fully visible, angled toward the right, clinging in a relaxed posture to a thick tree branch with all four limbs. The subject is demonstrating arboreal grasping adaptation by holding a small cluster of ripe fruit in one hand while the other hand and both feet grip the branch with opposable digits; the long tail is held in a gentle curve for balance without wrapping the branch. The body is covered in short, dense, matte fur in muted brown and gray tones; the face shows a short muzzle, forward-facing eyes, and small rounded ears. The environment is a late Eocene North African riverine woodland with sandy, light-brown soil visible through gaps in the foliage, scattered rounded pebble clusters near a shallow water edge, and several broad-leaved trees with simple oval leaves; a few fern fronds and low shrubs sit beneath the branch. The water in the background is pale blue-green, slightly murky, with faint suspended particles visible. Lighting is soft and directional from the upper left, casting subtle shadows that emphasize the fur texture and the limb muscles. The illustration is a classic, high-quality, scientifically accurate reconstruction rendered in a detailed 3D style with a slightly desaturated, muted earthy color palette and a gentle depth of field, keeping only the subject in sharp focus while the immediate background is softly blurred. No text or labels.",
+          "existed": 30,
+          "period": "Eocene"
+        }
+      },
+      {
+        "output": {
+          "species": "Proconsul",
+          "prompt": "An adult Proconsul is centered in the frame, fully visible, angled toward the right on a thick, horizontal tree branch in a warm early Miocene woodland. The subject is in a relaxed, anatomically plausible quadrupedal climbing posture with both hands gripping the bark and one foot placed forward, clearly demonstrating an early ape adaptation of grasping hands and feet for arboreal movement, with visible opposable thumbs and large, curved finger and toe bones. The body has short, dense, matte brown fur with slightly lighter fur on the underside; the face has a short snout, forward-facing eyes, and small ears, with a calm, neutral expression. The environment includes a layered woodland canopy with broadleaf trees, tangled lianas, and clusters of large ferns below; the ground far beneath shows reddish-brown soil with scattered rounded stones and leaf litter. Lighting is soft and directional from the upper left, casting gentle shadows that define the fur texture and limb anatomy. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with only the subject in sharp focus and the background softly blurred, and no text or labels.",
+          "existed": 19,
+          "period": "Miocene"
+        }
+      },
+      {
+        "output": {
+          "species": "Afropithecus",
+          "prompt": "An adult Afropithecus is centered in the frame, fully visible, angled toward the right, perched in a stable, relaxed seated posture on a thick horizontal tree branch. The subject is demonstrating powerful chewing adaptation by holding a hard-shelled nut between both hands and biting into it with broad jaws and thick molar teeth, with small shell fragments visible near the mouth and on the branch. The face is angled toward the right with a shortened snout, robust jawline, and forward-facing eyes. The body has dense, dark brown matte fur with slightly lighter fur on the underside and inner limbs, and the hands and feet show strong grasping digits wrapped around the bark. The environment is an early Miocene African woodland with multiple medium-height trees, rough gray-brown bark, scattered lianas, and a ground layer of dry leaf litter and patchy reddish-brown soil visible through gaps in the foliage. In the softly blurred background there are additional tree trunks, low shrubs, and a few muted green fern clumps, with no modern human objects present. Lighting is soft and directional from the upper left, casting gentle shadows that emphasize the matte fur texture and the rough tree bark. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with the subject in sharp focus and the background softly blurred, and no text or labels.",
+          "existed": 17,
+          "period": "Miocene"
+        }
+      },
+      {
+        "output": {
+          "species": "Chororapithecus abyssinicus",
+          "prompt": "An adult Chororapithecus abyssinicus is centered in the frame, fully visible, angled toward the right, resting in a stable, relaxed posture on a thick tree branch. The subject is demonstrating powerful grasping and climbing behavior by using long curved fingers and opposable thumbs to hold the branch while the other hand pulls leafy twigs closer to the mouth, showing an adaptation for arboreal locomotion and browsing. The body is covered in dense, matte dark brown fur with slightly lighter fur on the cheeks and underside, and the face shows a forward-facing gaze, a broad nose, and a strong jaw with thickened cheek region consistent with chewing tough plant material. The environment is a late Miocene Ethiopian woodland with reddish-brown soil visible through gaps in vegetation, scattered weathered volcanic rocks, and multiple broad-leaved trees and shrubs; a few dry leaves and small seed pods lie on a nearby branch, with the background softly blurred. Lighting is soft and directional from the upper left, casting gentle shadows that define the fur texture and the muscular limbs. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette, matte biological textures, and a gentle depth of field, with no text or decorative elements.",
+          "existed": 8,
+          "period": "Miocene"
+        }
+      },
+      {
+        "output": {
+          "species": "Gorilla gorilla",
+          "prompt": "An adult Gorilla gorilla is centered in the frame, fully visible, angled toward the right in a relaxed knuckle-walking stance on the forest floor. The subject is demonstrating the evolutionary adaptation of powerful knuckle-walking locomotion and robust forelimb anatomy, with the weight supported on broad knuckles and the long arms slightly bent. The subject has dense, matte black fur with a broad chest, large shoulders, and a heavy jaw, and a calm facial expression with dark eyes directed toward the right. The environment is a realistic Central African lowland rainforest with dark brown, damp soil, scattered leaf litter, small fallen branches, and several large buttress tree trunks; softly blurred understory plants include broad-leafed tropical shrubs and low ferns. Lighting is soft and directional from the upper left, casting gentle shadows that define the fur texture and muscular form. The illustration is a high-quality, scientifically accurate 3D reconstruction with a slightly desaturated, muted earthy color palette and a gentle depth of field, with no text or decorative elements.",
+          "existed": 0.5,
+          "period": "Pleistocene"
+        }
+      },
+      {
+        "output": {
+          "species": "Gorilla beringei",
+          "prompt": "An adult Gorilla beringei is centered in the frame, fully visible, angled toward the right in a relaxed seated posture on a damp forest floor. The subject is demonstrating deliberate knuckle-walking anatomy by resting weight on the broad knuckles of the front hands while the other hand gently pulls leafy stems toward the mouth, showing the evolutionary adaptation of powerful forelimbs and specialized hand posture for terrestrial movement and foraging. The face is angled toward the right with a pronounced brow ridge, wide nasal openings, and a calm expression; the body is covered in dense, matte black-brown fur with a slightly lighter gray area on the back typical of an adult male. The environment is a high-altitude montane forest with dark volcanic soil, scattered basalt rocks, low green herbaceous plants, and several large fern fronds, with softly blurred moss-covered tree trunks and bamboo-like stems in the background. The lighting is soft and directional from the upper left, casting subtle shadows that emphasize the fur texture and muscular shoulders. The illustration is a classic, scientifically accurate reconstruction rendered in a detailed 3D style with a slightly desaturated, earthy color palette and a gentle depth of field, with only the subject in sharp focus and the immediate background softly blurred. No text or labels.",
+          "existed": 0.02,
+          "period": "Holocene"
+        }
+      }
+    ],
+    "Transition Prompt Generator": [
+      {
+        "text": "An adult *Gorilla beringei* stays centered as it knuckle-walks in place toward the right, one hand intermittently drawing leafy stems to its mouth; as the forest floor scrolls past right-to-left, its dense fur subtly thins and slicks down, skin darkens to a matte aquatic texture, the torso elongates and narrows, shoulders and hips compress, and the limbs smoothly shorten and merge into continuous lateral fin folds. The face progressively streamlines: brow ridge softens, muzzle retracts, eyes reduce, and the neck blends into a small fishlike head as a row of gill openings appears and begins rhythmic pulsing; the spine flexion shifts from weight-bearing to sinuous lateral swimming, forming believable hybrid stages from semi-aquatic crawler to eel-like swimmer. In sync, volcanic soil and ferns gradually dissolve into flooding water, then fully into a pale blue-green murky Cambrian sea; basalt rocks become rounded pebbles, plants fade into microbial mats and frond-like algae silhouettes, and suspended particles drift by. The motion resolves as an adult *Haikouichthys* swims steadily to the right, centered, fins held slightly extended. **Single static locked-off camera, one unbroken take, treadmill-effect rightward motion with continuous biologically plausible morph and synchronized habitat transition.**"
+      },
+      {
+        "text": "An adult Haikouichthys swims steadily toward the right, centered as if on a treadmill while the Cambrian seafloor scrolls past right-to-left in pale blue‑green, particle-filled water. As it keeps a smooth tailbeat, its slender eel-like body gradually deepens and flattens; the paired fin folds thicken into more defined lobed fins, and the narrow tail fin broadens. Along the head, the row of gill openings subtly reorganizes as the skull widens; the eyes migrate slightly upward and the snout becomes broader, with a clearer neck-like separation emerging behind the head. The fins gain internal bony struts visible as gentle contours beneath matte scales, and the front pair begins pressing rhythmically into firmer sediment as the water shallows. In sync, gray-brown silt and microbial mats transition into a rippled muddy sandbar with wet sheen, more pebbles, and sparse Devonian shoreline stems and fern-like fronds replacing simple algae, all under soft upper-left light. By the end, a fully formed Tiktaalik braces its robust forefins on the mud at a Late Devonian river edge, still moving forward in place. **Single static locked camera, one unbroken take, centered subject moving right with background scrolling right-to-left, smooth continuous morph and environment shift.**"
+      },
+      {
+        "text": "A centered adult Tiktaalik rhythmically hauls itself to the right in place, front fins planting and pushing on a firm muddy sandbar while its tail swishes in shallow, pale blue‑green Late Devonian water; suspended particles drift past as the riverbank scrolls right‑to‑left. As the forward strokes continue, the fin rays thicken into wrist-like joints, then broaden into proto-hands with distinct digits; the shoulder girdle enlarges, the neck becomes more muscular and defined, ribs subtly expand under matte scales, and the torso flattens into a sturdier, early-tetrapod profile. Hybrid stages show a progressively stronger forelimb lift as the hind region still drags and paddles. In sync, the sandy channel edge gradually becomes a wetter swamp margin: mud darkens to silty brown, pebbles give way to waterlogged woody debris, and sparse low stems transition into denser clubmoss-like groundcover and tall horsetail-like stands under the same soft upper-left light. The morph completes as an adult Ichthyostega props its front body on robust forelimbs while hind limbs and long tail remain partly in the water, continuing the rightward crawl. **Single static locked camera, one unbroken take; subject stays centered with treadmill motion as background scrolls right-to-left; smooth continuous morph with synchronized habitat transition.**"
+      },
+      {
+        "text": "An adult Ichthyostega stays centered as it prop-walks toward the right in a steady “treadmill” crawl, forelimbs pressing into wet silt while hind limbs and the long tail sweep through shallow, particle-clouded swamp water. As the stride continues, its broad flattened trunk subtly narrows and becomes more elevated; ribs and shoulders reorganize for a more efficient terrestrial gait; the neck lengthens, the head streamlines, and the eyes shift from upward-facing to more forward-oriented. Matte, mottled skin gradually dries and breaks into finer scales, then transitions into a faint downy covering that thickens into short, dense fur; the tail becomes more uniformly furred and less paddle-like. Digits refine and paws become more compact as the snout elongates and differentiated teeth become visible with gentle sniffing motions. In sync, muddy Devonian shallows with woody debris and clubmoss-horsetail wetlands dry into reddish sandy soil; water recedes into damp patches, leaf litter accumulates, cycads and ferns replace swamp plants, and conifer-like trunks appear as the Triassic woodland scrolls right-to-left. The fully formed Megazostrodon continues the same centered forward motion, nosing and lightly pawing through litter. **Single static locked camera, one unbroken take, subject centered with continuous motion, smooth biologically plausible morph, background evolves in sync.**"
+      },
+      {
+        "text": "An adult Megazostrodon pads to the right in a low, steady quadrupedal trot, centered as the forest floor scrolls right-to-left; it pauses mid-stride to sniff and rake leaf litter with delicate forepaws. While it keeps moving, its skull subtly refines: the snout narrows and lengthens, the eyes drift slightly forward, ears round, and the wrists and ankles become more flexible as digits grow longer and gently curve; the torso slims, the tail lengthens and becomes a more active counterbalance, and its gait transitions from ground-scurrying to confident climbing-like steps, passing through clear hybrid mammaliaform stages. In sync, the Late Triassic reddish sandy soil darkens and dampens, cycads and conifer-like trunks dissolve into broad-leaved understory and decaying logs, with a pale sedimentary layer emerging near a new rough-barked trunk. The fully formed Purgatorius continues rightward, gripping the trunk and reaching to pluck dark red berries with grasping fingers. **Single static locked camera, one unbroken take; subject centered with treadmill motion; smooth plausible morph and matching habitat shift; muted semi-realistic scientific 3D.**"
+      },
+      {
+        "text": "An adult Purgatorius clings to a rough-barked trunk while “climbing in place” toward the right, its curved fingers and toes alternately gripping as the woodland scrolls right-to-left like a treadmill; it reaches its right forepaw toward a small cluster of dark red berries. Mid-motion, its limbs thicken and lengthen, joints becoming more robust; curved digits subtly shift into stronger, more clawed grips, the torso deepens, and the head broadens as the narrow snout shortens, producing believable hybrid stages with increasingly forward-set eyes and denser, matte fur. The long balancing tail gradually drops to a gentler downward hang as the body hugs the bark more closely, transitioning into an adult Plesiadapis that continues the same steady climb. In sync, the early Paleocene forest subtly densifies: leaf litter and damp soil deepen in color, ferny groundcover gives way to more abundant broadleaf plants, extra trunks and branches drift by in soft blur, and a light humid haze becomes more apparent under the same upper-left soft lighting. **Single static locked camera, one unbroken take; subject centered climbing rightward with continuous biologically plausible morph while background scrolls right-to-left and evolves smoothly.**"
+      },
+      {
+        "text": "An adult Plesiadapis clings and climbs steadily to the right along a thick, bark-textured trunk, centered in frame as the woodland scrolls right-to-left. With each rhythmic reach, its curved claws shorten and flatten into broader fingertips; opposable digits gradually emerge, wrists and ankles become more flexible, and the limbs lengthen into a more primate-like grasp. The snout subtly shortens, the face broadens, and the eyes appear more forward-facing; fur remains dense and matte but refines in texture as the tail thickens then becomes more balanced and gently arced. Intermediate hybrids show partial nails and improving precision grip until it becomes an adult Aegyptopithecus, now moving hand-over-hand along a sturdy branch and briefly holding a small cluster of ripe fruit while the other hand and both feet grip securely. In sync, the Paleocene damp soil and leaf litter shift to lighter sandy ground with scattered pebbles; low ferns and broadleaf understory transition into late Eocene riverine woodland, and a pale blue-green, slightly murky water edge forms in the softly blurred background under the same upper-left soft light. **Single static locked camera, one unbroken take, centered subject “treadmill” motion to the right with smooth biological and environmental morphing.**"
+      },
+      {
+        "text": "An adult **Aegyptopithecus** clings and climbs steadily along a thick branch toward the right, centered in frame with a treadmill effect as the late Eocene riverine woodland scrolls past right-to-left; it briefly shifts the small fruit cluster to balance, showing opposable digits and a long tail arcing for stability. As it continues the rhythmic hand-over-hand motion, the morph begins smoothly: the tail subtly shortens and dwindles, the torso broadens and shoulders become more mobile, limb proportions adjust for stronger arboreal climbing, hands and feet enlarge with more curved digits, and the face refines with a shorter snout while maintaining forward-facing eyes; matte fur remains but shifts to warmer browns with a lighter underside, passing through clear hybrid stages. In sync, sandy pale soil and pebble clusters transition to richer reddish-brown forest floor far below, the murky blue-green water recedes, and the canopy thickens with tangled lianas and larger fern clusters, arriving in a warm early Miocene woodland. The fully formed **Proconsul** continues the same relaxed quadrupedal climbing gait, centered and calm. **Single static locked camera, no cuts, no camera motion; subject stays centered moving right as background scrolls; continuous biologically plausible morph with synchronized habitat transition.**"
+      },
+      {
+        "text": "An adult **Proconsul** climbs steadily to the right along a thick horizontal branch, hands and feet rhythmically gripping bark in a calm quadrupedal gait, staying centered as the woodland background scrolls right-to-left. While it moves, its face subtly shortens and broadens, the zygomatic arches and jaw deepen, and the muzzle becomes more compact; the neck and shoulders thicken slightly as the torso settles into a more stable, semi-seated perch between climbing cycles. The hands remain opposable and grasping, but the forearms and jaw muscles become more robust; the teeth transition through believable intermediate forms until broad molars and a heavier mandible appear. A hard-shelled nut materializes in its hands through the morph, and the now **Afropithecus** bites down with powerful chewing, with small shell fragments accumulating on the branch. In sync, the canopy shifts from liana-tangled broadleaf woodland to a slightly drier early Miocene African woodland: bark turns rougher gray-brown, understory ferns thin to scattered clumps, and leaf litter and patchy reddish soil become more visible through gaps. **Single static locked-off camera, one unbroken take, centered subject moving right with treadmill effect, smooth continuous morph and synchronized habitat transition.**"
+      },
+      {
+        "text": "An adult Afropithecus stays centered as it moves to the right in a steady branch-to-branch crawl, arms flexing and feet gripping bark while the woodland scrolls right-to-left behind it. It pauses mid-stride to brace a hard-shelled nut in both hands and bites down; as the chewing continues, the skull and face begin a smooth, plausible shift—snout subtly reshapes, cheek region thickens, the nose broadens, and the jawline and molar area transition toward tougher-foliage processing. Fingers lengthen and curve, thumbs become more opposable, and the shoulders and forelimbs read increasingly adapted for confident climbing and browsing; the nut fragments taper off as the hands gradually start drawing leafy twigs toward the mouth. In sync, early Miocene African woodland textures slowly grade into late Miocene Ethiopian woodland: trunks and lianas thin into broader-leaved trees and shrubs, reddish-brown soil becomes more prominent, and weathered volcanic rocks appear as the background continues to drift. The fully formed Chororapithecus abyssinicus completes the rightward crawl, one hand gripping the branch while the other pulls foliage to feed. **Single static locked camera, one unbroken take, treadmill-style centered subject moving right as a continuous, biologically plausible morph with smoothly evolving habitat.**"
+      },
+      {
+        "text": "An adult **Chororapithecus abyssinicus** stays centered as it **moves toward the right in a steady climbing “treadmill” rhythm** along a thick branch, alternating powerful hand-over-hand grips; while it reaches for leaves, its shoulders broaden and sink, the chest deepens, and the arms lengthen and thicken. The long curved fingers gradually shorten and stiffen, thumbs reposition, and the wrists become more weight-bearing; the face subtly widens, the jaw grows heavier, and the cheek region becomes more robust as dark brown fur slowly darkens toward matte black. The branch descends into a trunk and the forelimbs transition from grasping to **knuckle contact**, with intermediate hybrid postures as the torso becomes bulkier and the gait shifts into measured knuckle-walking. In sync, the late Miocene Ethiopian woodland scrolls right-to-left: reddish soil and volcanic rocks fade into darker damp earth, leaf litter increases, broad-leaved trees densify into buttress trunks, and the understory becomes lush with low ferns and tropical shrubs. The fully formed **Gorilla gorilla** continues calm knuckle-walking to the right on the rainforest floor. **Single static locked camera, one unbroken take, centered subject in continuous motion with smooth biological morph and synchronized habitat transition, no zoom/pan.**"
+      },
+      {
+        "text": "An adult *Gorilla gorilla* knuckle-walks steadily toward the right in place, centered in frame, long arms swinging with heavy, controlled weight on broad knuckles; matte black fur ripples over a barrel chest and powerful shoulders as damp leaf litter and buttress-tree roots scroll right-to-left behind it in a Central African lowland rainforest. As the stride continues without pause, the skull subtly reshapes—brow ridge thickening, nasal openings widening—while the torso becomes slightly more compact and the coat shifts from deep black to black‑brown with a gradual silver-gray saddle emerging across the back; hands and wrists show a smoother, more specialized knuckle-support posture. Mid-morph hybrids knuckle-walk, then slow into a grounded seated stance while remaining centered, one hand still bearing weight on knuckles as the other begins calmly gathering leafy stems to the mouth. In sync, the forest floor transitions from damp soil and leaf litter to darker volcanic earth with scattered basalt rocks; broad-leaf understory gives way to low herbs, large fern fronds, mossy trunks, and bamboo-like stems, suggesting cooler montane air. The fully formed adult *Gorilla beringei* sits and forages calmly, angled right. **Single static locked camera, one unbroken take, centered subject moving right with treadmill background scroll, smooth continuous biologically plausible morph and matching habitat transition.**"
+      }
+    ],
+    "Send image Generation Request to KIE.AI API": [
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "75cb008e783e007eae41d53d148180a7",
+          "recordId": "75cb008e783e007eae41d53d148180a7"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "b4729f5af4aca3eb1de6ef837ab5765e",
+          "recordId": "b4729f5af4aca3eb1de6ef837ab5765e"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "d246c3704047fd2fa95a2a563a6c767a",
+          "recordId": "d246c3704047fd2fa95a2a563a6c767a"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "c3aca8eb023fe2ee5a462b1f37f02ee7",
+          "recordId": "c3aca8eb023fe2ee5a462b1f37f02ee7"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "831331eeacac4a4216287d21cce760c2",
+          "recordId": "831331eeacac4a4216287d21cce760c2"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "8a6984250d2322dfc58b27ba1f06d0a6",
+          "recordId": "8a6984250d2322dfc58b27ba1f06d0a6"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "57750e5d11c7a9267273b66a206c62ca",
+          "recordId": "57750e5d11c7a9267273b66a206c62ca"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "1621e461065b66fb29dc6d502abcc6be",
+          "recordId": "1621e461065b66fb29dc6d502abcc6be"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "0432613c5a76a15c1a28fe058ebb0b38",
+          "recordId": "0432613c5a76a15c1a28fe058ebb0b38"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "c6af5e8a82bfd7bac5e5e8df4b2fbdfa",
+          "recordId": "c6af5e8a82bfd7bac5e5e8df4b2fbdfa"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "7f29fb844b8eb900e58f0844491539ab",
+          "recordId": "7f29fb844b8eb900e58f0844491539ab"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "aa9a5272c3e61618ab05a7afa5623f0d",
+          "recordId": "aa9a5272c3e61618ab05a7afa5623f0d"
+        }
+      }
+    ],
+    "Format and Display image Results": [
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047917225_igzatl_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047913936_ckwt4i_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047917573_m3fank_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047920066_sntpxt_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047914407_irkhi7_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047914196_2yhw98_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047915064_08gcyi_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047915012_e8alkd_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047915581_kbv1rq_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047914385_8dtj73_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047917714_h71ivy_9x16_576x1024.png\"]}"
+      },
+      {
+        "img": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/workers/nano/image_1766047917619_1pu3yq_9x16_576x1024.png\"]}"
+      }
+    ],
+    "Execute": [
+      {
+        "title": "The Evolution Of Gorillas",
+        "species": [
+          "Haikouichthys",
+          "Tiktaalik",
+          "Ichthyostega",
+          "Megazostrodon",
+          "Purgatorius",
+          "Plesiadapis",
+          "Aegyptopithecus",
+          "Proconsul",
+          "Afropithecus",
+          "Chororapithecus abyssinicus",
+          "Gorilla gorilla",
+          "Gorilla beringei"
+        ]
+      }
+    ],
+    "Generate Video": [
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "04a787432a6cb504f47e9eb6c0f26f4b",
+          "recordId": "04a787432a6cb504f47e9eb6c0f26f4b"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "4cfcfb4e152fdd0da954dabd172ca76e",
+          "recordId": "4cfcfb4e152fdd0da954dabd172ca76e"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "998f4b5610cd97efa7d163fdc0f55365",
+          "recordId": "998f4b5610cd97efa7d163fdc0f55365"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "01b57abdcbdd2d1ef7ec383eff3fb2b8",
+          "recordId": "01b57abdcbdd2d1ef7ec383eff3fb2b8"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "679bfbbf17d6046cf555dd87c1ebe15b",
+          "recordId": "679bfbbf17d6046cf555dd87c1ebe15b"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "6361cb821055ed74b03bf048188b3526",
+          "recordId": "6361cb821055ed74b03bf048188b3526"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "69f3b94b75fbf669ebd926e551e3e3a8",
+          "recordId": "69f3b94b75fbf669ebd926e551e3e3a8"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "8721f575f2db98565b2bc2d5efb6b63c",
+          "recordId": "8721f575f2db98565b2bc2d5efb6b63c"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "370161350ffbc0670a09b1b6f676410e",
+          "recordId": "370161350ffbc0670a09b1b6f676410e"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "f94b29f5dae9680d2d338e77059c443f",
+          "recordId": "f94b29f5dae9680d2d338e77059c443f"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "f585ef0540c598713e6d87684f020f82",
+          "recordId": "f585ef0540c598713e6d87684f020f82"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "a23001aa0b8bee7805a69594810ab398",
+          "recordId": "a23001aa0b8bee7805a69594810ab398"
+        }
+      }
+    ]
   },
-  "versionId": "e5253bc5-ad88-46d2-9424-4a372ef1ec24",
   "meta": {
     "templateCredsSetupCompleted": true,
-    "instanceId": "025ace4d47184f81016c3a4b2336ab868dbb7f45100ced1575478d3fedc5cd40"
-  },
-  "id": "vW8tiiIsfmnsPRLF",
-  "tags": []
+    "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+  }
 }
