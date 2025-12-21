@@ -14,10 +14,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1888,
-        -816
+        -3568,
+        1024
       ],
-      "id": "42888266-9d76-4839-be23-78caff2593c5",
+      "id": "1ab9ecb2-e848-445c-a11b-cf4705594c2f",
       "name": "Download Video"
     },
     {
@@ -27,23 +27,23 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2400,
-        -888
+        -7856,
+        952
       ],
-      "id": "d923916f-0c67-49c7-a920-5260d34106eb",
+      "id": "45bf2d42-e60a-4ab4-9648-21e83d482b29",
       "name": "Generate Directory Id"
     },
     {
       "parameters": {
-        "command": "=mkdir -p /home/node/.n8n-files/{{ $json.directory }}"
+        "command": "=mkdir -p /files/{{ $json.directory }}"
       },
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -2176,
-        -888
+        -7632,
+        952
       ],
-      "id": "b4477113-79ea-4f70-8d11-8c1b0b3b7874",
+      "id": "6e8eb25a-5226-4619-ae4e-ca37a516f7c7",
       "name": "Generate A Directory"
     },
     {
@@ -57,10 +57,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        2784,
-        -816
+        -2672,
+        1024
       ],
-      "id": "36a38400-9c8b-46b5-a6e0-ee82e20a81eb",
+      "id": "70a7d88b-a481-4d82-bee9-cdbdef186114",
       "name": "Convert to File"
     },
     {
@@ -80,10 +80,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -1728,
-        -816
+        -7184,
+        1024
       ],
-      "id": "49aa5c68-bfd7-426a-860c-3e5dd3dd8bcd",
+      "id": "106a1eaa-80c9-4cc1-a6a0-4d4b4c51a9ac",
       "name": "SPECIES PROMPT GENERATOR",
       "retryOnFail": true
     },
@@ -95,10 +95,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        -1952,
-        -816
+        -7408,
+        1024
       ],
-      "id": "2f8b2128-bcba-4853-a74e-65c9bb1d41ff",
+      "id": "9263460c-6790-44da-bdce-4f0fb40595aa",
       "name": "Split Out"
     },
     {
@@ -108,10 +108,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1376,
-        -816
+        -6832,
+        1024
       ],
-      "id": "079e596a-7c7b-4062-8cb1-4c04bf7be0fd",
+      "id": "f1cb05e8-b621-4db6-bb9b-13550a736f8a",
       "name": "Number The Videos"
     },
     {
@@ -149,10 +149,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        192,
-        -816
+        -5264,
+        1024
       ],
-      "id": "fa6272e9-0c56-4e30-8041-8d797c55a4a5",
+      "id": "7072db69-468a-4c95-87e6-6d292139832a",
       "name": "Set Fields"
     },
     {
@@ -162,10 +162,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        416,
-        -816
+        -5040,
+        1024
       ],
-      "id": "c3ddf8e3-3c89-4d50-91e8-372414b89d93",
+      "id": "fd24e966-6736-4fbb-855f-da8abecf7366",
       "name": "Group Evolutions"
     },
     {
@@ -185,108 +185,108 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        640,
-        -816
+        -4816,
+        1024
       ],
-      "id": "ebfb590a-8e85-4de7-a4ef-21f6c6a816e5",
+      "id": "7b0837d4-5f5c-4b3a-9134-4b307b2d669d",
       "name": "Transition Prompt Generator",
       "retryOnFail": true
     },
     {
       "parameters": {
         "executeOnce": false,
-        "command": "=ffmpeg -i /home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/video{{ $('Group Evolutions').item.json.videoNo }}.mp4 -t 5 -c copy /home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/trimmed_video{{ $('Group Evolutions').item.json.videoNo }}.mp4\n\n"
+        "command": "=ffmpeg -i /files/{{ $('Generate Directory Id').first().json.directory }}/video{{ $('Group Evolutions').item.json.videoNo }}.mp4 -t 5 -c copy /files/{{ $('Generate Directory Id').first().json.directory }}/trimmed_video{{ $('Group Evolutions').item.json.videoNo }}.mp4\n\n"
       },
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        2336,
-        -816
+        -3120,
+        1024
       ],
-      "id": "b25e5adf-084b-4273-bfe9-06d4485dd766",
+      "id": "43ed11fc-4260-42b4-9b23-e91a10f7184f",
       "name": "Trim Videos to 5s "
     },
     {
       "parameters": {
-        "jsCode": "const guid = $('Generate Directory Id').first().json.directory;\n\n// Get all video transitions from Code3\nconst videos = $('Group Evolutions').all();\n\n// Build the FFmpeg file list dynamically\nconst content = videos.map((item, index) => {\n  const videoNo = item.json.videoNo;\n  return `file '/home/node/.n8n-files/${guid}/trimmed_video${videoNo}.mp4'`;\n}).join('\\n');\n\n// Return the output\nreturn [\n  {\n    content\n  }\n];"
+        "jsCode": "const guid = $('Generate Directory Id').first().json.directory;\n\n// Get all video transitions from Code3\nconst videos = $('Group Evolutions').all();\n\n// Build the FFmpeg file list dynamically\nconst content = videos.map((item, index) => {\n  const videoNo = item.json.videoNo;\n  return `file '/files/${guid}/trimmed_video${videoNo}.mp4'`;\n}).join('\\n');\n\n// Return the output\nreturn [\n  {\n    content\n  }\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2560,
-        -816
+        -2896,
+        1024
       ],
-      "id": "ae1f2a23-0f6c-44b1-a923-7ee4fcf117d3",
+      "id": "2f35ac7f-93a6-4819-af52-4768ebeae13d",
       "name": "Generate Text File Content "
     },
     {
       "parameters": {
         "operation": "write",
-        "fileName": "=/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/videos.txt",
+        "fileName": "=/files/{{ $('Generate Directory Id').first().json.directory }}/videos.txt",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        3008,
-        -816
+        -2448,
+        1024
       ],
-      "id": "b2f7ff7d-77ef-4fd9-bc85-8f3196dbcd1f",
+      "id": "55635f86-12ec-4af2-98d1-7c5b01016c66",
       "name": "Write Text File To Disk"
     },
     {
       "parameters": {
         "operation": "write",
-        "fileName": "=/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/video{{ $('Group Evolutions').item.json.videoNo }}.mp4",
+        "fileName": "=/files/{{ $('Generate Directory Id').first().json.directory }}/video{{ $('Group Evolutions').item.json.videoNo }}.mp4",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        2112,
-        -816
+        -3344,
+        1024
       ],
-      "id": "b341227e-4790-462c-8e4d-3ba1ff0dac32",
+      "id": "62d6207b-c8bc-47da-b4a4-2a64a893cac5",
       "name": "Write Videos To Disk"
     },
     {
       "parameters": {
-        "command": "=ffmpeg -f concat -safe 0 -i /home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/videos.txt -c copy /home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/final_output.mp4\n"
+        "command": "=ffmpeg -f concat -safe 0 -i /files/{{ $('Generate Directory Id').first().json.directory }}/videos.txt -c copy /files/{{ $('Generate Directory Id').first().json.directory }}/final_output.mp4\n"
       },
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        3232,
-        -816
+        -2224,
+        1024
       ],
-      "id": "185f348e-0469-482c-864d-8c2b0a10a389",
+      "id": "771a7c57-ec89-4957-9e29-0942feeaf3c4",
       "name": "Combine All Videos"
     },
     {
       "parameters": {
         "executeOnce": false,
-        "command": "=ffmpeg \\\n-i \"/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/final_output.mp4\" \\\n-i \"/home/node/.n8n-files/audio.mp3\" \\\n-map 0:v:0 -map 1:a:0 \\\n-c:v copy -c:a aac -b:a 192k \\\n-shortest \\\n\"/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/final_output_with_audio.mp4\""
+        "command": "=ffmpeg \\\n-i \"/files/{{ $('Generate Directory Id').first().json.directory }}/final_output.mp4\" \\\n-i \"/files/audio.mp3\" \\\n-map 0:v:0 -map 1:a:0 \\\n-c:v copy -c:a aac -b:a 192k \\\n-shortest \\\n\"/files/{{ $('Generate Directory Id').first().json.directory }}/final_output_with_audio.mp4\""
       },
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        3456,
-        -816
+        -2000,
+        1024
       ],
-      "id": "4ef1135b-9b4d-49c7-8afa-f42015403bca",
+      "id": "a8e8bb55-dfe9-4cfb-b3f3-7ffa3176b734",
       "name": "Merge Audio & Video"
     },
     {
       "parameters": {
-        "command": "=ffmpeg -i \"/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/final_output_with_audio.mp4\" -vf \"ass=/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/subtitle.txt\" -c:a copy \"/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/final_with_labels.mp4\"\n"
+        "command": "=ffmpeg -i \"/files/{{ $('Generate Directory Id').first().json.directory }}/final_output_with_audio.mp4\" -vf \"ass=/files/{{ $('Generate Directory Id').first().json.directory }}/subtitle.txt\" -c:a copy \"/files/{{ $('Generate Directory Id').first().json.directory }}/final_with_labels.mp4\"\n"
       },
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        4352,
-        -816
+        -1104,
+        1024
       ],
-      "id": "1797b345-00a0-48ed-8329-adee62432515",
+      "id": "90a0d0ec-a6ed-4c2d-812f-25880af3c713",
       "name": "Add Captions To Video"
     },
     {
@@ -296,10 +296,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3680,
-        -816
+        -1776,
+        1024
       ],
-      "id": "bc504af9-603b-4ac7-84ba-48f686ebf783",
+      "id": "35290c4d-10c6-4104-8ce9-26ff20c0e7ad",
       "name": "Generate On Screen Text "
     },
     {
@@ -313,42 +313,26 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        3904,
-        -816
+        -1552,
+        1024
       ],
-      "id": "84faf2cc-6b10-4e45-8727-3c83f1001a1d",
+      "id": "6c8d5256-177a-4d59-8f6e-500562ec3539",
       "name": "Convert to OST File"
     },
     {
       "parameters": {
         "operation": "write",
-        "fileName": "=/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/subtitle.txt",
+        "fileName": "=/files/{{ $('Generate Directory Id').first().json.directory }}/subtitle.txt",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        4128,
-        -816
+        -1328,
+        1024
       ],
-      "id": "c8178f1b-8976-4744-a4cf-bee4ffdae2bb",
+      "id": "57422945-768d-47df-b176-e3833f16ff98",
       "name": "Write OST Text File To Disk"
-    },
-    {
-      "parameters": {
-        "content": "# Enter Species & Generate Prompts",
-        "height": 400,
-        "width": 1440,
-        "color": 4
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -2672,
-        -848
-      ],
-      "id": "f676f7fb-ba56-4b8e-8245-bb9b6f3ad262",
-      "name": "Sticky Note"
     },
     {
       "parameters": {
@@ -357,90 +341,11 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -1592,
-        -592
+        -7048,
+        1248
       ],
-      "id": "b95f8559-3eba-4d91-968c-4ba08ee4cc4d",
+      "id": "13e69122-b1c8-463a-8707-6242f9d02bbb",
       "name": "Output"
-    },
-    {
-      "parameters": {
-        "content": "# Generate Species Image & Group Evolutions",
-        "height": 320,
-        "width": 1440,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        -1040,
-        -976
-      ],
-      "id": "38041b58-2b70-4806-85a6-d2547307ba6f",
-      "name": "Sticky Note1"
-    },
-    {
-      "parameters": {
-        "content": "# Generate Transition Prompts & Videos ",
-        "height": 300,
-        "width": 1440,
-        "color": 6
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        592,
-        -956
-      ],
-      "id": "73c1d7bc-6387-4518-9e0a-f0a1a5d654cc",
-      "name": "Sticky Note2"
-    },
-    {
-      "parameters": {
-        "content": "# Trim Videos",
-        "height": 320,
-        "width": 360,
-        "color": 5
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2092,
-        -976
-      ],
-      "id": "3f567446-4ea5-401f-84d0-a4e988736bec",
-      "name": "Sticky Note3"
-    },
-    {
-      "parameters": {
-        "content": "# Combine Videos & Audio",
-        "height": 320,
-        "width": 900
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        2606,
-        -976
-      ],
-      "id": "5587fb43-30ab-4bc8-b245-5429f7205942",
-      "name": "Sticky Note4"
-    },
-    {
-      "parameters": {
-        "content": "# Add Text On Screen",
-        "height": 320,
-        "width": 700,
-        "color": 2
-      },
-      "type": "n8n-nodes-base.stickyNote",
-      "typeVersion": 1,
-      "position": [
-        3714,
-        -976
-      ],
-      "id": "4ce008a9-08d3-4b93-abf5-1292c066747a",
-      "name": "Sticky Note5"
     },
     {
       "parameters": {
@@ -458,12 +363,12 @@
         },
         "options": {}
       },
-      "id": "f8b8067b-5915-4ed3-84d8-0e6bfa88b700",
+      "id": "1dedb99b-6df4-46fa-8e4c-83fdcbdf769c",
       "name": "Obtain the generated status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -704,
-        -888
+        -6160,
+        952
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -484,12 +389,12 @@
         "jsonBody": "={\n  \"model\": \"google/nano-banana\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output.prompt }}\",\n\"image_size\": \"9:16\",\n\"output_format\": \"png\",\n\"resolution\": \"2K\"\n  }\n} ",
         "options": {}
       },
-      "id": "04030e4d-8ed9-4fb7-8af9-2b17c67ae922",
+      "id": "cd0c5e4b-aed7-4ebd-87d0-2744bc9a882d",
       "name": "Send image Generation Request to KIE.AI API",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -1152,
-        -816
+        -6608,
+        1024
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -503,12 +408,12 @@
       "parameters": {
         "amount": 70
       },
-      "id": "651fd1bd-4776-4c6f-b215-63daf5b9a236",
+      "id": "958b4e66-093e-486e-9632-57202d128c30",
       "name": "Wait for image Processing Completion",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -928,
-        -816
+        -6384,
+        1024
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -527,12 +432,12 @@
         },
         "options": {}
       },
-      "id": "497363c3-ff38-474a-b785-55cd002b8748",
+      "id": "6f217a91-2935-440f-82c4-e98e21626f39",
       "name": "Format and Display image Results",
       "type": "n8n-nodes-base.set",
       "position": [
-        -256,
-        -816
+        -5712,
+        1024
       ],
       "typeVersion": 3.4
     },
@@ -550,24 +455,24 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -32,
-        -816
+        -5488,
+        1024
       ],
-      "id": "9d84be59-902e-425f-9abe-0cd3f98a1043",
+      "id": "f059ffff-de4e-4b3b-ab5f-73e549194832",
       "name": "Download Ad Image",
       "executeOnce": false,
       "retryOnFail": true
     },
     {
       "parameters": {
-        "amount": 600
+        "amount": 300
       },
-      "id": "a7189fba-6625-4e06-849c-d81673e0eac2",
+      "id": "8f9b9cd1-da86-424f-9d68-0d452a772eaa",
       "name": "Wait for Video1",
       "type": "n8n-nodes-base.wait",
       "position": [
-        1216,
-        -816
+        -4240,
+        1024
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -588,12 +493,12 @@
         },
         "options": {}
       },
-      "id": "4a54c28e-52b1-4a6a-9823-68978668fad1",
+      "id": "17b1d12b-3d42-474e-90ce-fea831f644c7",
       "name": "Get Status1",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        1440,
-        -888
+        -4016,
+        952
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -608,10 +513,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -2624,
-        -816
+        -8080,
+        1024
       ],
-      "id": "72fdc396-0cb9-4d39-b807-2be0cfe3387b",
+      "id": "1dc3ddcd-d614-4936-b365-ee8d252d2496",
       "name": "Execute"
     },
     {
@@ -625,12 +530,12 @@
         "jsonBody": "={\n  \"model\": \"kling/v2-5-turbo-image-to-video-pro\",\n  \"input\": {\n  \"prompt\": \"{{ $json.text }}\",\n  \"image_url\": \"{{ $('Group Evolutions').item.json.from.imageUrl }}\",\n  \"tail_image_url\" : \"{{ $('Group Evolutions').item.json.to.imageUrl }}\",\n  \"aspect_ratio\": \"9:16\",\n  \"duration\": \"5\"\n  }\n}",
         "options": {}
       },
-      "id": "4410809c-c8b5-4a09-abae-cb5ea686de37",
+      "id": "40339891-bb9e-4c09-a832-9a5772a7997c",
       "name": "Generate Video",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        992,
-        -816
+        -4464,
+        1024
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -647,10 +552,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
       "position": [
-        -1720,
-        -592
+        -7176,
+        1248
       ],
-      "id": "785cd194-f821-4e5e-ad1f-f538607958dc",
+      "id": "ef1aded3-7422-470d-8416-326c7320d139",
       "name": "DeepSeek Chat Model",
       "credentials": {
         "deepSeekApi": {
@@ -687,10 +592,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -480,
-        -816
+        -5936,
+        1024
       ],
-      "id": "3ff83d21-dfa1-4ef9-8681-eeec3e93b56c",
+      "id": "9bbff819-e4c0-440b-863d-d37d7478639c",
       "name": "If2"
     },
     {
@@ -721,10 +626,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        1664,
-        -816
+        -3792,
+        1024
       ],
-      "id": "e2ae25b6-d869-4efa-bfbd-68a15eee05a5",
+      "id": "670a5cfb-57ff-4314-b447-f40d4cdb59ed",
       "name": "If"
     },
     {
@@ -740,12 +645,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "43922a65-7d5a-448e-ae7f-94cd8a41f6e8",
+      "id": "0925c4bb-4657-4b2f-9e6d-65ead6da30ea",
       "name": "Post Instagram",
       "typeVersion": 2,
       "position": [
-        5600,
-        -1392
+        -80,
+        448
       ],
       "credentials": {
         "blotatoApi": {
@@ -774,12 +679,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "3a26fd7f-9363-454a-bfad-3fc58a272935",
+      "id": "6cac5e2e-e76b-462e-87ba-b7d1b66519a6",
       "name": "Post Facebook",
       "typeVersion": 2,
       "position": [
-        5600,
-        -1200
+        -80,
+        640
       ],
       "credentials": {
         "blotatoApi": {
@@ -802,12 +707,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "d4cff93e-6933-47e4-87e5-c99fed2bb1db",
+      "id": "af83235f-9337-44db-a512-6fbc7481645c",
       "name": "Post Twitter",
       "typeVersion": 2,
       "position": [
-        5600,
-        -1584
+        -80,
+        256
       ],
       "credentials": {
         "blotatoApi": {
@@ -832,12 +737,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "3aa9a2a7-13e3-486b-881e-12ef1fb480c5",
+      "id": "4352e5db-ed5e-4a1b-8b28-396b99876e79",
       "name": "Post Tiktok",
       "typeVersion": 2,
       "position": [
-        5600,
-        -1008
+        -80,
+        832
       ],
       "credentials": {
         "blotatoApi": {
@@ -865,10 +770,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        5600,
-        -624
+        -80,
+        1216
       ],
-      "id": "567737f3-190b-4d01-b7b7-58c16a4d03e6",
+      "id": "955c433e-9696-4b1f-928a-515daffb488f",
       "name": "Post Youtube Youtikfaceless",
       "credentials": {
         "blotatoApi": {
@@ -896,10 +801,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        5600,
-        -816
+        -80,
+        1024
       ],
-      "id": "5c40e7f0-79f6-48dd-b424-a159d57c2a2b",
+      "id": "793c09a9-0374-41c4-922d-f1b01542322a",
       "name": "Post Youtube Level",
       "credentials": {
         "blotatoApi": {
@@ -924,12 +829,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "ae1846a1-e8e1-4b53-8cde-86b74722bc21",
+      "id": "bb5b53da-548e-4d69-8951-eaa1f0cbe1ad",
       "name": "Post YouTube zyxxyz",
       "typeVersion": 2,
       "position": [
-        5600,
-        -1776
+        -80,
+        64
       ],
       "credentials": {
         "blotatoApi": {
@@ -957,10 +862,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        5600,
-        -432
+        -80,
+        1408
       ],
-      "id": "da0f4527-b1d5-4e15-ae40-a09891db6c8a",
+      "id": "297bc16f-305a-427e-a11c-a635a28666ec",
       "name": "Post Youtube Pure Joy",
       "credentials": {
         "blotatoApi": {
@@ -988,10 +893,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        5600,
-        -240
+        -80,
+        1600
       ],
-      "id": "ca1aef2d-e7c0-4a58-93ff-9c9a714014d7",
+      "id": "8b31290d-c6b1-4415-b4f5-d869a54fcc6a",
       "name": "Post Youtube 5",
       "credentials": {
         "blotatoApi": {
@@ -1019,10 +924,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        5600,
-        -48
+        -80,
+        1792
       ],
-      "id": "a3cceea4-c44b-4a15-8799-1642bf9d939b",
+      "id": "ce699640-cbdb-412b-be58-8f5e0814afa8",
       "name": "Post Youtube Happy Baby land",
       "credentials": {
         "blotatoApi": {
@@ -1050,10 +955,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        5600,
-        144
+        -80,
+        1984
       ],
-      "id": "93fff10f-f7d8-4ff0-a447-0ad4e36a1757",
+      "id": "d22ec9e9-0e1c-428d-a9f3-4be46131fdb8",
       "name": "Post Youtube Tiny Joy World",
       "credentials": {
         "blotatoApi": {
@@ -1064,16 +969,16 @@
     },
     {
       "parameters": {
-        "operation": "read",
-        "fileSelector": "=/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/final_with_labels.mp4"
+        "fileSelector": "=/files/{{ $('Generate Directory Id').first().json.directory }}/final_with_labels.mp4",
+        "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        4576,
-        -816
+        -880,
+        1024
       ],
-      "id": "96967bd2-3803-4116-b97f-9ee498ed55a3",
+      "id": "afe8e549-150d-42f2-ac67-7053811059dc",
       "name": "Read Final Video"
     },
     {
@@ -1104,10 +1009,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        4800,
-        -816
+        -656,
+        1024
       ],
-      "id": "50426020-ae3e-4ab4-91b0-9ef5244edada",
+      "id": "345d05db-fb90-42c1-8516-edd54d8d855c",
       "name": "Cloudinary Upload"
     },
     {
@@ -1126,10 +1031,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
       "position": [
-        5024,
-        -816
+        -432,
+        1024
       ],
-      "id": "10ec5dc2-c3c5-450e-88a0-25846b18ecac",
+      "id": "c15e2fe3-f6e1-45d6-aca9-72917dc76739",
       "name": "Prompt Agent"
     },
     {
@@ -1139,10 +1044,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        5096,
-        -592
+        -360,
+        1248
       ],
-      "id": "973c1c89-4936-4af2-9313-10eb91b92126",
+      "id": "39691a2b-00cc-4d72-9ba9-cd7fc2a3eeb9",
       "name": "Social Output Parser"
     },
     {
@@ -1152,23 +1057,23 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        5824,
-        -816
+        144,
+        1024
       ],
-      "id": "efd86aab-841f-4e0d-8a20-852309aff242",
+      "id": "fe5ae3c6-277d-4385-9081-58cc0665e79b",
       "name": "Wait For Social Posting"
     },
     {
       "parameters": {
-        "command": "=rm -rf /home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}"
+        "command": "=rm -rf /files/{{ $('Generate Directory Id').first().json.directory }}"
       },
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        6048,
-        -816
+        368,
+        1024
       ],
-      "id": "6d9f9e74-adc0-44df-b0dc-4e6aa9a2e9e7",
+      "id": "dcb5d060-b586-4916-86d5-42a6b54b61e5",
       "name": "Cleanup Local Files"
     }
   ],
