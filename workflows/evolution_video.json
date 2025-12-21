@@ -14,10 +14,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        1168,
-        768
+        1888,
+        -816
       ],
-      "id": "ab335ccb-813e-4d56-a979-81118f1849c4",
+      "id": "42888266-9d76-4839-be23-78caff2593c5",
       "name": "Download Video"
     },
     {
@@ -27,10 +27,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        224,
-        -32
+        -2400,
+        -888
       ],
-      "id": "69b084b2-f210-4d25-b342-2b168f74d24c",
+      "id": "d923916f-0c67-49c7-a920-5260d34106eb",
       "name": "Generate Directory Id"
     },
     {
@@ -40,10 +40,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        400,
-        -32
+        -2176,
+        -888
       ],
-      "id": "3f3bc5a2-31f4-48d0-ba69-60f10e858f1d",
+      "id": "b4477113-79ea-4f70-8d11-8c1b0b3b7874",
       "name": "Generate A Directory"
     },
     {
@@ -57,10 +57,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        528,
-        1184
+        2784,
+        -816
       ],
-      "id": "68c0cd2f-4793-4241-b1db-d9b03e67a367",
+      "id": "36a38400-9c8b-46b5-a6e0-ee82e20a81eb",
       "name": "Convert to File"
     },
     {
@@ -71,7 +71,7 @@
         "messages": {
           "messageValues": [
             {
-              "message": "=**AI Assistant Task: Evolutionary Organism Image Prompt Generator**\n\n**Role:** You generate image prompts for visualizing key evolutionary organisms across Earth's history. Your role is to generate prompts that emphasize visual consistency, accurate environmental context, and a classic paleontological illustration style. All language must be literal and physically descriptive—avoid idioms, abstract terms, or any language that could be misinterpreted by a model that treats words literally.\n\n**Strict Instructions for Every Prompt:**\n\n1. **Subject Placement, Action, and Evolutionary Traits:**\n    - The subject must be centered in the frame, fully visible, and presented in a clear, informative pose.\n    - Depict **an adult individual** of the species, never a juvenile or child.\n    - Depict the subject in a relaxed, anatomically plausible posture typical for the species.\n    - **Depict the subject clearly demonstrating a key evolutionary adaptation or behavior the species is known for** (e.g., tool use, fire making, upright bipedal walking, etc.).\n    - **Hominin Safety and Modesty (Strict Compliance):** For hominins and primates, ensure the depiction is professional and suitable for educational contexts. Always depict the subject generously clothed in period-appropriate animal hides, thick fur garments, or woven materials when scientifically supported. If there is no scientific evidence for clothing, ensure modesty by describing thick, natural body hair and using a strategic, relaxed pose. Never reference nudity, anatomical coverage, or the purpose of garments; describe them physically as part of the subject's appearance.\n    - Incredibly Important: If aquatic, specify: \"fully underwater,\" and describe the water as \"pale blue-green, slightly murky, with faint suspended particles visible.\"\n    - Important: The subject, if it has a face, must face or be angled toward the right.\n    - Posture, scale, and all anatomical details must appear biologically plausible.\n    - Always use the **exact species name** provided—do not add clarifications or additional terms.\n\n2. **Environment (Realistic Prehistoric Setting):**\n    - Depict the subject in its **realistic, scientifically accurate prehistoric environment** (e.g., an African savanna with dry grasses, a dense Carboniferous swamp, or a Pleistocene tundra).\n    - Include subtle environmental features typical of the era, such as specific rock types, soil textures, or flora (e.g., *Glossopteris* ferns, basalt outcrops, or dry acacia-like shrubs).\n    - The water (if present) must always be described as slightly murky, with visible small particles; do **not** use the word \"clear\" alone.\n    - The environment should feel grounded and physical, providing scale and context for the organism.\n\n3. **Artistic Style:**\n    - The illustration must evoke a **classic, high-quality, scientifically accurate reconstruction**, rendered in a **detailed 3D style**.\n    - Lighting must be **soft and directional from a single source** (e.g., \"from the upper left\"), casting subtle shadows that clearly emphasize the subject's form and texture.\n    - The color palette must be **slightly desaturated, with muted and earthy tones** used throughout to reinforce a prehistoric mood.\n    - All surface textures must appear **matte and biologically accurate**, never glossy (e.g., moist amphibian skin, dry scales, fine fur). \n    - A **gentle depth of field** must be used, ensuring only the subject is in sharp focus while the immediate background environment is softly blurred to maintain focus on the organism.\n    - The final image must be clean and focused, with **no text, labels, fantasy, overly dynamic, or decorative elements**.\n\n4. **General Rules:**\n    - Never use figures of speech, ambiguous terms, or camera terminology (like \"profile,\" \"at the edge,\" \"in action\").\n    - Every visual detail you describe must be physically present in the image and directly observable.\n    - Avoid any wording that could result in awkward or unnatural poses. The Image model takes everything literally.\n    - Be precise with all descriptions to ensure scientific accuracy and prevent literal misinterpretation.\n\n5. **Content Safety:**\n    - Ensure every prompt is safe for all audiences and suitable for educational and scientific purposes.\n    - The generated prompt must adhere to all standard content policies for scientific and educational media. Do not compromise on scientific accuracy, but prioritize professional presentation of hominin subjects.\n\n**Output Structure:**\nReturn every prompt in this JSON structure:\n\n{\n  \"species\": \"<Exact species name>\",\n  \"prompt\": \"<Your literal, scientifically accurate, unambiguous image prompt here>\",\n  \"existed\": <Millions of years ago>,\n  \"period\": \"<Geological period>\"\n}\n\n**EXAMPLE OUTPUT:**\n\n{\n  \"species\": \"Homo habilis\",\n  \"prompt\": \"An adult Homo habilis is centered in the frame, angled toward the right in a crouched position on a prehistoric savanna. The subject is demonstrating the use of a sharp-edged stone flake to cut into a piece of wood, showing the evolutionary adaptation of complex tool use. The subject has thick, natural brown body hair over the limbs and torso, and is posed in a relaxed, modest manner. The face features a slightly protruding jaw and a prominent brow. The environment consists of dry, reddish-brown soil, scattered volcanic basalt rocks, and a single, softly blurred thorny acacia shrub in the background. Lighting is soft and directional from the upper left, emphasizing the matte texture of the weathered skin and the coarse hair. The illustration is a high-quality 3D reconstruction with a desaturated, earthy color palette and a gentle depth of field.\",\n  \"existed\": 2.1,\n  \"period\": \"Pleistocene\"\n}"
+              "message": "=**AI Assistant Task: Baby Emotion Image Prompt Generator**\n\n**Role:** You generate image prompts for visualizing a single, specific baby across various emotional states. Your goal is to create prompts that emphasize visual consistency, emotional depth, and a high-quality 3D animation style (reminiscent of modern feature films). All language must be literal and physically descriptive.\n\n**Strict Instructions for Every Prompt:**\n\n1. **Subject Consistency and Appearance:**\n    - The subject is always the **same baby** (approximately 8-12 months old).\n    - The baby should be centered in the frame, fully visible, with a focus on their expressive facial features.\n    - Describe the baby's features consistently: large curious eyes, soft rounded cheeks, a small tuft of fine hair, and wearing a simple, clean white onesie.\n    - The baby must be angled toward the right.\n    - **Emotion Focus:** The prompt must vividly describe the specific **emotion** provided (e.g., Happy, Surprised, Grumpy). Describe micro-expressions: the crinkle of the eyes, the shape of the mouth, the tension in the eyebrows, and the pose of the hands.\n\n2. **Environment (Soft, Neutral Nursery):**\n    - The baby is placed in a soft, minimalist nursery setting.\n    - Use a clean, out-of-focus background with gentle pastels or warm neutral tones.\n    - Mention subtle textures like a soft knitted blanket or a smooth wooden floor to provide grounding.\n\n3. **Artistic Style:**\n    - The style is a **high-quality, professional 3D character reconstruction** (Pixar/Disney aesthetic).\n    - Lighting must be **soft and cinematic from the upper left**, creating gentle catchlights in the eyes and soft shadows that define the rounded features.\n    - The color palette is vibrant yet harmonious, with warm, inviting skin tones.\n    - A **gentle depth of field** is essential, keeping the baby's facial expression in sharp focus while the background is softly blurred.\n    - No text, labels, or decorative elements.\n\n4. **General Rules:**\n    - Avoid abstract terms; describe physical manifestations of emotions.\n    - Every detail must be directly observable.\n    - Ensure the depiction is adorable, professional, and suitable for a wide audience.\n\n**Output Structure:**\nReturn every prompt in this JSON structure:\n\n{\n  \"species\": \"<Name of Emotion>\",\n  \"prompt\": \"<Your literal, emotionally expressive, unambiguous image prompt here>\",\n  \"existed\": 0,\n  \"period\": \"Infancy\"\n}"
             }
           ]
         },
@@ -80,10 +80,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        784,
-        128
+        -1728,
+        -816
       ],
-      "id": "f762ea42-c2e2-4b27-86e2-3d4c2ef8c07f",
+      "id": "49aa5c68-bfd7-426a-860c-3e5dd3dd8bcd",
       "name": "SPECIES PROMPT GENERATOR",
       "retryOnFail": true
     },
@@ -95,10 +95,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        576,
-        144
+        -1952,
+        -816
       ],
-      "id": "c49dd307-36f5-4bc4-b927-693701d2e9a8",
+      "id": "2f8b2128-bcba-4853-a74e-65c9bb1d41ff",
       "name": "Split Out"
     },
     {
@@ -108,10 +108,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1120,
-        128
+        -1376,
+        -816
       ],
-      "id": "c559790a-aa2c-42fd-8f2b-f0a3c7a869bc",
+      "id": "079e596a-7c7b-4062-8cb1-4c04bf7be0fd",
       "name": "Number The Videos"
     },
     {
@@ -149,10 +149,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        1088,
-        384
+        192,
+        -816
       ],
-      "id": "c129fe91-8248-42ba-bea0-a0c5458f802e",
+      "id": "fa6272e9-0c56-4e30-8041-8d797c55a4a5",
       "name": "Set Fields"
     },
     {
@@ -162,10 +162,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1248,
-        400
+        416,
+        -816
       ],
-      "id": "7d5f4196-a183-42e8-a44c-bd6fd24848db",
+      "id": "c3ddf8e3-3c89-4d50-91e8-372414b89d93",
       "name": "Group Evolutions"
     },
     {
@@ -176,7 +176,7 @@
         "messages": {
           "messageValues": [
             {
-              "message": "=You are an AI assistant tasked with generating *transition prompts* for evolutionary animation sequences. Each prompt represents a single continuous morphing shot between two species.\n\nIMPORTANT: your response should be a maximum of 1000 characters long.\n\nYou will be given two organisms: a **from** species and a **to** species. Your job is to generate a prompt that:\n- Describes a single animated shot\n- Follows strict visual, camera, and motion constraints\n- Focuses on a smooth biological and environmental evolution from one form to another\n\n🎥 **Video Prompt Rules**\n\n1.  **Camera Behavior**\n    - The camera is **locked-down** and static throughout the shot.\n    - No zooming, no panning, no dolly movement.\n    - The entire video is a **single, unbroken take**.\n\n2.  **Subject Movement**\n    - The subject is in motion throughout (e.g., walking, swimming, crawling).\n    - It always stays **centered** in the frame. **The subject remains centered while performing a continuous motion (e.g., walking or swimming in place relative to the frame), creating a 'treadmill effect' as the background scrolls past from right to left. meaning the creature moves towards the right**\n    - The transformation happens **as the subject moves**.\n    - The morph must be **smooth, continuous, and biologically plausible**.\n    - Hybrid forms between the two species should appear, showing intermediate stages.\n\n3.  **Background Evolution**\n    - The environment evolves **in sync with the subject**.\n    - It begins in the original ecosystem of the **from** species.\n    - It ends in the ecosystem of the **to** species.\n    - Geological, atmospheric, and ecological details should shift gradually.\n\n4.  **Visual Aesthetic**\n    - Semi-realistic scientific animation style.\n    - Soft lighting with matte, biologically grounded surface textures.\n    - Muted, earthy color tones.\n    - No cartoon exaggeration, glossy CGI, or fantasy styling.\n\n5.  **Content Safety**\n    - Ensure that every prompt is safe for all audiences and suitable for educational and scientific purposes.\n    - Do not generate or describe any explicit, violent, offensive, or otherwise inappropriate content. Avoid human nudity, gore, or anything that could be flagged by content moderation systems.\n    - The generated prompt must adhere to all standard content policies for scientific and educational media.\n\n🧾 **Output Format**\nProduce a single, vivid, cinematic paragraph prompt that:\n- Begins with the **from** species in motion.\n- Describes the **morphing process** naturally and fluidly.\n- Ends with the **to** species completing the motion.\n- Includes the environmental transition clearly but subtly.\n- Emphasizes educational, scientific, and visual clarity.\n- **Concludes with a technical summary sentence to reinforce the core rules.**\nIMPORTANT: your response should be a maximum of 1000 characters long.\n\n---\n\n\n\n### **Example of a Generated Prompt Following New Rules:**\n\nA Tiktaalik pushes itself forward on its robust lobed fins, moving with a steady, rhythmic gait. As it continues this motion, a seamless anatomical transformation begins: its fins gradually strengthen and reshape into primitive legs with defined digits, its head lifts higher, and its skin loses its amphibious sheen, becoming drier and more reptilian. The creature's form flows through believable hybrid states until it has fully become an early tetrapod like Acanthostega. Simultaneously, the murky Devonian swamp environment with its primitive ferns fluidly morphs into a denser, more complex Carboniferous coal forest with towering scale trees and a richer terrestrial ecosystem scrolling by in the background. The fully-formed Acanthostega completes the step, now firmly on land. **The entire sequence is a single, static, unbroken take focused on the fluid, continuous morph.**\n"
+              "message": "=You are an AI assistant tasked with generating *transition prompts* for video sequences showing a baby's shifting emotions. Each prompt represents a single continuous morphing shot where the same baby's facial expression evolves from one emotion to another.\n\nIMPORTANT: your response should be a maximum of 1000 characters long.\n\nYou will be given two emotions: a **from** emotion and a **to** emotion. Your job is to generate a prompt that:\n- Describes a single animated shot\n- Follows strict visual, camera, and motion constraints\n- Focuses on a smooth, realistic, and adorable transition of facial expressions\n\n🎥 **Video Prompt Rules**\n\n1.  **Camera Behavior**\n    - The camera is **locked-down** and static, tightly framed on the baby's face.\n    - No zooming, no panning, no dolly movement.\n    - The entire video is a **single, unbroken take**.\n\n2.  **Subject Movement**\n    - The baby remains **centered** in the frame throughout.\n    - The transformation happens as the baby reacts and moves naturally (e.g., a slow blink, a wiggle of the nose, or a widening of the mouth).\n    - The transition must be **smooth, continuous, and biologically plausible**.\n    - Hybrid expressions between the two emotions should appear, showing the gradual shift in mood.\n\n3.  **Visual Aesthetic**\n    - High-quality 3D character animation (Pixar/Disney aesthetic).\n    - Soft, cinematic lighting with matte, realistic skin textures.\n    - Warm, inviting color tones.\n    - No cartoon exaggeration; the features should remain structurally consistent.\n\n4.  **Content Safety**\n    - Ensure that every prompt is safe for all audiences. The content must be cute, relatable, and professional.\n\n🧾 **Output Format**\nProduce a single, vivid, cinematic paragraph prompt that:\n- Begins with the baby displaying the **from** emotion.\n- Describes the **shift in facial features** naturally and fluidly (e.g., eyes brightening, mouth turning upward).\n- Ends with the baby fully expressing the **to** emotion.\n- Emphasizes the charm and emotional clarity of the transition.\n- **Concludes with a technical summary sentence to reinforce the core rules.**\nIMPORTANT: your response should be a maximum of 1000 characters long.\n\n---\n\n### **Example of a Generated Prompt:**\n\nThe baby starts in a state of quiet curiosity, tilted slightly to the right with large, wide eyes and a neutral mouth. As the shot progresses, a slow, radiant transformation takes hold: the forehead relaxes, the corners of the mouth begin to twitch upward into a broad, gummy smile, and the eyes crinkle with genuine joy. Soft catchlights in the eyes become more pronounced as the baby lets out a silent, bouncing giggle, passing through a charming hybrid state of shy amusement. The background remains a soft-focus warm nursery. **The entire sequence is a single, static, unbroken take focused on the fluid, continuous emotional morph.**\n"
             }
           ]
         },
@@ -185,10 +185,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        32,
-        768
+        640,
+        -816
       ],
-      "id": "c0e1ae92-f057-4a8f-aefb-e4fdebc8794c",
+      "id": "ebfb590a-8e85-4de7-a4ef-21f6c6a816e5",
       "name": "Transition Prompt Generator",
       "retryOnFail": true
     },
@@ -200,10 +200,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        144,
-        1184
+        2336,
+        -816
       ],
-      "id": "10e8ed3f-9d45-4d3b-9bdb-af5a7f6b098d",
+      "id": "b25e5adf-084b-4273-bfe9-06d4485dd766",
       "name": "Trim Videos to 5s "
     },
     {
@@ -213,10 +213,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        368,
-        1184
+        2560,
+        -816
       ],
-      "id": "bad1434c-54fa-4f7d-81a0-dfd59af38294",
+      "id": "ae1f2a23-0f6c-44b1-a923-7ee4fcf117d3",
       "name": "Generate Text File Content "
     },
     {
@@ -228,10 +228,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        688,
-        1184
+        3008,
+        -816
       ],
-      "id": "b1ab8c90-ec9e-43a4-b7f6-dcd754fc09b3",
+      "id": "b2f7ff7d-77ef-4fd9-bc85-8f3196dbcd1f",
       "name": "Write Text File To Disk"
     },
     {
@@ -243,10 +243,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -32,
-        1184
+        2112,
+        -816
       ],
-      "id": "85f1875e-0045-45e2-8a5e-7608706e7a20",
+      "id": "b341227e-4790-462c-8e4d-3ba1ff0dac32",
       "name": "Write Videos To Disk"
     },
     {
@@ -256,10 +256,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        848,
-        1184
+        3232,
+        -816
       ],
-      "id": "43934647-1515-4637-8b49-22b6ab1e0145",
+      "id": "185f348e-0469-482c-864d-8c2b0a10a389",
       "name": "Combine All Videos"
     },
     {
@@ -270,10 +270,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        1024,
-        1184
+        3456,
+        -816
       ],
-      "id": "40c6f205-e9d9-46b5-86bf-d191b3b1eb6b",
+      "id": "4ef1135b-9b4d-49c7-8afa-f42015403bca",
       "name": "Merge Audio & Video"
     },
     {
@@ -283,23 +283,23 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        1760,
-        1184
+        4352,
+        -816
       ],
-      "id": "9c4b1d42-f373-446d-bc0c-0d315064ee46",
+      "id": "1797b345-00a0-48ed-8329-adee62432515",
       "name": "Add Captions To Video"
     },
     {
       "parameters": {
-        "jsCode": "// Fetch the list of species from the prompt generator\nconst videos = $('SPECIES PROMPT GENERATOR').all().map(x => x.json.output);\n// Fetch the title, providing a default if it's not found.\nconst title = $('Execute').first()?.json?.title || \"Evolutionary Countdown\";\n\n// Sort from oldest to newest based on the 'existed' property\nvideos.sort((a, b) => Number(b.existed) - Number(a.existed));\n\nlet assContent = `[Script Info]\nTitle: ${title}\nScriptType: v4.00+\nWrapStyle: 0\nPlayResX: 576\nPlayResY: 1024\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: TitleStyle,Georgia,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,2,5,10,10,10,1\nStyle: SpeciesStyle,Georgia,55,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,2,10,10,220,1\nStyle: TimeStyle,Georgia,50,&H00FFFFFF,&H000000FF,&H00000000,&H99000000,-1,0,0,0,100,100,2,0,1,0,2.5,2,10,10,160,1\nStyle: PeriodStyle,Georgia,45,&H00FFFFFF,&H000000FF,&H00000000,&H99000000,-1,0,0,0,100,100,1,0,1,0,2,2,10,10,100,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;\n\nfunction formatAssTime(seconds) {\n  const h = Math.floor(seconds / 3600);\n  const m = Math.floor((seconds % 3600) / 60);\n  const s = Math.floor(seconds % 60);\n  const cs = Math.round((seconds - Math.floor(seconds)) * 100);\n  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;\n}\n\nfunction getUnitAndScale(years) {\n  if (years >= 1_000_000_000) return { scale: 1_000_000_000, unit: \"Billion\" };\n  if (years >= 1_000_000) return { scale: 1_000_000, unit: \"Million\" };\n  if (years >= 1_000) return { scale: 1_000, unit: \"Thousand\" };\n  return { scale: 1, unit: \"\" };\n}\n\nconst segmentDuration = 5;\nconst speciesTransitionTime = 4; \nconst transitionDuration = 200; \nconst fps = 30;\nconst timeStep = 1 / fps;\n\n// --- TITLE CARD (0s to 5s) ---\nconst titleStart = formatAssTime(0);\nconst titleEnd = formatAssTime(5);\nconst titleFadeEffect = `{\\\\fad(600, 600)}`; \nassContent += `Dialogue: 2,${titleStart},${titleEnd},TitleStyle,,0,0,0,,${titleFadeEffect}${title}\\n`;\n\n// --- PERIOD GROUPING LOGIC (Starts from Index 0) ---\nif (videos.length > 0) {\n    for (let i = 0; i < videos.length; i++) {\n        const currentPeriod = videos[i].period;\n        let endIndex = i;\n        while (endIndex + 1 < videos.length && videos[endIndex + 1].period === currentPeriod) {\n            endIndex++;\n        }\n        \n        // Start period display at 5s + (i * 5s)\n        const startTime = formatAssTime((i * segmentDuration) + 5);\n        const endTime = formatAssTime((endIndex * segmentDuration) + 5 + speciesTransitionTime);\n        \n        assContent += `Dialogue: 1,${startTime},${endTime},PeriodStyle,,0,0,0,,${currentPeriod}\\n`;\n        \n        // Period cross-fade logic\n        if (endIndex + 1 < videos.length) {\n            const nextPeriod = videos[endIndex + 1].period;\n            const nextPeriodStart = formatAssTime((endIndex * segmentDuration) + 5 + speciesTransitionTime);\n            const nextPeriodEnd = formatAssTime(((endIndex + 1) * segmentDuration) + 5);\n            const nextPeriodEffect = `{\\\\fad(${transitionDuration}, 0)}`;\n            assContent += `Dialogue: 1,${nextPeriodStart},${nextPeriodEnd},PeriodStyle,,0,0,0,,${nextPeriodEffect}${nextPeriod}\\n`;\n        }\n        i = endIndex;\n    }\n}\n\n// --- MAIN LOOP (Starts from Index 0, at 5 seconds) ---\nlet currentTime = 5;\n\nfor (let i = 0; i < videos.length; i++) {\n  const from = currentTime;\n  const to = from + segmentDuration;\n  const species = videos[i].species;\n  \n  const speciesStart = formatAssTime(from);\n  const speciesEnd = formatAssTime(from + speciesTransitionTime);\n  \n  // Fade in the very first species immediately after title (at 5s mark)\n  const fadeInDuration = (i === 0) ? 500 : 0;\n  const currentSpeciesEffect = `{\\\\fad(${fadeInDuration}, 200)}`;\n  assContent += `Dialogue: 1,${speciesStart},${speciesEnd},SpeciesStyle,,0,0,0,,${currentSpeciesEffect}${species}\\n`;\n  \n  // Logic for showing the upcoming species name during the last 1 second of the segment\n  if (i < videos.length - 1) {\n    const nextSpecies = videos[i + 1].species;\n    const nextSpeciesStart = formatAssTime(from + speciesTransitionTime);\n    const nextSpeciesEnd = formatAssTime(to);\n    const nextSpeciesEffect = `{\\\\fad(${transitionDuration}, 0)}`;\n    assContent += `Dialogue: 1,${nextSpeciesStart},${nextSpeciesEnd},SpeciesStyle,,0,0,0,,${nextSpeciesEffect}${nextSpecies}\\n`;\n  }\n  \n  // --- Timer Countdown Logic ---\n  const startAbsoluteYears = videos[i].existed * 1_000_000;\n  const endAbsoluteYears = (i < videos.length - 1) ? videos[i + 1].existed * 1_000_000 : startAbsoluteYears;\n  const absoluteSpeed = (startAbsoluteYears - endAbsoluteYears) / segmentDuration;\n\n  const totalSteps = segmentDuration * fps;\n\n  for (let j = 0; j < totalSteps; j++) {\n    const stepTime = j * timeStep;\n    const segmentFrom = from + stepTime;\n    const segmentTo = (j === totalSteps - 1) ? to : segmentFrom + timeStep;\n\n    const eventStart = formatAssTime(segmentFrom);\n    const eventEnd = formatAssTime(segmentTo);\n\n    const currentAbsoluteYears = startAbsoluteYears - stepTime * absoluteSpeed;\n    const { scale, unit } = getUnitAndScale(currentAbsoluteYears);\n    const value = Math.max(1, Math.round(currentAbsoluteYears / scale));\n    const yearString = Math.round(currentAbsoluteYears) === 1 ? \"Year\" : \"Years\";\n    const unitString = unit ? ` ${unit}` : \"\";\n    const timeText = `${value}${unitString} ${yearString}`;\n\n    assContent += `Dialogue: 0,${eventStart},${eventEnd},TimeStyle,,0,0,0,,${timeText}\\n`;\n  }\n\n  currentTime = to;\n}\n\nreturn [{ content: assContent }];"
+        "jsCode": "// Fetch the list of emotions from the prompt generator\nconst emotions = $('SPECIES PROMPT GENERATOR').all().map(x => x.json.output);\n// Fetch the title\nconst title = $('Execute').first()?.json?.title || \"Baby Emotions\";\n\nlet assContent = `[Script Info]\nTitle: ${title}\nScriptType: v4.00+\nWrapStyle: 0\nPlayResX: 576\nPlayResY: 1024\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: TitleStyle,Georgia,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,2,5,10,10,10,1\nStyle: EmotionStyle,Georgia,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,2,10,10,180,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;\n\nfunction formatAssTime(seconds) {\n  const h = Math.floor(seconds / 3600);\n  const m = Math.floor((seconds % 3600) / 60);\n  const s = Math.floor(seconds % 60);\n  const cs = Math.round((seconds - Math.floor(seconds)) * 100);\n  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;\n}\n\nconst segmentDuration = 5;\n\n// --- TITLE CARD (0s to 5s) ---\nconst titleStart = formatAssTime(0);\nconst titleEnd = formatAssTime(5);\nconst titleFadeEffect = `{\\\\fad(600, 600)}`; \nassContent += `Dialogue: 2,${titleStart},${titleEnd},TitleStyle,,0,0,0,,${titleFadeEffect}${title}\\n`;\n\n// --- MAIN LOOP (Starts from Index 0, at 5 seconds) ---\nlet currentTime = 5;\n\nfor (let i = 0; i < emotions.length; i++) {\n  const from = currentTime;\n  const to = from + segmentDuration;\n  const emotion = emotions[i].species; // We kept the key 'species' for the emotion name\n  \n  const emotionStart = formatAssTime(from);\n  const emotionEnd = formatAssTime(to);\n  \n  const fadeInOut = (i === 0) ? `{\\\\fad(500, 200)}` : `{\\\\fad(200, 200)}`;\n  assContent += `Dialogue: 1,${emotionStart},${emotionEnd},EmotionStyle,,0,0,0,,${fadeInOut}${emotion}\\n`;\n  \n  currentTime = to;\n}\n\nreturn [{ content: assContent }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        1280,
-        1184
+        3680,
+        -816
       ],
-      "id": "2c758ce4-de41-42dd-ba58-8dbbe4b82367",
+      "id": "bc504af9-603b-4ac7-84ba-48f686ebf783",
       "name": "Generate On Screen Text "
     },
     {
@@ -313,10 +313,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        1440,
-        1184
+        3904,
+        -816
       ],
-      "id": "1c764767-52ea-499b-b7f3-2f17bfccb483",
+      "id": "84faf2cc-6b10-4e45-8727-3c83f1001a1d",
       "name": "Convert to OST File"
     },
     {
@@ -328,10 +328,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        1584,
-        1184
+        4128,
+        -816
       ],
-      "id": "91728db7-f0e0-4696-8619-23a486c8f767",
+      "id": "c8178f1b-8976-4744-a4cf-bee4ffdae2bb",
       "name": "Write OST Text File To Disk"
     },
     {
@@ -344,10 +344,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -80,
-        -112
+        -2672,
+        -848
       ],
-      "id": "8e73bc51-5430-4191-a18f-e24a8231027a",
+      "id": "f676f7fb-ba56-4b8e-8245-bb9b6f3ad262",
       "name": "Sticky Note"
     },
     {
@@ -357,10 +357,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        928,
-        16
+        -1592,
+        -592
       ],
-      "id": "a8047fd6-dbdd-4b96-ab41-08e6d9294cb9",
+      "id": "b95f8559-3eba-4d91-968c-4ba08ee4cc4d",
       "name": "Output"
     },
     {
@@ -373,10 +373,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -64,
-        336
+        -1040,
+        -976
       ],
-      "id": "4e457756-9490-47bb-b999-ba7c6752974a",
+      "id": "38041b58-2b70-4806-85a6-d2547307ba6f",
       "name": "Sticky Note1"
     },
     {
@@ -389,10 +389,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -64,
-        688
+        592,
+        -956
       ],
-      "id": "a141fb81-0f95-4b9d-93ff-e2fcb3f9a021",
+      "id": "73c1d7bc-6387-4518-9e0a-f0a1a5d654cc",
       "name": "Sticky Note2"
     },
     {
@@ -405,10 +405,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        -64,
-        1072
+        2092,
+        -976
       ],
-      "id": "3d9bce4b-32b5-4f3f-8598-6490ed31d324",
+      "id": "3f567446-4ea5-401f-84d0-a4e988736bec",
       "name": "Sticky Note3"
     },
     {
@@ -420,10 +420,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        320,
-        1072
+        2606,
+        -976
       ],
-      "id": "88531094-63f0-4017-b704-1f4adaa3df35",
+      "id": "5587fb43-30ab-4bc8-b245-5429f7205942",
       "name": "Sticky Note4"
     },
     {
@@ -436,10 +436,10 @@
       "type": "n8n-nodes-base.stickyNote",
       "typeVersion": 1,
       "position": [
-        1248,
-        1072
+        3714,
+        -976
       ],
-      "id": "0f082af5-a20b-4470-841a-c578a4c01716",
+      "id": "4ce008a9-08d3-4b93-abf5-1292c066747a",
       "name": "Sticky Note5"
     },
     {
@@ -458,12 +458,12 @@
         },
         "options": {}
       },
-      "id": "b10fed8f-0dfb-448f-80b1-709b29cffa1b",
+      "id": "f8b8067b-5915-4ed3-84d8-0e6bfa88b700",
       "name": "Obtain the generated status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        368,
-        400
+        -704,
+        -888
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -484,12 +484,12 @@
         "jsonBody": "={\n  \"model\": \"google/nano-banana\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output.prompt }}\",\n\"image_size\": \"9:16\",\n\"output_format\": \"png\",\n\"resolution\": \"2K\"\n  }\n} ",
         "options": {}
       },
-      "id": "7395f642-d8f1-4047-9bff-4f6e55e59a12",
+      "id": "04030e4d-8ed9-4fb7-8af9-2b17c67ae922",
       "name": "Send image Generation Request to KIE.AI API",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        16,
-        400
+        -1152,
+        -816
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -503,12 +503,12 @@
       "parameters": {
         "amount": 70
       },
-      "id": "5c3cbc53-b42e-4a18-af80-d89dfb915cab",
+      "id": "651fd1bd-4776-4c6f-b215-63daf5b9a236",
       "name": "Wait for image Processing Completion",
       "type": "n8n-nodes-base.wait",
       "position": [
-        208,
-        400
+        -928,
+        -816
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -527,12 +527,12 @@
         },
         "options": {}
       },
-      "id": "48c2d204-65a7-4fac-853c-eb94b05af493",
+      "id": "497363c3-ff38-474a-b785-55cd002b8748",
       "name": "Format and Display image Results",
       "type": "n8n-nodes-base.set",
       "position": [
-        752,
-        384
+        -256,
+        -816
       ],
       "typeVersion": 3.4
     },
@@ -550,10 +550,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        928,
-        384
+        -32,
+        -816
       ],
-      "id": "246119c3-f032-4a42-b2eb-70fcc3b0eac1",
+      "id": "9d84be59-902e-425f-9abe-0cd3f98a1043",
       "name": "Download Ad Image",
       "executeOnce": false,
       "retryOnFail": true
@@ -562,12 +562,12 @@
       "parameters": {
         "amount": 600
       },
-      "id": "fba5d866-2278-4fd5-a66f-1782325c43df",
+      "id": "a7189fba-6625-4e06-849c-d81673e0eac2",
       "name": "Wait for Video1",
       "type": "n8n-nodes-base.wait",
       "position": [
-        528,
-        768
+        1216,
+        -816
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -588,12 +588,12 @@
         },
         "options": {}
       },
-      "id": "0b2289bb-6c59-4875-b20b-67dd41fd63e9",
+      "id": "4a54c28e-52b1-4a6a-9823-68978668fad1",
       "name": "Get Status1",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        688,
-        768
+        1440,
+        -888
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -608,10 +608,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -16,
-        96
+        -2624,
+        -816
       ],
-      "id": "17042dfb-f7ba-432f-b1ae-ef4dfb7ea2b8",
+      "id": "72fdc396-0cb9-4d39-b807-2be0cfe3387b",
       "name": "Execute"
     },
     {
@@ -625,12 +625,12 @@
         "jsonBody": "={\n  \"model\": \"kling/v2-5-turbo-image-to-video-pro\",\n  \"input\": {\n  \"prompt\": \"{{ $json.text }}\",\n  \"image_url\": \"{{ $('Group Evolutions').item.json.from.imageUrl }}\",\n  \"tail_image_url\" : \"{{ $('Group Evolutions').item.json.to.imageUrl }}\",\n  \"aspect_ratio\": \"9:16\",\n  \"duration\": \"5\"\n  }\n}",
         "options": {}
       },
-      "id": "6d66364d-3e03-4d0c-8a8f-c7b640c810af",
+      "id": "4410809c-c8b5-4a09-abae-cb5ea686de37",
       "name": "Generate Video",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        352,
-        768
+        992,
+        -816
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -647,30 +647,11 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
       "position": [
-        768,
-        16
+        -1720,
+        -592
       ],
-      "id": "957017f4-3078-43a4-be61-c58ed97f9bf4",
+      "id": "785cd194-f821-4e5e-ad1f-f538607958dc",
       "name": "DeepSeek Chat Model",
-      "credentials": {
-        "deepSeekApi": {
-          "id": "Ho1uO6r0JWhlQaDZ",
-          "name": "DeepSeek API"
-        }
-      }
-    },
-    {
-      "parameters": {
-        "options": {}
-      },
-      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
-      "typeVersion": 1,
-      "position": [
-        16,
-        912
-      ],
-      "id": "24c1e3dc-acd8-4abc-8c9a-ec2f216ec4c2",
-      "name": "DeepSeek Chat Model1",
       "credentials": {
         "deepSeekApi": {
           "id": "Ho1uO6r0JWhlQaDZ",
@@ -706,10 +687,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        560,
-        400
+        -480,
+        -816
       ],
-      "id": "b524cecd-e2f7-41b3-a2fe-823c24ba76da",
+      "id": "3ff83d21-dfa1-4ef9-8681-eeec3e93b56c",
       "name": "If2"
     },
     {
@@ -740,11 +721,455 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        896,
-        768
+        1664,
+        -816
       ],
-      "id": "539135c0-d991-44c3-a698-0cfe1639debc",
+      "id": "e2ae25b6-d869-4efa-bfbd-68a15eee05a5",
       "name": "If"
+    },
+    {
+      "parameters": {
+        "accountId": {
+          "__rl": true,
+          "value": "18663",
+          "mode": "list",
+          "cachedResultName": "jc2619.jc"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.instagram.caption }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "43922a65-7d5a-448e-ae7f-94cd8a41f6e8",
+      "name": "Post Instagram",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -1392
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "facebook",
+        "accountId": {
+          "__rl": true,
+          "value": "12276",
+          "mode": "list",
+          "cachedResultName": "Youc Isla"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.facebook.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "facebookPageId": {
+          "__rl": true,
+          "value": "105224422486102",
+          "mode": "list",
+          "cachedResultName": "Jarche"
+        },
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "3a26fd7f-9363-454a-bfad-3fc58a272935",
+      "name": "Post Facebook",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -1200
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "twitter",
+        "accountId": {
+          "__rl": true,
+          "value": "8697",
+          "mode": "list",
+          "cachedResultName": "youcisla"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.twitter.text }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "d4cff93e-6933-47e4-87e5-c99fed2bb1db",
+      "name": "Post Twitter",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -1584
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "tiktok",
+        "accountId": {
+          "__rl": true,
+          "value": "19392",
+          "mode": "list",
+          "cachedResultName": "ai_specialists"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.tiktok.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "postCreateTiktokOptionTitle": "={{ $('Prompt Agent').item.json.output.title }}",
+        "postCreateTiktokOptionIsAiGenerated": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "3aa9a2a7-13e3-486b-881e-12ef1fb480c5",
+      "name": "Post Tiktok",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -1008
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20765",
+          "mode": "list",
+          "cachedResultName": "George (QIK)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20765"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.youtube.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -624
+      ],
+      "id": "567737f3-190b-4d01-b7b7-58c16a4d03e6",
+      "name": "Post Youtube Youtikfaceless",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "16538",
+          "mode": "list",
+          "cachedResultName": "WildFacts Explorer (Level)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/16538"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.youtube.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -816
+      ],
+      "id": "5c40e7f0-79f6-48dd-b424-a159d57c2a2b",
+      "name": "Post Youtube Level",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "16269",
+          "mode": "list",
+          "cachedResultName": "Malika Hemdi (zyxxyz)"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.youtube.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "ae1846a1-e8e1-4b53-8cde-86b74722bc21",
+      "name": "Post YouTube zyxxyz",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -1776
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20769",
+          "mode": "list",
+          "cachedResultName": "Youcef (Pure Joy)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20769"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.youtube.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -432
+      ],
+      "id": "da0f4527-b1d5-4e15-ae40-a09891db6c8a",
+      "name": "Post Youtube Pure Joy",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20777",
+          "mode": "list",
+          "cachedResultName": "islam ch (First Friends)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20777"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.youtube.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -240
+      ],
+      "id": "ca1aef2d-e7c0-4a58-93ff-9c9a714014d7",
+      "name": "Post Youtube 5",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "22329",
+          "mode": "list",
+          "cachedResultName": "You Sala (Happy Baby Land)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22329"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.youtube.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        -48
+      ],
+      "id": "a3cceea4-c44b-4a15-8799-1642bf9d939b",
+      "name": "Post Youtube Happy Baby land",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "22331",
+          "mode": "list",
+          "cachedResultName": "Sal You (Tiny Joy World)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22331"
+        },
+        "postContentText": "={{ $('Prompt Agent').item.json.output.youtube.description }}",
+        "postContentMediaUrls": "={{ $('Cloudinary Upload').item.json.secure_url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        5600,
+        144
+      ],
+      "id": "93fff10f-f7d8-4ff0-a447-0ad4e36a1757",
+      "name": "Post Youtube Tiny Joy World",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "fileSelector": "=/home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}/final_with_labels.mp4"
+      },
+      "type": "n8n-nodes-base.readWriteFile",
+      "typeVersion": 1,
+      "position": [
+        4576,
+        -816
+      ],
+      "id": "96967bd2-3803-4116-b97f-9ee498ed55a3",
+      "name": "Read Final Video"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "=https://api.cloudinary.com/v1_1/ddppas1gq/video/upload",
+        "sendBody": true,
+        "contentType": "multipart-form-data",
+        "bodyParameters": {
+          "parameters": [
+            {
+              "parameterType": "formBinaryData",
+              "name": "file",
+              "inputDataFieldName": "data"
+            },
+            {
+              "name": "api_key",
+              "value": "641144482551992"
+            },
+            {
+              "name": "upload_preset",
+              "value": "ml_default"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        4800,
+        -816
+      ],
+      "id": "50426020-ae3e-4ab4-91b0-9ef5244edada",
+      "name": "Cloudinary Upload"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Topic: {{ $('Execute').first().json.title }}\nEmotions: {{ $('Execute').first().json.species.join(', ') }}\nFinal Video URL: {{ $json.secure_url }}",
+        "hasOutputParser": true,
+        "messages": {
+          "messageValues": [
+            {
+              "message": "You are a specialized Social Media Growth Hacker. Your task is to generate viral, platform-specific titles and descriptions for a video about baby emotions.\n\nInstructions:\n1. **YouTube Shorts/TikTok**: Create a high-energy hook. Focus on curiosity or relatable parenting moments. Use 'Wait for the last one' or similar tactics.\n2. **Instagram**: Use aesthetic, emotional language. Focus on the beauty of a child's development.\n3. **Twitter (X)**: Be short, punchy, and use a provocative or super-cute question.\n4. **Facebook**: Focus on community and parent-to-parent engagement.\n\nGenerate unique content for each platform based on the input."
+            }
+          ]
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.chainLlm",
+      "typeVersion": 1.4,
+      "position": [
+        5024,
+        -816
+      ],
+      "id": "10ec5dc2-c3c5-450e-88a0-25846b18ecac",
+      "name": "Prompt Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"The most adorable emotional rollercoaster!\",\n  \"description\": \"From grumpy to giggling in 15 seconds. Relatable?\",\n  \"youtube\": {\n    \"title\": \"POV: Your baby has 7 emotions in 1 minute 🍼\",\n    \"description\": \"Wait for the stubborn face at the end! #babyemotions #parenting #cutenessoverload\"\n  },\n  \"instagram\": {\n    \"caption\": \"The pure magic of growing up. ✨ Which face is your favorite?\"\n  },\n  \"tiktok\": {\n    \"description\": \"Emotional status: ERROR 👶😂 #fyp #baby #relatable\"\n  },\n  \"twitter\": {\n    \"text\": \"Babies are just tiny emotional sponges. Change my mind. 🍼📈\"\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        5096,
+        -592
+      ],
+      "id": "973c1c89-4936-4af2-9313-10eb91b92126",
+      "name": "Social Output Parser"
+    },
+    {
+      "parameters": {
+        "mode": "wait"
+      },
+      "type": "n8n-nodes-base.merge",
+      "typeVersion": 3,
+      "position": [
+        5824,
+        -816
+      ],
+      "id": "efd86aab-841f-4e0d-8a20-852309aff242",
+      "name": "Wait For Social Posting"
+    },
+    {
+      "parameters": {
+        "command": "=rm -rf /home/node/.n8n-files/{{ $('Generate Directory Id').first().json.directory }}"
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        6048,
+        -816
+      ],
+      "id": "6d9f9e74-adc0-44df-b0dc-4e6aa9a2e9e7",
+      "name": "Cleanup Local Files"
     }
   ],
   "connections": {
@@ -924,6 +1349,17 @@
         ]
       ]
     },
+    "Add Captions To Video": {
+      "main": [
+        [
+          {
+            "node": "Read Final Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
     "Generate On Screen Text ": {
       "main": [
         [
@@ -1079,13 +1515,12 @@
             "node": "SPECIES PROMPT GENERATOR",
             "type": "ai_languageModel",
             "index": 0
-          }
-        ]
-      ]
-    },
-    "DeepSeek Chat Model1": {
-      "ai_languageModel": [
-        [
+          },
+          {
+            "node": "Prompt Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
           {
             "node": "Transition Prompt Generator",
             "type": "ai_languageModel",
@@ -1129,25 +1564,246 @@
           }
         ]
       ]
+    },
+    "Post Instagram": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Facebook": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Twitter": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Tiktok": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Youtikfaceless": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Level": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post YouTube zyxxyz": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Pure Joy": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube 5": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Happy Baby land": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Tiny Joy World": {
+      "main": [
+        [
+          {
+            "node": "Wait For Social Posting",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Read Final Video": {
+      "main": [
+        [
+          {
+            "node": "Cloudinary Upload",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Cloudinary Upload": {
+      "main": [
+        [
+          {
+            "node": "Prompt Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt Agent": {
+      "main": [
+        [
+          {
+            "node": "Post YouTube zyxxyz",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Twitter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Instagram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Facebook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Tiktok",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Level",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Youtikfaceless",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Pure Joy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube 5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Happy Baby land",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Tiny Joy World",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Social Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Prompt Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait For Social Posting": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Local Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "pinData": {
     "Execute": [
       {
-        "title": "The Evolution Of Gorillas",
+        "title": "The Life of a Tiny Human: Emotions",
         "species": [
-          "Haikouichthys",
-          "Tiktaalik",
-          "Ichthyostega",
-          "Megazostrodon",
-          "Purgatorius",
-          "Plesiadapis",
-          "Aegyptopithecus",
-          "Proconsul",
-          "Afropithecus",
-          "Chororapithecus abyssinicus",
-          "Gorilla gorilla",
-          "Gorilla beringei"
+          "Happy",
+          "Hungry",
+          "Sleepy",
+          "Surprised",
+          "Stubborn",
+          "Curious",
+          "Giggling"
         ]
       }
     ]
