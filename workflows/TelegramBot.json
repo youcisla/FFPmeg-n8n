@@ -1,0 +1,576 @@
+{
+  "nodes": [
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -528,
+        192
+      ],
+      "id": "5d6535c3-a278-4410-9a04-fd1088bf8607",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "Ho1uO6r0JWhlQaDZ",
+          "name": "DeepSeek API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a an expert in marketing and cinematics. generate an ad for the product in the image and write a good ad script."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.7,
+      "position": [
+        -480,
+        -48
+      ],
+      "id": "b5a28d1a-87cd-4a46-adb0-364b7c45c1ab",
+      "name": "Script Generator"
+    },
+    {
+      "parameters": {
+        "schemaType": "manual",
+        "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"videos\": {\n      \"type\": \"array\",\n      \"items\": {\n        \"type\": \"object\",\n        \"properties\": {\n          \"scene_number\": { \"type\": \"number\" },\n          \"duration_seconds\": { \"type\": \"number\", \"const\": 10 },\n          \"image_prompt\": { \"type\": \"string\" },\n          \"motion_prompt\": { \"type\": \"string\" }\n        },\n        \"required\": [\"scene_number\", \"duration_seconds\", \"image_prompt\", \"motion_prompt\"]\n      }\n    }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        -272,
+        192
+      ],
+      "id": "62829b5b-4371-4abd-b6cc-921939301a5b",
+      "name": "Parser"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -400,
+        192
+      ],
+      "id": "83fa14b4-703b-4202-8553-304f8a54fb64",
+      "name": "Think"
+    },
+    {
+      "parameters": {
+        "updates": [
+          "message"
+        ],
+        "additionalFields": {}
+      },
+      "type": "n8n-nodes-base.telegramTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        -752,
+        -48
+      ],
+      "id": "89f3fff8-d5a7-4d50-b42c-9d98fa3165d1",
+      "name": "Telegram Trigger",
+      "webhookId": "246a1469-d8b9-429d-8591-2d9cbc16e72c",
+      "credentials": {
+        "telegramApi": {
+          "id": "mUZr437Enb0DTKrS",
+          "name": "Telegram account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"flux-2/pro-image-to-image\",\n  \"callBackUrl\": \"https://n8n.youlah.store/api/callback\",\n  \"input\": {\n    \"input_urls\": [\n      \"https://static.aiquickdraw.com/tools/example/1764235041265_kjJ2sTMR.png\",\n      \"https://static.aiquickdraw.com/tools/example/1764235045490_9SjAUr4Z.png\"\n    ],\n    \"prompt\": \"The jar in image 1 is filled with capsules exactly same as image 2 with the exact logo\",\n    \"aspect_ratio\": \"16:9\",\n    \"resolution\": \"2K\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.3,
+      "position": [
+        -64,
+        -48
+      ],
+      "id": "4a66020a-9e1f-4e65-9a3e-e226f85f6e48",
+      "name": "Generate Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1728,
+        -112
+      ],
+      "id": "51f44aae-2d83-4d1b-92a2-b34cf36275a4",
+      "name": "Check KIE Status",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "operation": "notEqual",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2176,
+        -48
+      ],
+      "id": "48b726c1-dac8-465d-9374-8e0279380720",
+      "name": "Running?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "value2": "fail"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        1952,
+        -112
+      ],
+      "id": "ddf208a6-6fec-4691-96c9-38de1d05d784",
+      "name": "Failed?"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        384,
+        -112
+      ],
+      "id": "2a1b1e22-5b31-4fcc-9497-6b861890d715",
+      "name": "Check KIE Status1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "operation": "notEqual",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        832,
+        -48
+      ],
+      "id": "58a9fc4a-b3d8-4329-a93f-90a2ebf9dd17",
+      "name": "Running?1"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "value2": "fail"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        608,
+        -112
+      ],
+      "id": "dda625f4-034a-4f37-a95c-3e1522f9d7f8",
+      "name": "Failed?1"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1056,
+        -48
+      ],
+      "id": "ebc91b64-d158-4187-a2c8-0621cd2eeeb0",
+      "name": "Get Image",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        160,
+        -48
+      ],
+      "id": "227ab9d9-34e7-47b6-b1eb-c3ee46a94ee3",
+      "name": "Wait Image 1m",
+      "webhookId": "96277d03-8259-4d2a-871e-dff3415914da",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        1504,
+        -48
+      ],
+      "id": "d3345644-78db-48d8-a136-107e97508031",
+      "name": "Wait Video 1m",
+      "webhookId": "96277d03-8259-4d2a-871e-dff3415914da",
+      "alwaysOutputData": true
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "{\n  \"model\": \"bytedance/v1-pro-fast-image-to-video\",\n  \"callBackUrl\": \"https://n8n.youlah.store/api/callback\",\n  \"input\": {\n    \"prompt\": \"A cinematic close-up sequence of a single elegant ceramic coffee cup with saucer on a rustic wooden table near a sunlit window, hot rich espresso poured in a thin golden stream from above, gradually filling the cup in distinct stages: empty with faint steam, 1/4 filled with dark crema, half-filled with swirling coffee and rising steam, 3/4 filled nearing the rim, perfectly full just below overflow with glossy surface and soft bokeh highlights; ultra-realistic, warm golden-hour light, shallow depth of field, photorealism, detailed textures, subtle steam wisps, serene inviting atmosphere --ar 16:9 --q 2 --style raw\",\n    \"image_url\": \"https://file.aiquickdraw.com/custom-page/akr/section-images/1762340693669m6sey187.webp\",\n    \"resolution\": \"720p\",\n    \"duration\": \"10\"\n  }\n}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        1280,
+        -48
+      ],
+      "id": "029afdc6-93c0-4d0f-867f-40612cc14dfe",
+      "name": "Create Video",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        2400,
+        -48
+      ],
+      "id": "5451cd47-8823-4ac5-8c8f-3fa71dfde1b3",
+      "name": "Get Video",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    }
+  ],
+  "connections": {
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Script Generator",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Script Generator": {
+      "main": [
+        [
+          {
+            "node": "Generate Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Script Generator",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Script Generator",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Telegram Trigger": {
+      "main": [
+        [
+          {
+            "node": "Script Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Generate Image": {
+      "main": [
+        [
+          {
+            "node": "Wait Image 1m",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check KIE Status": {
+      "main": [
+        [
+          {
+            "node": "Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Running?": {
+      "main": [
+        [
+          {
+            "node": "Wait Video 1m",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failed?": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check KIE Status1": {
+      "main": [
+        [
+          {
+            "node": "Failed?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Running?1": {
+      "main": [
+        [
+          {
+            "node": "Wait Image 1m",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failed?1": {
+      "main": [
+        [],
+        [
+          {
+            "node": "Running?1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Image": {
+      "main": [
+        [
+          {
+            "node": "Create Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Image 1m": {
+      "main": [
+        [
+          {
+            "node": "Check KIE Status1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Video 1m": {
+      "main": [
+        [
+          {
+            "node": "Check KIE Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video": {
+      "main": [
+        [
+          {
+            "node": "Wait Video 1m",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "pinData": {},
+  "meta": {
+    "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+  }
+}
