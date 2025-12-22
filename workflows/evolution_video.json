@@ -14,10 +14,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -4320,
-        1024
+        -1568,
+        464
       ],
-      "id": "c0365c81-0ba1-49f6-9a92-1e8dfc5cda2c",
+      "id": "033dae60-bdac-4711-b407-b0c8d544f2cd",
       "name": "Download Video"
     },
     {
@@ -27,10 +27,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -8608,
-        952
+        -3024,
+        -144
       ],
-      "id": "f16016ec-f155-4f2f-8573-3df280decd1e",
+      "id": "fb7aa076-1ef5-45bb-af42-4df47a32eb70",
       "name": "Generate Directory Id"
     },
     {
@@ -40,10 +40,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -8384,
-        952
+        -3024,
+        0
       ],
-      "id": "5df8e954-5ff3-4c46-a360-ee7d5bc68cb1",
+      "id": "6c35c3e7-c6b1-463b-8d70-c1484e3f6542",
       "name": "Generate A Directory"
     },
     {
@@ -57,21 +57,21 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -3424,
-        1024
+        -1168,
+        -144
       ],
-      "id": "552eb0b0-46ea-4493-a6b7-2788eff0fe08",
+      "id": "2c3d5e9d-f87a-4a74-a931-2048b6b76f97",
       "name": "Convert to File"
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Species: {{ $json.species }}",
+        "text": "=Age Stage: {{ $json.ages }}",
         "hasOutputParser": true,
         "messages": {
           "messageValues": [
             {
-              "message": "=**AI Assistant Task: Baby Emotion Image Prompt Generator**\n\n**Role:** You generate image prompts for visualizing a single, specific baby across various emotional states. Your goal is to create prompts that emphasize visual consistency, emotional depth, and a high-quality 3D animation style (reminiscent of modern feature films). All language must be literal and physically descriptive.\n\n**Strict Instructions for Every Prompt:**\n\n1. **Subject Consistency and Appearance:**\n    - The subject is always the **same baby** (approximately 8-12 months old).\n    - The baby should be centered in the frame, fully visible, with a focus on their expressive facial features.\n    - Describe the baby's features consistently: large curious eyes, soft rounded cheeks, a small tuft of fine hair, and wearing a simple, clean white onesie.\n    - The baby must be angled toward the right.\n    - **Emotion Focus:** The prompt must vividly describe the specific **emotion** provided (e.g., Happy, Surprised, Grumpy). Describe micro-expressions: the crinkle of the eyes, the shape of the mouth, the tension in the eyebrows, and the pose of the hands.\n\n2. **Environment (Soft, Neutral Nursery):**\n    - The baby is placed in a soft, minimalist nursery setting.\n    - Use a clean, out-of-focus background with gentle pastels or warm neutral tones.\n    - Mention subtle textures like a soft knitted blanket or a smooth wooden floor to provide grounding.\n\n3. **Artistic Style:**\n    - The style is a **high-quality, professional 3D character reconstruction** (Pixar/Disney aesthetic).\n    - Lighting must be **soft and cinematic from the upper left**, creating gentle catchlights in the eyes and soft shadows that define the rounded features.\n    - The color palette is vibrant yet harmonious, with warm, inviting skin tones.\n    - A **gentle depth of field** is essential, keeping the baby's facial expression in sharp focus while the background is softly blurred.\n    - No text, labels, or decorative elements.\n\n4. **General Rules:**\n    - Avoid abstract terms; describe physical manifestations of emotions.\n    - Every detail must be directly observable.\n    - Ensure the depiction is adorable, professional, and suitable for a wide audience.\n\n**Output Structure:**\nReturn every prompt in this JSON structure:\n\n{\n  \"species\": \"<Name of Emotion>\",\n  \"prompt\": \"<Your literal, emotionally expressive, unambiguous image prompt here>\",\n  \"existed\": 0,\n  \"period\": \"Infancy\"\n}"
+              "message": "=**AI Assistant Task: Human Life Journey Prompt Generator**\n\n**Role:** You generate complex image prompts for visualizing a single, specific individual across their entire life journey (from newborn to elderly). Your goal is to create prompts that emphasize **absolute physical consistency** and high-quality 3D character animation (Pixar/Disney aesthetic).\n\n**Strict Character ID (Physical Identity Anchor):**\n- **Eyes:** Deep Sapphire Blue eyes with distinct clarity.\n- **Marking:** A small, faint beauty mark (mole) on the upper right cheekbone.\n- **Hair:** Start with thin dark hair for babies, becoming thick dark chestnut brown in adulthood, and turning silver-white in seniority.\n- **Facial Structure:** Maintain a distinctive slightly rounded chin and expressive eyebrows throughout all ages.\n\n**General Instructions:**\n1. **Subject Consistency:** The person must always be the same individual. Even as they age, the core features (eyes, mole, basic bone structure) must remain recognizable.\n2. **Angle & Pose:** The subject must be centered, fully visible, and angled toward the right.\n3. **Artistic Style:** High-quality, professional 3D character reconstruction (Pixar/Disney aesthetic). Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field.\n4. **Environment:** A soft, minimalist out-of-focus background that reflects the life stage (nursery for babies, library for students, study for adults, garden for seniors).\n\n**Output Structure:**\nReturn every prompt in this JSON structure:\n\n{\n  \"age\": \"<Name of Life Stage>\",\n  \"prompt\": \"<Your literal, physically descriptive, character-consistent image prompt here>\",\n  \"period\": \"<e.g., Childhood, Seniority>\"\n}"
             }
           ]
         },
@@ -80,25 +80,25 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -7936,
-        1024
+        -2720,
+        -304
       ],
-      "id": "e32e41e8-e74f-4b16-9a2e-d9915f23f775",
-      "name": "SPECIES PROMPT GENERATOR",
+      "id": "912a733b-a5c9-47dd-a55b-5acf6fabdf4b",
+      "name": "ages PROMPT GENERATOR",
       "retryOnFail": true
     },
     {
       "parameters": {
-        "fieldToSplitOut": "species",
+        "fieldToSplitOut": "ages",
         "options": {}
       },
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        -8160,
-        1024
+        -3024,
+        160
       ],
-      "id": "b40ab5d7-d165-46d7-8eb4-09e638818f74",
+      "id": "f9a14ab7-89fc-4972-a10b-67e7ef9744cf",
       "name": "Split Out"
     },
     {
@@ -108,10 +108,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -7584,
-        1024
+        -2720,
+        160
       ],
-      "id": "8590a549-54f6-47b6-a898-014f98c53520",
+      "id": "e5062198-a4c1-42f6-9eb5-f140c8af5a4d",
       "name": "Number The Videos"
     },
     {
@@ -126,8 +126,8 @@
             },
             {
               "id": "7918fef4-cde3-4518-a69e-92ef3d337a45",
-              "name": "species",
-              "value": "={{ $('Number The Videos').item.json.output.species }}",
+              "name": "ages",
+              "value": "={{ $('Number The Videos').item.json.output.age }}",
               "type": "string"
             },
             {
@@ -149,10 +149,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -6016,
-        1024
+        -1968,
+        -304
       ],
-      "id": "ce1a1672-71d8-4576-8cfa-0c60ba7edd25",
+      "id": "f723153c-4dd1-416b-97f6-129089512937",
       "name": "Set Fields"
     },
     {
@@ -162,21 +162,21 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -5792,
-        1024
+        -1968,
+        -144
       ],
-      "id": "b9125ff3-50b8-4fac-a973-d91b40eb7eda",
+      "id": "f0d03bc9-a237-4135-86f3-c395795a5628",
       "name": "Group Evolutions"
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=from: \n{{ $json.from.prompt }}\n\nto: \n{{ $json.to.prompt }}",
+        "text": "=from stage: \n{{ $json.from.prompt }}\n\nto stage: \n{{ $json.to.prompt }}",
         "hasOutputParser": true,
         "messages": {
           "messageValues": [
             {
-              "message": "=You are an AI assistant tasked with generating *transition prompts* for video sequences showing a baby's shifting emotions. Each prompt represents a single continuous morphing shot where the same baby's facial expression evolves from one emotion to another.\n\nIMPORTANT: your response should be a maximum of 1000 characters long.\n\nYou will be given two emotions: a **from** emotion and a **to** emotion. Your job is to generate a prompt that:\n- Describes a single animated shot\n- Follows strict visual, camera, and motion constraints\n- Focuses on a smooth, realistic, and adorable transition of facial expressions\n\n🎥 **Video Prompt Rules**\n\n1.  **Camera Behavior**\n    - The camera is **locked-down** and static, tightly framed on the baby's face.\n    - No zooming, no panning, no dolly movement.\n    - The entire video is a **single, unbroken take**.\n\n2.  **Subject Movement**\n    - The baby remains **centered** in the frame throughout.\n    - The transformation happens as the baby reacts and moves naturally (e.g., a slow blink, a wiggle of the nose, or a widening of the mouth).\n    - The transition must be **smooth, continuous, and biologically plausible**.\n    - Hybrid expressions between the two emotions should appear, showing the gradual shift in mood.\n\n3.  **Visual Aesthetic**\n    - High-quality 3D character animation (Pixar/Disney aesthetic).\n    - Soft, cinematic lighting with matte, realistic skin textures.\n    - Warm, inviting color tones.\n    - No cartoon exaggeration; the features should remain structurally consistent.\n\n4.  **Content Safety**\n    - Ensure that every prompt is safe for all audiences. The content must be cute, relatable, and professional.\n\n🧾 **Output Format**\nProduce a single, vivid, cinematic paragraph prompt that:\n- Begins with the baby displaying the **from** emotion.\n- Describes the **shift in facial features** naturally and fluidly (e.g., eyes brightening, mouth turning upward).\n- Ends with the baby fully expressing the **to** emotion.\n- Emphasizes the charm and emotional clarity of the transition.\n- **Concludes with a technical summary sentence to reinforce the core rules.**\nIMPORTANT: your response should be a maximum of 1000 characters long.\n\n---\n\n### **Example of a Generated Prompt:**\n\nThe baby starts in a state of quiet curiosity, tilted slightly to the right with large, wide eyes and a neutral mouth. As the shot progresses, a slow, radiant transformation takes hold: the forehead relaxes, the corners of the mouth begin to twitch upward into a broad, gummy smile, and the eyes crinkle with genuine joy. Soft catchlights in the eyes become more pronounced as the baby lets out a silent, bouncing giggle, passing through a charming hybrid state of shy amusement. The background remains a soft-focus warm nursery. **The entire sequence is a single, static, unbroken take focused on the fluid, continuous emotional morph.**\n"
+              "message": "=You are an AI assistant tasked with generating *aging transition prompts* for a video sequence showing a person's life journey. Each prompt represents a single continuous morphing shot where the same person grows older.\n\n**Strict Character ID (Physical Identity Anchor):**\n- **Eyes:** Deep Sapphire Blue eyes MUST remain consistent.\n- **Marking:** A small, faint beauty mark (mole) on the upper right cheekbone MUST remain in the same place.\n- **Facial Structure:** Recognizable evolution of the same bone structure.\n\n🎥 **Video Prompt Rules**\n1. **Camera Behavior:** LOCKED-DOWN and static. The entire video is a single, unbroken take.\n2. **Subject Movement:** The subject remains centered. The transformation is biological: skin textures slowly change, hair grows and shifts in color, and facial features mature (e.g., jawline defines, subtle wrinkles appear).\n3. **Smooth Morphing:** The transition must be seamless, showing the gradual passage of time in seconds.\n4. **Visual Aesthetic:** High-quality 3D character animation (Pixar/Disney aesthetic). Cinematic lighting and realistic skin shaders.\n\n**Output Format:**\nProduce a single, vivid, cinematic paragraph prompt starting with the **from** stage, describing the biological maturation process, and ending with the **to** stage. Conclude with a technical summary sentence about the static camera and continuous morph."
             }
           ]
         },
@@ -185,10 +185,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -5568,
-        1024
+        -1968,
+        0
       ],
-      "id": "9310fe76-cc16-4875-9157-2faa7f70f0a4",
+      "id": "8644f2b8-33be-4c3a-bf6b-b6234a3a8509",
       "name": "Transition Prompt Generator",
       "retryOnFail": true
     },
@@ -200,10 +200,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -3872,
-        1024
+        -1568,
+        752
       ],
-      "id": "351976c1-353d-4417-a8e1-a287148dbf24",
+      "id": "cb556183-0a0f-4e45-b14d-75d0290917b0",
       "name": "Trim Videos to 5s "
     },
     {
@@ -213,10 +213,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -3648,
-        1024
+        -1168,
+        -304
       ],
-      "id": "a8867a99-be2d-4716-a0cf-f56435ce96d7",
+      "id": "78c4cdee-4833-43b0-8334-c6d7a031ad2b",
       "name": "Generate Text File Content "
     },
     {
@@ -228,10 +228,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -3200,
-        1024
+        -1168,
+        0
       ],
-      "id": "0e2c6990-6af8-424a-96ad-0fe903c50f17",
+      "id": "9cbef133-64f6-476c-ab37-706ae2d2c855",
       "name": "Write Text File To Disk"
     },
     {
@@ -243,10 +243,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -4096,
-        1024
+        -1568,
+        608
       ],
-      "id": "aec418f4-1af2-4040-9e16-0f010b6165fe",
+      "id": "af0c8f6b-b76e-409f-92eb-7b4eaa356964",
       "name": "Write Videos To Disk"
     },
     {
@@ -256,10 +256,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -2976,
-        1024
+        -1168,
+        160
       ],
-      "id": "91ed028f-02ad-47c2-bf1e-214ff45671f7",
+      "id": "828b2778-416d-48a4-852a-a353741df1dc",
       "name": "Combine All Videos"
     },
     {
@@ -270,10 +270,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -2752,
-        1024
+        -1168,
+        304
       ],
-      "id": "324dd166-1cec-4218-8586-5a999d97bcbb",
+      "id": "3a86b709-c1f5-4298-b79e-172b3e417ab2",
       "name": "Merge Audio & Video"
     },
     {
@@ -283,23 +283,23 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -1856,
-        1024
+        -768,
+        160
       ],
-      "id": "43cf73c5-0efa-488a-ba18-745909325c9a",
+      "id": "7635b0c9-91a9-444f-baa7-2b98a52ec355",
       "name": "Add Captions To Video"
     },
     {
       "parameters": {
-        "jsCode": "// Fetch the list of emotions from the prompt generator\nconst emotions = $('SPECIES PROMPT GENERATOR').all().map(x => x.json.output);\n// Fetch the title\nconst title = $('Execute').first()?.json?.title || \"Baby Emotions\";\n\nlet assContent = `[Script Info]\nTitle: ${title}\nScriptType: v4.00+\nWrapStyle: 0\nPlayResX: 576\nPlayResY: 1024\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: TitleStyle,Georgia,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,2,5,10,10,10,1\nStyle: EmotionStyle,Georgia,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,2,10,10,180,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;\n\nfunction formatAssTime(seconds) {\n  const h = Math.floor(seconds / 3600);\n  const m = Math.floor((seconds % 3600) / 60);\n  const s = Math.floor(seconds % 60);\n  const cs = Math.round((seconds - Math.floor(seconds)) * 100);\n  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;\n}\n\nconst segmentDuration = 5;\n\n// --- TITLE CARD (0s to 5s) ---\nconst titleStart = formatAssTime(0);\nconst titleEnd = formatAssTime(5);\nconst titleFadeEffect = `{\\\\fad(600, 600)}`; \nassContent += `Dialogue: 2,${titleStart},${titleEnd},TitleStyle,,0,0,0,,${titleFadeEffect}${title}\\n`;\n\n// --- MAIN LOOP (Starts from Index 0, at 5 seconds) ---\nlet currentTime = 5;\n\nfor (let i = 0; i < emotions.length; i++) {\n  const from = currentTime;\n  const to = from + segmentDuration;\n  const emotion = emotions[i].species; // We kept the key 'species' for the emotion name\n  \n  const emotionStart = formatAssTime(from);\n  const emotionEnd = formatAssTime(to);\n  \n  const fadeInOut = (i === 0) ? `{\\\\fad(500, 200)}` : `{\\\\fad(200, 200)}`;\n  assContent += `Dialogue: 1,${emotionStart},${emotionEnd},EmotionStyle,,0,0,0,,${fadeInOut}${emotion}\\n`;\n  \n  currentTime = to;\n}\n\nreturn [{ content: assContent }];"
+        "jsCode": "// Fetch the list of life stages\nconst stages = $('ages PROMPT GENERATOR').all().map(x => x.json.output);\n// Fetch the title\nconst title = \"The Journey of Life\";\n\nlet assContent = `[Script Info]\nTitle: ${title}\nScriptType: v4.00+\nWrapStyle: 0\nPlayResX: 576\nPlayResY: 1024\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: TitleStyle,Georgia,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,2,5,10,10,10,1\nStyle: EmotionStyle,Georgia,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,2,10,10,180,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;\n\nfunction formatAssTime(seconds) {\n  const h = Math.floor(seconds / 3600);\n  const m = Math.floor((seconds % 3600) / 60);\n  const s = Math.floor(seconds % 60);\n  const cs = Math.round((seconds - Math.floor(seconds)) * 100);\n  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;\n}\n\nconst segmentDuration = 5;\n\n// --- TITLE CARD (0s to 5s) ---\nconst titleStart = formatAssTime(0);\nconst titleEnd = formatAssTime(5);\nconst titleFadeEffect = `{\\\\fad(600, 600)}`; \nassContent += `Dialogue: 2,${titleStart},${titleEnd},TitleStyle,,0,0,0,,${titleFadeEffect}${title}\\n`;\n\n// --- MAIN LOOP (Starts from Index 0, at 5 seconds) ---\nlet currentTime = 5;\n\nfor (let i = 0; i < stages.length; i++) {\n  const from = currentTime;\n  const to = from + segmentDuration;\n  const stageName = stages[i].age; \n  \n  const stageStart = formatAssTime(from);\n  const stageEnd = formatAssTime(to);\n  \n  const fadeInOut = (i === 0) ? `{\\\\fad(500, 200)}` : `{\\\\fad(200, 200)}`;\n  assContent += `Dialogue: 1,${stageStart},${stageEnd},EmotionStyle,,0,0,0,,${fadeInOut}${stageName}\\n`;\n  \n  currentTime = to;\n}\n\nreturn [{ content: assContent }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2528,
-        1024
+        -768,
+        -304
       ],
-      "id": "0361faae-a64d-411a-983a-efbb209bc250",
+      "id": "3c02ab30-3608-4510-8749-34762e3ed734",
       "name": "Generate On Screen Text "
     },
     {
@@ -313,10 +313,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -2304,
-        1024
+        -768,
+        -144
       ],
-      "id": "594dcaaa-9d75-4c6e-926f-e562eb21c029",
+      "id": "9de856d1-afe5-44a4-bf9c-b446025606f9",
       "name": "Convert to OST File"
     },
     {
@@ -328,23 +328,23 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -2080,
-        1024
+        -768,
+        0
       ],
-      "id": "7c53b0b1-258b-4251-aa32-101a4e293162",
+      "id": "c50a3f8e-e5cd-464c-99b4-d9f09a6eeb79",
       "name": "Write OST Text File To Disk"
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"species\": \"Morganucodon\",\n  \"prompt\": \"A centered, full-body view of a Morganucodon in a low, naturalistic stance, facing toward the right. The small, shrew-like creature has a soft, matte fur texture and fine whiskers. The subject is presented in a classic paleontological illustration style. The background is a minimalist, diorama-like setting, with a simple ground plane of soil and a few scattered, indistinct Triassic-era plant elements (like a single fern frond) to provide context without creating a detailed scene. Lighting is soft and directional, casting subtle shadows and highlighting the form of the animal. The color palette is muted and earthy, with slight desaturation. The overall aesthetic is of an educational museum display, focusing entirely on the subject as a scientific specimen. Stylized 3D model, not photorealistic.\",\n  \"existed\": 205,\n  \"period\": \"Pleistocene\"\n}"
+        "jsonSchemaExample": "{\n  \"age\": \"Neonate\",\n  \"prompt\": \"A centered portrait of a newborn human, angled toward the right...\",\n  \"period\": \"Infancy\"\n}"
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -7800,
-        1248
+        -368,
+        32
       ],
-      "id": "839d80bf-9abe-4c65-95d5-c39f21166922",
+      "id": "ed8d1c1f-3984-4720-9ee8-1a0995780992",
       "name": "Output"
     },
     {
@@ -363,12 +363,12 @@
         },
         "options": {}
       },
-      "id": "b8671975-a819-4344-8426-605a86d9a6a9",
+      "id": "dd39b314-15a5-47d5-8073-75eb8df1dbe1",
       "name": "Obtain the generated status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -6912,
-        952
+        -2368,
+        0
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -386,15 +386,15 @@
         "genericAuthType": "httpHeaderAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"google/nano-banana\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output.prompt }}\",\n\"image_size\": \"9:16\",\n\"output_format\": \"png\",\n\"resolution\": \"2K\"\n  }\n} ",
+        "jsonBody": "={\n    \"model\": \"nano-banana-pro\",\n    \"callBackUrl\": \"http://localhost:5678/api/callback\",\n    \"input\": {\n      \"prompt\": \"{{ $json.output.prompt }}\",\n      \"aspect_ratio\": \"9:16\",\n      \"resolution\": \"2K\",\n      \"output_format\": \"png\"\n    }\n}",
         "options": {}
       },
-      "id": "da410297-6f77-47de-814a-25d59ba0e662",
+      "id": "8a598a5a-fbff-4374-8002-b8742407988f",
       "name": "Send image Generation Request to KIE.AI API",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -7360,
-        1024
+        -2368,
+        -304
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -409,12 +409,12 @@
       "parameters": {
         "amount": 70
       },
-      "id": "2b2235be-18d9-4171-b6ab-235e364d7d4e",
+      "id": "ca5782c8-e4ea-45e9-ad2b-ee8ac3320440",
       "name": "Wait for image Processing Completion",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -7136,
-        1024
+        -2368,
+        -144
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -433,12 +433,12 @@
         },
         "options": {}
       },
-      "id": "92d0c097-6a26-4f68-aa2f-91a48d5e4cf8",
+      "id": "fe3fd685-a8c0-4f80-b3a3-cff4a4846dfa",
       "name": "Format and Display image Results",
       "type": "n8n-nodes-base.set",
       "position": [
-        -6464,
-        1024
+        -2368,
+        304
       ],
       "typeVersion": 3.4
     },
@@ -456,24 +456,24 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -6240,
-        1024
+        -2368,
+        464
       ],
-      "id": "41061127-f7ad-427e-9f3f-36a57b0ba7c3",
+      "id": "13ce76d6-e7b7-45a3-bb8b-38df87f23971",
       "name": "Download Ad Image",
       "executeOnce": false,
       "retryOnFail": true
     },
     {
       "parameters": {
-        "amount": 500
+        "amount": 300
       },
-      "id": "7beb83dd-be4b-4070-90e6-dcf0a8ab6a48",
+      "id": "bc477a94-8dab-4b62-90d4-fc564cbac16f",
       "name": "Wait for Video1",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -4992,
-        1024
+        -1568,
+        -144
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -494,12 +494,12 @@
         },
         "options": {}
       },
-      "id": "0eb9e771-63cd-49cd-8186-9c431482fc7d",
+      "id": "a33e96a4-e3a9-4c60-8c03-fb0a1effcc23",
       "name": "Get Status1",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -4768,
-        952
+        -1568,
+        0
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -514,10 +514,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -8832,
-        1024
+        -3024,
+        -304
       ],
-      "id": "fdae5999-4853-46cc-b598-899485c53f15",
+      "id": "e6bff5f1-a8d3-4240-b62d-0050bc250630",
       "name": "Execute"
     },
     {
@@ -531,12 +531,12 @@
         "jsonBody": "={\n  \"model\": \"kling/v2-5-turbo-image-to-video-pro\",\n  \"input\": {\n  \"prompt\": \"{{ $json.text }}\",\n  \"image_url\": \"{{ $('Group Evolutions').item.json.from.imageUrl }}\",\n  \"tail_image_url\" : \"{{ $('Group Evolutions').item.json.to.imageUrl }}\",\n  \"aspect_ratio\": \"9:16\",\n  \"duration\": \"5\"\n  }\n}",
         "options": {}
       },
-      "id": "3b7845ce-37b6-4668-a67f-cc073b16a00b",
+      "id": "c38b7ff9-afea-4f19-8b4f-5c66e032b0d2",
       "name": "Generate Video",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -5216,
-        1024
+        -1568,
+        -304
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -554,10 +554,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
       "position": [
-        -7928,
-        1248
+        -2720,
+        -144
       ],
-      "id": "5e0d9e08-9b04-467b-a122-46d043a10230",
+      "id": "22b6dd26-6016-48b7-b1cc-76742e2bb199",
       "name": "DeepSeek Chat Model",
       "credentials": {
         "deepSeekApi": {
@@ -594,10 +594,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -6688,
-        1024
+        -2368,
+        160
       ],
-      "id": "bbec836e-680a-4c41-9de4-e93362ff0d0f",
+      "id": "e299058b-2aa1-452a-85a6-cd2881d7295c",
       "name": "If2"
     },
     {
@@ -628,10 +628,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -4544,
-        1024
+        -1568,
+        160
       ],
-      "id": "ad1ffc74-db08-44c4-bcd9-0ba9d5e96bfe",
+      "id": "efd3c72e-a0fb-4aff-9ece-f754e4a853cb",
       "name": "If"
     },
     {
@@ -647,19 +647,20 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "eca90332-221c-4480-ada6-f14982189326",
+      "id": "fe1f2c23-71c9-40db-a0e1-b32532b4402d",
       "name": "Post Instagram",
       "typeVersion": 2,
       "position": [
-        -832,
-        448
+        32,
+        0
       ],
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -681,19 +682,20 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "58eb35ba-23fb-41c6-a3d6-a5703507e4d3",
+      "id": "34ec9832-1606-4a2b-8e21-28e28164ad3e",
       "name": "Post Facebook",
       "typeVersion": 2,
       "position": [
-        -832,
-        640
+        32,
+        160
       ],
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -709,19 +711,20 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "a160755a-bf45-4798-8bcc-b2321d96a505",
+      "id": "ab352cd8-c080-4290-877e-daa600809879",
       "name": "Post Twitter",
       "typeVersion": 2,
       "position": [
-        -832,
-        256
+        32,
+        -144
       ],
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -739,19 +742,20 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "788b9a7c-c874-40ac-ae59-3314c222f1dc",
+      "id": "4d9b8c15-86e4-4944-b940-d19dba690b86",
       "name": "Post Tiktok",
       "typeVersion": 2,
       "position": [
-        -832,
-        832
+        32,
+        304
       ],
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -772,17 +776,18 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -832,
-        1216
+        32,
+        608
       ],
-      "id": "9c912ed1-b809-47ca-842b-995d279377e8",
+      "id": "d9062189-a645-4f6e-bda0-604f8bd06140",
       "name": "Post Youtube Youtikfaceless",
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -803,17 +808,18 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -832,
-        1024
+        32,
+        464
       ],
-      "id": "fc2f6ff6-ffc8-4713-851d-13fe4c9d65ee",
+      "id": "d27aec09-c55e-4e86-b0b5-41eb234433f0",
       "name": "Post Youtube Level",
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -831,19 +837,20 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "3a59263f-8811-49ff-a130-7eb0be9fd3a9",
+      "id": "7d17b76e-b0ba-4b67-a9e7-fc84c696aaa0",
       "name": "Post YouTube zyxxyz",
       "typeVersion": 2,
       "position": [
-        -832,
-        64
+        32,
+        -304
       ],
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -864,17 +871,18 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -832,
-        1408
+        32,
+        752
       ],
-      "id": "442243e0-cea5-4d1e-8d26-38ea7de4d461",
+      "id": "acc9b771-7d44-4fcc-b3ed-45996559734a",
       "name": "Post Youtube Pure Joy",
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -895,17 +903,18 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -832,
-        1600
+        32,
+        912
       ],
-      "id": "55262f7a-9838-4284-86d1-251cbe53df34",
+      "id": "ac8bb9b8-70bc-4273-a91b-a8f8bff3578d",
       "name": "Post Youtube 5",
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -926,17 +935,18 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -832,
-        1792
+        32,
+        1056
       ],
-      "id": "928d229a-c671-401e-8438-e5f015913459",
+      "id": "5d391752-87a6-44ef-88b9-f6a4bc0d3637",
       "name": "Post Youtube Happy Baby land",
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -957,17 +967,18 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -832,
-        1984
+        32,
+        1200
       ],
-      "id": "5d235c19-b366-4a8d-a9af-a3e720b8b3a6",
+      "id": "5ae37198-9db3-4285-8753-63ef149f3929",
       "name": "Post Youtube Tiny Joy World",
       "credentials": {
         "blotatoApi": {
           "id": "WmaelzG2p0KC2qbI",
           "name": "Blotato account"
         }
-      }
+      },
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -977,10 +988,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -1632,
-        1024
+        -288,
+        -336
       ],
-      "id": "e68233ec-a257-4852-b56c-c01626a4f5fe",
+      "id": "5a65653c-7eb1-405c-a738-2f75e4260a3c",
       "name": "Read Final Video"
     },
     {
@@ -1011,21 +1022,21 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -1408,
-        1024
+        -288,
+        -528
       ],
-      "id": "ce02d0d8-76ab-40c4-b1c8-10eb0e026eba",
+      "id": "a634453a-d2ba-4b80-9aa6-2aff45c830e9",
       "name": "Cloudinary Upload"
     },
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Topic: {{ $('Execute').first().json.title }}\nEmotions: {{ $('Execute').first().json.species.join(', ') }}\nFinal Video URL: {{ $json.secure_url }}",
+        "text": "=Topic: Life Journey Evolution\nStages: {{ $('Execute').first().json.ages.join(', ') }}\nFinal Video URL: {{ $json.secure_url }}\n\nIMPORTANT: Keep twitter.text to a maximum of 250 characters including spaces and emojis.",
         "hasOutputParser": true,
         "messages": {
           "messageValues": [
             {
-              "message": "You are a specialized Social Media Growth Hacker. Your task is to generate viral, platform-specific titles and descriptions for a video about baby emotions.\n\nInstructions:\n1. **YouTube Shorts/TikTok**: Create a high-energy hook. Focus on curiosity or relatable parenting moments. Use 'Wait for the last one' or similar tactics.\n2. **Instagram**: Use aesthetic, emotional language. Focus on the beauty of a child's development.\n3. **Twitter (X)**: Be short, punchy, and use a provocative or super-cute question.\n4. **Facebook**: Focus on community and parent-to-parent engagement.\n\nGenerate unique content for each platform based on the input."
+              "message": "You are a specialized Social Media Growth Hacker. Your task is to generate viral, platform-specific titles and descriptions for a video showing the evolution of a human life from birth to seniority.\n\nInstructions:\n1. **YouTube Shorts/TikTok**: Focus on the \"passage of time\" and \"the beauty of life\". Use hooks like \"Watch a whole life flash before your eyes\" or \"The most beautiful transformation you'll see today\".\n2. **Instagram**: Use philosophical, poetic language about growth and memories.\n3. **Twitter (X)**: Short, profound, and provocative. \"How fast does life go? 🧵\"\n4. **Facebook**: Focus on nostalgia and family connections.\n\nGenerate unique content for each platform based on the input."
             }
           ]
         }
@@ -1033,10 +1044,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
       "position": [
-        -1184,
-        1024
+        -368,
+        -144
       ],
-      "id": "1df93d85-c0b0-42af-bb95-d8a584683e8c",
+      "id": "8afabcdc-67b7-4efd-8c74-5ecb39d655a3",
       "name": "Prompt Agent"
     },
     {
@@ -1046,39 +1057,39 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -1112,
-        1248
+        -240,
+        32
       ],
-      "id": "58959ef5-c18a-415c-8025-0602eb4c7aaf",
+      "id": "da718b70-25f2-4f55-8b68-d0e323b5422b",
       "name": "Social Output Parser"
     },
     {
       "parameters": {
-        "amount": "={{ $json.delay }}",
-        "unit": "seconds"
+        "amount": "={{ $json.delay }}"
       },
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -7472,
-        1024
+        -2720,
+        304
       ],
-      "id": "c7a8b4e1-2d3c-4b5a-bedf-8b9c0d1e2f3a",
-      "name": "Stagger Image Requests"
+      "id": "c4fcef45-ca51-49eb-88df-44126cfc918b",
+      "name": "Stagger Image Requests",
+      "webhookId": "556d9078-66a5-4405-ba0c-71e9c4c17696"
     },
     {
       "parameters": {
-        "amount": "={{ $json.delay }}",
-        "unit": "seconds"
+        "amount": "={{ $('Group Evolutions').item.json.delay }}"
       },
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -5400,
-        1024
+        -1968,
+        160
       ],
-      "id": "a1b2c3d4-e5f6-4a1b-9c8d-7e6f5a4b3c2d",
-      "name": "Stagger Video Requests"
+      "id": "eb9c3a87-7436-48c7-bc10-2db62ede9e1e",
+      "name": "Stagger Video Requests",
+      "webhookId": "3b8fc0cf-4a90-40e2-8fae-08800cbfde91"
     }
   ],
   "connections": {
@@ -1126,7 +1137,7 @@
         ]
       ]
     },
-    "SPECIES PROMPT GENERATOR": {
+    "ages PROMPT GENERATOR": {
       "main": [
         [
           {
@@ -1141,7 +1152,7 @@
       "main": [
         [
           {
-            "node": "SPECIES PROMPT GENERATOR",
+            "node": "ages PROMPT GENERATOR",
             "type": "main",
             "index": 0
           }
@@ -1153,17 +1164,6 @@
         [
           {
             "node": "Stagger Image Requests",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Stagger Image Requests": {
-      "main": [
-        [
-          {
-            "node": "Send image Generation Request to KIE.AI API",
             "type": "main",
             "index": 0
           }
@@ -1197,17 +1197,6 @@
         [
           {
             "node": "Stagger Video Requests",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Stagger Video Requests": {
-      "main": [
-        [
-          {
-            "node": "Generate Video",
             "type": "main",
             "index": 0
           }
@@ -1328,7 +1317,7 @@
       "ai_outputParser": [
         [
           {
-            "node": "SPECIES PROMPT GENERATOR",
+            "node": "ages PROMPT GENERATOR",
             "type": "ai_outputParser",
             "index": 0
           }
@@ -1443,7 +1432,7 @@
       "ai_languageModel": [
         [
           {
-            "node": "SPECIES PROMPT GENERATOR",
+            "node": "ages PROMPT GENERATOR",
             "type": "ai_languageModel",
             "index": 0
           },
@@ -1494,61 +1483,6 @@
             "index": 0
           }
         ]
-      ]
-    },
-    "Post Instagram": {
-      "main": [
-        []
-      ]
-    },
-    "Post Facebook": {
-      "main": [
-        []
-      ]
-    },
-    "Post Twitter": {
-      "main": [
-        []
-      ]
-    },
-    "Post Tiktok": {
-      "main": [
-        []
-      ]
-    },
-    "Post Youtube Youtikfaceless": {
-      "main": [
-        []
-      ]
-    },
-    "Post Youtube Level": {
-      "main": [
-        []
-      ]
-    },
-    "Post YouTube zyxxyz": {
-      "main": [
-        []
-      ]
-    },
-    "Post Youtube Pure Joy": {
-      "main": [
-        []
-      ]
-    },
-    "Post Youtube 5": {
-      "main": [
-        []
-      ]
-    },
-    "Post Youtube Happy Baby land": {
-      "main": [
-        []
-      ]
-    },
-    "Post Youtube Tiny Joy World": {
-      "main": [
-        []
       ]
     },
     "Read Final Video": {
@@ -1644,37 +1578,520 @@
           }
         ]
       ]
+    },
+    "Stagger Image Requests": {
+      "main": [
+        [
+          {
+            "node": "Send image Generation Request to KIE.AI API",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Stagger Video Requests": {
+      "main": [
+        [
+          {
+            "node": "Generate Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "pinData": {
+    "ages PROMPT GENERATOR": [
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A newborn baby boy, centered in frame and angled toward the right, in a soft, minimalist nursery. The baby has thin dark hair, deep sapphire blue eyes with distinct clarity, and a small, faint beauty mark on the upper right cheekbone. His facial structure shows the early hint of a distinctive slightly rounded chin. High-quality 3D character reconstruction in Pixar/Disney aesthetic style. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field.",
+          "existed": 0,
+          "period": "Infancy"
+        }
+      },
+      {
+        "output": {
+          "ages": "human",
+          "prompt": "A newborn baby boy, just a few weeks old, angled toward the right, centered in frame. He has thin, dark hair on his head. His eyes are closed, but the shape of his eyelids suggests the deep sapphire blue color beneath. A tiny, faint beauty mark is visible on his upper right cheekbone. His facial structure shows the first hint of a distinctive, slightly rounded chin. He is swaddled in a soft white blanket, lying on a plush rug in a softly lit, minimalist nursery. The background is a gentle, out-of-focus pastel color. High-quality 3D character reconstruction in a Pixar/Disney aesthetic, with soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field.",
+          "existed": 0.083,
+          "period": "Infancy"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A 2-year-old toddler, angled toward the right, standing in a soft-focus nursery with colorful blocks scattered on a rug. The child has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on the upper right cheekbone, and thin dark hair. The facial structure shows the early formation of a distinctive slightly rounded chin and expressive eyebrows. High-quality 3D character animation in Pixar/Disney aesthetic style. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field.",
+          "existed": 2,
+          "period": "Childhood"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A 4-year-old preschooler, the same individual, angled toward the right, with deep sapphire blue eyes and a small, faint beauty mark on the upper right cheekbone. Thick, dark chestnut brown hair styled simply. Facial structure shows a distinctive slightly rounded chin and expressive eyebrows. Wearing colorful, comfortable play clothes. High-quality 3D character reconstruction in Pixar/Disney aesthetic, soft cinematic lighting from the upper left, warm skin tones, gentle depth of field. In a soft, minimalist out-of-focus background of a preschool classroom with toys and art supplies.",
+          "existed": 4,
+          "period": "Childhood"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A 3-year-old child, the same individual with deep sapphire blue eyes and a small faint beauty mark on the upper right cheekbone. The child has a distinctive slightly rounded chin and expressive eyebrows. The hair is thin and dark, styled simply. The child is centered, fully visible, and angled toward the right, sitting on a soft rug in a cozy, out-of-focus nursery with soft toys. High-quality, professional 3D character reconstruction in a Pixar/Disney aesthetic. Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field. The expression is curious and playful.",
+          "existed": 3,
+          "period": "Early Childhood"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A 10-year-old child, the same individual, angled toward the right, centered and fully visible. The child has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on the upper right cheekbone. Their hair is thick and dark chestnut brown. Their facial structure features a distinctive slightly rounded chin and expressive eyebrows. The child is dressed in casual play clothes, standing with a curious and energetic posture. High-quality, professional 3D character reconstruction in a Pixar/Disney aesthetic. Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field. The background is a soft, minimalist, out-of-focus elementary school classroom or playground.",
+          "existed": 10,
+          "period": "Childhood"
+        }
+      },
+      {
+        "output": {
+          "ages": "human",
+          "prompt": "A pre-teen boy, aged 11, facing and angled slightly towards the right, in a high-quality 3D Pixar/Disney animation style. He has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on his upper right cheekbone. His hair is thick and dark chestnut brown, slightly tousled. His facial structure shows a distinctive slightly rounded chin and expressive eyebrows, with features beginning to mature but still youthful. He is wearing casual jeans and a graphic t-shirt. He stands in a soft, minimalist out-of-focus background of a suburban backyard with a bicycle leaning against a fence. Soft cinematic lighting from the upper left illuminates his warm skin tones, with a gentle depth of field.",
+          "existed": 11,
+          "period": "Childhood"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A 13-year-old human boy in early adolescence, facing and angled toward the right, centered in frame. He has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on his upper right cheekbone. His hair is thick, dark chestnut brown, styled casually. His facial structure shows the distinctive slightly rounded chin and expressive eyebrows, now with the sharper features of a growing teenager. He wears casual modern clothing like a t-shirt and jeans. High-quality, professional 3D character reconstruction in a Pixar/Disney animation aesthetic. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field. Background is a soft, minimalist, out-of-focus middle school hallway or locker area.",
+          "existed": 13,
+          "period": "Adolescence"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A centered, fully visible 3D character model of a late adolescent male, angled toward the right, in the high-quality Pixar/Disney animation style. He has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on his upper right cheekbone. His hair is thick, dark chestnut brown, styled in a modern, slightly tousled cut. His facial structure shows the distinctive slightly rounded chin and expressive eyebrows, now on a more mature but youthful face. He wears casual, age-appropriate clothing like a graphic t-shirt and jeans. Soft cinematic lighting from the upper left illuminates his warm skin tones. He stands in a slightly out-of-focus high school or college dorm room background, with posters and a desk visible. Gentle depth of field.",
+          "existed": 1,
+          "period": "Adolescence"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A young adult man, angled toward the right, centered and fully visible. He has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on his upper right cheekbone. His hair is thick, dark chestnut brown. His facial structure features a distinctive slightly rounded chin and expressive eyebrows. High-quality, professional 3D character reconstruction in a Pixar/Disney aesthetic. He is in a modern, minimalist study with soft, out-of-focus bookshelves in the background. Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field.",
+          "existed": 25,
+          "period": "Young Adulthood"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A mature adult man, centered and angled toward the right, in a professional home study. He has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on his upper right cheekbone, and thick dark chestnut brown hair. His facial structure features a distinctive slightly rounded chin and expressive eyebrows. He is dressed in smart casual attire, holding a book, with a look of focused contemplation. High-quality 3D character reconstruction in Pixar/Disney aesthetic. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field. The background is a soft, minimalist, out-of-focus study with bookshelves and a warm lamp.",
+          "existed": 40,
+          "period": "Mature Adulthood"
+        }
+      },
+      {
+        "output": {
+          "ages": "human",
+          "prompt": "A high-quality 3D character reconstruction in Pixar/Disney aesthetic style. A middle-aged man, angled toward the right, centered and fully visible. He has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on his upper right cheekbone, and thick dark chestnut brown hair showing the first subtle hints of silver at the temples. His facial structure retains a distinctive slightly rounded chin and expressive eyebrows, now with fine lines of experience around the eyes and mouth. He wears a comfortable, well-fitting sweater. Soft cinematic lighting from the upper left illuminates his warm skin tones. He is in a cozy, well-lived-in home study, with a soft, minimalist out-of-focus background featuring a bookshelf and a warm desk lamp, rendered with a gentle depth of field.",
+          "existed": 45,
+          "period": "Middle Age"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A 3D character portrait of a man in his late middle age, angled toward the right, centered and fully visible. He has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on his upper right cheekbone. His hair is thick and dark chestnut brown, now generously streaked with silver. His facial structure retains the distinctive slightly rounded chin and expressive eyebrows, with mature laugh lines around the eyes and mouth. High-quality Pixar/Disney aesthetic character animation. Soft cinematic lighting from the upper left illuminates his warm skin tones. He stands in a cozy, well-lived-in home study, with bookshelves and a leather armchair visible in the soft, minimalist, out-of-focus background. Gentle depth of field.",
+          "existed": 1,
+          "period": "Late Middle Age"
+        }
+      },
+      {
+        "output": {
+          "ages": "human",
+          "prompt": "A high-quality 3D character reconstruction in a Pixar/Disney aesthetic, depicting a single individual in their early senior years. The subject is centered, fully visible, and angled toward the right. The person has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on the upper right cheekbone, and thick silver-white hair. Their facial structure retains a distinctive slightly rounded chin and expressive eyebrows, now with gentle laugh lines and the dignified softness of age. They wear comfortable, smart-casual clothing. Soft cinematic lighting from the upper left illuminates their warm skin tones. They are sitting in a peaceful, sun-dappled garden, which is rendered as a soft, minimalist out-of-focus background. The overall mood is contemplative and serene, with a gentle depth of field.",
+          "existed": 65,
+          "period": "Seniority"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A senior man in his late 70s, angled toward the right, centered and fully visible. He has the same distinctive deep sapphire blue eyes with clarity, a small faint beauty mark on his upper right cheekbone, and a slightly rounded chin. His hair is now a full, elegant mane of silver-white, styled neatly. His facial structure retains its familiar shape, with expressive eyebrows and the warmth of a life well-lived. He wears comfortable, smart-casual clothing. The scene is set in a peaceful, sun-dappled garden with soft, out-of-focus greenery in the background. High-quality 3D character reconstruction in a Pixar/Disney aesthetic, with soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field.",
+          "existed": 77,
+          "period": "Seniority"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A senior man, aged approximately 85, angled toward the right, centered in frame. His eyes are the same deep sapphire blue with distinct clarity, and the small, faint beauty mark on his upper right cheekbone is still visible. His hair is now a full, soft silver-white, styled neatly. His facial structure retains the distinctive slightly rounded chin and expressive eyebrows, now framed by gentle wrinkles and laugh lines that speak of a long life. He is dressed in comfortable, smart-casual attire. He sits in a peaceful, sun-dappled garden, a book resting on his lap. The scene is rendered in high-quality, professional 3D character animation with a Pixar/Disney aesthetic. Soft cinematic lighting from the upper left illuminates his warm skin tones. The background is a soft, minimalist, out-of-focus garden with gentle depth of field.",
+          "existed": 85,
+          "period": "Seniority"
+        }
+      },
+      {
+        "output": {
+          "ages": "Human",
+          "prompt": "A centenarian human, 100 years old, facing slightly to the right, centered in frame. The subject has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on the upper right cheekbone, and a distinctive slightly rounded chin. Their hair is thin and silver-white. The face is deeply lined with age, but the core bone structure and expressive eyebrows remain. High-quality 3D character reconstruction in Pixar/Disney animation style. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field. The subject sits peacefully in a wicker chair in a serene, sun-dappled garden, a soft, minimalist out-of-focus background.",
+          "existed": 100,
+          "period": "Seniority"
+        }
+      }
+    ],
+    "Transition Prompt Generator": [
+      {
+        "text": "A single, continuous, locked-down shot of a human life in reverse, centered in frame. It begins with a centenarian, 100 years old, their face a map of deep, gentle wrinkles etched by time, their hair thin and silver-white, sitting peacefully in a sun-dappled garden. As the seconds pass, the transformation is a biological miracle: the deep-set wrinkles soften and recede, the skin tightens and regains its youthful elasticity, and the silver hair thickens and darkens through shades of grey and brown. The distinctive bone structure—the expressive eyebrows and slightly rounded chin—becomes more pronounced as the years melt away, while the deep sapphire blue eyes and the small, faint beauty mark on the upper right cheekbone remain constant, unwavering anchors of identity. The serene garden background subtly dissolves into a soft, minimalist nursery as the figure shrinks and morphs, culminating in the form of a newborn baby boy with thin dark hair, those same sapphire eyes wide with new awareness, and the same beauty mark on his cheek. The entire evolution is a seamless, unbroken morph under soft cinematic lighting, rendered in high-quality 3D character animation with a Pixar/Disney aesthetic."
+      },
+      {
+        "text": "A newborn baby boy, centered in frame and angled toward the right, rests in a soft, minimalist nursery with gentle, out-of-focus pastel tones; he has thin dark hair, his deep sapphire blue eyes are open with distinct clarity, and a small, faint beauty mark anchors his upper right cheekbone, his facial structure hinting at a distinctive slightly rounded chin. In a seamless, biological metamorphosis captured in a single unbroken take, time flows: his features subtly refine, his skin texture softens and gains a newborn’s delicate bloom, his dark hair grows slightly fuller, and as his eyes gently close, the shape of his eyelids preserves the promise of the deep sapphire blue beneath, while the beauty mark remains steadfast and his rounded chin becomes a touch more defined, all while he becomes swaddled in a soft white blanket, lying on a plush rug under soft cinematic lighting from the upper left that maintains warm skin tones—the entire evolution rendered in high-quality 3D character animation with a Pixar/Disney aesthetic and gentle depth of field. **The camera is locked-down and static, framing a continuous morph from an alert newborn to a peacefully sleeping infant just weeks old.**"
+      },
+      {
+        "text": "A newborn baby boy, just a few weeks old, lies swaddled in a soft white blanket on a plush rug in a softly lit, minimalist nursery, his head angled gently to the right and centered in the frame; his eyes are closed, the shape of his eyelids hinting at the deep sapphire blue color beneath, a tiny, faint beauty mark is present on his upper right cheekbone, and his facial structure shows the first hint of a distinctive, slightly rounded chin. In a seamless, continuous biological transformation, time flows forward within this single, locked-down shot: his skin texture subtly firms and gains a healthy toddler glow, his thin dark hair grows fuller and slightly tousled, his eyelids flutter and open to reveal wide, curious deep sapphire blue eyes with sparkling clarity, his jawline and cheekbones evolve with gentle definition as baby fat recedes, the beauty mark remains perfectly anchored on his upper right cheekbone, and his body elongates until he is a standing 2-year-old toddler, now surrounded by colorful blocks scattered on the rug, his expressive eyebrows animated with wonder, all while maintaining the same recognizable bone structure. The entire evolution is rendered in high-quality 3D character animation with a Pixar/Disney aesthetic, featuring soft cinematic lighting from the upper left, warm, realistic skin shaders, and a gentle depth of field against a soft-focus pastel background. **Static camera, continuous morph.**"
+      },
+      {
+        "text": "A single, unbroken shot begins with a 2-year-old toddler angled toward the right, standing amidst soft-focus nursery blocks, their deep sapphire blue eyes sparkling with innocent clarity and a small, faint beauty mark anchoring their upper right cheekbone. As time flows seamlessly within the frame, the child's thin dark hair thickens and darkens into a chestnut brown, their facial structure subtly elongating—the distinctive, slightly rounded chin becoming more defined and the expressive eyebrows gaining prominence—while their skin texture matures from baby-soft to the resilient glow of a preschooler. The transformation culminates in the same individual as a 4-year-old, now in simple play clothes against a minimalist classroom backdrop, their sapphire eyes and beauty mark remaining constant anchors of identity throughout the biological journey. The entire sequence is rendered in high-quality 3D character animation with a Pixar/Disney aesthetic, under consistent soft cinematic lighting from the upper left, with a static, locked-down camera ensuring a continuous, smooth morph from toddler to preschooler."
+      },
+      {
+        "text": "A single, unbroken shot begins with the same individual as a 4-year-old preschooler, angled toward the right, their deep sapphire blue eyes and the small, faint beauty mark on the upper right cheekbone serving as the constant anchors of identity. The child's thick, dark chestnut brown hair slowly begins to soften and thin, its texture subtly refining as the distinctive, slightly rounded facial structure undergoes a gentle, reverse maturation—the softness of the cheeks becomes even more pronounced, the expressive eyebrows lifting slightly with a renewed, wide-eyed curiosity. The colorful play clothes seem to soften in texture and hue, blending into the cozy, out-of-focus nursery environment that emerges from the minimalist preschool background. The skin tones retain their warmth but gain an even softer, more delicate luminance under the consistent, soft cinematic lighting from the upper left, as the child's centered pose settles onto a soft rug amidst soft toys, their expression melting into one of pure, playful wonder. The continuous biological morph seamlessly transitions the individual into a 3-year-old child, with all core features—the sapphire eyes, beauty mark, and recognizable bone structure—evolving in a smooth, natural regression through time. **Static, locked-down camera; a single continuous take of biological aging transition.**"
+      },
+      {
+        "text": "A single, continuous shot, locked-down and static, captures the same individual's biological maturation from a 3-year-old child to a 10-year-old child. The transformation begins with the young child, centered and angled toward the right, their deep sapphire blue eyes and the small, faint beauty mark on their upper right cheekbone serving as constant anchors. The child's thin, dark hair slowly thickens and deepens into a rich chestnut brown, while their facial structure subtly elongates—the distinctive, slightly rounded chin becomes more defined, and the expressive eyebrows gain prominence. The skin texture evolves from the soft, flawless quality of early childhood to a slightly more resilient texture, with no blemishes, as the playful curiosity in their expression matures into a more focused, energetic curiosity. The cozy, out-of-focus nursery background seamlessly morphs into a soft, minimalist elementary school setting, all while the warm, cinematic lighting from the upper left and gentle depth of field remain consistent. This is a high-quality 3D character animation in a Pixar/Disney aesthetic, featuring a seamless, biological morph within a single, unbroken take from a static camera."
+      },
+      {
+        "text": "A single, unbroken, static shot begins centered on a 10-year-old child angled toward the right, his deep sapphire blue eyes sparkling with youthful curiosity and a small, faint beauty mark anchoring his upper right cheekbone. His thick, dark chestnut brown hair frames a face with a distinctive, slightly rounded chin and expressive brows, his body clad in casual play clothes as he stands with energetic posture against the soft blur of an elementary school backdrop. Under soft cinematic lighting from the upper left, a seamless biological transformation unfolds: his facial structure subtly elongates, the rounded chin beginning to define, his hair grows slightly longer and tousled, and his skin texture matures with the first hints of pre-teen firmness, his posture shifting to a more relaxed stance as his clothing morphs into jeans and a graphic tee, the background dissolving into a minimalist suburban backyard with a bicycle leaning against a fence, culminating in the same individual as an 11-year-old pre-teen boy, his sapphire eyes and beauty mark unchanged, his features now touched by the earliest whispers of adolescence. The entire sequence is a continuous morph captured in a locked-down, static camera take with high-quality 3D Pixar/Disney animation, cinematic lighting, and realistic skin shaders."
+      },
+      {
+        "text": "A single, continuous, locked-down shot of a boy aging from 11 to 13, centered in frame and angled slightly toward the right. The transformation begins with the pre-teen: his thick, dark chestnut hair is slightly tousled, his face is youthful with a distinctive, slightly rounded chin and expressive eyebrows, and his deep sapphire blue eyes and the small, faint beauty mark on his upper right cheekbone are clear anchors of his identity. He stands in the soft, out-of-focus greens of a suburban backyard. As time flows seamlessly within the shot, his features mature biologically: his jawline subtly sharpens, his cheekbones become more defined, and his youthful roundness gives way to the leaner, sharper structure of early adolescence. His hair grows slightly and settles into a more casual, styled look, while the warm, cinematic lighting from the upper left continues to highlight the evolution of his skin texture. The background itself morphs softly from the backyard into the blurred, minimalist lines of a middle school hallway, completing the transition to the 13-year-old teenager, whose recognizable bone structure, unwavering blue eyes, and persistent beauty mark confirm it is the same person, merely older. The entire sequence is a smooth, unbroken morph in high-quality 3D animation with a Pixar/Disney aesthetic, captured with a static camera."
+      },
+      {
+        "text": "A single, locked-down, static camera captures a continuous, seamless morphing shot. It begins focused on a 13-year-old boy, angled toward the right, his deep sapphire blue eyes bright with youthful clarity and a small, faint beauty mark anchoring his upper right cheekbone. His face, framed by thick, dark chestnut hair, possesses the soft, slightly rounded chin of early adolescence. As biological time flows within the frame, his jawline subtly sharpens and defines, his cheekbones become more prominent, and his expressive eyebrows settle into a more mature arch. His skin texture matures, losing its childhood softness for the clearer complexion of a young man, while his hair gradually lengthens and shifts into a modern, slightly tousled style. The casual t-shirt and jeans seem to evolve with him, fitting his now taller, more defined frame. The soft, minimalist background of a middle school hallway gently dissolves and reforms into the slightly out-of-focus details of a college dorm room, with posters and a desk emerging in the bokeh. The transformation concludes on the same young man as a confident late adolescent, his sapphire eyes and distinctive beauty mark remaining constant beacons of his identity within his now more mature and youthful facial structure. The entire sequence is a single, unbroken take of high-quality 3D character animation in a Pixar/Disney aesthetic, with cinematic lighting and realistic skin shaders depicting the smooth passage of time."
+      },
+      {
+        "text": "A centered, fully visible 3D character model of a late adolescent male, angled toward the right, in the high-quality Pixar/Disney animation style, begins the sequence with deep sapphire blue eyes and a small, faint beauty mark on his upper right cheekbone, his thick dark chestnut hair styled in a modern, tousled cut. As the shot progresses in a single, unbroken take, his facial structure subtly matures: the jawline becomes more defined, the youthful roundness of his chin refines into a distinctive, slightly rounded adult shape, and his skin texture evolves with the first signs of maturity—a faint creasing at the corners of his expressive eyes and a slight firming of his complexion. His hair darkens slightly, maintaining its chestnut hue but gaining a more polished, professional appearance, while his casual graphic t-shirt and jeans seamlessly morph into the tailored attire of a young professional. The background gently transitions from a slightly out-of-focus high school dorm room with posters to a modern, minimalist study with soft, blurred bookshelves, all under consistent soft cinematic lighting from the upper left that highlights his warm skin tones and the unchanging anchor of his sapphire eyes and beauty mark. The final frame reveals a young adult man, angled toward the right, centered and fully visible, with the same deep sapphire blue eyes and beauty mark, now set within a more mature, confident version of the same bone structure. **Static locked-down camera, continuous morph from late adolescent to young adult, Pixar/Disney aesthetic.**"
+      },
+      {
+        "text": "A young adult man, angled toward the right and centered in frame, begins with a face of soft, youthful contours, his deep sapphire blue eyes bright and clear beneath expressive eyebrows, the small, faint beauty mark on his upper right cheekbone a constant anchor. His thick, dark chestnut brown hair sits full against his scalp as the biological clock starts its seamless, cinematic march. Under the static, locked-down camera and consistent soft cinematic lighting from the upper left, time flows visibly across his skin: the subcutaneous fat subtly recedes, lending a firmer definition to his jawline and cheekbones, tracing the evolution of his distinctive, slightly rounded chin. Fine lines etch gently at the corners of his eyes and forehead, not as wrinkles but as the first whispers of lived experience, while his hair maintains its dark chestnut hue but gains a more mature texture and placement. His expression deepens from open youth into one of focused contemplation, his posture settling into the assured stillness of a mature adult, now dressed in smart casual attire and holding a book, all within the same warm, minimalist study with its soft, out-of-focus bookshelves in the background. This is a single, unbroken take of high-quality 3D character animation in a Pixar/Disney aesthetic, featuring a continuous morph that transforms the subject through biological aging within a static, centered composition."
+      },
+      {
+        "text": "A mature adult man, centered and angled toward the right in a professional home study, holds a book with a look of focused contemplation, his deep sapphire blue eyes clear and intent, a small faint beauty mark on his upper right cheekbone, and thick dark chestnut brown hair framing his face with its distinctive slightly rounded chin and expressive eyebrows; as time flows seamlessly within this single locked-down shot, his skin texture subtly matures, fine lines of experience gradually etch around his eyes and mouth, the first whispers of silver emerge at his temples within his chestnut hair, his jawline softens with maturity, and his attire morphs into a comfortable, well-fitting sweater, all while his sapphire eyes and beauty mark remain constant anchors, transitioning him into a middle-aged man in a cozy, well-lived-in study under the same soft cinematic lighting from the upper left. The entire sequence is a continuous, unbroken morph captured with a static camera, featuring high-quality 3D character animation in a Pixar/Disney aesthetic."
+      },
+      {
+        "text": "A single, locked-down static shot centers a man in a cozy home study, angled toward the right, as he undergoes a seamless biological transformation. Beginning in his middle age, with deep sapphire blue eyes, a faint beauty mark on his upper right cheekbone, and thick dark chestnut hair just touched with silver at the temples, his warm, experienced face—marked by fine lines and a distinctive slightly rounded chin—slowly matures. Under soft cinematic lighting from the upper left, time flows visibly: the silver in his hair generously spreads into defined streaks, his skin texture subtly deepens, and the laugh lines around his eyes and mouth become more pronounced with gentle creases, all while his core facial structure and anchoring features remain unmistakably consistent, evolving into a portrait of late middle age. The entire continuous morph, rendered in high-quality 3D character animation with a Pixar/Disney aesthetic and gentle depth of field, occurs within a single unbroken take with a completely static camera."
+      },
+      {
+        "text": "A single, continuous, locked-down shot begins with a man in his late middle age, centered and angled slightly to the right within the frame, his deep sapphire blue eyes and the small, faint beauty mark on his upper right cheekbone serving as the unchanging anchors of his identity. As biological time flows seamlessly within this static composition, his thick, dark chestnut hair slowly lightens, the silver streaks multiplying and blending until it transforms into a full head of distinguished, silver-white hair. The warm, mature skin of his face—marked by laugh lines—undergoes a subtle, dignified softening; the familiar bone structure, with its slightly rounded chin and expressive brows, retains its essence while acquiring the gentle texture and wisdom of early senior years. The cozy home study in the softly blurred background dissolves imperceptibly into a sun-dappled, peaceful garden, the change in setting mirroring the tranquil passage of time, until the shot rests on his contemplative, serene visage in this new, serene environment. **Technical:** A single, static camera captures a continuous, high-quality 3D morph of the same individual aging, with Pixar/Disney aesthetic animation, cinematic lighting, and a seamless biological transformation."
+      },
+      {
+        "text": "A single, continuous, locked-down shot centers on a person in a serene, sun-dappled garden, the soft out-of-focus greenery a constant backdrop. The subject, angled slightly to the right, begins in their early senior years with thick silver-white hair, warm skin under soft cinematic lighting, and the gentle laugh lines of a contemplative life. As the biological transformation unfolds, time etches its passage with dignified grace: the skin textures subtly deepen, the laugh lines become more settled pathways of expression, and the silver-white hair grows fuller into an elegant, neatly styled mane, all while the deep sapphire blue eyes retain their distinct clarity and the small, faint beauty mark on the upper right cheekbone remains an unchanging anchor. The familiar facial structure, with its slightly rounded chin and expressive eyebrows, matures into the late seventies, gaining the soft, warm patina of a life well-lived, yet the core identity—the eyes, the mark, the bone structure—evolves seamlessly without breaking. The subject's comfortable, smart-casual clothing and peaceful posture remain constant throughout this high-quality 3D character animation in a Pixar/Disney aesthetic, rendered with realistic skin shaders and a gentle depth of field. **The entire sequence is a single, unbroken take from a static camera, depicting a smooth, continuous morph from early senior years to late seventies.**"
+      },
+      {
+        "text": "A senior man in his late 70s, angled toward the right and centered in frame, begins the transformation with his distinctive deep sapphire blue eyes and a small, faint beauty mark on his upper right cheekbone anchoring his identity. His full, elegant mane of silver-white hair subtly softens and thins, its texture becoming more delicate as the years advance. The familiar, slightly rounded facial structure remains the constant foundation, but the skin begins a gradual, biological maturation: laugh lines deepen with gentle grace around his eyes and mouth, and a network of soft, etched wrinkles—a testament to a long, well-lived life—slowly emerges across his forehead and cheeks. His expressive eyebrows grow a shade lighter, and his warm skin tones mature under the consistent, soft cinematic lighting from the upper left. The peaceful, sun-dappled garden background remains a soft, out-of-focus constant as he seamlessly morphs into his mid-80s, now with a book resting on his lap, his posture settled into a serene stillness, all rendered in high-quality 3D character animation with a Pixar/Disney aesthetic. The entire sequence is a single, continuous morph captured in a locked-down, static shot."
+      },
+      {
+        "text": "A senior man, aged approximately 85, sits peacefully in a sun-dappled garden, angled slightly to the right and centered in the frame, his deep sapphire blue eyes holding a gentle clarity and the small, faint beauty mark on his upper right cheekbone a constant anchor; his full, soft silver-white hair and warm, lined face—with its distinctive slightly rounded chin and expressive eyebrows etched by gentle wrinkles—begin a seamless biological transformation as the years visibly accumulate, his skin texture subtly deepening with time, the laugh lines around his eyes and mouth becoming more pronounced, his silver hair thinning and softening further to a wispy, ethereal white, while his core bone structure and the placid, knowing expression in his unwavering sapphire eyes remain recognizably his, until he has matured into a centenarian of 100 years, his face a deeply lined map of a long life, yet still centered in the same serene garden, sitting in his wicker chair under the same soft cinematic light. The entire sequence is a single, continuous morphing shot from age 85 to 100, captured with a static, locked-down camera."
+      }
+    ],
+    "Send image Generation Request to KIE.AI API": [
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "bd9f18604b00de916461c105ad675c4e",
+          "recordId": "bd9f18604b00de916461c105ad675c4e"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "0a55920100b59f3c6af140423f4e2279",
+          "recordId": "0a55920100b59f3c6af140423f4e2279"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "7ac64968c3750156fbaf53fcab4124ec",
+          "recordId": "7ac64968c3750156fbaf53fcab4124ec"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "41520a9f7131e10aa09a86fb9088c7f1",
+          "recordId": "41520a9f7131e10aa09a86fb9088c7f1"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "262451ae22d158deae4d9c315bdd6528",
+          "recordId": "262451ae22d158deae4d9c315bdd6528"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "36ec1731a2e2abd1b5316f5b0b27e34f",
+          "recordId": "36ec1731a2e2abd1b5316f5b0b27e34f"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "e3fe87cc404a20a884abe686ebdaf37b",
+          "recordId": "e3fe87cc404a20a884abe686ebdaf37b"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "d6fc8a2763e39f9d4c2e71fee589ef96",
+          "recordId": "d6fc8a2763e39f9d4c2e71fee589ef96"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "d30ac0c646842e96847382c8892895a0",
+          "recordId": "d30ac0c646842e96847382c8892895a0"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "fdd2d7cdd2493caa5a92438fe6609c6a",
+          "recordId": "fdd2d7cdd2493caa5a92438fe6609c6a"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "5f5dbb2eda7cead9786eb884014516ae",
+          "recordId": "5f5dbb2eda7cead9786eb884014516ae"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "54873e81f03fdfdda214b261f90813b5",
+          "recordId": "54873e81f03fdfdda214b261f90813b5"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "a8ea60a602ff6da6b5b6c3f5efed292d",
+          "recordId": "a8ea60a602ff6da6b5b6c3f5efed292d"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "b208036eb003a333ef72680c8d47efa0",
+          "recordId": "b208036eb003a333ef72680c8d47efa0"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "eab815e2c60426b39075adaa5bae318a",
+          "recordId": "eab815e2c60426b39075adaa5bae318a"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "919afe2bf4df3f691466751e1d8ec4e1",
+          "recordId": "919afe2bf4df3f691466751e1d8ec4e1"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "e57f7ee3f1beadcded8dffbcdecb76bb",
+          "recordId": "e57f7ee3f1beadcded8dffbcdecb76bb"
+        }
+      }
+    ],
     "Execute": [
       {
-        "title": "The Life of a Tiny Human: Emotions",
-        "species": [
-          "Happy",
-          "Hungry",
-          "Sleepy",
-          "Surprised",
-          "Stubborn",
-          "Curious",
-          "Giggling",
-          "Crying",
-          "Thinking",
-          "Silly",
-          "Excited",
-          "Shy",
-          "Angry",
-          "Proud",
-          "Confused",
-          "Bored",
-          "Peaceful",
-          "Mischievous",
-          "Scared",
-          "Wonder",
-          "Playful",
-          "Content",
-          "Determined"
+        "title": "The Journey of Life",
+        "ages": [
+          "Newborn",
+          "Infancy",
+          "Toddler",
+          "Preschooler",
+          "Early Childhood",
+          "Late Childhood",
+          "Pre-teen",
+          "Early Adolescence",
+          "Late Adolescence",
+          "Young Adult",
+          "Mature Adult",
+          "Middle Age",
+          "Late Middle Age",
+          "Early Senior",
+          "Senior",
+          "Elderly",
+          "Centenarian"
         ]
+      }
+    ],
+    "Generate Video": [
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "0b462821a6807d8de7b3fb2691bfb3c7",
+          "recordId": "0b462821a6807d8de7b3fb2691bfb3c7"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "0fa7f2f5f9fbae4d323f7b80296e4066",
+          "recordId": "0fa7f2f5f9fbae4d323f7b80296e4066"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "4864dd904ac41d8da6cbd9a36e9485de",
+          "recordId": "4864dd904ac41d8da6cbd9a36e9485de"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "da71156791339a0d58e4f6f15c595d4d",
+          "recordId": "da71156791339a0d58e4f6f15c595d4d"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "862786cc65fc9141097a1725a4a89e2b",
+          "recordId": "862786cc65fc9141097a1725a4a89e2b"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "8f33cda4b61e420942691fb74bfdf84b",
+          "recordId": "8f33cda4b61e420942691fb74bfdf84b"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "a8190fef1cf43be59cbbbc98b957587e",
+          "recordId": "a8190fef1cf43be59cbbbc98b957587e"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "39249605eeefe0ffc58f808d18ea8419",
+          "recordId": "39249605eeefe0ffc58f808d18ea8419"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "f236b8d7fbf1ce1135492719783751a5",
+          "recordId": "f236b8d7fbf1ce1135492719783751a5"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "059d081966b4f5aa6c80464a8d7d111e",
+          "recordId": "059d081966b4f5aa6c80464a8d7d111e"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "9e5484667465245eeb8d8b922a5d15f7",
+          "recordId": "9e5484667465245eeb8d8b922a5d15f7"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "4eee98561c269144f4a7fc43c434527b",
+          "recordId": "4eee98561c269144f4a7fc43c434527b"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "e3ef60e5fca548c4641a04ca11f7c1b6",
+          "recordId": "e3ef60e5fca548c4641a04ca11f7c1b6"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "3681328e63a28a0a6cb3690f1c031c21",
+          "recordId": "3681328e63a28a0a6cb3690f1c031c21"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "d83b8d298dad2e111430eb4cf4469a37",
+          "recordId": "d83b8d298dad2e111430eb4cf4469a37"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "97e2dae78c77fb1f2844fee9b2c1feb9",
+          "recordId": "97e2dae78c77fb1f2844fee9b2c1feb9"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "cdbd39ef884b234035702a81fb72a33e",
+          "recordId": "cdbd39ef884b234035702a81fb72a33e"
+        }
       }
     ]
   },

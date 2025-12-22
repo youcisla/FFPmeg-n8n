@@ -1,19 +1,21 @@
 # n8n data directories - exclude databases and runtime files
-n8n_data/database.sqlite
+n8n_data/database.sqlite*
 n8n_data/*.journal
 n8n_data/*.log
 n8n_data/binaryData/
 n8n_data/git/
 n8n_data/ssh/
 n8n_data/yt-dlp
+n8n_data/config
 
-n8n_backup/database.sqlite
+n8n_backup/database.sqlite*
 n8n_backup/*.journal
 n8n_backup/*.log
 n8n_backup/binaryData/
 n8n_backup/git/
 n8n_backup/ssh/
 n8n_backup/yt-dlp
+n8n_backup/config
 
 # Downloaded/processed video files
 n8n_files/
@@ -21,18 +23,24 @@ n8n_files/
 *.mkv
 *.avi
 *.mov
+*.png
+*.jpg
+*.jpeg
+*.webp
 
 # Node modules
 **/node_modules/
 
-# Config files with potentially sensitive data
-n8n_data/config
-n8n_backup/config
+# Environment variables
+.env
+.env.*
+!.env.example
 
 # OS files
 .DS_Store
 Thumbs.db
 desktop.ini
+$RECYCLE.BIN/
 
 # IDE
 .vscode/
@@ -40,3 +48,10 @@ desktop.ini
 *.swp
 *.swo
 *~
+
+# Logs
+logs/
+*.log
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
