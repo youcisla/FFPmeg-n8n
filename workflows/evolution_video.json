@@ -14,8 +14,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -1568,
-        464
+        3232,
+        208
       ],
       "id": "033dae60-bdac-4711-b407-b0c8d544f2cd",
       "name": "Download Video"
@@ -27,8 +27,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -3024,
-        -144
+        2336,
+        -752
       ],
       "id": "fb7aa076-1ef5-45bb-af42-4df47a32eb70",
       "name": "Generate Directory Id"
@@ -40,8 +40,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -3024,
-        0
+        2560,
+        -752
       ],
       "id": "6c35c3e7-c6b1-463b-8d70-c1484e3f6542",
       "name": "Generate A Directory"
@@ -57,8 +57,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -1168,
-        -144
+        2832,
+        432
       ],
       "id": "2c3d5e9d-f87a-4a74-a931-2048b6b76f97",
       "name": "Convert to File"
@@ -80,8 +80,8 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -2720,
-        -304
+        3008,
+        -688
       ],
       "id": "912a733b-a5c9-47dd-a55b-5acf6fabdf4b",
       "name": "ages PROMPT GENERATOR",
@@ -95,8 +95,8 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        -3024,
-        160
+        2784,
+        -688
       ],
       "id": "f9a14ab7-89fc-4972-a10b-67e7ef9744cf",
       "name": "Split Out"
@@ -108,8 +108,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -2720,
-        160
+        2112,
+        -256
       ],
       "id": "e5062198-a4c1-42f6-9eb5-f140c8af5a4d",
       "name": "Number The Videos"
@@ -149,8 +149,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -1968,
-        -304
+        2112,
+        -48
       ],
       "id": "f723153c-4dd1-416b-97f6-129089512937",
       "name": "Set Fields"
@@ -162,8 +162,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1968,
-        -144
+        2336,
+        -48
       ],
       "id": "f0d03bc9-a237-4135-86f3-c395795a5628",
       "name": "Group Evolutions"
@@ -185,8 +185,8 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -1968,
-        0
+        2560,
+        -48
       ],
       "id": "8644f2b8-33be-4c3a-bf6b-b6234a3a8509",
       "name": "Transition Prompt Generator",
@@ -200,8 +200,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -1568,
-        752
+        2384,
+        432
       ],
       "id": "cb556183-0a0f-4e45-b14d-75d0290917b0",
       "name": "Trim Videos to 5s "
@@ -213,8 +213,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -1168,
-        -304
+        2608,
+        432
       ],
       "id": "78c4cdee-4833-43b0-8334-c6d7a031ad2b",
       "name": "Generate Text File Content "
@@ -228,8 +228,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -1168,
-        0
+        3056,
+        432
       ],
       "id": "9cbef133-64f6-476c-ab37-706ae2d2c855",
       "name": "Write Text File To Disk"
@@ -243,8 +243,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -1568,
-        608
+        2160,
+        432
       ],
       "id": "af0c8f6b-b76e-409f-92eb-7b4eaa356964",
       "name": "Write Videos To Disk"
@@ -256,8 +256,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -1168,
-        160
+        3280,
+        432
       ],
       "id": "828b2778-416d-48a4-852a-a353741df1dc",
       "name": "Combine All Videos"
@@ -270,8 +270,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -1168,
-        304
+        3504,
+        432
       ],
       "id": "3a86b709-c1f5-4298-b79e-172b3e417ab2",
       "name": "Merge Audio & Video"
@@ -283,8 +283,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -768,
-        160
+        4400,
+        432
       ],
       "id": "7635b0c9-91a9-444f-baa7-2b98a52ec355",
       "name": "Add Captions To Video"
@@ -296,8 +296,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -768,
-        -304
+        3728,
+        432
       ],
       "id": "3c02ab30-3608-4510-8749-34762e3ed734",
       "name": "Generate On Screen Text "
@@ -313,8 +313,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -768,
-        -144
+        3952,
+        432
       ],
       "id": "9de856d1-afe5-44a4-bf9c-b446025606f9",
       "name": "Convert to OST File"
@@ -328,8 +328,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -768,
-        0
+        4176,
+        432
       ],
       "id": "c50a3f8e-e5cd-464c-99b4-d9f09a6eeb79",
       "name": "Write OST Text File To Disk"
@@ -341,8 +341,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -368,
-        32
+        3136,
+        -464
       ],
       "id": "ed8d1c1f-3984-4720-9ee8-1a0995780992",
       "name": "Output"
@@ -367,8 +367,8 @@
       "name": "Obtain the generated status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -2368,
-        0
+        3008,
+        -336
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -393,8 +393,8 @@
       "name": "Send image Generation Request to KIE.AI API",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -2368,
-        -304
+        2560,
+        -256
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -413,8 +413,8 @@
       "name": "Wait for image Processing Completion",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -2368,
-        -144
+        2784,
+        -256
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -437,8 +437,8 @@
       "name": "Format and Display image Results",
       "type": "n8n-nodes-base.set",
       "position": [
-        -2368,
-        304
+        3456,
+        -256
       ],
       "typeVersion": 3.4
     },
@@ -456,8 +456,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -2368,
-        464
+        3680,
+        -256
       ],
       "id": "13ce76d6-e7b7-45a3-bb8b-38df87f23971",
       "name": "Download Ad Image",
@@ -472,8 +472,8 @@
       "name": "Wait for Video1",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -1568,
-        -144
+        2560,
+        208
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -498,8 +498,8 @@
       "name": "Get Status1",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -1568,
-        0
+        2784,
+        144
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -514,8 +514,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -3024,
-        -304
+        2112,
+        -688
       ],
       "id": "e6bff5f1-a8d3-4240-b62d-0050bc250630",
       "name": "Execute"
@@ -535,8 +535,8 @@
       "name": "Generate Video",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -1568,
-        -304
+        2336,
+        208
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -554,8 +554,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
       "position": [
-        -2720,
-        -144
+        3008,
+        -464
       ],
       "id": "22b6dd26-6016-48b7-b1cc-76742e2bb199",
       "name": "DeepSeek Chat Model",
@@ -594,8 +594,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -2368,
-        160
+        3232,
+        -256
       ],
       "id": "e299058b-2aa1-452a-85a6-cd2881d7295c",
       "name": "If2"
@@ -628,8 +628,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -1568,
-        160
+        3008,
+        208
       ],
       "id": "efd3c72e-a0fb-4aff-9ece-f754e4a853cb",
       "name": "If"
@@ -651,8 +651,8 @@
       "name": "Post Instagram",
       "typeVersion": 2,
       "position": [
-        32,
-        0
+        4832,
+        -576
       ],
       "credentials": {
         "blotatoApi": {
@@ -686,8 +686,8 @@
       "name": "Post Facebook",
       "typeVersion": 2,
       "position": [
-        32,
-        160
+        4832,
+        -384
       ],
       "credentials": {
         "blotatoApi": {
@@ -715,8 +715,8 @@
       "name": "Post Twitter",
       "typeVersion": 2,
       "position": [
-        32,
-        -144
+        4832,
+        -768
       ],
       "credentials": {
         "blotatoApi": {
@@ -746,8 +746,8 @@
       "name": "Post Tiktok",
       "typeVersion": 2,
       "position": [
-        32,
-        304
+        4832,
+        -192
       ],
       "credentials": {
         "blotatoApi": {
@@ -776,8 +776,8 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        32,
-        608
+        4832,
+        192
       ],
       "id": "d9062189-a645-4f6e-bda0-604f8bd06140",
       "name": "Post Youtube Youtikfaceless",
@@ -808,8 +808,8 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        32,
-        464
+        4832,
+        0
       ],
       "id": "d27aec09-c55e-4e86-b0b5-41eb234433f0",
       "name": "Post Youtube Level",
@@ -841,8 +841,8 @@
       "name": "Post YouTube zyxxyz",
       "typeVersion": 2,
       "position": [
-        32,
-        -304
+        4832,
+        -960
       ],
       "credentials": {
         "blotatoApi": {
@@ -871,8 +871,8 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        32,
-        752
+        4832,
+        384
       ],
       "id": "acc9b771-7d44-4fcc-b3ed-45996559734a",
       "name": "Post Youtube Pure Joy",
@@ -903,8 +903,8 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        32,
-        912
+        4832,
+        576
       ],
       "id": "ac8bb9b8-70bc-4273-a91b-a8f8bff3578d",
       "name": "Post Youtube 5",
@@ -935,8 +935,8 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        32,
-        1056
+        4832,
+        768
       ],
       "id": "5d391752-87a6-44ef-88b9-f6a4bc0d3637",
       "name": "Post Youtube Happy Baby land",
@@ -967,8 +967,8 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        32,
-        1200
+        4832,
+        960
       ],
       "id": "5ae37198-9db3-4285-8753-63ef149f3929",
       "name": "Post Youtube Tiny Joy World",
@@ -988,8 +988,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -288,
-        -336
+        4624,
+        432
       ],
       "id": "5a65653c-7eb1-405c-a738-2f75e4260a3c",
       "name": "Read Final Video"
@@ -1022,8 +1022,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -288,
-        -528
+        2112,
+        656
       ],
       "id": "a634453a-d2ba-4b80-9aa6-2aff45c830e9",
       "name": "Cloudinary Upload"
@@ -1044,8 +1044,8 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
       "position": [
-        -368,
-        -144
+        2336,
+        656
       ],
       "id": "8afabcdc-67b7-4efd-8c74-5ecb39d655a3",
       "name": "Prompt Agent"
@@ -1057,8 +1057,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -240,
-        32
+        2400,
+        880
       ],
       "id": "da718b70-25f2-4f55-8b68-d0e323b5422b",
       "name": "Social Output Parser"
@@ -1070,8 +1070,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -2720,
-        304
+        2336,
+        -256
       ],
       "id": "c4fcef45-ca51-49eb-88df-44126cfc918b",
       "name": "Stagger Image Requests",
@@ -1084,8 +1084,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -1968,
-        160
+        2112,
+        208
       ],
       "id": "eb9c3a87-7436-48c7-bc10-2db62ede9e1e",
       "name": "Stagger Video Requests",
