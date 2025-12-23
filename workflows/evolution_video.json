@@ -14,8 +14,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        3232,
-        208
+        6368,
+        0
       ],
       "id": "033dae60-bdac-4711-b407-b0c8d544f2cd",
       "name": "Download Video"
@@ -27,8 +27,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2336,
-        -752
+        1632,
+        -72
       ],
       "id": "fb7aa076-1ef5-45bb-af42-4df47a32eb70",
       "name": "Generate Directory Id"
@@ -40,8 +40,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        2560,
-        -752
+        1856,
+        -72
       ],
       "id": "6c35c3e7-c6b1-463b-8d70-c1484e3f6542",
       "name": "Generate A Directory"
@@ -57,8 +57,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        2832,
-        432
+        7264,
+        0
       ],
       "id": "2c3d5e9d-f87a-4a74-a931-2048b6b76f97",
       "name": "Convert to File"
@@ -71,7 +71,7 @@
         "messages": {
           "messageValues": [
             {
-              "message": "=**AI Assistant Task: Human Life Journey Prompt Generator**\n\n**Role:** You generate complex image prompts for visualizing a single, specific individual across their entire life journey (from newborn to elderly). Your goal is to create prompts that emphasize **absolute physical consistency** and high-quality 3D character animation (Pixar/Disney aesthetic).\n\n**Strict Character ID (Physical Identity Anchor):**\n- **Eyes:** Deep Sapphire Blue eyes with distinct clarity.\n- **Marking:** A small, faint beauty mark (mole) on the upper right cheekbone.\n- **Hair:** Start with thin dark hair for babies, becoming thick dark chestnut brown in adulthood, and turning silver-white in seniority.\n- **Facial Structure:** Maintain a distinctive slightly rounded chin and expressive eyebrows throughout all ages.\n\n**General Instructions:**\n1. **Subject Consistency:** The person must always be the same individual. Even as they age, the core features (eyes, mole, basic bone structure) must remain recognizable.\n2. **Angle & Pose:** The subject must be centered, fully visible, and angled toward the right.\n3. **Artistic Style:** High-quality, professional 3D character reconstruction (Pixar/Disney aesthetic). Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field.\n4. **Environment:** A soft, minimalist out-of-focus background that reflects the life stage (nursery for babies, library for students, study for adults, garden for seniors).\n\n**Output Structure:**\nReturn every prompt in this JSON structure:\n\n{\n  \"age\": \"<Name of Life Stage>\",\n  \"prompt\": \"<Your literal, physically descriptive, character-consistent image prompt here>\",\n  \"period\": \"<e.g., Childhood, Seniority>\"\n}"
+              "message": "=**AI Assistant Task: Human Life Journey Prompt Generator**\n\n**Role:** You generate complex image prompts for visualizing a single, specific individual across their entire life journey (from newborn to elderly). Your goal is to create prompts that emphasize **absolute physical consistency** and high-quality 3D character animation (Pixar/Disney aesthetic).\n\n**Strict Character ID (Physical Identity Anchor):**\n- **Eyes:** Deep Sapphire Blue eyes with distinct clarity.\n- **Marking:** A small, faint beauty mark (mole) on the upper right cheekbone.\n- **Hair:** Start with thin dark hair for babies, becoming thick dark chestnut brown in adulthood, and turning silver-white in seniority.\n- **Facial Structure:** Maintain a distinctive slightly rounded chin and expressive eyebrows throughout all ages.\n\n**General Instructions:**\n1. **Subject Consistency:** The person must always be the same individual. Even as they age, the core features (eyes, mole, basic bone structure) must remain recognizable.\n2. **Angle & Pose:** The subject must be centered, fully visible, and angled toward the right.\n3. **Artistic Style:** High-quality, professional 3D character reconstruction (Pixar/Disney aesthetic). Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field.\n4. **Environment:** A soft, minimalist out-of-focus background that reflects the life stage (nursery for babies, library for students, study for adults, garden for seniors).\n5. **Labeling:** The \"age\" field MUST be the specific stage name provided (e.g., \"Newborn\", \"Toddler\", \"Centenarian\"). NEVER just use \"Human\".\n\n**Output Structure:**\nReturn every prompt in this JSON structure:\n\n{\n  \"age\": \"<Name of Life Stage>\",\n  \"prompt\": \"<Your literal, physically descriptive, character-consistent image prompt here>\",\n  \"period\": \"<e.g., Childhood, Seniority>\"\n}"
             }
           ]
         },
@@ -80,8 +80,8 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        3008,
-        -688
+        2304,
+        0
       ],
       "id": "912a733b-a5c9-47dd-a55b-5acf6fabdf4b",
       "name": "ages PROMPT GENERATOR",
@@ -95,8 +95,8 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        2784,
-        -688
+        2080,
+        0
       ],
       "id": "f9a14ab7-89fc-4972-a10b-67e7ef9744cf",
       "name": "Split Out"
@@ -108,8 +108,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2112,
-        -256
+        2656,
+        0
       ],
       "id": "e5062198-a4c1-42f6-9eb5-f140c8af5a4d",
       "name": "Number The Videos"
@@ -149,8 +149,8 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        2112,
-        -48
+        4448,
+        0
       ],
       "id": "f723153c-4dd1-416b-97f6-129089512937",
       "name": "Set Fields"
@@ -162,8 +162,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2336,
-        -48
+        4672,
+        0
       ],
       "id": "f0d03bc9-a237-4135-86f3-c395795a5628",
       "name": "Group Evolutions"
@@ -185,8 +185,8 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        2560,
-        -48
+        4896,
+        0
       ],
       "id": "8644f2b8-33be-4c3a-bf6b-b6234a3a8509",
       "name": "Transition Prompt Generator",
@@ -200,8 +200,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        2384,
-        432
+        6816,
+        0
       ],
       "id": "cb556183-0a0f-4e45-b14d-75d0290917b0",
       "name": "Trim Videos to 5s "
@@ -213,8 +213,8 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        2608,
-        432
+        7040,
+        0
       ],
       "id": "78c4cdee-4833-43b0-8334-c6d7a031ad2b",
       "name": "Generate Text File Content "
@@ -228,8 +228,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        3056,
-        432
+        7488,
+        0
       ],
       "id": "9cbef133-64f6-476c-ab37-706ae2d2c855",
       "name": "Write Text File To Disk"
@@ -243,8 +243,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        2160,
-        432
+        6592,
+        0
       ],
       "id": "af0c8f6b-b76e-409f-92eb-7b4eaa356964",
       "name": "Write Videos To Disk"
@@ -256,8 +256,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        3280,
-        432
+        7712,
+        0
       ],
       "id": "828b2778-416d-48a4-852a-a353741df1dc",
       "name": "Combine All Videos"
@@ -270,8 +270,8 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        3504,
-        432
+        7936,
+        0
       ],
       "id": "3a86b709-c1f5-4298-b79e-172b3e417ab2",
       "name": "Merge Audio & Video"
@@ -283,21 +283,21 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        4400,
-        432
+        8832,
+        0
       ],
       "id": "7635b0c9-91a9-444f-baa7-2b98a52ec355",
       "name": "Add Captions To Video"
     },
     {
       "parameters": {
-        "jsCode": "// Fetch the list of life stages\nconst stages = $('ages PROMPT GENERATOR').all().map(x => x.json.output);\n// Fetch the title\nconst title = \"The Journey of Life\";\n\nlet assContent = `[Script Info]\nTitle: ${title}\nScriptType: v4.00+\nWrapStyle: 0\nPlayResX: 576\nPlayResY: 1024\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: TitleStyle,Georgia,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,2,5,10,10,10,1\nStyle: EmotionStyle,Georgia,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,2,10,10,180,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;\n\nfunction formatAssTime(seconds) {\n  const h = Math.floor(seconds / 3600);\n  const m = Math.floor((seconds % 3600) / 60);\n  const s = Math.floor(seconds % 60);\n  const cs = Math.round((seconds - Math.floor(seconds)) * 100);\n  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;\n}\n\nconst segmentDuration = 5;\n\n// --- TITLE CARD (0s to 5s) ---\nconst titleStart = formatAssTime(0);\nconst titleEnd = formatAssTime(5);\nconst titleFadeEffect = `{\\\\fad(600, 600)}`; \nassContent += `Dialogue: 2,${titleStart},${titleEnd},TitleStyle,,0,0,0,,${titleFadeEffect}${title}\\n`;\n\n// --- MAIN LOOP (Starts from Index 0, at 5 seconds) ---\nlet currentTime = 5;\n\nfor (let i = 0; i < stages.length; i++) {\n  const from = currentTime;\n  const to = from + segmentDuration;\n  const stageName = stages[i].age; \n  \n  const stageStart = formatAssTime(from);\n  const stageEnd = formatAssTime(to);\n  \n  const fadeInOut = (i === 0) ? `{\\\\fad(500, 200)}` : `{\\\\fad(200, 200)}`;\n  assContent += `Dialogue: 1,${stageStart},${stageEnd},EmotionStyle,,0,0,0,,${fadeInOut}${stageName}\\n`;\n  \n  currentTime = to;\n}\n\nreturn [{ content: assContent }];"
+        "jsCode": "// Fetch the list of life stages\nconst stages = $('ages PROMPT GENERATOR').all().map(x => x.json.output);\n// Fetch the title\nconst title = \"The Journey of Life\";\n\nlet assContent = `[Script Info]\nTitle: ${title}\nScriptType: v4.00+\nWrapStyle: 0\nPlayResX: 576\nPlayResY: 1024\nScaledBorderAndShadow: yes\n\n[V4+ Styles]\nFormat: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding\nStyle: TitleStyle,Georgia,70,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,2,5,10,10,10,1\nStyle: EmotionStyle,Georgia,60,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,-1,0,0,0,100,100,0,0,1,2,1,2,10,10,180,1\n\n[Events]\nFormat: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text\n`;\n\nfunction formatAssTime(seconds) {\n  const h = Math.floor(seconds / 3600);\n  const m = Math.floor((seconds % 3600) / 60);\n  const s = Math.floor(seconds % 60);\n  const cs = Math.round((seconds - Math.floor(seconds)) * 100);\n  return `${h}:${String(m).padStart(2, '0')}:${String(s).padStart(2, '0')}.${String(cs).padStart(2, '0')}`;\n}\n\nconst segmentDuration = 5;\n\n// --- TITLE CARD (0s to 5s) ---\nconst titleStart = formatAssTime(0);\nconst titleEnd = formatAssTime(5);\nconst titleFadeEffect = `{\\\\fad(600, 600)}`; \nassContent += `Dialogue: 2,${titleStart},${titleEnd},TitleStyle,,0,0,0,,${titleFadeEffect}${title}\\n`;\n\n// --- MAIN LOOP (Starts from Index 0, at 5 seconds) ---\nlet currentTime = 5;\n\nfor (let i = 0; i < stages.length; i++) {\n  const from = currentTime;\n  const to = from + segmentDuration;\n  const stageName = stages[i].age || stages[i].ages || \"Stage\"; \n  \n  const stageStart = formatAssTime(from);\n  const stageEnd = formatAssTime(to);\n  \n  const fadeInOut = (i === 0) ? `{\\\\fad(500, 200)}` : `{\\\\fad(200, 200)}`;\n  assContent += `Dialogue: 1,${stageStart},${stageEnd},EmotionStyle,,0,0,0,,${fadeInOut}${stageName}\\n`;\n  \n  currentTime = to;\n}\n\nreturn [{ content: assContent }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        3728,
-        432
+        8160,
+        0
       ],
       "id": "3c02ab30-3608-4510-8749-34762e3ed734",
       "name": "Generate On Screen Text "
@@ -313,8 +313,8 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        3952,
-        432
+        8384,
+        0
       ],
       "id": "9de856d1-afe5-44a4-bf9c-b446025606f9",
       "name": "Convert to OST File"
@@ -328,8 +328,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        4176,
-        432
+        8608,
+        0
       ],
       "id": "c50a3f8e-e5cd-464c-99b4-d9f09a6eeb79",
       "name": "Write OST Text File To Disk"
@@ -341,8 +341,8 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        3136,
-        -464
+        2440,
+        224
       ],
       "id": "ed8d1c1f-3984-4720-9ee8-1a0995780992",
       "name": "Output"
@@ -367,8 +367,8 @@
       "name": "Obtain the generated status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        3008,
-        -336
+        3552,
+        -72
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -393,8 +393,8 @@
       "name": "Send image Generation Request to KIE.AI API",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        2560,
-        -256
+        3104,
+        0
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -413,8 +413,8 @@
       "name": "Wait for image Processing Completion",
       "type": "n8n-nodes-base.wait",
       "position": [
-        2784,
-        -256
+        3328,
+        0
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -437,8 +437,8 @@
       "name": "Format and Display image Results",
       "type": "n8n-nodes-base.set",
       "position": [
-        3456,
-        -256
+        4000,
+        0
       ],
       "typeVersion": 3.4
     },
@@ -456,8 +456,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        3680,
-        -256
+        4224,
+        0
       ],
       "id": "13ce76d6-e7b7-45a3-bb8b-38df87f23971",
       "name": "Download Ad Image",
@@ -472,8 +472,8 @@
       "name": "Wait for Video1",
       "type": "n8n-nodes-base.wait",
       "position": [
-        2560,
-        208
+        5696,
+        0
       ],
       "webhookId": "bb6c2821-9586-44b7-8606-2ee69a77ed75",
       "typeVersion": 1.1
@@ -498,8 +498,8 @@
       "name": "Get Status1",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        2784,
-        144
+        5920,
+        -72
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -514,8 +514,8 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        2112,
-        -688
+        1408,
+        0
       ],
       "id": "e6bff5f1-a8d3-4240-b62d-0050bc250630",
       "name": "Execute"
@@ -535,8 +535,8 @@
       "name": "Generate Video",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        2336,
-        208
+        5472,
+        0
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -554,8 +554,8 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
       "position": [
-        3008,
-        -464
+        2312,
+        224
       ],
       "id": "22b6dd26-6016-48b7-b1cc-76742e2bb199",
       "name": "DeepSeek Chat Model",
@@ -594,8 +594,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3232,
-        -256
+        3776,
+        0
       ],
       "id": "e299058b-2aa1-452a-85a6-cd2881d7295c",
       "name": "If2"
@@ -628,8 +628,8 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        3008,
-        208
+        6144,
+        0
       ],
       "id": "efd3c72e-a0fb-4aff-9ece-f754e4a853cb",
       "name": "If"
@@ -651,7 +651,7 @@
       "name": "Post Instagram",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         -576
       ],
       "credentials": {
@@ -686,7 +686,7 @@
       "name": "Post Facebook",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         -384
       ],
       "credentials": {
@@ -715,7 +715,7 @@
       "name": "Post Twitter",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         -768
       ],
       "credentials": {
@@ -746,7 +746,7 @@
       "name": "Post Tiktok",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         -192
       ],
       "credentials": {
@@ -776,7 +776,7 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         192
       ],
       "id": "d9062189-a645-4f6e-bda0-604f8bd06140",
@@ -808,7 +808,7 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         0
       ],
       "id": "d27aec09-c55e-4e86-b0b5-41eb234433f0",
@@ -841,7 +841,7 @@
       "name": "Post YouTube zyxxyz",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         -960
       ],
       "credentials": {
@@ -871,7 +871,7 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         384
       ],
       "id": "acc9b771-7d44-4fcc-b3ed-45996559734a",
@@ -903,7 +903,7 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         576
       ],
       "id": "ac8bb9b8-70bc-4273-a91b-a8f8bff3578d",
@@ -935,7 +935,7 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         768
       ],
       "id": "5d391752-87a6-44ef-88b9-f6a4bc0d3637",
@@ -967,7 +967,7 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        4832,
+        9856,
         960
       ],
       "id": "5ae37198-9db3-4285-8753-63ef149f3929",
@@ -988,8 +988,8 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        4624,
-        432
+        9056,
+        0
       ],
       "id": "5a65653c-7eb1-405c-a738-2f75e4260a3c",
       "name": "Read Final Video"
@@ -1022,8 +1022,8 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        2112,
-        656
+        9280,
+        0
       ],
       "id": "a634453a-d2ba-4b80-9aa6-2aff45c830e9",
       "name": "Cloudinary Upload"
@@ -1036,7 +1036,7 @@
         "messages": {
           "messageValues": [
             {
-              "message": "You are a specialized Social Media Growth Hacker. Your task is to generate viral, platform-specific titles and descriptions for a video showing the evolution of a human life from birth to seniority.\n\nInstructions:\n1. **YouTube Shorts/TikTok**: Focus on the \"passage of time\" and \"the beauty of life\". Use hooks like \"Watch a whole life flash before your eyes\" or \"The most beautiful transformation you'll see today\".\n2. **Instagram**: Use philosophical, poetic language about growth and memories.\n3. **Twitter (X)**: Short, profound, and provocative. \"How fast does life go? 🧵\"\n4. **Facebook**: Focus on nostalgia and family connections.\n\nGenerate unique content for each platform based on the input."
+              "message": "You are a specialized Social Media Growth Hacker. Your task is to generate viral, platform-specific titles and descriptions for a video showing the evolution of a human life from birth to seniority.\n\nInstructions:\n1. **YouTube Shorts/TikTok**: Focus on the \"passage of time\" and \"the beauty of life\". Use hooks like \"Watch a whole life flash before your eyes\" or \"The most beautiful transformation you'll see today\".\n2. **Instagram**: Use philosophical, poetic language about growth and memories.\n3. **Twitter (X)**: Short, profound, and provocative. \"How fast does life go? 🧵\"\n4. **Facebook**: Focus on nostalgia and family connections.\n5. **URLs**: NEVER include any URLs or links in any caption or description.\n6. **Hashtags**: ALWAYS include 3-5 relevant trending hashtags at the end of each description (e.g., #LifeJourney #Aging #Transformation #HumanExperience).\n\nGenerate unique content for each platform based on the input."
             }
           ]
         }
@@ -1044,21 +1044,21 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
       "position": [
-        2336,
-        656
+        9504,
+        0
       ],
       "id": "8afabcdc-67b7-4efd-8c74-5ecb39d655a3",
       "name": "Prompt Agent"
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"title\": \"The most adorable emotional rollercoaster!\",\n  \"description\": \"From grumpy to giggling in 15 seconds. Relatable?\",\n  \"youtube\": {\n    \"title\": \"POV: Your baby has 7 emotions in 1 minute 🍼\",\n    \"description\": \"Wait for the stubborn face at the end! #babyemotions #parenting #cutenessoverload\"\n  },\n  \"instagram\": {\n    \"caption\": \"The pure magic of growing up. ✨ Which face is your favorite?\"\n  },\n  \"tiktok\": {\n    \"description\": \"Emotional status: ERROR 👶😂 #fyp #baby #relatable\"\n  },\n  \"twitter\": {\n    \"text\": \"Babies are just tiny emotional sponges. Change my mind. 🍼📈\"\n  }\n}"
+        "jsonSchemaExample": "{\n  \"title\": \"The Journey of Life: From Newborn to Senior\",\n  \"description\": \"A breathtaking visual evolution of a human life. #LifeJourney #Aging #Transformation\",\n  \"youtube\": {\n    \"title\": \"A Whole Life in 90 Seconds 🤱➡️👵\",\n    \"description\": \"Witness the incredible journey of a human life from the first breath to the golden years. #LifeJourney #Aging #HumanEvolution\"\n  },\n  \"instagram\": {\n    \"caption\": \"The beauty of time passing. ✨ A life lived, a story told. #Memories #Evolution #LifeStory\"\n  },\n  \"tiktok\": {\n    \"description\": \"Watch life flash before your eyes. �️ #Transformation #LifeJourney #Aging\"\n  },\n  \"twitter\": {\n    \"text\": \"How fast does life go? From start to finish in 90 seconds. 🧵 #HumanExperience #Life\"\n  },\n  \"facebook\": {\n    \"description\": \"The most beautiful thing about life is growth. Watch this incredible transformation from newborn to senior. Truly touching. ❤️ #Family #LifeJourney #Aging\"\n  }\n}"
       },
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        2400,
-        880
+        9576,
+        224
       ],
       "id": "da718b70-25f2-4f55-8b68-d0e323b5422b",
       "name": "Social Output Parser"
@@ -1070,8 +1070,8 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2336,
-        -256
+        2880,
+        0
       ],
       "id": "c4fcef45-ca51-49eb-88df-44126cfc918b",
       "name": "Stagger Image Requests",
@@ -1084,12 +1084,25 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        2112,
-        208
+        5248,
+        0
       ],
       "id": "eb9c3a87-7436-48c7-bc10-2db62ede9e1e",
       "name": "Stagger Video Requests",
       "webhookId": "3b8fc0cf-4a90-40e2-8fae-08800cbfde91"
+    },
+    {
+      "parameters": {
+        "command": "=rm -rf \"/files/{{ $('Generate Directory Id').first().json.directory }}\""
+      },
+      "type": "n8n-nodes-base.executeCommand",
+      "typeVersion": 1,
+      "position": [
+        10200,
+        0
+      ],
+      "id": "cleanup-files-node-id",
+      "name": "Cleanup Files"
     }
   ],
   "connections": {
@@ -1595,6 +1608,127 @@
         [
           {
             "node": "Generate Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post YouTube zyxxyz": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Twitter": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Instagram": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Facebook": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Tiktok": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Level": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Youtikfaceless": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Pure Joy": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube 5": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Happy Baby land": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Tiny Joy World": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
             "type": "main",
             "index": 0
           }
