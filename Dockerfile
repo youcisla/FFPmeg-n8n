@@ -1,21 +1,44 @@
-FROM n8nio/n8n:latest
+# Custom n8n image based on Alpine 3.21
+# This ensures we have the latest n8n AND the latest tools (ffmpeg, yt-dlp)
+# while maintaining a standard package manager (apk).
 
-USER root
+FROM alpine:3.21
 
-# Switch to HTTP repositories to bypass SSL interception issues during build (optional/legacy fix)
-# RUN sed -i 's/https/http/' /etc/apk/repositories
+# 1. Bypass SSL interception for Alpine repos
+RUN sed -i 's/https/http/' /etc/apk/repositories
 
-# Install dependencies including ffmpeg
-RUN apk add --no-cache python3 ca-certificates curl wget ffmpeg
+# 2. Install n8n core dependencies and worker tools
+RUN apk add --no-cache \
+    nodejs \
+    npm \
+    python3 \
+    ffmpeg \
+    yt-dlp \
+    git \
+    graphicsmagick \
+    ca-certificates \
+    curl \
+    tzdata \
+    su-exec
 
-# Install yt-dlp to a global path with SSL bypass
-RUN wget --no-check-certificate -O /usr/local/bin/yt-dlp https://github.com/yt-dlp/yt-dlp/releases/latest/download/yt-dlp \
-    && chmod +x /usr/local/bin/yt-dlp
+# 3. Install n8n globally (bypass SSL for intercepted networks)
+RUN npm config set strict-ssl false
+RUN npm install -g n8n@latest --legacy-peer-deps
 
-# Symlink to the path expected by the workflow
-RUN mkdir -p /home/node/.n8n && ln -s /usr/local/bin/yt-dlp /home/node/.n8n/yt-dlp
+# 4. Setup user and directories (matching official n8n uid/gid 1000)
+RUN adduser -D -u 1000 node
+RUN mkdir -p /home/node/.n8n && chown -R node:node /home/node
 
-# Fix SSL issues for Node.js (Blotato/Upload media node)
+# 5. Symlink for workflow compatibility
+RUN ln -s /usr/bin/yt-dlp /home/node/.n8n/yt-dlp
+
+# 6. Environment and Ports
+ENV NODE_ENV=production
+ENV N8N_PORT=5678
 ENV NODE_TLS_REJECT_UNAUTHORIZED=0
+EXPOSE 5678
 
 USER node
+WORKDIR /home/node
+
+ENTRYPOINT ["n8n", "start"]

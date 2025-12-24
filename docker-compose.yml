@@ -1,7 +1,7 @@
 services:
   n8n:
     image: n8n-custom
-    # command: start --tunnel
+    build: .
     restart: always
     ports:
       - "5678:5678"
@@ -14,14 +14,17 @@ services:
       - GENERIC_TIMEZONE=Europe/Paris
       - N8N_LOG_LEVEL=info
       - N8N_ENFORCE_SETTINGS_FILE_PERMISSIONS=false
-      - DB_SQLITE_VACUUM_ON_STARTUP=false
-      - DB_SQLITE_POOL_SIZE=10
+      - DB_SQLITE_VACUUM_ON_STARTUP=true
+      - DB_SQLITE_POOL_SIZE=20
       - N8N_RUNNERS_ENABLED=true
-      - NODE_OPTIONS=--max-old-space-size=4096
-      - EXECUTIONS_DATA_MAX_AGE=168
+      - N8N_BLOCK_ENV_ACCESS_IN_NODE=true
+      - N8N_GIT_NODE_DISABLE_BARE_REPOS=true
+      - NODE_OPTIONS=--max-old-space-size=8192
+      - EXECUTIONS_DATA_MAX_AGE=72
       - EXECUTIONS_DATA_PRUNE=true
-      - EXECUTIONS_DATA_PRUNE_TIMEOUT=3600
     volumes:
-      - ./n8n_data:/home/node/.n8n
+      - n8n_data:/home/node/.n8n
       - ./n8n_files:/files
-    # No extra network needed
+
+volumes:
+  n8n_data:
