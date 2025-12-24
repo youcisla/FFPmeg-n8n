@@ -22,9 +22,12 @@ services:
       - NODE_OPTIONS=--max-old-space-size=8192
       - EXECUTIONS_DATA_MAX_AGE=72
       - EXECUTIONS_DATA_PRUNE=true
+      - N8N_ALLOW_EXECUTE_COMMAND=true
+      - N8N_ENABLE_NODE_DEV=true
+      - NODES_EXCLUDE=[]
     volumes:
       - n8n_data:/home/node/.n8n
-      - ./n8n_files:/files
+      - ./n8n_files:/home/node/n8n-files
 
 volumes:
   n8n_data:
