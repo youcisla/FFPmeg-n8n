@@ -544,7 +544,9 @@
       ],
       "id": "b03ad523-39dd-40f1-b7ec-4900820984be",
       "name": "Cloudinary Delete",
-      "continueOnFail": true
+      "continueOnFail": true,
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -1074,7 +1076,9 @@
       ],
       "id": "3d336a52-0a18-46fa-9380-9b079fc60547",
       "name": "Cleanup Files",
-      "continueOnFail": true
+      "continueOnFail": true,
+      "onError": "continueErrorOutput",
+      "alwaysOutputData": true
     },
     {
       "parameters": {
@@ -1420,6 +1424,32 @@
       ],
       "id": "merge9",
       "name": "Merge9"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { marker: \"cloudinary_delete_done\" } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -976,
+        1776
+      ],
+      "id": "marker_cloudinary_delete",
+      "name": "Marker - Cloudinary Delete"
+    },
+    {
+      "parameters": {
+        "jsCode": "return [{ json: { marker: \"cleanup_files_done\" } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -864,
+        1776
+      ],
+      "id": "marker_cleanup_files",
+      "name": "Marker - Cleanup Files"
     }
   ],
   "connections": {
@@ -1790,7 +1820,7 @@
       "main": [
         [
           {
-            "node": "Cleanup Files",
+            "node": "Marker - Cloudinary Delete",
             "type": "main",
             "index": 0
           }
@@ -2334,6 +2364,28 @@
       ]
     },
     "Cleanup Files": {
+      "main": [
+        [
+          {
+            "node": "Marker - Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marker - Cloudinary Delete": {
+      "main": [
+        [
+          {
+            "node": "Cleanup Files",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Marker - Cleanup Files": {
       "main": [
         [
           {
