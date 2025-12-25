@@ -14,10 +14,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -10176,
-        3392
+        -42048,
+        5616
       ],
-      "id": "ff08ade9-c8fc-4586-9e58-9d7351b9c070",
+      "id": "d75db3c7-28f0-4d02-8f30-54e1fd08525e",
       "name": "Download Video"
     },
     {
@@ -27,10 +27,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -15808,
-        3392
+        -47680,
+        5616
       ],
-      "id": "4bae196d-8a20-499a-a257-2ddffdce0cdf",
+      "id": "e755223f-92ac-43c4-977d-4aba2bfa8219",
       "name": "Generate Directory Id"
     },
     {
@@ -40,10 +40,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -15360,
-        3392
+        -47232,
+        5616
       ],
-      "id": "b1e56ddb-67cf-478c-8f03-821688af3e18",
+      "id": "74d9716e-b41c-405b-9405-3a29d1296b43",
       "name": "Generate A Directory"
     },
     {
@@ -57,10 +57,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -9280,
-        3392
+        -41152,
+        5616
       ],
-      "id": "46f33b18-c96d-4e94-a4fb-22f04be66b1b",
+      "id": "72f1df11-2d9b-4ac2-8c72-526f754db3a3",
       "name": "Convert to File"
     },
     {
@@ -80,10 +80,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -14688,
-        3392
+        -46560,
+        5616
       ],
-      "id": "6fdf3b7b-1fff-4ecf-9ccb-63ebe31d5df9",
+      "id": "a82b490c-bdb4-4dda-b2cc-75bf8e50a05f",
       "name": "ages PROMPT GENERATOR",
       "retryOnFail": true
     },
@@ -95,10 +95,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        -14912,
-        3392
+        -46784,
+        5616
       ],
-      "id": "e6f451d1-3a24-437c-8476-e21d57a766b3",
+      "id": "c0d3877a-9f72-4b57-9905-d5482397734a",
       "name": "Split Out"
     },
     {
@@ -108,10 +108,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -14336,
-        3392
+        -46208,
+        5616
       ],
-      "id": "63e2c3c3-7901-40c3-a560-b12cfae4e087",
+      "id": "465dfd74-a65a-4003-afbe-349041c1f77f",
       "name": "Number The Videos"
     },
     {
@@ -119,27 +119,9 @@
         "assignments": {
           "assignments": [
             {
-              "id": "f48d7e4b-a25b-464b-b3a7-21f79a116cce",
-              "name": "evolutionNo",
-              "value": "={{ $('Number The Videos').item.json.evolutionNo }}",
-              "type": "string"
-            },
-            {
-              "id": "7918fef4-cde3-4518-a69e-92ef3d337a45",
-              "name": "age",
-              "value": "={{ $('Number The Videos').item.json.age || $('Number The Videos').item.json.output?.age || $('Number The Videos').item.json.output?.ages }}",
-              "type": "string"
-            },
-            {
-              "id": "77cf4be4-4941-4d31-bc09-4db541e1e2ea",
-              "name": "prompt",
-              "value": "={{ $('Number The Videos').item.json.output.prompt }}",
-              "type": "string"
-            },
-            {
               "id": "7909a259-1e59-442d-aca7-b863b7d53f14",
               "name": "imageUrl",
-              "value": "={{ $('Format and Display image Results').item.json.img.parseJson().resultUrls[0]}}",
+              "value": "={{ $json.img.parseJson().resultUrls[0]}}",
               "type": "string"
             }
           ]
@@ -149,23 +131,23 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -12320,
-        3392
+        -44192,
+        5616
       ],
-      "id": "eed530ef-b5a2-49db-bc9d-a9fc8d5e7735",
+      "id": "3bcbd3c5-8940-4505-ac53-038798f3d1c8",
       "name": "Set Fields"
     },
     {
       "parameters": {
-        "jsCode": "const input = $input.all();\nconst output = [];\n\n// prepend loop item\noutput.push({\n  videoNo: 0,\n  from: input[input.length - 1].json,\n  to: input[0].json,\n  delay: 0,\n});\n\n// existing logic\nfor (let i = 0; i < input.length - 1; i++) {\n  output.push({\n    videoNo: i + 1,\n    from: input[i].json,\n    to: input[i + 1].json,\n    \"delay\": (i + 1) * 1,\n  });\n}\n\nreturn output.map(item => ({ json: item }));\n"
+        "jsCode": "const images = $input.all(); // array of {imageUrl}\nconst stages = $('ages PROMPT GENERATOR').all(); // array of {age, prompt, period}\n\nconst combined = images.map((img, i) => ({\n  evolutionNo: i + 1,\n  age: stages[i].json.output.age,\n  prompt: stages[i].json.output.prompt,\n  imageUrl: img.json.imageUrl\n}));\n\nconst output = [];\n\n// prepend loop item (last to first)\noutput.push({\n  videoNo: 0,\n  from: combined[combined.length - 1],\n  to: combined[0],\n  delay: 0,\n});\n\n// existing logic (each to next)\nfor (let i = 0; i < combined.length - 1; i++) {\n  output.push({\n    videoNo: i + 1,\n    from: combined[i],\n    to: combined[i + 1],\n    delay: (i + 1) * 1,\n  });\n}\n\nreturn output.map(item => ({ json: item }));\n"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -12096,
-        3392
+        -43968,
+        5616
       ],
-      "id": "ea7083a3-ce9c-4768-aba0-eeaf471715f8",
+      "id": "9822e229-01cc-4483-a8f4-1dd9035eec50",
       "name": "Group Evolutions"
     },
     {
@@ -176,7 +158,7 @@
         "messages": {
           "messageValues": [
             {
-              "message": "=You are an AI assistant tasked with generating *aging transition prompts* for a video sequence showing a person's life journey. Each prompt represents a single continuous morphing shot where the same person grows older.\n\n**Strict Character ID (Physical Identity Anchor):**\n- **Eyes:** Deep Sapphire Blue eyes MUST remain consistent.\n- **Marking:** A small, faint beauty mark (mole) on the upper right cheekbone MUST remain in the same place.\n- **Facial Structure:** Recognizable evolution of the same bone structure.\n\n🎥 **Video Prompt Rules**\n1. **Camera Behavior:** LOCKED-DOWN and static. The entire video is a single, unbroken take.\n2. **Subject Movement:** The subject remains centered. The transformation is biological: skin textures slowly change, hair grows and shifts in color, and facial features mature (e.g., jawline defines, subtle wrinkles appear).\n3. **Smooth Morphing:** The transition must be seamless, showing the gradual passage of time in seconds.\n4. **Visual Aesthetic:** High-quality 3D character animation (Pixar/Disney aesthetic). Cinematic lighting and realistic skin shaders.\n\n**Output Format:**\nProduce a single, vivid, cinematic paragraph prompt starting with the **from** stage, describing the biological maturation process, and ending with the **to** stage. Conclude with a technical summary sentence about the static camera and continuous morph."
+              "message": "=You are an AI assistant tasked with generating *aging transition prompts* for a video sequence showing a person's life journey. Each prompt represents a single continuous morphing shot where the same person grows older.\n\n**Strict Character ID (Physical Identity Anchor):**\n- **Eyes:** Deep Sapphire Blue eyes MUST remain consistent.\n- **Marking:** A small, faint beauty mark (mole) on the upper right cheekbone MUST remain in the same place.\n- **Facial Structure:** Recognizable evolution of the same bone structure.\n\n**Video Prompt Rules**\n1. **Camera Behavior:** LOCKED-DOWN and static. The entire video is a single, unbroken take.\n2. **Subject Movement:** The subject remains centered. The transformation is biological: skin textures slowly change, hair grows and shifts in color, and facial features mature (e.g., jawline defines, subtle wrinkles appear).\n3. **Smooth Morphing:** The transition must be seamless, showing the gradual passage of time in seconds.\n4. **Visual Aesthetic:** High-quality 3D character animation (Pixar/Disney aesthetic). Cinematic lighting and realistic skin shaders.\n\n**Output Format:**\nProduce a single, vivid, cinematic paragraph prompt starting with the **from** stage, describing the biological maturation process, and ending with the **to** stage. Conclude with a technical summary sentence about the static camera and continuous morph."
             }
           ]
         },
@@ -185,10 +167,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -11872,
-        3392
+        -43744,
+        5616
       ],
-      "id": "9a603c68-7d50-452e-b35c-39aeae6b341b",
+      "id": "214ee58c-555a-4296-b13c-26d45d2195c7",
       "name": "Transition Prompt Generator",
       "retryOnFail": true
     },
@@ -200,10 +182,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -9728,
-        3392
+        -41600,
+        5616
       ],
-      "id": "c6dfd6d6-11b3-428c-9aec-b34011eb2f59",
+      "id": "df06ff48-b122-491a-a3e2-23845982eaa0",
       "name": "Trim Videos to 5s "
     },
     {
@@ -213,10 +195,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -9504,
-        3392
+        -41376,
+        5616
       ],
-      "id": "09f73b17-0799-4b84-9f7e-dbba4ca2b9a5",
+      "id": "527dc474-97aa-4345-bd3e-9a157da27578",
       "name": "Generate Text File Content "
     },
     {
@@ -228,25 +210,25 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -9056,
-        3392
+        -40928,
+        5616
       ],
-      "id": "85f4a722-ec17-4cfc-8085-90dcbaa4a476",
+      "id": "0a202fab-e34c-4ba0-98fc-7e29a721fff3",
       "name": "Write Text File To Disk"
     },
     {
       "parameters": {
         "operation": "write",
-        "fileName": "=/home/node/n8n-files/{{ $('Generate Directory Id').first().json.directory }}/video{{ $('Group Evolutions').item.json.videoNo }}.mp4",
+        "fileName": "=/home/node/n8n-files/{{ $('Generate Directory Id').first().json.directory }}/video{{ $itemIndex }}.mp4",
         "options": {}
       },
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -9952,
-        3392
+        -41824,
+        5616
       ],
-      "id": "7a4e8644-5c84-4b70-8adf-7fbf4abfbf7b",
+      "id": "ad3e5723-34e9-490b-9585-cae853eb10af",
       "name": "Write Videos To Disk"
     },
     {
@@ -256,10 +238,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -8832,
-        3392
+        -40704,
+        5616
       ],
-      "id": "30f2fb4f-96a6-4eec-8e21-9a7502ecf692",
+      "id": "06cb2cef-525c-4fcc-bbb4-8b7800e6b109",
       "name": "Combine All Videos"
     },
     {
@@ -269,10 +251,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -8608,
-        3392
+        -40480,
+        5616
       ],
-      "id": "aa5ef0e3-7a9b-45d7-9604-74ef1fc4ff35",
+      "id": "0b3a5cd2-8371-4751-b7bb-805491805279",
       "name": "Merge Audio & Video"
     },
     {
@@ -282,10 +264,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -7712,
-        3392
+        -39584,
+        5616
       ],
-      "id": "f3d201d7-5459-404e-96a1-3d4e447a155d",
+      "id": "3489daa4-604e-4bb9-98f3-2c993bd5d276",
       "name": "Add Captions To Video"
     },
     {
@@ -295,10 +277,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -8384,
-        3392
+        -40256,
+        5616
       ],
-      "id": "d7e8feea-c446-4d2f-86b1-6438b2ef1262",
+      "id": "d8dd29c2-6462-4a50-961e-3f87caf0f444",
       "name": "Generate On Screen Text "
     },
     {
@@ -312,10 +294,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -8160,
-        3392
+        -40032,
+        5616
       ],
-      "id": "e97be1b0-3148-4cb0-90d4-6aaa1f72b312",
+      "id": "c9f711cc-7e61-408f-b448-4e7c5f40db4d",
       "name": "Convert to OST File"
     },
     {
@@ -327,10 +309,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -7936,
-        3392
+        -39808,
+        5616
       ],
-      "id": "32796cde-1958-4741-814e-06b8ec66ace3",
+      "id": "d7fe2648-5e10-4819-b22a-b0db258ab9b0",
       "name": "Write OST Text File To Disk"
     },
     {
@@ -340,10 +322,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -14552,
-        3616
+        -46424,
+        5840
       ],
-      "id": "6ea0649a-f71d-4c7b-b73a-1e6cc1d4b445",
+      "id": "8d7a48aa-2d0c-48a9-898f-314c664d7fc8",
       "name": "Output"
     },
     {
@@ -362,12 +344,12 @@
         },
         "options": {}
       },
-      "id": "aeaf0622-5dca-40f2-a761-ecb0d017a9c5",
+      "id": "1219948d-4079-4aec-bddf-0ae22411a0f8",
       "name": "Obtain the generated status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -13440,
-        3320
+        -45312,
+        5544
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -388,12 +370,12 @@
         "jsonBody": "={\n    \"model\": \"google/nano-banana\",\n    \"callBackUrl\": \"http://localhost:5678/api/callback\",\n    \"input\": {\n      \"prompt\": \"{{ $json.output.prompt }}\",\n      \"output_format\": \"png\",\n      \"image_size\": \"9:16\"\n    }\n}",
         "options": {}
       },
-      "id": "71963c7e-8deb-470e-bca2-04d9b287c93f",
+      "id": "73134df4-5177-4a06-8907-e10f23916d47",
       "name": "Send image Generation Request to KIE.AI API",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -13888,
-        3392
+        -45760,
+        5616
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -408,12 +390,12 @@
       "parameters": {
         "amount": 15
       },
-      "id": "c1aa9fef-0edc-44e4-8922-35c6c09ad310",
+      "id": "372d7487-540f-46ad-be5a-e11eb4303829",
       "name": "Wait for image Processing Completion",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -13664,
-        3392
+        -45536,
+        5616
       ],
       "typeVersion": 1.1,
       "webhookId": "4da888d1-e0af-462d-beb0-e9de6694b125"
@@ -432,12 +414,12 @@
         },
         "options": {}
       },
-      "id": "fc14fc1a-8055-4135-bdd1-b0c764085376",
+      "id": "032d8592-1a43-4109-8b3b-23597ed87e84",
       "name": "Format and Display image Results",
       "type": "n8n-nodes-base.set",
       "position": [
-        -12768,
-        3392
+        -44640,
+        5616
       ],
       "typeVersion": 3.4
     },
@@ -455,10 +437,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -12544,
-        3392
+        -44416,
+        5616
       ],
-      "id": "2aeac118-6488-4b4f-9b6d-c8c38ed1e00b",
+      "id": "a66bdd24-904d-4b21-96ff-6a638b5618af",
       "name": "Download Ad Image",
       "executeOnce": false,
       "retryOnFail": true
@@ -467,12 +449,12 @@
       "parameters": {
         "amount": 30
       },
-      "id": "5ac54d5f-ad32-4ae0-9175-6445c970c785",
+      "id": "f9ec9686-4751-435f-9d72-082bb1e245ad",
       "name": "Wait for Video1",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -11072,
-        3392
+        -42944,
+        5616
       ],
       "typeVersion": 1.1,
       "webhookId": "46eaa8c1-08ff-4f25-8358-6a6b1e1067e9"
@@ -493,12 +475,12 @@
         },
         "options": {}
       },
-      "id": "ef01f478-8382-4f8a-883d-c1614416a497",
+      "id": "742aea19-2979-42d4-9077-735e056ced0f",
       "name": "Get Status1",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -10848,
-        3320
+        -42720,
+        5544
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -510,15 +492,15 @@
     },
     {
       "parameters": {
-        "jsCode": "// Init Poll Namespace (run-scoped)\nconst staticData = this.getWorkflowStaticData('global');\n\nstaticData.imagePoll = staticData.imagePoll || {};\nstaticData.videoPoll = staticData.videoPoll || {};\n\n// runId = directory generated earlier\nconst runId =\n  $('Generate Directory Id').first()?.json?.directory ||\n  $json.runId ||\n  $json.directory;\n\nif (!runId) {\n  throw new Error('Init Poll Namespace: missing runId (directory)');\n}\n\n// Create isolated buckets for this run (safe for parallel executions)\nstaticData.imagePoll[runId] = {};\nstaticData.videoPoll[runId] = {};\n\nreturn [\n  {\n    json: {\n      ...$json,\n      runId,\n      pollNamespace: 'initialized',\n    },\n  },\n];"
+        "jsCode": "// Init Poll Namespace (run-scoped)\nconst staticData = $getWorkflowStaticData('global');\n\nstaticData.imagePoll = staticData.imagePoll || {};\nstaticData.videoPoll = staticData.videoPoll || {};\n\n// runId = directory generated earlier\nconst runId =\n  $('Generate Directory Id').first()?.json?.directory ||\n  $json.runId ||\n  $json.directory;\n\nif (!runId) {\n  throw new Error('Init Poll Namespace: missing runId (directory)');\n}\n\n// Create isolated buckets for this run (safe for parallel executions)\nstaticData.imagePoll[runId] = {};\nstaticData.videoPoll[runId] = {};\n\nreturn [\n  {\n    json: {\n      ...$json,\n      runId,\n      pollNamespace: 'initialized',\n    },\n  },\n];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -15584,
-        3392
+        -47456,
+        5616
       ],
-      "id": "8b614d8d-ea44-4bb5-b6c8-4a00db43cc5f",
+      "id": "469be203-25c1-4bba-bb56-778af599104d",
       "name": "Init Poll Namespace"
     },
     {
@@ -526,10 +508,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -16032,
-        3392
+        -47904,
+        5616
       ],
-      "id": "f41436d2-162d-4298-babf-3e78f7562b61",
+      "id": "bf2b945f-f8f8-409f-9365-7d6b1f449b6b",
       "name": "Execute"
     },
     {
@@ -539,12 +521,13 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -5120,
-        3464
+        -36992,
+        5688
       ],
-      "id": "e6aa2a6d-19d3-4342-b737-ebe879613b1c",
+      "id": "32d5aac1-7a98-420a-bf08-d2a30b664fce",
       "name": "Cloudinary Delete",
       "alwaysOutputData": true,
+      "disabled": true,
       "continueOnFail": true,
       "onError": "continueErrorOutput"
     },
@@ -559,12 +542,12 @@
         "jsonBody": "={\n  \"model\": \"kling/v2-5-turbo-image-to-video-pro\",\n  \"input\": {\n  \"prompt\": \"{{ $json.text }}\",\n  \"image_url\": \"{{ $('Group Evolutions').item.json.from.imageUrl }}\",\n  \"tail_image_url\" : \"{{ $('Group Evolutions').item.json.to.imageUrl }}\",\n  \"aspect_ratio\": \"9:16\",\n  \"duration\": \"5\"\n  }\n}",
         "options": {}
       },
-      "id": "78c95d93-eed4-4a86-8e50-c0895baf614c",
+      "id": "6926071d-0375-461f-8a61-985a8e78655a",
       "name": "Generate Video",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -11296,
-        3392
+        -43168,
+        5616
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -582,10 +565,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
       "position": [
-        -14680,
-        3616
+        -46552,
+        5840
       ],
-      "id": "2feaa0e6-8706-4b56-a6d5-d979c880644f",
+      "id": "efb9fafa-fbe4-4ef7-a186-d1a314aae2ae",
       "name": "DeepSeek Chat Model",
       "credentials": {
         "deepSeekApi": {
@@ -622,10 +605,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -12992,
-        3392
+        -44864,
+        5616
       ],
-      "id": "57fde6e5-41fe-434a-99e5-dc0dd6caf1c0",
+      "id": "8b0d6a3a-9a95-4c07-8f92-5e2a3a725458",
       "name": "If2"
     },
     {
@@ -656,10 +639,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -10400,
-        3392
+        -42272,
+        5616
       ],
-      "id": "1a6497c1-0dfe-4d2d-b077-08256ff56c2d",
+      "id": "bc7dcff0-06eb-4a6f-b237-431be85d7fbc",
       "name": "If"
     },
     {
@@ -675,14 +658,15 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "fe34a080-f8e6-4026-8f8c-b19022362e14",
+      "id": "50f9af49-eb76-4e4b-9ba3-163c83e26d50",
       "name": "Post Instagram",
       "typeVersion": 2,
       "position": [
-        -6688,
-        2912
+        -38560,
+        5136
       ],
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -705,14 +689,15 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "be553437-5428-4221-afc9-252a214ea7eb",
+      "id": "7dc5b8f3-e75d-4d41-9ee9-20293dd382c6",
       "name": "Post Facebook",
       "typeVersion": 2,
       "position": [
-        -6688,
-        3104
+        -38560,
+        5328
       ],
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -729,14 +714,15 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "3c619797-0428-48e8-a3c8-50c7d83b5ecb",
+      "id": "ae07981c-db8b-443a-bc93-c640226ee042",
       "name": "Post Twitter",
       "typeVersion": 2,
       "position": [
-        -6688,
-        2720
+        -38560,
+        4944
       ],
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -755,14 +741,15 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "448780e5-7d5f-4529-b972-af6349010f17",
+      "id": "5e32cc71-2d37-40a3-bc7c-c80fd8533fbb",
       "name": "Post Tiktok",
       "typeVersion": 2,
       "position": [
-        -6688,
-        3296
+        -38560,
+        5520
       ],
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -784,12 +771,13 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -6688,
-        3680
+        -38560,
+        5904
       ],
-      "id": "48b3b763-b25d-41e2-9093-4ffefcddadd3",
+      "id": "6a939e34-066b-4e9d-b04f-d176dcc5ad37",
       "name": "Post Youtube Youtikfaceless",
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -811,12 +799,13 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -6688,
-        3488
+        -38560,
+        5712
       ],
-      "id": "0062d68b-3be2-43e9-b09c-d618fa676cf3",
+      "id": "f452a312-62a5-4f53-ae72-5f6c789a6c85",
       "name": "Post Youtube Level",
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -835,14 +824,15 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "9467e0fb-f577-4aae-bd29-6905d6c1331c",
+      "id": "c48685f9-2540-4098-85a1-20db50bfcad7",
       "name": "Post YouTube zyxxyz",
       "typeVersion": 2,
       "position": [
-        -6688,
-        2528
+        -38560,
+        4752
       ],
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -864,12 +854,13 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -6688,
-        3872
+        -38560,
+        6096
       ],
-      "id": "1f7b2792-26c8-4869-b61c-3e77aa18057f",
+      "id": "554798ef-f87a-4b0a-bf62-54aee329e4a7",
       "name": "Post Youtube Pure Joy",
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -891,12 +882,13 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -6688,
-        4064
+        -38560,
+        6288
       ],
-      "id": "82dea51d-b9b6-4588-9161-be30d9a726a0",
+      "id": "b8f8321f-8d7c-4386-987b-05c26bedd423",
       "name": "Post Youtube 5",
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -918,12 +910,13 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -6688,
-        4256
+        -38560,
+        6480
       ],
-      "id": "4e701ca0-e6a0-43d9-b7b5-8a4fbe93e5c9",
+      "id": "c8c14fb3-8d4f-4cfd-b76e-f2dae44276bb",
       "name": "Post Youtube Happy Baby land",
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -945,12 +938,13 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -5792,
-        4400
+        -37664,
+        6624
       ],
-      "id": "e6775b0e-cb61-4053-a214-4b8c790222d7",
+      "id": "7e5cf8b6-036c-4473-ad25-4ab27a153035",
       "name": "Post Youtube Tiny Joy World",
       "alwaysOutputData": true,
+      "disabled": true,
       "onError": "continueErrorOutput"
     },
     {
@@ -961,10 +955,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -7488,
-        3392
+        -39360,
+        5616
       ],
-      "id": "414bff1d-f84f-466d-ba1e-c7d13d48382d",
+      "id": "566df4e1-2840-449d-9004-1f0bbe933137",
       "name": "Read Final Video"
     },
     {
@@ -995,10 +989,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -7264,
-        3392
+        -39136,
+        5616
       ],
-      "id": "4bb87cfd-e6f9-4441-bb42-f9be8cf2f585",
+      "id": "1a1ee54f-715d-4461-89c9-98d4d4149d9e",
       "name": "Cloudinary Upload"
     },
     {
@@ -1017,11 +1011,12 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
       "position": [
-        -7040,
-        3392
+        -38912,
+        5616
       ],
-      "id": "75087bc2-cdf0-4a8e-8fe2-677b9367eb66",
-      "name": "Prompt Agent"
+      "id": "9b38ad71-9fa8-45c6-8e90-5fc75d482b77",
+      "name": "Prompt Agent",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1030,11 +1025,12 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -6968,
-        3616
+        -38840,
+        5840
       ],
-      "id": "286b1863-344e-4901-8ac7-e1cf2563b564",
-      "name": "Social Output Parser"
+      "id": "c0ac8962-33c2-45a5-a4f6-0ce454109472",
+      "name": "Social Output Parser",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1043,10 +1039,10 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -14112,
-        3392
+        -45984,
+        5616
       ],
-      "id": "0566d0ed-5a18-45b4-ace4-34113d807503",
+      "id": "730d8f92-2f8e-452d-928d-895d2a4f1164",
       "name": "Stagger Image Requests",
       "webhookId": "a8a7ac03-b2fc-4f41-8ffb-a4bbed720112"
     },
@@ -1057,10 +1053,10 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -11520,
-        3392
+        -43392,
+        5616
       ],
-      "id": "00fbe21e-7d5c-41ed-bbc2-f38b888bde71",
+      "id": "a2cc5010-2898-42d3-854c-e2883f0c8c86",
       "name": "Stagger Video Requests",
       "webhookId": "9b5a0b09-c4b9-418b-a700-414050fb7454"
     },
@@ -1071,39 +1067,40 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -4672,
-        3464
+        -36544,
+        5688
       ],
-      "id": "e4a80e72-cbf4-4709-922b-84856181fc5f",
+      "id": "24f96b3c-c7cc-4d03-8745-00d459913a8d",
       "name": "Cleanup Files",
       "alwaysOutputData": true,
+      "disabled": true,
       "continueOnFail": true,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "jsCode": "const staticData = this.getWorkflowStaticData(\"global\");\nstaticData.imagePoll = staticData.imagePoll || {};\n\n// Resolve runId\nconst runId =\n  $('Generate Directory Id').first()?.json?.directory ||\n  $json.runId ||\n  $json.directory;\n\nif (!runId) throw new Error(\"Image Poll Controller: missing runId\");\n\n// Run bucket\nstaticData.imagePoll[runId] = staticData.imagePoll[runId] || {};\nconst pollData = staticData.imagePoll[runId];\n\n// Resolve taskId (prefer current item, fallback to request node)\nconst taskId =\n  $json.taskId ||\n  $json.data?.taskId ||\n  $('Send image Generation Request to KIE.AI API').item?.json?.data?.taskId;\n\nif (!taskId) throw new Error(\"Image Poll Controller: missing taskId\");\n\n// API payload\nconst api = $json.data || {};\nconst state = api.state;\n\nconst maxRetries = 30;\nconst key = String(taskId);\n\nlet retryCount = pollData[key] || 0;\n\nconsole.log(`Image Poll [${runId} | ${taskId}] state=${state} attempt=${retryCount}/${maxRetries}`);\n\nif (state === \"success\") {\n  delete pollData[key];\n  return [{ json: { status: \"success\", data: api, retryCount, taskId, runId } }];\n}\n\nif (state === \"failed\") {\n  delete pollData[key];\n  throw new Error(`Image generation failed (taskId=${taskId}): ${api.error || \"Unknown error\"}`);\n}\n\n// increment + store\nretryCount += 1;\npollData[key] = retryCount;\n\nif (retryCount >= maxRetries) {\n  delete pollData[key];\n  throw new Error(`Image generation timed out (taskId=${taskId}) after ${maxRetries} retries`);\n}\n\nreturn [{ json: { status: \"retry\", data: api, retryCount, taskId, runId } }];"
+        "jsCode": "const staticData = $getWorkflowStaticData(\"global\");\nstaticData.imagePoll = staticData.imagePoll || {};\n\n// Resolve runId\nconst runId =\n  $('Generate Directory Id').first()?.json?.directory ||\n  $json.runId ||\n  $json.directory;\n\nif (!runId) throw new Error(\"Image Poll Controller: missing runId\");\n\n// Run bucket\nstaticData.imagePoll[runId] = staticData.imagePoll[runId] || {};\nconst pollData = staticData.imagePoll[runId];\n\n// Resolve taskId (prefer current item, fallback to request node)\nconst taskId =\n  $json.taskId ||\n  $json.data?.taskId ||\n  $('Send image Generation Request to KIE.AI API').item?.json?.data?.taskId;\n\nif (!taskId) throw new Error(\"Image Poll Controller: missing taskId\");\n\n// API payload\nconst api = $json.data || {};\nconst state = api.state;\n\nconst maxRetries = 30;\nconst key = String(taskId);\n\nlet retryCount = pollData[key] || 0;\n\nconsole.log(`Image Poll [${runId} | ${taskId}] state=${state} attempt=${retryCount}/${maxRetries}`);\n\nif (state === \"success\") {\n  delete pollData[key];\n  return [{ json: { status: \"success\", data: api, retryCount, taskId, runId } }];\n}\n\nif (state === \"failed\") {\n  delete pollData[key];\n  throw new Error(`Image generation failed (taskId=${taskId}): ${api.error || \"Unknown error\"}`);\n}\n\n// increment + store\nretryCount += 1;\npollData[key] = retryCount;\n\nif (retryCount >= maxRetries) {\n  delete pollData[key];\n  throw new Error(`Image generation timed out (taskId=${taskId}) after ${maxRetries} retries`);\n}\n\nreturn [{ json: { status: \"retry\", data: api, retryCount, taskId, runId } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -13216,
-        3320
+        -45088,
+        5544
       ],
-      "id": "fc1814f5-d82f-4074-acc7-96968ef1228b",
+      "id": "35d7b6ad-c901-4883-b0b0-c3cbada0915c",
       "name": "Image Poll Controller"
     },
     {
       "parameters": {
-        "jsCode": "const staticData = this.getWorkflowStaticData(\"global\");\nstaticData.videoPoll = staticData.videoPoll || {};\n\n// Resolve runId\nconst runId =\n  $('Generate Directory Id').first()?.json?.directory ||\n  $json.runId ||\n  $json.directory;\n\nif (!runId) throw new Error(\"Video Poll Controller: missing runId\");\n\n// Run bucket\nstaticData.videoPoll[runId] = staticData.videoPoll[runId] || {};\nconst pollData = staticData.videoPoll[runId];\n\n// Resolve taskId (prefer current item, fallback to request node)\nconst taskId =\n  $json.taskId ||\n  $json.data?.taskId ||\n  $('Generate Video').item?.json?.data?.taskId;\n\nif (!taskId) throw new Error(\"Video Poll Controller: missing taskId\");\n\n// API payload\nconst api = $json.data || {};\nconst state = api.state;\n\nconst maxRetries = 40;\nconst key = String(taskId);\n\nlet retryCount = pollData[key] || 0;\n\nconsole.log(`Video Poll [${runId} | ${taskId}] state=${state} attempt=${retryCount}/${maxRetries}`);\n\nif (state === \"success\") {\n  delete pollData[key];\n  return [{ json: { status: \"success\", data: api, retryCount, taskId, runId } }];\n}\n\nif (state === \"failed\") {\n  delete pollData[key];\n  throw new Error(`Video generation failed (taskId=${taskId}): ${api.error || \"Unknown error\"}`);\n}\n\nretryCount += 1;\npollData[key] = retryCount;\n\nif (retryCount >= maxRetries) {\n  delete pollData[key];\n  throw new Error(`Video generation timed out (taskId=${taskId}) after ${maxRetries} retries`);\n}\n\nreturn [{ json: { status: \"retry\", data: api, retryCount, taskId, runId } }];"
+        "jsCode": "const staticData = $getWorkflowStaticData(\"global\");\nstaticData.videoPoll = staticData.videoPoll || {};\n\n// Resolve runId\nconst runId =\n  $('Generate Directory Id').first()?.json?.directory ||\n  $json.runId ||\n  $json.directory;\n\nif (!runId) throw new Error(\"Video Poll Controller: missing runId\");\n\n// Run bucket\nstaticData.videoPoll[runId] = staticData.videoPoll[runId] || {};\nconst pollData = staticData.videoPoll[runId];\n\n// Resolve taskId (prefer current item, fallback to request node)\nconst taskId =\n  $json.taskId ||\n  $json.data?.taskId ||\n  $('Generate Video').item?.json?.data?.taskId;\n\nif (!taskId) throw new Error(\"Video Poll Controller: missing taskId\");\n\n// API payload\nconst api = $json.data || {};\nconst state = api.state;\n\nconst maxRetries = 40;\nconst key = String(taskId);\n\nlet retryCount = pollData[key] || 0;\n\nconsole.log(`Video Poll [${runId} | ${taskId}] state=${state} attempt=${retryCount}/${maxRetries}`);\n\nif (state === \"success\") {\n  delete pollData[key];\n  return [{ json: { status: \"success\", data: api, retryCount, taskId, runId } }];\n}\n\nif (state === \"failed\") {\n  delete pollData[key];\n  throw new Error(`Video generation failed (taskId=${taskId}): ${api.error || \"Unknown error\"}`);\n}\n\nretryCount += 1;\npollData[key] = retryCount;\n\nif (retryCount >= maxRetries) {\n  delete pollData[key];\n  throw new Error(`Video generation timed out (taskId=${taskId}) after ${maxRetries} retries`);\n}\n\nreturn [{ json: { status: \"retry\", data: api, retryCount, taskId, runId } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -10624,
-        3320
+        -42496,
+        5544
       ],
-      "id": "2ce76b10-6b0c-4e58-8704-2285c3bb0b7b",
+      "id": "ca82825d-f09c-4d96-91cc-9bb6bae2fed2",
       "name": "Video Poll Controller"
     },
     {
@@ -1113,24 +1110,25 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -15136,
-        3392
+        -47008,
+        5616
       ],
-      "id": "140ce8dc-ee12-4b5a-83ad-4a5875641f00",
+      "id": "b85d98c7-00c8-4bbf-a160-5409a00dafbb",
       "name": "Stage List (12)"
     },
     {
       "parameters": {
-        "jsCode": "// Cleanup Poll Namespace (run-scoped)\nconst staticData = this.getWorkflowStaticData('global');\n\nconst runId =\n  $('Generate Directory Id').first()?.json?.directory ||\n  $json.runId ||\n  $json.directory;\n\nif (!runId) {\n  return [{ json: { ...$json, cleanup: 'skipped (no runId)' } }];\n}\n\nif (staticData.imagePoll?.[runId]) delete staticData.imagePoll[runId];\nif (staticData.videoPoll?.[runId]) delete staticData.videoPoll[runId];\n\nreturn [{ json: { ...$json, cleanup: 'done', runId } }];"
+        "jsCode": "// Cleanup Poll Namespace (run-scoped)\nconst staticData = $getWorkflowStaticData('global');\n\nconst runId =\n  $('Generate Directory Id').first()?.json?.directory ||\n  $json.runId ||\n  $json.directory;\n\nif (!runId) {\n  return [{ json: { ...$json, cleanup: 'skipped (no runId)' } }];\n}\n\nif (staticData.imagePoll?.[runId]) delete staticData.imagePoll[runId];\nif (staticData.videoPoll?.[runId]) delete staticData.videoPoll[runId];\n\nreturn [{ json: { ...$json, cleanup: 'done', runId } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -4224,
-        3464
+        -36096,
+        5688
       ],
-      "id": "3f0af807-6178-4814-8610-58e32c32d0c8",
-      "name": "Cleanup Poll Namespace"
+      "id": "4301f0e7-87e8-457f-bf9c-c2fc8b344f24",
+      "name": "Cleanup Poll Namespace",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1140,11 +1138,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -5344,
-        3464
+        -37216,
+        5688
       ],
-      "id": "bffb8f84-28c1-4388-b35e-15aec0348387",
-      "name": "Join Posts"
+      "id": "785bebe8-bd94-473c-b497-1fef683ee5d2",
+      "name": "Join Posts",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1153,11 +1152,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        2720
+        -38336,
+        4944
       ],
-      "id": "880275a1-bb15-4d27-92fb-b1d33e2c7331",
-      "name": "Marker - Twitter"
+      "id": "3be3439a-c1f2-407a-8eac-6b62100b74bc",
+      "name": "Marker - Twitter",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1166,11 +1166,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        2912
+        -38336,
+        5136
       ],
-      "id": "4758b296-c580-46e9-b5fa-967ebf141344",
-      "name": "Marker - Instagram"
+      "id": "b3051835-5e18-48dc-b428-862c04b1276f",
+      "name": "Marker - Instagram",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1179,11 +1180,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        3104
+        -38336,
+        5328
       ],
-      "id": "f1ca0ebd-a443-405c-a332-c809e9a19d68",
-      "name": "Marker - Facebook"
+      "id": "cbacdea4-ba68-4018-8095-671b6d3cdc3e",
+      "name": "Marker - Facebook",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1192,11 +1194,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        3296
+        -38336,
+        5520
       ],
-      "id": "567147c4-b861-42fc-9914-499be80658c8",
-      "name": "Marker - Tiktok"
+      "id": "0c58d291-95ca-4a6e-87fd-955080174985",
+      "name": "Marker - Tiktok",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1205,11 +1208,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        3680
+        -38336,
+        5904
       ],
-      "id": "7693a452-732e-4aef-939d-206373b2398a",
-      "name": "Marker - Youtube Youtikfaceless"
+      "id": "eaf9b417-a99b-4871-8dd2-db4ad4f1710a",
+      "name": "Marker - Youtube Youtikfaceless",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1218,11 +1222,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        3488
+        -38336,
+        5712
       ],
-      "id": "f37ad857-7ea3-489a-b9b0-879ed6a556c8",
-      "name": "Marker - Youtube Level"
+      "id": "7172f175-5dcd-4f2d-bf13-54890d99200b",
+      "name": "Marker - Youtube Level",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1231,11 +1236,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        2528
+        -38336,
+        4752
       ],
-      "id": "682e2ea2-1729-4a75-a00b-300510bdc270",
-      "name": "Marker - YouTube zyxxyz"
+      "id": "d0b26cc2-bcc1-4684-8e7d-754dd50e5cd7",
+      "name": "Marker - YouTube zyxxyz",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1244,11 +1250,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        3872
+        -38336,
+        6096
       ],
-      "id": "5dc8bf2f-3c8c-4783-b7ef-77d739a93853",
-      "name": "Marker - Youtube Pure Joy"
+      "id": "67e319fe-20db-463f-8f7b-799869911237",
+      "name": "Marker - Youtube Pure Joy",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1257,11 +1264,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        4064
+        -38336,
+        6288
       ],
-      "id": "55bc2efc-eef0-49ba-a50f-78128d91157a",
-      "name": "Marker - Youtube 5"
+      "id": "a7964519-f04a-4960-89cf-f7d7711ed257",
+      "name": "Marker - Youtube 5",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1270,11 +1278,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6464,
-        4256
+        -38336,
+        6480
       ],
-      "id": "396b802e-ed1a-41f1-bb8e-a7857d6461d5",
-      "name": "Marker - Youtube Happy Baby land"
+      "id": "e9918134-5380-4f1a-908d-1cd332622a70",
+      "name": "Marker - Youtube Happy Baby land",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1283,11 +1292,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -5568,
-        4400
+        -37440,
+        6624
       ],
-      "id": "f0962dc5-a733-489a-a1c7-0397394be9e8",
-      "name": "Marker - Youtube Tiny Joy World"
+      "id": "05ab97bd-792d-4123-8896-b3bf5e532ede",
+      "name": "Marker - Youtube Tiny Joy World",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1297,11 +1307,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -6240,
-        2816
+        -38112,
+        5040
       ],
-      "id": "2e81b520-dc26-4435-9ba8-e9c81349c37c",
-      "name": "Merge1"
+      "id": "fa1a5387-ffac-4b63-ade7-306718274f47",
+      "name": "Merge1",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1311,11 +1322,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -6240,
-        3200
+        -38112,
+        5424
       ],
-      "id": "560e8441-2ca9-42d3-a480-eb9e1dc1c3c5",
-      "name": "Merge2"
+      "id": "83f7c5df-10b5-4978-b40d-ad747b1543f3",
+      "name": "Merge2",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1325,11 +1337,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -6240,
-        2528
+        -38112,
+        4752
       ],
-      "id": "ed502eec-7183-41d1-a611-b58452e4b121",
-      "name": "Merge3"
+      "id": "f777270b-dd6b-44dc-9c28-eb0e0f45ee84",
+      "name": "Merge3",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1339,11 +1352,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -6240,
-        3776
+        -38112,
+        6000
       ],
-      "id": "6fbc975f-4db3-4b5e-8a99-fe5e71b16980",
-      "name": "Merge4"
+      "id": "1de27176-2e63-4a83-bcea-6d45b55f21c8",
+      "name": "Merge4",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1353,11 +1367,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -6240,
-        4160
+        -38112,
+        6384
       ],
-      "id": "19931ec2-4750-486c-8d99-15db4451138b",
-      "name": "Merge5"
+      "id": "b5f54d48-6b00-4825-a475-841b5a65cc82",
+      "name": "Merge5",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1367,11 +1382,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -6016,
-        3008
+        -37888,
+        5232
       ],
-      "id": "4ea28ce1-3621-4727-acc0-94d32a924910",
-      "name": "Merge6"
+      "id": "6baadfa0-245e-4531-8878-115686e04d07",
+      "name": "Merge6",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1381,11 +1397,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -6016,
-        2528
+        -37888,
+        4752
       ],
-      "id": "26763860-e0d6-4ce8-b04d-3b4b98218e0c",
-      "name": "Merge7"
+      "id": "209347e5-6ee2-4ded-a13a-1ffebbe6fdf5",
+      "name": "Merge7",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1395,11 +1412,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -5792,
-        2528
+        -37664,
+        4752
       ],
-      "id": "72a4b8e2-3ab0-4520-a306-6a9db249fd9e",
-      "name": "Merge8"
+      "id": "d6559056-3a74-428b-bff7-8757d0e4295a",
+      "name": "Merge8",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1409,11 +1427,12 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -5568,
-        2912
+        -37440,
+        5136
       ],
-      "id": "25c3b320-c321-4199-bf66-82f47620e2ea",
-      "name": "Merge9"
+      "id": "f5d66f6f-2e61-4868-8d23-df0eda092786",
+      "name": "Merge9",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1422,11 +1441,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -4896,
-        3464
+        -36768,
+        5688
       ],
-      "id": "3e618e68-0f69-4618-8cbc-76655a2d27cb",
-      "name": "Marker - Cloudinary Delete"
+      "id": "2c0e9daa-51cf-4c32-8abe-3b0d6b9041eb",
+      "name": "Marker - Cloudinary Delete",
+      "disabled": true
     },
     {
       "parameters": {
@@ -1435,11 +1455,12 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -4448,
-        3464
+        -36320,
+        5688
       ],
-      "id": "de482c68-5ab4-4c41-b5b5-2b37218d6127",
-      "name": "Marker - Cleanup Files"
+      "id": "51590f5c-1e92-40e7-a7bc-9321316ef919",
+      "name": "Marker - Cleanup Files",
+      "disabled": true
     }
   ],
   "connections": {
@@ -2387,7 +2408,202 @@
       ]
     }
   },
-  "pinData": {},
+  "pinData": {
+    "ages PROMPT GENERATOR": [
+      {
+        "output": {
+          "age": "Newborn",
+          "prompt": "A high-quality 3D character reconstruction in Pixar/Disney aesthetic of a newborn baby, angled toward the right. The baby has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on the upper right cheekbone, and thin dark hair. The facial structure shows the early hints of a distinctive slightly rounded chin. The baby is swaddled in a soft blanket, centered and fully visible, in a soft out-of-focus nursery environment with a crib and gentle mobile. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field.",
+          "period": "Infancy"
+        }
+      },
+      {
+        "output": {
+          "age": "Toddler",
+          "prompt": "A Pixar-style 3D character of a toddler, angled toward the right, standing and looking curiously ahead. The child has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on the upper right cheekbone, and a distinctive slightly rounded chin. The hair is thin and dark. The toddler wears simple, comfortable play clothes. Soft, cinematic lighting from the upper left illuminates the warm skin tones. The out-of-focus background is a minimalist, colorful playroom with soft toys. The image has a gentle depth of field and emphasizes absolute physical consistency with the character's established identity.",
+          "period": "Childhood"
+        }
+      },
+      {
+        "output": {
+          "age": "Early Childhood",
+          "prompt": "A 4-year-old child, the same individual, angled toward the right, standing in a sunlit playroom with soft-focus toys and books in the background. High-quality 3D character reconstruction in Pixar/Disney aesthetic. The child has distinctive deep sapphire blue eyes with clarity, a small faint beauty mark on the upper right cheekbone, and thick dark chestnut brown hair. The facial structure shows the early development of a slightly rounded chin and expressive eyebrows. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field. The child wears simple play clothes and has a curious, gentle expression.",
+          "period": "Childhood"
+        }
+      },
+      {
+        "output": {
+          "age": "Pre-teen",
+          "prompt": "A single, specific pre-teen individual, angled toward the right, centered and fully visible. The character has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on the upper right cheekbone. Their hair is thick, dark chestnut brown, styled in a youthful, casual manner. The facial structure features a distinctive slightly rounded chin and expressive eyebrows, showing early signs of maturity. The subject is dressed in casual, age-appropriate clothing, standing confidently. High-quality, professional 3D character reconstruction in a Pixar/Disney aesthetic. Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field. The background is a soft, minimalist, out-of-focus middle school hallway or classroom setting.",
+          "period": "Childhood"
+        }
+      },
+      {
+        "output": {
+          "age": "Teenager",
+          "prompt": "A 16-year-old male teenager, centered and angled toward the right, with the same deep sapphire blue eyes and a small, faint beauty mark on the upper right cheekbone. His hair is thick and dark chestnut brown, styled casually. His facial structure retains the distinctive slightly rounded chin and expressive eyebrows. He is dressed in modern, casual teenage clothing, looking thoughtful. High-quality 3D character reconstruction in a Pixar/Disney aesthetic. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field. Background is a softly blurred high school library with bookshelves.",
+          "period": "Adolescence"
+        }
+      },
+      {
+        "output": {
+          "age": "Young Adult",
+          "prompt": "A high-quality 3D character reconstruction in Pixar/Disney aesthetic of a young adult man, angled toward the right and centered in frame. He has the same distinctive physical identity: deep sapphire blue eyes with distinct clarity, a small faint beauty mark on the upper right cheekbone, thick dark chestnut brown hair, and a slightly rounded chin with expressive eyebrows. He is in his early twenties, showing the full maturity of his features. He is dressed in modern casual attire, standing in a softly lit, minimalist home study or workspace with books and a laptop visible in the out-of-focus background. Soft cinematic lighting from the upper left, warm skin tones, gentle depth of field, professional character animation quality.",
+          "period": "Adulthood"
+        }
+      },
+      {
+        "output": {
+          "age": "Mature Adult",
+          "prompt": "A mature adult man, angled toward the right, centered and fully visible. He has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on his upper right cheekbone. His hair is thick and dark chestnut brown. His facial structure features a distinctive slightly rounded chin and expressive eyebrows. He is dressed in a smart, comfortable sweater, looking thoughtful and experienced. The scene is set in a cozy, well-lit home study with bookshelves and a desk in the soft, out-of-focus background. High-quality professional 3D character reconstruction in a Pixar/Disney aesthetic. Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field.",
+          "period": "Adulthood"
+        }
+      },
+      {
+        "output": {
+          "age": "Middle Age",
+          "prompt": "A single, specific individual in their middle age, angled toward the right, centered and fully visible. The person has deep sapphire blue eyes with distinct clarity and a small, faint beauty mark on the upper right cheekbone. Their hair is thick, dark chestnut brown, showing the first subtle signs of silver at the temples. The facial structure retains a distinctive, slightly rounded chin and expressive eyebrows, now with gentle, character-defining laugh lines around the eyes and mouth. The expression is one of thoughtful, confident maturity. High-quality, professional 3D character reconstruction in a Pixar/Disney aesthetic. Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field. The background is a soft, minimalist, out-of-focus home study or office with bookshelves and a warm desk lamp.",
+          "period": "Adulthood"
+        }
+      },
+      {
+        "output": {
+          "age": "Late Middle Age",
+          "prompt": "A high-quality 3D character reconstruction in Pixar/Disney aesthetic style. The subject is a single individual in their late middle age, angled toward the right and centered in the frame. The individual has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on the upper right cheekbone, and a distinctive slightly rounded chin. Their hair is thick and dark chestnut brown, now streaked with distinguished silver at the temples and sideburns. Their expressive eyebrows show slight signs of age. They are dressed in comfortable, smart-casual attire, standing in a home office or study with soft, warm-toned bookshelves and a leather armchair in the out-of-focus background. The lighting is soft cinematic lighting from the upper left, highlighting their warm skin tones and the character's consistent, recognizable features. Gentle depth of field.",
+          "period": "Seniority"
+        }
+      },
+      {
+        "output": {
+          "age": "Early Senior",
+          "prompt": "A high-quality 3D character reconstruction in Pixar/Disney aesthetic of a single individual in their early senior years, angled toward the right. The subject has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on the upper right cheekbone, and a distinctive slightly rounded chin. Their hair is thick and dark chestnut brown, now generously streaked with silver, especially at the temples. Their expressive eyebrows remain prominent. They are dressed in comfortable, smart-casual attire, standing in a warm, softly lit home study with bookshelves and a comfortable armchair in the out-of-focus background. Soft cinematic lighting from the upper left illuminates their warm skin tones, with a gentle depth of field emphasizing the character's contemplative and experienced expression.",
+          "period": "Seniority"
+        }
+      },
+      {
+        "output": {
+          "age": "Senior",
+          "prompt": "A single, physically consistent elderly man, angled toward the right, in a serene garden setting. He has deep sapphire blue eyes with distinct clarity, a small faint beauty mark on his upper right cheekbone, and thick silver-white hair. His facial structure retains a distinctive slightly rounded chin and expressive eyebrows, showing gentle signs of age. He wears comfortable, smart casual clothing. High-quality 3D character reconstruction in a Pixar/Disney aesthetic. Soft cinematic lighting from the upper left, warm skin tones, and a gentle depth of field. The background is a soft, minimalist, out-of-focus garden with flowers and greenery.",
+          "period": "Seniority"
+        }
+      },
+      {
+        "output": {
+          "age": "Centenarian",
+          "prompt": "A 3D character portrait of a centenarian woman, angled toward the right, with deep sapphire blue eyes that retain their distinct clarity, a small faint beauty mark on her upper right cheekbone, and a distinctive slightly rounded chin. Her hair is a full, elegant mane of silver-white. Her facial structure shows the gentle lines of extreme age, but her expressive eyebrows and core bone structure remain recognizable as the same individual from youth. She sits peacefully in a sun-dappled, minimalist garden setting, with soft cinematic lighting from the upper left illuminating her warm skin tones. High-quality Pixar/Disney aesthetic, gentle depth of field, professional character reconstruction.",
+          "period": "Seniority"
+        }
+      }
+    ],
+    "Send image Generation Request to KIE.AI API": [
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "9ffd1f3044552c51e93367b0391b40c7",
+          "recordId": "9ffd1f3044552c51e93367b0391b40c7"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "04d5401c95f92c9dfbaef6c9443fb2d2",
+          "recordId": "04d5401c95f92c9dfbaef6c9443fb2d2"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "45f80106e0a684ff9b680482ff5db084",
+          "recordId": "45f80106e0a684ff9b680482ff5db084"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "82aa8d4dddc4c73e6004dc5d6dbda158",
+          "recordId": "82aa8d4dddc4c73e6004dc5d6dbda158"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "319c441e7165146792def6215e193b2c",
+          "recordId": "319c441e7165146792def6215e193b2c"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "214a96138ae9ef6687f869609b15a849",
+          "recordId": "214a96138ae9ef6687f869609b15a849"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "280ad853d7af8a0447df892122238a35",
+          "recordId": "280ad853d7af8a0447df892122238a35"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "278de441c9c6ff18f8b308d926fdc830",
+          "recordId": "278de441c9c6ff18f8b308d926fdc830"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "1cb7f5cd0cc5c6c0a0ba5be37d76c58b",
+          "recordId": "1cb7f5cd0cc5c6c0a0ba5be37d76c58b"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "60a3c37d5e8574b77b8ba2dd2eb47f50",
+          "recordId": "60a3c37d5e8574b77b8ba2dd2eb47f50"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "73c9f90cb44290c31ee96beb7b76430d",
+          "recordId": "73c9f90cb44290c31ee96beb7b76430d"
+        }
+      },
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "50aaceaf936ee12d85ac58c014d36f10",
+          "recordId": "50aaceaf936ee12d85ac58c014d36f10"
+        }
+      }
+    ],
+    "Generate Video": [
+      {
+        "code": 200,
+        "msg": "success",
+        "data": {
+          "taskId": "5f0d4cee100c75ac528804bdc8fea1b3",
+          "recordId": "5f0d4cee100c75ac528804bdc8fea1b3"
+        }
+      }
+    ]
+  },
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "293eb1ab4677ab2c3a5527b35e5be8f2e0f9fd20266f37b0459116e0824e9c8c"
