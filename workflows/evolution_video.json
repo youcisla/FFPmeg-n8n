@@ -401,7 +401,10 @@
     },
     {
       "parameters": {
-        "amount": 1
+        "amount": 1,
+        "options": {
+          "appendData": true
+        }
       },
       "id": "b01affb1-dc90-4ac9-8a91-4bce8cfd271b",
       "name": "Wait for image Processing Completion",
@@ -1099,7 +1102,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const staticData = $getWorkflowStaticData('global');\nstaticData.imagePoll = staticData.imagePoll || {};\n\nconst EXPECTED_COUNT = 12;\n\n// Resolve runId\nconst runId = $('Generate Directory Id').first()?.json?.directory || $json.runId || $json.directory;\nif (!runId) throw new Error('Image Poll Controller: missing runId');\n\n// Initialize buckets for this run (ensure both retries and successes exist)\nif (!staticData.imagePoll[runId]) {\n  staticData.imagePoll[runId] = { retries: {}, successes: [] };\n}\nconst pollData = staticData.imagePoll[runId];\n\n// Ensure retries and successes exist (in case of partial initialization)\npollData.retries = pollData.retries || {};\npollData.successes = pollData.successes || [];\n\n// Resolve taskId\nconst taskId = $json.taskId || $json.data?.taskId || $('Send image Generation Request to KIE.AI API').item?.json?.data?.taskId;\nif (!taskId) throw new Error('Image Poll Controller: missing taskId');\n\nconst api = $json.data || {};\nconst state = api.state;\nconst maxRetries = 30;\nconst key = String(taskId);\n\nlet retryCount = pollData.retries[key] || 0;\n\nconsole.log(`Image Poll [${runId} | ${taskId}] state=${state} attempt=${retryCount}/${maxRetries} successes=${pollData.successes.length}/${EXPECTED_COUNT}`);\n\nif (state === 'success') {\n  delete pollData.retries[key];\n  \n  // Add to successes if not already there\n  if (!pollData.successes.find(s => s.taskId === taskId)) {\n    pollData.successes.push({ status: 'success', data: api, retryCount, taskId, runId });\n  }\n  \n  console.log(`Image Poll [${runId}]: Collected ${pollData.successes.length}/${EXPECTED_COUNT} images`);\n  \n  // Check if we have all 12\n  if (pollData.successes.length >= EXPECTED_COUNT) {\n    const allSuccesses = pollData.successes;\n    delete staticData.imagePoll[runId];\n    console.log(`Image Poll [${runId}]: ALL ${EXPECTED_COUNT} images complete! Releasing...`);\n    return allSuccesses.map(item => ({ json: item }));\n  }\n  \n  // Not all done yet - return nothing (wait for more)\n  return [];\n}\n\nif (state === 'failed') {\n  delete pollData.retries[key];\n  throw new Error(`Image generation failed (taskId=${taskId}): ${api.error || 'Unknown'}`);\n}\n\n// Still processing - increment retry\nretryCount += 1;\npollData.retries[key] = retryCount;\n\nif (retryCount >= maxRetries) {\n  delete pollData.retries[key];\n  throw new Error(`Image generation timed out (taskId=${taskId}) after ${maxRetries} retries`);\n}\n\nreturn [{ json: { status: 'retry', data: api, retryCount, taskId, runId } }];"
+        "jsCode": "// Image Poll Controller - BATCH PROCESSING VERSION\n// Process all input items at once to avoid race conditions\n\nconst allItems = $input.all();\nconst EXPECTED_COUNT = 12;\n\nconst runId = $('Generate Directory Id').first()?.json?.directory;\nif (!runId) throw new Error('Image Poll Controller: missing runId');\n\nconsole.log(`Image Poll Controller [${runId}]: Processing ${allItems.length} items`);\n\nconst successes = [];\nconst retries = [];\n\nfor (const item of allItems) {\n  const data = item.json.data || item.json;\n  const taskId = data.taskId || item.json.taskId;\n  const state = data.state;\n  \n  if (!taskId) {\n    console.log('Skipping item without taskId');\n    continue;\n  }\n  \n  if (state === 'success') {\n    successes.push({ status: 'success', data, taskId, runId });\n  } else if (state === 'failed') {\n    throw new Error(`Image generation failed (taskId=${taskId}): ${data.failMsg || 'Unknown'}`);\n  } else {\n    retries.push({ status: 'retry', data, taskId, runId });\n  }\n}\n\nconsole.log(`Image Poll [${runId}]: ${successes.length} successes, ${retries.length} retries`);\n\n// If we have all 12 successes, release them all\nif (successes.length >= EXPECTED_COUNT) {\n  console.log(`Image Poll [${runId}]: ALL ${successes.length} images complete! Releasing...`);\n  return successes.map(s => ({ json: s }));\n}\n\n// If we still have retries, output them to loop back\nif (retries.length > 0) {\n  console.log(`Image Poll [${runId}]: ${retries.length} items need retry`);\n  return retries.map(r => ({ json: r }));\n}\n\n// No retries but not enough successes yet - this shouldn't happen in normal flow\nconsole.log(`Image Poll [${runId}]: Waiting for more items (${successes.length}/${EXPECTED_COUNT})`);\nreturn [];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -1483,6 +1486,32 @@
       "id": "753e6af1-600c-45c4-bf74-1a94ba5106ff",
       "name": "Marker - Cleanup Files",
       "disabled": true
+    },
+    {
+      "parameters": {
+        "jsCode": "// Store all taskIds in static data before Wait\nconst staticData = $getWorkflowStaticData('global');\nconst runId = $('Generate Directory Id').first()?.json?.directory;\n\nif (!runId) throw new Error('Store TaskIds: missing runId');\n\n// Collect all taskIds from input items\nconst taskIds = $input.all().map(item => ({\n  taskId: item.json.data?.taskId,\n  data: item.json.data\n}));\n\nstaticData.pendingTaskIds = staticData.pendingTaskIds || {};\nstaticData.pendingTaskIds[runId] = taskIds;\n\nconsole.log(`Stored ${taskIds.length} taskIds for runId=${runId}`);\n\n// Pass through a single trigger item\nreturn [{ json: { stored: true, count: taskIds.length, runId } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -76880,
+        10176
+      ],
+      "id": "store-taskids-001",
+      "name": "Store TaskIds Before Wait"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retrieve all taskIds from static data after Wait\nconst staticData = $getWorkflowStaticData('global');\nconst runId = $('Generate Directory Id').first()?.json?.directory;\n\nif (!runId) throw new Error('Retrieve TaskIds: missing runId');\n\nconst taskIds = staticData.pendingTaskIds?.[runId];\nif (!taskIds || taskIds.length === 0) {\n  throw new Error(`Retrieve TaskIds: No taskIds found for runId=${runId}`);\n}\n\nconsole.log(`Retrieved ${taskIds.length} taskIds for runId=${runId}`);\n\n// Return each taskId as a separate item\nreturn taskIds.map(t => ({ json: { taskId: t.taskId, data: t.data } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -76544,
+        10176
+      ],
+      "id": "retrieve-taskids-001",
+      "name": "Retrieve TaskIds After Wait"
     }
   ],
   "connections": {
@@ -1732,6 +1761,17 @@
       "main": [
         [
           {
+            "node": "Store TaskIds Before Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store TaskIds Before Wait": {
+      "main": [
+        [
+          {
             "node": "Wait for image Processing Completion",
             "type": "main",
             "index": 0
@@ -1740,6 +1780,17 @@
       ]
     },
     "Wait for image Processing Completion": {
+      "main": [
+        [
+          {
+            "node": "Retrieve TaskIds After Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve TaskIds After Wait": {
       "main": [
         [
           {
