@@ -19,7 +19,9 @@ RUN apk add --no-cache \
     ca-certificates \
     curl \
     tzdata \
-    su-exec
+    su-exec \
+    fontconfig \
+    ttf-dejavu
 
 # 3. Install n8n globally (bypass SSL for intercepted networks)
 RUN npm config set strict-ssl false
