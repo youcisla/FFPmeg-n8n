@@ -388,7 +388,7 @@
     },
     {
       "parameters": {
-        "amount": 15
+        "amount": 120
       },
       "id": "372d7487-540f-46ad-be5a-e11eb4303829",
       "name": "Wait for image Processing Completion",
@@ -447,7 +447,7 @@
     },
     {
       "parameters": {
-        "amount": 30
+        "amount": 180
       },
       "id": "f9ec9686-4751-435f-9d72-082bb1e245ad",
       "name": "Wait for Video1",
@@ -1845,13 +1845,6 @@
             "type": "main",
             "index": 0
           }
-        ],
-        [
-          {
-            "node": "Wait for image Processing Completion",
-            "type": "main",
-            "index": 0
-          }
         ]
       ]
     },
@@ -1860,13 +1853,6 @@
         [
           {
             "node": "Download Video",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Wait for Video1",
             "type": "main",
             "index": 0
           }
