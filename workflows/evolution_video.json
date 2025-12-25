@@ -14,10 +14,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -109040,
-        15504
+        -119664,
+        18976
       ],
-      "id": "13961460-d59b-4fbf-8937-f0f1df498a41",
+      "id": "e69ec882-a80b-4ad5-9a38-6322125c8f92",
       "name": "Download Video"
     },
     {
@@ -27,10 +27,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -115120,
-        15504
+        -126192,
+        18976
       ],
-      "id": "039d7fcc-6237-4e7e-a3da-aa659e0cdd38",
+      "id": "a61bd146-43dd-47e8-a1e5-cb769134dc80",
       "name": "Generate Directory Id"
     },
     {
@@ -40,10 +40,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -114672,
-        15504
+        -125744,
+        18976
       ],
-      "id": "932d89ae-93ac-4f62-96c5-6d90e8e79a62",
+      "id": "fbdc6056-9d16-4cc9-bdf9-db94ddbc5def",
       "name": "Generate A Directory"
     },
     {
@@ -57,10 +57,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -108144,
-        15504
+        -118768,
+        18976
       ],
-      "id": "5658302f-b8c2-4e8c-a828-57966375acd8",
+      "id": "f66d685c-1532-4d46-ad04-866b2edd60e7",
       "name": "Convert to File"
     },
     {
@@ -80,10 +80,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -114000,
-        15504
+        -125072,
+        18976
       ],
-      "id": "b3f14cc0-b1b3-468c-8bef-b134210b2744",
+      "id": "854478cb-771e-40a4-a2f4-919e839ba30a",
       "name": "ages PROMPT GENERATOR",
       "retryOnFail": true
     },
@@ -95,10 +95,10 @@
       "type": "n8n-nodes-base.splitOut",
       "typeVersion": 1,
       "position": [
-        -114224,
-        15504
+        -125296,
+        18976
       ],
-      "id": "8f8a89ff-fc1c-4531-ad7a-b09c361300ce",
+      "id": "7a50bbf9-9d8a-4879-a145-e4b5957e42b2",
       "name": "Split Out"
     },
     {
@@ -108,10 +108,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -113648,
-        15504
+        -124720,
+        18976
       ],
-      "id": "db198135-f82a-4e08-bcd1-d9fdd9503a84",
+      "id": "d718b06d-0d63-4e76-95fd-a7142b268d25",
       "name": "Number The Videos"
     },
     {
@@ -131,10 +131,10 @@
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -111184,
-        15504
+        -122256,
+        18976
       ],
-      "id": "7260dbb3-081a-448c-9290-f95116e42741",
+      "id": "02aa9078-240c-4711-afab-3c7b1f5996af",
       "name": "Set Fields"
     },
     {
@@ -144,10 +144,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -110960,
-        15504
+        -122032,
+        18976
       ],
-      "id": "57891553-f524-4fc5-ae22-8e9a4c86d9e7",
+      "id": "2e7c3a5f-9a99-49a2-8821-23f56c309dab",
       "name": "Group Evolutions"
     },
     {
@@ -167,10 +167,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.7,
       "position": [
-        -110736,
-        15504
+        -121808,
+        18976
       ],
-      "id": "999bf612-3d55-4e5a-ba36-cb81d33a871e",
+      "id": "21e46f38-ab8d-4eec-aa10-978fca1e8ae0",
       "name": "Transition Prompt Generator",
       "retryOnFail": true
     },
@@ -182,10 +182,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -108592,
-        15504
+        -119216,
+        18976
       ],
-      "id": "202cdcb1-aa5a-4dbd-a0cd-6c2b51149895",
+      "id": "c8693c48-888c-42e1-b854-2743611890f8",
       "name": "Trim Videos to 5s "
     },
     {
@@ -195,10 +195,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -108368,
-        15504
+        -118992,
+        18976
       ],
-      "id": "7c305ee2-a1f0-4faa-b950-5df36c7d032e",
+      "id": "b83c4953-57f6-4352-b681-f5d0e7ef23e8",
       "name": "Generate Text File Content "
     },
     {
@@ -210,10 +210,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -107920,
-        15504
+        -118544,
+        18976
       ],
-      "id": "8740a83c-4849-4fa3-bf7e-d3d507b6e7ff",
+      "id": "483d49ca-97a9-46e8-9ac6-a2f26e1df4ee",
       "name": "Write Text File To Disk"
     },
     {
@@ -225,10 +225,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -108816,
-        15504
+        -119440,
+        18976
       ],
-      "id": "bd7b5499-20cb-48fc-9ffa-b07abd046af3",
+      "id": "acb1b7da-e356-440c-906d-8de1fbd0a598",
       "name": "Write Videos To Disk"
     },
     {
@@ -238,10 +238,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -107696,
-        15504
+        -118320,
+        18976
       ],
-      "id": "ca81b66b-b46b-467f-9e6f-94fd6a1261b0",
+      "id": "dd8884bd-73d9-41e7-9929-5fdf14ecaff8",
       "name": "Combine All Videos"
     },
     {
@@ -251,10 +251,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -107472,
-        15504
+        -118096,
+        18976
       ],
-      "id": "386adbfa-df41-4015-8352-58106f65b703",
+      "id": "1792461b-1f72-4e52-9145-0ecc94eb537a",
       "name": "Merge Audio & Video"
     },
     {
@@ -264,10 +264,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -106576,
-        15504
+        -117200,
+        18976
       ],
-      "id": "c47d9a90-049b-4d4f-ba4c-741a2c344254",
+      "id": "7c4e7546-7afb-4680-9e05-c6c4a5f2377b",
       "name": "Add Captions To Video"
     },
     {
@@ -277,10 +277,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -107248,
-        15504
+        -117872,
+        18976
       ],
-      "id": "9b0fcd2c-a14e-4f5c-98ad-f1f1202e1f0f",
+      "id": "cc35bf40-011e-4d5e-aa2b-0a6611435ec4",
       "name": "Generate On Screen Text "
     },
     {
@@ -294,10 +294,10 @@
       "type": "n8n-nodes-base.convertToFile",
       "typeVersion": 1.1,
       "position": [
-        -107024,
-        15504
+        -117648,
+        18976
       ],
-      "id": "14b3ac2b-4cb5-4807-bdca-34fb5b0eeeb9",
+      "id": "e05fdbbe-4440-43d2-b8b8-a6a4a1893fbf",
       "name": "Convert to OST File"
     },
     {
@@ -309,10 +309,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -106800,
-        15504
+        -117424,
+        18976
       ],
-      "id": "269a1298-9214-415c-9c96-453f92fb4c48",
+      "id": "03ac7083-ac6c-44bf-b7ac-3f708f3a20f8",
       "name": "Write OST Text File To Disk"
     },
     {
@@ -322,10 +322,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -113864,
-        15728
+        -124936,
+        19200
       ],
-      "id": "9e777078-e3f5-4ac8-a7c5-bba685df8669",
+      "id": "1737be6f-de01-43e1-a8b0-9d221afcb6fc",
       "name": "Output"
     },
     {
@@ -344,12 +344,12 @@
         },
         "options": {}
       },
-      "id": "bb29b63b-60d9-41e5-a336-d8c2a6bcf8b3",
+      "id": "3163b15d-1bfc-4a9e-a04b-59064f1d42d8",
       "name": "Obtain the generated status",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -112304,
-        15432
+        -123376,
+        18904
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -370,12 +370,12 @@
         "jsonBody": "={\n    \"model\": \"google/nano-banana\",\n    \"callBackUrl\": \"http://localhost:5678/api/callback\",\n    \"input\": {\n      \"prompt\": \"{{ $json.output.prompt }}\",\n      \"output_format\": \"png\",\n      \"image_size\": \"9:16\"\n    }\n}",
         "options": {}
       },
-      "id": "78cdf7a2-4de4-475f-a364-89496bd20663",
+      "id": "aa534932-2f1d-41fb-8358-75a5314bcc7b",
       "name": "Send image Generation Request to KIE.AI API",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -113200,
-        15504
+        -124272,
+        18976
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -390,12 +390,12 @@
       "parameters": {
         "amount": 1
       },
-      "id": "d824200d-a148-43b6-9d68-ccd7be54a63b",
+      "id": "95befffa-4949-4c9b-95d3-fb8d8953ab82",
       "name": "Wait for image Processing Completion",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -112752,
-        15504
+        -123824,
+        18976
       ],
       "typeVersion": 1.1,
       "webhookId": "4da888d1-e0af-462d-beb0-e9de6694b125"
@@ -414,12 +414,12 @@
         },
         "options": {}
       },
-      "id": "183d97a4-d247-429b-b5bb-e2f183617918",
+      "id": "21398ba0-538b-4741-879d-296786252f4b",
       "name": "Format and Display image Results",
       "type": "n8n-nodes-base.set",
       "position": [
-        -111632,
-        15504
+        -122704,
+        18976
       ],
       "typeVersion": 3.4
     },
@@ -437,10 +437,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.3,
       "position": [
-        -111408,
-        15504
+        -122480,
+        18976
       ],
-      "id": "d86e13c8-c9a6-4c95-b25b-6f70064f0cd4",
+      "id": "11a57e6b-fa4c-447e-8472-b9a7a3c98f06",
       "name": "Download Ad Image",
       "executeOnce": false,
       "retryOnFail": true
@@ -449,12 +449,12 @@
       "parameters": {
         "amount": 3
       },
-      "id": "4d120602-efca-47a6-8c50-203d9f66a1c0",
+      "id": "5fbfe8f6-d3d4-46a4-b4a3-bbd28b3c037e",
       "name": "Wait for Video1",
       "type": "n8n-nodes-base.wait",
       "position": [
-        -109936,
-        15504
+        -120784,
+        18976
       ],
       "typeVersion": 1.1,
       "webhookId": "46eaa8c1-08ff-4f25-8358-6a6b1e1067e9"
@@ -469,18 +469,18 @@
           "parameters": [
             {
               "name": "taskId",
-              "value": "={{ $('Generate Video').item.json.data.taskId }}"
+              "value": "={{ $json.data?.taskId || $json.taskId }}"
             }
           ]
         },
         "options": {}
       },
-      "id": "831e93db-217b-4770-a32d-1bd35a6207cf",
+      "id": "50531551-9a69-407e-8526-9c26ca3c86e2",
       "name": "Get Status1",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -109712,
-        15432
+        -120336,
+        18904
       ],
       "typeVersion": 4.2,
       "credentials": {
@@ -497,10 +497,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -114896,
-        15504
+        -125968,
+        18976
       ],
-      "id": "49ea8dcb-af1f-4a11-affd-e52dac254fb5",
+      "id": "0573c929-7630-4521-b2b7-8d66e0d714ad",
       "name": "Init Poll Namespace"
     },
     {
@@ -508,10 +508,10 @@
       "type": "n8n-nodes-base.manualTrigger",
       "typeVersion": 1,
       "position": [
-        -115344,
-        15504
+        -126416,
+        18976
       ],
-      "id": "75b429c2-bd53-4a18-8d57-d93874ef8742",
+      "id": "7136a0b3-18c4-42e9-84c2-3401d3fba033",
       "name": "Execute"
     },
     {
@@ -521,10 +521,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -103984,
-        15576
+        -114608,
+        19048
       ],
-      "id": "1ef1ef94-7d80-4283-b184-5c7156a73d4a",
+      "id": "c333b8ac-f576-4716-8173-fd6666195dd1",
       "name": "Cloudinary Delete",
       "alwaysOutputData": true,
       "disabled": true,
@@ -542,12 +542,12 @@
         "jsonBody": "={\n  \"model\": \"kling/v2-5-turbo-image-to-video-pro\",\n  \"input\": {\n  \"prompt\": \"{{ $json.text }}\",\n  \"image_url\": \"{{ $('Group Evolutions').item.json.from.imageUrl }}\",\n  \"tail_image_url\" : \"{{ $('Group Evolutions').item.json.to.imageUrl }}\",\n  \"aspect_ratio\": \"9:16\",\n  \"duration\": \"5\"\n  }\n}",
         "options": {}
       },
-      "id": "6109e31c-0e5b-4adf-a636-c87ec6c801e4",
+      "id": "d51cd6f8-f8b6-4080-a023-b4f0ce5213c0",
       "name": "Generate Video",
       "type": "n8n-nodes-base.httpRequest",
       "position": [
-        -110160,
-        15504
+        -121232,
+        18976
       ],
       "typeVersion": 4.2,
       "retryOnFail": true,
@@ -565,10 +565,10 @@
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
       "position": [
-        -113992,
-        15728
+        -125064,
+        19200
       ],
-      "id": "fba65caf-a8a8-446c-84ef-bf20d3ce3072",
+      "id": "cd0df333-d33b-4cd6-b21f-1ad33cbe04dd",
       "name": "DeepSeek Chat Model",
       "credentials": {
         "deepSeekApi": {
@@ -605,10 +605,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -111856,
-        15504
+        -122928,
+        18976
       ],
-      "id": "484ed571-803f-4e06-94ed-b473d64c0961",
+      "id": "dfa9ea9f-befd-4e07-ab86-cb8337ccbf24",
       "name": "If2"
     },
     {
@@ -639,10 +639,10 @@
       "type": "n8n-nodes-base.if",
       "typeVersion": 2.2,
       "position": [
-        -109264,
-        15504
+        -119888,
+        18976
       ],
-      "id": "1672b214-bdc0-405d-a42e-5afdc34c9bcb",
+      "id": "d0369f68-0aed-4d20-855f-99948dfdf7e4",
       "name": "If"
     },
     {
@@ -658,12 +658,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "64ef41b7-6ba6-449c-873a-d909be6e4135",
+      "id": "3696ac00-fefa-4591-a9a3-680de02ea1d9",
       "name": "Post Instagram",
       "typeVersion": 2,
       "position": [
-        -105552,
-        15024
+        -116176,
+        18496
       ],
       "alwaysOutputData": true,
       "disabled": true,
@@ -689,12 +689,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "d1e482b8-82dc-481f-9bc6-427b2c1eb6c6",
+      "id": "41a8d42a-2a23-4a1a-badc-a8cc5d02de06",
       "name": "Post Facebook",
       "typeVersion": 2,
       "position": [
-        -105552,
-        15216
+        -116176,
+        18688
       ],
       "alwaysOutputData": true,
       "disabled": true,
@@ -714,12 +714,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "1516cff3-f3ee-4408-9536-13f5ce397fd0",
+      "id": "8f17128c-bd9e-4a9b-b7a9-4631e04bb28e",
       "name": "Post Twitter",
       "typeVersion": 2,
       "position": [
-        -105552,
-        14832
+        -116176,
+        18304
       ],
       "alwaysOutputData": true,
       "disabled": true,
@@ -741,12 +741,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "fb258ab8-ddf4-4134-862d-fe9ef7d74953",
+      "id": "ba556a84-2850-4808-80a3-369fc4affe13",
       "name": "Post Tiktok",
       "typeVersion": 2,
       "position": [
-        -105552,
-        15408
+        -116176,
+        18880
       ],
       "alwaysOutputData": true,
       "disabled": true,
@@ -771,10 +771,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -105552,
-        15792
+        -116176,
+        19264
       ],
-      "id": "b70437ea-a64a-45a5-ba52-d47c15e033fc",
+      "id": "f13443c7-57f7-4a97-8fae-37135b4fbc78",
       "name": "Post Youtube Youtikfaceless",
       "alwaysOutputData": true,
       "disabled": true,
@@ -799,10 +799,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -105552,
-        15600
+        -116176,
+        19072
       ],
-      "id": "25fd605c-002c-4c0f-835f-f64756045886",
+      "id": "5d04cbb1-b53c-4cab-9a5c-a5cc66ab5119",
       "name": "Post Youtube Level",
       "alwaysOutputData": true,
       "disabled": true,
@@ -824,12 +824,12 @@
         "options": {}
       },
       "type": "@blotato/n8n-nodes-blotato.blotato",
-      "id": "606110bc-25a1-4215-a9d8-a5c49241e652",
+      "id": "ad9a7014-3374-4a48-a71d-9d7ec83e8bc7",
       "name": "Post YouTube zyxxyz",
       "typeVersion": 2,
       "position": [
-        -105552,
-        14640
+        -116176,
+        18112
       ],
       "alwaysOutputData": true,
       "disabled": true,
@@ -854,10 +854,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -105552,
-        15984
+        -116176,
+        19456
       ],
-      "id": "ec313e28-431a-49b4-a9e7-54c01f00b373",
+      "id": "eed1babb-d88c-4a29-baa7-4c782a436a0b",
       "name": "Post Youtube Pure Joy",
       "alwaysOutputData": true,
       "disabled": true,
@@ -882,10 +882,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -105552,
-        16176
+        -116176,
+        19648
       ],
-      "id": "444eaa3f-227a-4891-9a84-f3b1c01371bd",
+      "id": "0990084d-020a-4e17-a423-abd41355f917",
       "name": "Post Youtube 5",
       "alwaysOutputData": true,
       "disabled": true,
@@ -910,10 +910,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -105552,
-        16368
+        -116176,
+        19840
       ],
-      "id": "6a88e93d-0c6a-4c65-a57e-403c4fbcb71c",
+      "id": "8492282c-221b-460f-a8af-1eda3c15519b",
       "name": "Post Youtube Happy Baby land",
       "alwaysOutputData": true,
       "disabled": true,
@@ -938,10 +938,10 @@
       "type": "@blotato/n8n-nodes-blotato.blotato",
       "typeVersion": 2,
       "position": [
-        -104656,
-        16512
+        -115280,
+        19984
       ],
-      "id": "7d77d9ff-c15e-4054-b071-0ad1a7431440",
+      "id": "efde13ee-adec-4871-afea-8fc807f5fd63",
       "name": "Post Youtube Tiny Joy World",
       "alwaysOutputData": true,
       "disabled": true,
@@ -955,10 +955,10 @@
       "type": "n8n-nodes-base.readWriteFile",
       "typeVersion": 1,
       "position": [
-        -106352,
-        15504
+        -116976,
+        18976
       ],
-      "id": "23f93e8c-2699-4ce0-b2b9-118f4fa1b879",
+      "id": "41a35d29-3478-4c47-8805-e47a1cf4c01f",
       "name": "Read Final Video"
     },
     {
@@ -989,10 +989,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -106128,
-        15504
+        -116752,
+        18976
       ],
-      "id": "d84ae74b-cabc-4481-bc66-e475573902b2",
+      "id": "863681e3-53e2-41ad-bdf6-cf7923b86555",
       "name": "Cloudinary Upload"
     },
     {
@@ -1011,10 +1011,10 @@
       "type": "@n8n/n8n-nodes-langchain.chainLlm",
       "typeVersion": 1.4,
       "position": [
-        -105904,
-        15504
+        -116528,
+        18976
       ],
-      "id": "d57ccc6d-0246-4651-ae9a-1bf27625c73b",
+      "id": "abb3bde7-31fa-4e41-803c-dfb5a142c9f7",
       "name": "Prompt Agent",
       "disabled": true
     },
@@ -1025,10 +1025,10 @@
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.2,
       "position": [
-        -105832,
-        15728
+        -116456,
+        19200
       ],
-      "id": "638a9469-7680-4f89-8e98-6124bb369e23",
+      "id": "25a3acc4-8ee7-42a5-a733-30f3697a62aa",
       "name": "Social Output Parser",
       "disabled": true
     },
@@ -1039,10 +1039,10 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -113424,
-        15504
+        -124496,
+        18976
       ],
-      "id": "7c4490dc-5bd4-46c7-a4e5-9978e1063fcc",
+      "id": "233a0356-53b1-4301-92d0-66927b2263b4",
       "name": "Stagger Image Requests",
       "webhookId": "a8a7ac03-b2fc-4f41-8ffb-a4bbed720112"
     },
@@ -1053,10 +1053,10 @@
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -110384,
-        15504
+        -121456,
+        18976
       ],
-      "id": "19536c36-7406-4a8b-8aa2-9ba0d8b7bc56",
+      "id": "1f877ff4-a795-4126-aeb5-97089125d876",
       "name": "Stagger Video Requests",
       "webhookId": "9b5a0b09-c4b9-418b-a700-414050fb7454"
     },
@@ -1067,10 +1067,10 @@
       "type": "n8n-nodes-base.executeCommand",
       "typeVersion": 1,
       "position": [
-        -103536,
-        15576
+        -114160,
+        19048
       ],
-      "id": "921a9448-ae78-456c-b0a0-a21ba24b93f1",
+      "id": "2820c918-777d-4258-bba5-781799bb220f",
       "name": "Cleanup Files",
       "alwaysOutputData": true,
       "disabled": true,
@@ -1084,24 +1084,24 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -112080,
-        15432
+        -123152,
+        18904
       ],
-      "id": "d5a3e123-012f-492f-867d-24f6958d5686",
+      "id": "492cf4cb-2777-4bf8-8eb6-95507bede5aa",
       "name": "Image Poll Controller",
       "alwaysOutputData": true
     },
     {
       "parameters": {
-        "jsCode": "// Video Poll Controller - BATCH PROCESSING VERSION\n// Process all input items at once to avoid race conditions\n\nconst allItems = $input.all();\nconst EXPECTED_COUNT = 11;  // 11 transitions for 12 images\n\nconst runId = $('Generate Directory Id').first()?.json?.directory;\nif (!runId) throw new Error('Video Poll Controller: missing runId');\n\nconsole.log(`Video Poll Controller [${runId}]: Processing ${allItems.length} items`);\n\nconst successes = [];\nconst retries = [];\n\nfor (const item of allItems) {\n  const data = item.json.data || item.json;\n  const taskId = data.taskId || item.json.taskId;\n  const state = data.state;\n  \n  if (!taskId) {\n    console.log('Skipping item without taskId');\n    continue;\n  }\n  \n  if (state === 'success') {\n    successes.push({ status: 'success', data, taskId, runId });\n  } else if (state === 'failed') {\n    throw new Error(`Video generation failed (taskId=${taskId}): ${data.failMsg || 'Unknown'}`);\n  } else {\n    retries.push({ status: 'retry', data, taskId, runId });\n  }\n}\n\nconsole.log(`Video Poll [${runId}]: ${successes.length} successes, ${retries.length} retries`);\n\n// If we have all successes, release them all\nif (successes.length >= EXPECTED_COUNT) {\n  console.log(`Video Poll [${runId}]: ALL ${successes.length} videos complete! Releasing...`);\n  return successes.map(s => ({ json: s }));\n}\n\n// If we still have retries, output them to loop back\nif (retries.length > 0) {\n  console.log(`Video Poll [${runId}]: ${retries.length} items need retry`);\n  return retries.map(r => ({ json: r }));\n}\n\n// No retries but not enough successes yet\nconsole.log(`Video Poll [${runId}]: Waiting for more items (${successes.length}/${EXPECTED_COUNT})`);\nreturn [];"
+        "jsCode": "// Video Poll Controller - BATCH PROCESSING WITH FAILURE TOLERANCE\n// Handle failures gracefully - don't stop the whole workflow\n\nconst allItems = $input.all();\nconst EXPECTED_COUNT = 12;  // Match actual video count from Generate Video\nconst MIN_SUCCESS_COUNT = 8; // Minimum successful videos to proceed\n\nconst runId = $('Generate Directory Id').first()?.json?.directory;\nif (!runId) throw new Error('Video Poll Controller: missing runId');\n\nconsole.log(`Video Poll Controller [${runId}]: Processing ${allItems.length} items`);\n\nconst successes = [];\nconst failures = [];\nconst retries = [];\n\nfor (const item of allItems) {\n  // Handle nested data structure from Get Status1: { code, data: { state, ... } }\n  const apiData = item.json.data || {};\n  const taskId = apiData.taskId || item.json.taskId;\n  const state = apiData.state || item.json.state;\n  \n  console.log(`Video item: taskId=${taskId}, state=${state}`);\n  \n  if (!taskId) {\n    console.log('Skipping item without taskId:', JSON.stringify(item.json));\n    continue;\n  }\n  \n  if (state === 'success') {\n    successes.push({ status: 'success', data: apiData, taskId, runId });\n  } else if (state === 'failed') {\n    console.log(`Video FAILED (taskId=${taskId}): ${apiData.failMsg || apiData.failCode || 'Unknown error'}`);\n    failures.push({ status: 'failed', data: apiData, taskId, runId, error: apiData.failMsg || 'Unknown' });\n  } else {\n    console.log(`Video needs retry (taskId=${taskId}), current state: ${state}`);\n    retries.push({ status: 'retry', data: apiData, taskId, runId });\n  }\n}\n\nconst total = successes.length + failures.length;\nconsole.log(`Video Poll [${runId}]: ${successes.length} successes, ${failures.length} failures, ${retries.length} retries (total resolved: ${total}/${EXPECTED_COUNT})`);\n\n// If we have all expected items resolved (success + failure), release what we have\nif (total >= EXPECTED_COUNT) {\n  if (successes.length >= MIN_SUCCESS_COUNT) {\n    console.log(`Video Poll [${runId}]: ${successes.length}/${EXPECTED_COUNT} videos succeeded (${failures.length} failed). Proceeding...`);\n    return successes.map(s => ({ json: s }));\n  } else {\n    throw new Error(`Too many video failures: only ${successes.length}/${EXPECTED_COUNT} succeeded. Need at least ${MIN_SUCCESS_COUNT}.`);\n  }\n}\n\n// If we still have retries, output them to loop back\nif (retries.length > 0) {\n  console.log(`Video Poll [${runId}]: ${retries.length} items need retry`);\n  return retries.map(r => ({ json: r }));\n}\n\n// All items resolved but not enough - check if we can proceed with what we have\nif (successes.length >= MIN_SUCCESS_COUNT && retries.length === 0) {\n  console.log(`Video Poll [${runId}]: Proceeding with ${successes.length} successful videos (${failures.length} failed)`);\n  return successes.map(s => ({ json: s }));\n}\n\nconsole.log(`Video Poll [${runId}]: Waiting for more items (${total}/${EXPECTED_COUNT})`);\nreturn [];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -109488,
-        15432
+        -120112,
+        18904
       ],
-      "id": "efcdb436-4114-4313-9ca4-d5ad2b4251f5",
+      "id": "cb4578cb-ecf2-4fe6-ac1d-36c3ccbe9e9b",
       "name": "Video Poll Controller"
     },
     {
@@ -1111,10 +1111,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -114448,
-        15504
+        -125520,
+        18976
       ],
-      "id": "947aee06-9301-48fe-8650-884aa0b657b6",
+      "id": "d4e7861e-17a4-4c67-a8b8-95332ba0ae9e",
       "name": "Stage List (12)"
     },
     {
@@ -1124,10 +1124,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -103088,
-        15576
+        -113712,
+        19048
       ],
-      "id": "843d1f78-ca1e-42ad-a470-f6fe664d856f",
+      "id": "5ed4a452-2bdc-494d-9679-3b1107f4235f",
       "name": "Cleanup Poll Namespace",
       "disabled": true
     },
@@ -1139,10 +1139,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -104208,
-        15576
+        -114832,
+        19048
       ],
-      "id": "7d6de894-75d6-4a3a-b7a8-401cef5d2893",
+      "id": "ede688e4-fe47-4df7-bacb-f910aced982f",
       "name": "Join Posts",
       "disabled": true
     },
@@ -1153,10 +1153,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        14832
+        -115952,
+        18304
       ],
-      "id": "15a1f275-bfcf-43d6-97d9-81c133f3def7",
+      "id": "ec922f14-b481-47d4-b50f-fe7dfac28984",
       "name": "Marker - Twitter",
       "disabled": true
     },
@@ -1167,10 +1167,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        15024
+        -115952,
+        18496
       ],
-      "id": "982133ba-6a72-4840-8221-81badaf31b0a",
+      "id": "31091f5a-6e70-44dd-a03f-ad6cd02bb360",
       "name": "Marker - Instagram",
       "disabled": true
     },
@@ -1181,10 +1181,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        15216
+        -115952,
+        18688
       ],
-      "id": "667ffb4a-da68-4ba1-b296-3baa7770ef31",
+      "id": "60a4107e-c708-44bc-b943-b667dcea38d8",
       "name": "Marker - Facebook",
       "disabled": true
     },
@@ -1195,10 +1195,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        15408
+        -115952,
+        18880
       ],
-      "id": "8b015d42-6c23-4228-bb84-51441a390bba",
+      "id": "c7235961-da29-4df4-a820-5fd825e2d84f",
       "name": "Marker - Tiktok",
       "disabled": true
     },
@@ -1209,10 +1209,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        15792
+        -115952,
+        19264
       ],
-      "id": "885ffa7e-7d4c-4017-88e7-8c2501c00196",
+      "id": "fa3e3bda-54a1-408b-b2ea-92355c9f6e91",
       "name": "Marker - Youtube Youtikfaceless",
       "disabled": true
     },
@@ -1223,10 +1223,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        15600
+        -115952,
+        19072
       ],
-      "id": "d950902e-1722-4c6a-93e3-2d50275dcea6",
+      "id": "fbe595e8-c45b-4c9d-8b9b-b7e592f86d07",
       "name": "Marker - Youtube Level",
       "disabled": true
     },
@@ -1237,10 +1237,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        14640
+        -115952,
+        18112
       ],
-      "id": "cf5663bc-0bbf-488c-8743-9289848f77f4",
+      "id": "26a71b5a-b7fc-4ebe-8ca9-b7b36944e6e8",
       "name": "Marker - YouTube zyxxyz",
       "disabled": true
     },
@@ -1251,10 +1251,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        15984
+        -115952,
+        19456
       ],
-      "id": "87deea91-4fd7-4826-b46a-f80fc8b61cc0",
+      "id": "dba92b9c-b35d-4f9b-8cfb-70c2a44c1c6e",
       "name": "Marker - Youtube Pure Joy",
       "disabled": true
     },
@@ -1265,10 +1265,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        16176
+        -115952,
+        19648
       ],
-      "id": "3455a480-2be0-428c-936f-17b0dab20ba3",
+      "id": "f6395235-1dbe-48ff-9bfe-fc7af7fda21f",
       "name": "Marker - Youtube 5",
       "disabled": true
     },
@@ -1279,10 +1279,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -105328,
-        16368
+        -115952,
+        19840
       ],
-      "id": "01e68998-2acb-43e4-89ad-d095e2027755",
+      "id": "32599583-633c-405a-a98a-89591d512cd4",
       "name": "Marker - Youtube Happy Baby land",
       "disabled": true
     },
@@ -1293,10 +1293,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -104432,
-        16512
+        -115056,
+        19984
       ],
-      "id": "1c5d9b7b-5453-4b48-af7c-0bf15c60566e",
+      "id": "8b588939-7bc8-4671-b19d-2953491be86a",
       "name": "Marker - Youtube Tiny Joy World",
       "disabled": true
     },
@@ -1308,10 +1308,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -105104,
-        14928
+        -115728,
+        18400
       ],
-      "id": "bb7b16f5-3fcc-4a6d-8a7a-678b0df31d7d",
+      "id": "531689ca-549f-4d2a-b291-6c7c9f163397",
       "name": "Merge1",
       "disabled": true
     },
@@ -1323,10 +1323,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -105104,
-        15312
+        -115728,
+        18784
       ],
-      "id": "8fbc5ac8-669d-4944-abc0-b80d8bd26701",
+      "id": "0714e944-defc-4d67-bedf-2df8e756e19d",
       "name": "Merge2",
       "disabled": true
     },
@@ -1338,10 +1338,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -105104,
-        14640
+        -115728,
+        18112
       ],
-      "id": "002fcb61-e44c-48df-8137-d781155d9560",
+      "id": "eafc418b-4eaa-4ee2-a307-76632758ca45",
       "name": "Merge3",
       "disabled": true
     },
@@ -1353,10 +1353,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -105104,
-        15888
+        -115728,
+        19360
       ],
-      "id": "ff5d55a9-645c-4c6a-8173-c5472f867323",
+      "id": "d0e88476-7c97-4dde-a49d-cbd9d4b8b600",
       "name": "Merge4",
       "disabled": true
     },
@@ -1368,10 +1368,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -105104,
-        16272
+        -115728,
+        19744
       ],
-      "id": "8834cf4a-9cd8-4f8e-a584-1ea5bebe1a87",
+      "id": "df020a5b-a25a-464e-b22c-849e84b588da",
       "name": "Merge5",
       "disabled": true
     },
@@ -1383,10 +1383,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -104880,
-        15120
+        -115504,
+        18592
       ],
-      "id": "cec057bb-07f8-4709-87d9-61d72c0059af",
+      "id": "fcadd0b6-880e-4c1b-b85d-f50a9c78d6a1",
       "name": "Merge6",
       "disabled": true
     },
@@ -1398,10 +1398,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -104880,
-        14640
+        -115504,
+        18112
       ],
-      "id": "c9db524a-d9a2-4b3b-b8d8-d019ffcc458c",
+      "id": "84c87016-026c-4384-a25c-daf53b5f90da",
       "name": "Merge7",
       "disabled": true
     },
@@ -1413,10 +1413,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -104656,
-        14640
+        -115280,
+        18112
       ],
-      "id": "8479d536-0e8d-42f0-af08-d2429dd8a8b5",
+      "id": "04dfb91f-4c45-4420-af10-c82ab37ae5d9",
       "name": "Merge8",
       "disabled": true
     },
@@ -1428,10 +1428,10 @@
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -104432,
-        15024
+        -115056,
+        18496
       ],
-      "id": "c3f7fffa-8e27-4b3b-8994-6947a3220d11",
+      "id": "4689c4ab-4462-4666-989b-598abc09b5c5",
       "name": "Merge9",
       "disabled": true
     },
@@ -1442,10 +1442,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -103760,
-        15576
+        -114384,
+        19048
       ],
-      "id": "9b50f0a7-2b79-48c4-b5f3-95986a107e44",
+      "id": "e9effbcb-1729-4f2a-9627-2957b22a74c0",
       "name": "Marker - Cloudinary Delete",
       "disabled": true
     },
@@ -1456,10 +1456,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -103312,
-        15576
+        -113936,
+        19048
       ],
-      "id": "0e050fe4-c198-4bd5-9caa-9823e2d02f26",
+      "id": "16de9257-cfaa-464b-8d56-2c5a1a66f661",
       "name": "Marker - Cleanup Files",
       "disabled": true
     },
@@ -1470,10 +1470,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -112976,
-        15504
+        -124048,
+        18976
       ],
-      "id": "b0ed281d-77b5-42e4-8626-9d1965982c11",
+      "id": "12fc7c28-4b76-4ced-bd84-a81694ae8be4",
       "name": "Store TaskIds Before Wait"
     },
     {
@@ -1483,11 +1483,37 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -112528,
-        15432
+        -123600,
+        18904
       ],
-      "id": "28ef870f-76d7-4c89-9a6e-04e324a10f5b",
+      "id": "07000a60-c8cd-4029-8e97-1334546de9b8",
       "name": "Retrieve TaskIds After Wait"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Store all video taskIds in static data before Wait\nconst staticData = $getWorkflowStaticData('global');\nconst runId = $('Generate Directory Id').first()?.json?.directory;\n\nif (!runId) throw new Error('Store Video TaskIds: missing runId');\n\n// Collect all taskIds from input items\nconst taskIds = $input.all().map(item => ({\n  taskId: item.json.data?.taskId,\n  data: item.json.data\n}));\n\nstaticData.pendingVideoTaskIds = staticData.pendingVideoTaskIds || {};\nstaticData.pendingVideoTaskIds[runId] = taskIds;\n\nconsole.log(`Stored ${taskIds.length} video taskIds for runId=${runId}`);\n\n// Pass through a single trigger item\nreturn [{ json: { stored: true, count: taskIds.length, runId } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -121008,
+        18976
+      ],
+      "id": "4ddd8ddf-d6ff-423d-bc44-9ecc679aae2a",
+      "name": "Store Video TaskIds"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retrieve all video taskIds from static data after Wait\nconst staticData = $getWorkflowStaticData('global');\nconst runId = $('Generate Directory Id').first()?.json?.directory;\n\nif (!runId) throw new Error('Retrieve Video TaskIds: missing runId');\n\nconst taskIds = staticData.pendingVideoTaskIds?.[runId];\nif (!taskIds || taskIds.length === 0) {\n  throw new Error(`Retrieve Video TaskIds: No taskIds found for runId=${runId}`);\n}\n\nconsole.log(`Retrieved ${taskIds.length} video taskIds for runId=${runId}`);\n\n// Return each taskId as a separate item\nreturn taskIds.map(t => ({ json: { taskId: t.taskId, data: t.data } }));"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -120560,
+        18904
+      ],
+      "id": "eb140340-18a2-4ca8-8b91-c1b257cbebd6",
+      "name": "Retrieve Video TaskIds"
     }
   ],
   "connections": {
@@ -1781,7 +1807,7 @@
       "main": [
         [
           {
-            "node": "Get Status1",
+            "node": "Retrieve Video TaskIds",
             "type": "main",
             "index": 0
           }
@@ -1836,7 +1862,7 @@
       "main": [
         [
           {
-            "node": "Wait for Video1",
+            "node": "Store Video TaskIds",
             "type": "main",
             "index": 0
           }
@@ -2450,6 +2476,28 @@
         [
           {
             "node": "Obtain the generated status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Store Video TaskIds": {
+      "main": [
+        [
+          {
+            "node": "Wait for Video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retrieve Video TaskIds": {
+      "main": [
+        [
+          {
+            "node": "Get Status1",
             "type": "main",
             "index": 0
           }
