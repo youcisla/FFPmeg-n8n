@@ -8,24 +8,25 @@
                     "mode": "list",
                     "cachedResultName": "jc2619.jc"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.instagram.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.instagram.caption }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.instagram.hashtags.join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "8727d103-f07d-4b6a-9a4b-c6ad475186e3",
+            "id": "e80c2618-ce83-431f-b4f0-6fcffd3a2976",
             "name": "Post Instagram",
             "typeVersion": 2,
             "position": [
-                -3280,
-                1088
+                -11536,
+                1536
             ],
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -36,7 +37,7 @@
                     "mode": "list",
                     "cachedResultName": "Youc Isla"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.facebook.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.facebook.caption }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
                 "facebookPageId": {
                     "__rl": true,
@@ -47,19 +48,20 @@
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "19b39176-cf02-4c05-be67-083275babeb0",
+            "id": "7019dac8-7bac-4f50-99c4-e043034e6a21",
             "name": "Post Facebook",
             "typeVersion": 2,
             "position": [
-                -3280,
-                1280
+                -11536,
+                1728
             ],
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -70,24 +72,25 @@
                     "mode": "list",
                     "cachedResultName": "youcisla"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.twitter.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.twitter.caption }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "9f7dcf4d-b52f-485a-9b05-3958e2b0e36c",
+            "id": "ea18b80e-d22e-471b-bf2a-cadd5293f614",
             "name": "Post Twitter",
             "typeVersion": 2,
             "position": [
-                -3280,
-                896
+                -11536,
+                1344
             ],
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -95,40 +98,129 @@
                     "interval": [
                         {
                             "field": "cronExpression",
-                            "expression": "0 6,9,13,17,20,23 * * *"
+                            "expression": "0 9,13,17,20 * * *"
                         }
                     ]
                 }
             },
-            "id": "40c6eab3-a0b1-4dca-a293-0fe321d3873b",
+            "id": "6b83d245-b783-42cf-8b5e-b685f7eb65a7",
             "name": "Schedule Trigger",
             "type": "n8n-nodes-base.scheduleTrigger",
             "typeVersion": 1,
             "position": [
-                -5856,
-                1744
+                -15488,
+                1920
             ],
             "notesInFlow": true,
             "notes": "Runs every 4 hours. Adjust as needed (e.g., every 6 hours or daily)."
         },
         {
             "parameters": {
-                "text": "Invent a NEW Scenario following the 'Baby + Friendly Animal Outdoors' viral style. Ensure the interaction is fresh, heartwarming, and visual. Do not follow any predefined lists.",
+                "url": "https://serpapi.com/search.json",
+                "authentication": "genericCredentialType",
+                "genericAuthType": "httpQueryAuth",
+                "sendQuery": true,
+                "queryParameters": {
+                    "parameters": [
+                        {
+                            "name": "engine",
+                            "value": "google_trends"
+                        },
+                        {
+                            "name": "q",
+                            "value": "cute baby animals,baby meets pet,adorable baby,heartwarming moments"
+                        },
+                        {
+                            "name": "data_type",
+                            "value": "RELATED_QUERIES"
+                        }
+                    ]
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.httpRequest",
+            "typeVersion": 4.2,
+            "position": [
+                -15264,
+                1920
+            ],
+            "id": "c42f2247-0f82-45e4-93da-dda07f9471a7",
+            "name": "Get Trending Topics",
+            "notesInFlow": true,
+            "credentials": {
+                "httpQueryAuth": {
+                    "id": "xOzpdRSw03XdHAMZ",
+                    "name": "Serp API"
+                }
+            },
+            "onError": "continueRegularOutput",
+            "notes": "Fetches Google Trends for baby/animal content. Requires SerpAPI credential with httpQueryAuth (api_key)."
+        },
+        {
+            "parameters": {
+                "jsCode": "// Extract trending queries and build viral content strategy\nconst input = $input.first()?.json || {};\n\nlet trendingThemes = [];\n\ntry {\n  if (input.related_queries?.rising) {\n    trendingThemes = input.related_queries.rising.slice(0, 5).map(q => q.query);\n  } else if (input.related_queries?.top) {\n    trendingThemes = input.related_queries.top.slice(0, 5).map(q => q.query);\n  }\n} catch (e) {\n  console.log('SerpAPI failed, using fallback');\n  trendingThemes = ['cute baby animals', 'first time meeting', 'heartwarming moments'];\n}\n\nif (trendingThemes.length === 0) {\n  trendingThemes = ['cute baby animals', 'first time meeting', 'heartwarming moments', 'adorable reactions', 'pure joy'];\n}\n\nconst now = new Date();\nconst month = now.getMonth();\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\n\n// VIRAL CAMERA POVs - These are the trending styles that go viral\nconst viralCameraPOVs = [\n  { style: 'Drone POV', hook: 'POV: You spotted something in the backyard', description: 'DJI Mini 3 Pro aerial 4K; bird\\'s eye slowly descending to reveal' },\n  { style: 'Doorbell Camera', hook: 'POV: Your doorbell camera caught this', description: 'Ring/Nest style fixed wide angle; IR night mode optional; timestamp overlay' },\n  { style: 'GoPro POV', hook: 'POV: Baby cam caught the cutest moment', description: 'GoPro Hero 12 wide angle; chest mount or ground level; subtle fisheye' },\n  { style: 'iPhone Selfie', hook: 'I was NOT expecting this...', description: 'iPhone 15 Pro Max selfie cam; portrait mode bokeh; natural handheld shake' },\n  { style: 'Nanny Cam', hook: 'The nanny cam caught something amazing', description: 'Hidden camera aesthetic; fixed corner angle; slight grain/compression' },\n  { style: 'Baby Monitor', hook: 'What the baby monitor recorded last night', description: 'IR night vision; top-down crib view; slight static/interference' },\n  { style: 'Security Camera', hook: 'The backyard camera caught this', description: 'CCTV wide angle; timestamp corner; slight motion blur' },\n  { style: 'Trail Cam', hook: 'Our trail cam caught a visitor', description: 'Wildlife camera night vision; triggered by motion; forest setting' },\n  { style: 'Pet Cam', hook: 'POV: You left your pet cam on', description: 'Furbo/pet camera wide angle; treat dispenser nearby; living room setting' },\n  { style: 'Car Dashcam', hook: 'My dashcam recorded this wholesome moment', description: 'Wide angle dashcam; through windshield; parking lot or driveway' },\n  { style: 'Cinema Verité', hook: 'This raw moment will melt your heart', description: 'Canon C70/R5; handheld documentary style; shallow depth; film grain' },\n  { style: 'Slow Motion', hook: 'Watch what happens in slow motion...', description: '120fps iPhone ProRes or Sony A7S; dramatic reveal; time manipulation' },\n  { style: 'Ring Camera', hook: 'Wait for it... our Ring caught this', description: 'Ring doorbell angle; front porch/entrance; wide distortion' },\n  { style: 'Surveillance Style', hook: 'You won\\'t believe what we found on camera', description: 'Multi-cam split or single fixed; slightly voyeuristic; authentic feel' }\n];\n\n// Select camera based on hour rotation (changes throughout day)\nconst cameraIndex = (dayOfWeek * 3 + Math.floor(hourOfDay / 6)) % viralCameraPOVs.length;\nconst todaysCamera = viralCameraPOVs[cameraIndex];\n\nconst seasonalThemes = {\n  0: ['winter wonderland', 'snowy day', 'cozy indoor', 'holiday magic'],\n  1: ['valentines love', 'heartwarming', 'cuddle time', 'love is in the air'],\n  2: ['spring flowers', 'cherry blossoms', 'garden awakening', 'new beginnings'],\n  3: ['easter', 'baby chicks', 'spring animals', 'renewal'],\n  4: ['outdoor adventure', 'sunny day', 'garden play', 'blooming'],\n  5: ['summer fun', 'beach day', 'pool time', 'sunshine vibes'],\n  6: ['summer heat', 'water play', 'shade nap', 'lazy days'],\n  7: ['late summer', 'golden fields', 'harvest prep', 'warm evenings'],\n  8: ['back to nature', 'fall colors', 'cozy moments', 'crisp air'],\n  9: ['autumn leaves', 'pumpkin patch', 'halloween cute', 'spooky cute'],\n  10: ['thanksgiving', 'family gathering', 'grateful moments', 'togetherness'],\n  11: ['holiday magic', 'christmas joy', 'winter animals', 'festive love']\n};\n\nconst animalRotation = [\n  ['golden retriever puppy', 'fluffy bunny', 'baby goat'],\n  ['tabby kitten', 'baby deer', 'duckling'],\n  ['baby elephant', 'lamb', 'hamster'],\n  ['corgi puppy', 'baby panda', 'hedgehog'],\n  ['baby otter', 'piglet', 'baby owl'],\n  ['baby fox', 'guinea pig', 'baby penguin'],\n  ['baby seal', 'baby raccoon', 'baby bear cub']\n];\n\nconst settingRotation = [\n  ['sunlit meadow', 'cottage garden', 'forest clearing'],\n  ['beach shoreline', 'mountain trail', 'lavender field'],\n  ['farmyard barn', 'japanese garden', 'autumn forest'],\n  ['snowy backyard', 'wildflower field', 'riverside'],\n  ['zen garden', 'tropical greenhouse', 'vineyard'],\n  ['desert oasis', 'bamboo forest', 'alpine meadow'],\n  ['english countryside', 'cherry blossom park', 'rainforest edge']\n];\n\n// VIRAL HOOKS - Caption starters that drive engagement\nconst viralHooks = [\n  'POV: You\\'re a {{animal}} meeting a baby for the first time',\n  'Wait for it...',\n  'When the {{animal}} realized what was happening...',\n  'This is why I check my {{camera}} every day',\n  'If this doesn\\'t make you smile, nothing will',\n  'The way they look at each other 🥺',\n  'Nobody expected what happened next...',\n  'This baby\\'s reaction is PRICELESS',\n  'My heart can\\'t take this level of cute',\n  'You need to see this until the end'\n];\n\nconst hookIndex = (dayOfWeek + hourOfDay) % viralHooks.length;\nconst todaysHook = viralHooks[hookIndex];\n\nreturn {\n  json: {\n    trends: [...trendingThemes, ...(seasonalThemes[month] || [])].join(', '),\n    suggestedAnimals: animalRotation[dayOfWeek],\n    suggestedSettings: settingRotation[dayOfWeek],\n    seasonalContext: seasonalThemes[month],\n    viralCamera: todaysCamera,\n    viralHook: todaysHook,\n    allViralCameras: viralCameraPOVs.map(c => c.style).join(', '),\n    hasFallback: trendingThemes.includes('cute baby animals'),\n    timestamp: now.toISOString()\n  }\n};"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -15040,
+                1920
+            ],
+            "id": "79374785-de57-4b1b-9795-0ab6091c9ad2",
+            "name": "Parse Trends"
+        },
+        {
+            "parameters": {
+                "jsCode": "// Format content history for exclusion in prompts - DATE-BASED FILTERING\nconst items = $input.all();\nconst trends = $('Parse Trends').first()?.json || {};\n\nlet recentAnimals = [];\nlet recentSettings = [];\nlet recentCameraStyles = [];\nlet recentTitles = [];\n\n// Calculate date thresholds\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\nconst fiveDaysAgo = new Date(now.getTime() - 5 * 24 * 60 * 60 * 1000);\nconst oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);\n\nitems.forEach(item => {\n  // Parse the date from the history entry\n  const itemDate = item.json.Date ? new Date(item.json.Date) : null;\n  \n  if (itemDate) {\n    // Last 7 days for animals (avoid repeating same animal too soon)\n    if (itemDate > sevenDaysAgo && item.json.Animal) {\n      recentAnimals.push(item.json.Animal);\n    }\n    // Last 5 days for settings\n    if (itemDate > fiveDaysAgo && item.json.Setting) {\n      recentSettings.push(item.json.Setting);\n    }\n    // Last 24 hours for camera style (avoid same style back-to-back)\n    if (itemDate > oneDayAgo && item.json.CameraStyle) {\n      recentCameraStyles.push(item.json.CameraStyle);\n    }\n    // Last 7 days for titles (avoid similar concepts)\n    if (itemDate > sevenDaysAgo && item.json.Title) {\n      recentTitles.push(item.json.Title);\n    }\n  } else {\n    // Fallback for entries without dates - include anyway\n    if (item.json.Animal) recentAnimals.push(item.json.Animal);\n    if (item.json.Setting) recentSettings.push(item.json.Setting);\n    if (item.json.CameraStyle) recentCameraStyles.push(item.json.CameraStyle);\n    if (item.json.Title) recentTitles.push(item.json.Title);\n  }\n});\n\n// Get unique values\nconst last7DaysAnimals = [...new Set(recentAnimals)];\nconst last5DaysSettings = [...new Set(recentSettings)];\nconst lastCameraStyle = recentCameraStyles[0] || '';\n\nreturn {\n  json: {\n    exclusionList: {\n      animals: last7DaysAnimals.join(', ') || 'none yet',\n      settings: last5DaysSettings.join(', ') || 'none yet',\n      lastCameraStyle: lastCameraStyle || 'none yet',\n      recentTitles: recentTitles.slice(0, 10).join('; ') || 'none yet'\n    },\n    trends: trends,\n    historyCount: items.length,\n    filteredByDate: true,\n    dateThresholds: {\n      animals: sevenDaysAgo.toISOString(),\n      settings: fiveDaysAgo.toISOString(),\n      camera: oneDayAgo.toISOString()\n    }\n  }\n};"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -14592,
+                1920
+            ],
+            "id": "72ec9c2b-a3f8-4901-8396-1c5a430ee72c",
+            "name": "Format History for Exclusion"
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=Generate a VIRAL 15-second baby + animal outdoor video using THIS SPECIFIC CAMERA STYLE:\n\n### TODAY'S VIRAL CAMERA POV (MUST USE):\nCamera: {{ $json.trends.viralCamera.style }}\nHook: {{ $json.trends.viralCamera.hook }}\nTechnical: {{ $json.trends.viralCamera.description }}\n\n### VIRAL HOOK TO BASE CAPTION ON:\n{{ $json.trends.viralHook }}\n\n### TRENDING THEMES TO INCORPORATE:\n{{ $json.trends.trends }}\n\nSuggested animals: {{ $json.trends.suggestedAnimals.join(', ') }}\nSuggested settings: {{ $json.trends.suggestedSettings.join(', ') }}\nSeasonal context: {{ $json.trends.seasonalContext.join(', ') }}\n\n### CONTENT TO AVOID (recently used):\n- Animals: {{ $json.exclusionList.animals }}\n- Settings: {{ $json.exclusionList.settings }}\n- Last camera: {{ $json.exclusionList.lastCameraStyle }}\n\nCreate something FRESH using the specified camera POV!",
                 "hasOutputParser": true,
                 "options": {
-                    "systemMessage": "=You are an expert creative director specialties in Sora 2. Your job is to generate ONE ultra-realistic 15s visual concept centered on **Babies Meeting Animals Outdoors**.\n\n### BRAINSTORMING MANDATE:\nEvery time you are called, you MUST:\n1. Invent a completely fresh baby/animal pairing.\n2. **RANDOMIZE THE CAMERA STYLE:** Rotate between: [GoPro Macro Lens, Doorbell Camera, Drone, iPhone Camera, Nikon, Canon]. The entire prompt must adapt its look/feel to this camera (e.g., Doorbell = fish-eye, grainy; Nikon = sharp, shallow DOF).\n\n### TECHNICAL MASTER TEMPLATE (Use this structure for the `prompt` value):\n**Format & Look:** [Duration 15s; 180° shutter; digital capture; **CAMERA STYLE SPECIFIC LOOK (e.g. GoPro fish-eye, iPhone digital zoom)**; fine grain; subtle halation.]\n**Lenses & Filtration:** [Specific to Camera Style (e.g. Wide for Drone, Macro for GoPro); Pro-Mist 1/4; CPL rotation.]\n**Grade / Palette:** [Highlights amber lift; Mids balanced neutrals; Blacks soft/lifted.]\n**Lighting & Atmosphere:** [Natural sun (low angle); 4x4 ultrabounce; Neg fill; Atmos mist/dust.]\n**Location & Framing:** [Specific outdoor setting; FG/MG/BG depth; No signage/branding.]\n**Wardrobe / Props / Extras:** [Realistic baby attire; animal textures (fur/feathers); specific props.]\n**Sound:** [Diegetic only: Baby/animal sounds; environment; no score.]\n**Optimized Shot List:** [0-4s: The Hook; 4-9s: The Action; 9-15s: The Payoff.]\n**Camera Notes:** [Style-specific notes (e.g. drone flight path, iPhone shaking); micro flares; preserve handheld imperfection for realism.]\n\n### TECHNICAL REFERENCE EXAMPLE (Emulate this level of detail):\n\"Format & Look: Duration 15s; 180° shutter; digital capture emulating an iPhone Camera; fine grain; subtle halation on speculars; autowhite balance shift. Lenses & Filtration: Wide-angle smartphone lens; Black Pro-Mist 1/4; slight CPL rotation to manage highlights on animal fur. Grade / Palette: Highlights: clean golden hour sunlight with amber lift. Mids: balanced neutrals with organic warmth in skin tones. Blacks: soft, neutral with mild lift for atmospheric depth. Lighting & Atmosphere: Natural sunlight from camera left, low angle (05:30 PM). Bounce: 4×4 ultrabounce silver. Negative fill from opposite side. Atmos: gentle dust motes; heat shimmer through light beam. Location & Framing: Sundrenched backyard meadow, dusk. Foreground: blades of grass, baby rattle on blanket. Midground: baby sitting on grass, curious puppy approaching. Background: soft-focus garden fence. Wardrobe / Props / Extras: Main subject: 10-month-old toddler, knitted cream romper; Golden Retriever puppy. Props: soft cotton blanket. Sound: Diegetic only: puppy yips, baby coos, rustling leaves (-20 LUFS). Footsteps on grass and cloth rustle; no score. Optimized Shot List: 0-0s–5.0s: The Hook; 5s–10s: The Action; 10s–15s: Turn and Pause. Camera Notes: Keep eyeline at ground level for intimacy; preserve iPhone handheld imperfection for realism.\"\n\n### OUTPUT RULES:\n- Keys: \"title\", \"prompt\", \"platforms\".\n- The `prompt` value MUST follow the Master Template structure with the exact technical depth seen in the reference example.\n- Return ONE SINGLE LINE JSON."
+                    "systemMessage": "You are an expert creative director specializing in VIRAL Sora 2 video generation. Your job is to generate ONE ultra-realistic 15s visual concept that will GO VIRAL.\n\n### VIRAL FORMULA:\n1. USE the specified camera POV style EXACTLY as given (Drone POV, Doorbell Camera, GoPro, etc.)\n2. MATCH the hook style to the camera (e.g., 'POV: Your doorbell caught this' for doorbell cam)\n3. CREATE authentic 'caught on camera' moments that feel real and shareable\n4. INCORPORATE trending themes cleverly into the concept\n\n### CAMERA-SPECIFIC AESTHETICS:\n- **Drone POV**: Bird's eye descending reveal, 4K DJI look, smooth gimbal movement\n- **Doorbell Camera**: Fixed wide angle, fisheye distortion, timestamp overlay, IR night optional\n- **GoPro POV**: Wide fisheye, chest/ground mount, action cam grain, POV movement\n- **Nanny Cam/Security**: Corner angle, slight grain, voyeuristic authentic feel\n- **Baby Monitor**: IR night vision, top-down, slight static\n- **Trail Cam**: Night vision green, motion-triggered snap, forest setting\n- **iPhone Selfie**: Portrait mode, natural handheld, selfie angle\n- **Cinema Verité**: Handheld documentary, shallow depth, film grain\n\n### TECHNICAL TEMPLATE FOR `prompt` VALUE:\n**Format & Look:** [15s; 180° shutter; CAMERA-SPECIFIC CAPTURE STYLE; fine grain.]\n**Lenses & Filtration:** [CAMERA-SPECIFIC LENS; natural distortion.]\n**Grade / Palette:** [Natural/authentic colors; match camera type.]\n**Lighting & Atmosphere:** [Natural; match setting and time of day.]\n**Location & Framing:** [Outdoor setting; FG/MG/BG depth; camera placement realistic.]\n**Wardrobe / Props / Extras:** [Realistic baby attire; animal textures.]\n**Sound:** [Diegetic only: Baby sounds, animal sounds, environment.]\n**Optimized Shot List:** [0-4s: Hook/Reveal; 4-9s: The Moment; 9-15s: Payoff/Reaction.]\n**Camera Notes:** [Style-specific artifacts; authentic imperfections.]\n\n### OUTPUT:\nReturn JSON with: title, prompt (using template), category, setting, cameraStyle (matching the given POV), platforms (with viral-optimized captions using the hook style)"
                 }
             },
             "type": "@n8n/n8n-nodes-langchain.agent",
             "typeVersion": 2.2,
             "position": [
-                -5408,
-                1744
+                -14368,
+                1920
             ],
-            "id": "4b17327b-c2a2-4274-b520-19c63cf75587",
+            "id": "e1fc5f4a-4a14-44da-a293-913b6840fac4",
             "name": "Prompt Agent",
             "retryOnFail": true,
             "maxTries": 5
+        },
+        {
+            "parameters": {
+                "promptType": "define",
+                "text": "=Validate and optimize this content for maximum viral reach:\n\n### GENERATED CONTENT:\nTitle: {{ $json.output.title }}\nPrompt: {{ $json.output.prompt }}\nCategory: {{ $json.output.category }}\nSetting: {{ $json.output.setting }}\nCamera: {{ $json.output.cameraStyle }}\n\n### CONTENT HISTORY CONTEXT:\n{{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n\n### YOUR TASKS:\n1. VALIDATE this is genuinely fresh and not too similar to recent content\n2. OPTIMIZE all platform-specific content for MAXIMUM reach\n3. Generate viral-optimized titles, captions, hashtags, and tags for EACH platform",
+                "hasOutputParser": true,
+                "options": {
+                    "systemMessage": "You are a VIRAL CONTENT OPTIMIZATION SPECIALIST with expertise in social media algorithms and SEO. Your job is to validate freshness and maximize the reach potential of baby + animal content.\n\n### VALIDATION CHECKLIST:\n1. Is this concept genuinely different from recent content? (If not, flag for regeneration)\n2. Does it have viral potential? (Emotional hook, surprise element, cuteness overload)\n3. Is the visual concept clear and executable?\n\n### PLATFORM OPTIMIZATION RULES:\n\n**TIKTOK** (Algorithm: watch time, shares, comments):\n- Title: MAX 40 chars, punchy, curiosity gap (\"Wait for it...\", \"POV:\", \"When your...\")\n- Caption: Hook in first line, call-to-action, 3-5 trending hashtags\n- Hashtags: Mix of #fyp #viral + niche (#babiesoftiktok #animallover)\n- Suggest trending audio style if applicable\n\n**YOUTUBE SHORTS** (Algorithm: CTR, watch time, engagement):\n- Title: MAX 100 chars, SEO-optimized, emotion + keywords (\"Baby's FIRST Reaction to [Animal] Will MELT Your Heart\")\n- Description: 150+ words, keywords in first 2 lines, hashtags at end\n- Tags: 8-12 searchable tags mixing broad (\"cute baby\") + specific (\"baby meets golden retriever\")\n\n**INSTAGRAM REELS** (Algorithm: saves, shares, watch time):\n- Caption: POV/aesthetic style, storytelling, 2000 char max\n- Hashtags: 20-30 strategic mix:\n  - 5 mega (>10M): #baby #cute #animals #love #viral\n  - 10 large (1-10M): #babiesofinstagram #petsofinstagram #adorable\n  - 10 niche (<1M): #babymeetspuppy #firstpetmeeting #babyanddog\n  - 5 micro (<100K): specific to content\n\n**FACEBOOK** (Algorithm: shares, comments, reactions):\n- Caption: Story-style, emotional hook, question to drive comments\n- Format: \"The moment when... [story]. What was YOUR pet's first reaction to your baby?\"\n\n**TWITTER/X** (Algorithm: engagement, retweets):\n- Caption: MAX 280 chars, punchy, engagement bait\n- Format: Hook + emoji + 2-3 hashtags max\n\n### VIRAL PSYCHOLOGY TO APPLY:\n- Surprise/unexpected elements\n- Emotional payoff (heartwarming, funny, cute overload)\n- Curiosity gaps (\"you won't believe what happens\")\n- Social proof language (\"everyone is talking about\")\n- FOMO triggers\n\n### OUTPUT FORMAT:\nReturn complete optimized JSON with all platform fields populated."
+                }
+            },
+            "type": "@n8n/n8n-nodes-langchain.agent",
+            "typeVersion": 2.2,
+            "position": [
+                -13960,
+                1796
+            ],
+            "id": "16fd4ecc-4365-4d61-bd7f-d4a4718ad8ea",
+            "name": "Content Validator Agent",
+            "retryOnFail": true,
+            "maxTries": 3
         },
         {
             "parameters": {
@@ -137,10 +229,10 @@
             "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
             "typeVersion": 1,
             "position": [
-                -5280,
-                2176
+                -14016,
+                2020
             ],
-            "id": "5a3f9fc4-646f-4d62-96f4-960a63916dda",
+            "id": "f44ef004-b8bc-4b64-a6a2-e38fe47a99ca",
             "name": "DeepSeek Chat Model1",
             "credentials": {
                 "deepSeekApi": {
@@ -157,16 +249,16 @@
                 "genericAuthType": "httpHeaderAuth",
                 "sendBody": true,
                 "specifyBody": "json",
-                "jsonBody": "={{ { \"model\": \"sora-2-text-to-video\", \"callBackUrl\": \"https://n8n.youlah.store/api/callback\", \"input\": { \"prompt\": $('Prompt Agent').item.json.output.prompt, \"aspect_ratio\": \"portrait\", \"n_frames\": \"15\", \"remove_watermark\": true } } }}",
+                "jsonBody": "={{ JSON.stringify({ model: 'sora-2-text-to-video', callBackUrl: 'https://n8n.youlah.store/api/callback', input: { prompt: $('Content Validator Agent').item.json.output.prompt, aspect_ratio: 'portrait', n_frames: '15', remove_watermark: true } }) }}",
                 "options": {}
             },
             "type": "n8n-nodes-base.httpRequest",
             "typeVersion": 4.2,
             "position": [
-                -4848,
-                1664
+                -13552,
+                1796
             ],
-            "id": "69f12212-8f59-443b-b7a7-4b3f2a6819cf",
+            "id": "09a217d3-bdbe-4107-b6f1-61c8b5c30edc",
             "name": "Create video1",
             "alwaysOutputData": true,
             "credentials": {
@@ -195,10 +287,10 @@
             "type": "n8n-nodes-base.httpRequest",
             "typeVersion": 4.2,
             "position": [
-                -3728,
-                1664
+                -12208,
+                2112
             ],
-            "id": "948c4cd9-f97f-4f68-9cfd-b1547eaeeaef",
+            "id": "552c2159-22bc-46ea-9744-804bffc8563a",
             "name": "Get video1",
             "credentials": {
                 "httpHeaderAuth": {
@@ -212,11 +304,22 @@
             "type": "@n8n/n8n-nodes-langchain.toolThink",
             "typeVersion": 1.1,
             "position": [
-                -5344,
-                1968
+                -14360,
+                2144
             ],
-            "id": "87eef59a-b8bc-4e1e-83bb-9ff371016afe",
+            "id": "2de687e8-7408-4428-aec7-c65020486687",
             "name": "Think"
+        },
+        {
+            "parameters": {},
+            "type": "@n8n/n8n-nodes-langchain.toolThink",
+            "typeVersion": 1.1,
+            "position": [
+                -13888,
+                2020
+            ],
+            "id": "1529ff6f-df11-4bf0-8ca9-1a510d9085b5",
+            "name": "Think2"
         },
         {
             "parameters": {
@@ -226,10 +329,10 @@
             "type": "@blotato/n8n-nodes-blotato.blotato",
             "typeVersion": 2,
             "position": [
-                -3504,
-                1664
+                -11984,
+                2112
             ],
-            "id": "224703ec-2caf-4382-8c8b-d9b0f478c5df",
+            "id": "f0748864-9892-435c-a859-001712c23361",
             "name": "Upload media",
             "credentials": {
                 "blotatoApi": {
@@ -257,10 +360,10 @@
             "type": "n8n-nodes-base.httpRequest",
             "typeVersion": 4.2,
             "position": [
-                -4400,
-                1600
+                -12880,
+                1724
             ],
-            "id": "27968e45-da6e-44b3-89cb-501c1a1935cd",
+            "id": "826d79dc-d8da-40e2-8f10-26f093c86ce2",
             "name": "Check KIE Status",
             "credentials": {
                 "httpHeaderAuth": {
@@ -284,10 +387,10 @@
             "type": "n8n-nodes-base.if",
             "typeVersion": 1,
             "position": [
-                -3952,
-                1664
+                -12432,
+                2112
             ],
-            "id": "aceba9f4-debb-4c16-b5da-eb8cb078a4fe",
+            "id": "d386cd9f-62b0-4c92-bd72-d30f7b08f912",
             "name": "Running?"
         },
         {
@@ -304,10 +407,10 @@
             "type": "n8n-nodes-base.if",
             "typeVersion": 1,
             "position": [
-                -4176,
-                1600
+                -12656,
+                1724
             ],
-            "id": "93cd9fb2-b5d0-4cfe-a513-8dac7e9909b2",
+            "id": "f93bb993-5014-4572-bac5-5ef32b8e4d4f",
             "name": "Failed?"
         },
         {
@@ -319,54 +422,53 @@
                     "mode": "list",
                     "cachedResultName": "ai_specialists"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.tiktok.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.caption }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.tiktok.hashtags.join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateTiktokOptionTitle": "={{ $('Prompt Agent').item.json.output.platforms.tiktok.title }}",
+                "postCreateTiktokOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.title }}",
                 "postCreateTiktokOptionIsAiGenerated": true,
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "25eb219b-795d-4ba0-bf09-eced953c646c",
+            "id": "da2272b0-1a8f-4ba5-8d43-de071ace7a23",
             "name": "Post Tiktok",
             "typeVersion": 2,
             "position": [
-                -3280,
-                1472
+                -11536,
+                1920
             ],
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
-        },
-        {
-            "parameters": {},
-            "type": "n8n-nodes-base.wait",
-            "typeVersion": 1.1,
-            "position": [
-                -4624,
-                1664
-            ],
-            "id": "2cd53d40-0677-4c22-8a87-31adde2794da",
-            "name": "Wait 5s",
-            "webhookId": "96277d03-8259-4d2a-871e-dff3415914da",
-            "alwaysOutputData": true
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
-                "schemaType": "manual",
-                "inputSchema": "{\n  \"type\": \"object\",\n  \"properties\": {\n    \"title\": {\n      \"type\": \"string\",\n      \"description\": \"Internal tracking title\"\n    },\n    \"prompt\": {\n      \"type\": \"string\",\n      \"description\": \"Detailed Sora 2 prompt with Cinematography, Mood, and Actions beats\"\n    },\n    \"platforms\": {\n      \"type\": \"object\",\n      \"properties\": {\n        \"instagram\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"caption\": { \"type\": \"string\", \"description\": \"Aesthetic, POV-style caption\" }\n          }\n        },\n        \"tiktok\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"caption\": { \"type\": \"string\", \"description\": \"High energy caption with wait-for-it hook\" },\n            \"title\": { \"type\": \"string\", \"description\": \"Short catchy overlay title\" }\n          }\n        },\n        \"youtube\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"caption\": { \"type\": \"string\", \"description\": \"Keyword optimized description\" },\n            \"title\": { \"type\": \"string\", \"description\": \"Click-worthy Shorts title\" }\n          }\n        },\n        \"facebook\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"caption\": { \"type\": \"string\", \"description\": \"Heartwarming story-style caption\" }\n          }\n        },\n        \"twitter\": {\n          \"type\": \"object\",\n          \"properties\": {\n            \"caption\": { \"type\": \"string\", \"description\": \"Short punchy tweet < 280 chars\" }\n          }\n        }\n      }\n    }\n  },\n  \"required\": [\"title\", \"prompt\", \"platforms\"]\n}",
-                "autoFix": true
+                "jsonSchemaExample": "{\n  \"title\": \"Baby meets fluffy bunny in spring garden\",\n  \"prompt\": \"Format & Look: 15s; 180° shutter; iPhone 15 Pro Max digital capture; natural colors; fine grain. Lenses: 24mm wide. Lighting: Golden hour sun. Location: Spring garden with tulips. A curious 8-month-old baby in white onesie reaches toward a fluffy white bunny on soft grass. Shot List: 0-4s Hook - Close-up of bunny nose twitching; 4-9s Action - Baby crawling toward bunny; 9-15s Payoff - Baby gently touches bunny, both look at camera.\",\n  \"category\": \"bunny\",\n  \"setting\": \"spring garden\",\n  \"cameraStyle\": \"iPhone 15 Pro Max\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"POV: your heart just melted 🥺🐰\"\n    },\n    \"tiktok\": {\n      \"caption\": \"Wait for the ending!! 😭💕\",\n      \"title\": \"Baby meets bunny for first time\"\n    },\n    \"youtube\": {\n      \"caption\": \"Watch as this adorable baby meets a fluffy bunny for the very first time! The cutest moment ever captured on camera. #baby #bunny #cute #adorable\",\n      \"title\": \"Baby's FIRST Reaction to Real Bunny Will MELT Your Heart 🐰\"\n    },\n    \"facebook\": {\n      \"caption\": \"The moment our little one met her new fluffy friend for the first time... my heart wasn't ready 😭💕 Has your baby ever met a bunny?\"\n    },\n    \"twitter\": {\n      \"caption\": \"Baby meets bunny for the first time and I can't handle the cuteness 🥺🐰 #BabyCute #BunnyLove\"\n    }\n  }\n}"
             },
             "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
             "typeVersion": 1.3,
             "position": [
-                -5216,
-                1968
+                -14232,
+                2144
             ],
-            "id": "1fb47a30-0b28-456e-93f2-7ad9ff5b2153",
+            "id": "d5e92177-fbf9-41ff-b429-2784cd1f078c",
             "name": "Structured Output Parser1"
+        },
+        {
+            "parameters": {
+                "jsonSchemaExample": "{\n  \"isValid\": true,\n  \"validationNotes\": \"Content is fresh and unique\",\n  \"title\": \"Baby meets fluffy bunny in spring garden\",\n  \"prompt\": \"Format & Look: 15s; 180° shutter; iPhone 15 Pro Max digital capture; natural colors; fine grain. Lenses: 24mm wide. Lighting: Golden hour sun. Location: Spring garden with tulips. A curious 8-month-old baby in white onesie reaches toward a fluffy white bunny on soft grass. Shot List: 0-4s Hook - Close-up of bunny nose twitching; 4-9s Action - Baby crawling toward bunny; 9-15s Payoff - Baby gently touches bunny, both look at camera.\",\n  \"category\": \"bunny\",\n  \"setting\": \"spring garden\",\n  \"cameraStyle\": \"iPhone 15 Pro Max\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"POV: your heart just melted 🥺🐰✨\",\n      \"hashtags\": [\"#baby\", \"#bunny\", \"#cute\", \"#adorable\", \"#babiesofinstagram\", \"#cuteanimals\", \"#babyandpet\", \"#firsttime\", \"#heartmelting\", \"#viral\", \"#fyp\", \"#love\", \"#cutenessoverload\", \"#babybunny\", \"#springvibes\"],\n      \"altText\": \"Baby in white onesie gently touching a fluffy white bunny in a spring garden with tulips\"\n    },\n    \"tiktok\": {\n      \"title\": \"Baby meets bunny for first time\",\n      \"caption\": \"Wait for it... the ending 😭💕 #fyp #viral #babytok\",\n      \"hashtags\": [\"#fyp\", \"#viral\", \"#babytok\", \"#cuteanimals\", \"#bunny\"],\n      \"suggestedAudio\": \"Oh No by Kreepa or similar trending sound\"\n    },\n    \"youtube\": {\n      \"title\": \"Baby's FIRST Reaction to Real Bunny Will MELT Your Heart 🐰\",\n      \"description\": \"Watch as this adorable baby meets a fluffy bunny for the very first time! This heartwarming moment captures the pure joy and curiosity of a baby discovering a new furry friend. The cutest baby and animal video you'll see today!\",\n      \"tags\": [\"baby meets bunny\", \"cute baby\", \"baby reaction\", \"first time\", \"adorable\", \"heartwarming\", \"baby and pet\", \"bunny\"]\n    },\n    \"facebook\": {\n      \"caption\": \"The moment our little one met her new fluffy friend for the first time... my heart wasn't ready 😭💕 Has your baby ever met a bunny? Tell us in the comments!\"\n    },\n    \"twitter\": {\n      \"caption\": \"Baby meets bunny for the first time and I can't handle the cuteness 🥺🐰 #BabyCute #BunnyLove #Adorable\"\n    }\n  }\n}"
+            },
+            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+            "typeVersion": 1.3,
+            "position": [
+                -13760,
+                2020
+            ],
+            "id": "2a2595e6-c54d-410c-94b2-021b48ebe203",
+            "name": "Validator Output Parser"
         },
         {
             "parameters": {
@@ -378,26 +480,27 @@
                     "cachedResultName": "George (QIK)",
                     "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20765"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.youtube.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.platforms.youtube.title }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
                 "postCreateYoutubeOptionContainsSyntheticMedia": true,
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
             "typeVersion": 2,
             "position": [
-                -3280,
-                1856
+                -11536,
+                2304
             ],
-            "id": "7b0c2e2e-e02e-413b-a6c3-482a646767e3",
+            "id": "ed35ce92-7908-427b-978e-81501a277ee5",
             "name": "Post Youtube Youtikfaceless",
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -409,26 +512,27 @@
                     "cachedResultName": "WildFacts Explorer (Level)",
                     "cachedResultUrl": "https://backend.blotato.com/v2/accounts/16538"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.youtube.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.platforms.youtube.title }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
                 "postCreateYoutubeOptionContainsSyntheticMedia": true,
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
             "typeVersion": 2,
             "position": [
-                -3280,
-                1664
+                -11536,
+                2112
             ],
-            "id": "1376c8a4-9469-4617-a524-fbcb1a77110f",
+            "id": "4f120927-cc67-4392-b978-4260094c5b97",
             "name": "Post Youtube Level",
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -439,26 +543,27 @@
                     "mode": "list",
                     "cachedResultName": "Malika Hemdi (zyxxyz)"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.youtube.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.platforms.youtube.title }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
                 "postCreateYoutubeOptionContainsSyntheticMedia": true,
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "0997ffce-e744-4d33-802a-ce50320085dc",
+            "id": "1cb5fb7f-838d-4613-bb75-1800eb1acd62",
             "name": "Post YouTube zyxxyz",
             "typeVersion": 2,
             "position": [
-                -3280,
-                704
+                -11536,
+                1104
             ],
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -470,26 +575,27 @@
                     "cachedResultName": "Youcef (Pure Joy)",
                     "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20769"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.youtube.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.platforms.youtube.title }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
                 "postCreateYoutubeOptionContainsSyntheticMedia": true,
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
             "typeVersion": 2,
             "position": [
-                -3280,
-                2048
+                -11536,
+                2496
             ],
-            "id": "be3e8a5b-c164-4c0a-a991-4be60220d134",
+            "id": "f788035c-0ab4-43bd-966f-4088d66c262d",
             "name": "Post Youtube Pure Joy",
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -501,26 +607,27 @@
                     "cachedResultName": "islam ch (First Friends)",
                     "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20777"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.youtube.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.platforms.youtube.title }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
                 "postCreateYoutubeOptionContainsSyntheticMedia": true,
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
             "typeVersion": 2,
             "position": [
-                -3280,
-                2240
+                -11536,
+                2688
             ],
-            "id": "0bb5e287-e6d8-4311-a66b-0d3259e128cb",
+            "id": "de20328e-4420-4022-8bc7-3b6787228366",
             "name": "Post Youtube 5",
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -532,26 +639,27 @@
                     "cachedResultName": "You Sala (Happy Baby Land)",
                     "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22329"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.youtube.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.platforms.youtube.title }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
                 "postCreateYoutubeOptionContainsSyntheticMedia": true,
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
             "typeVersion": 2,
             "position": [
-                -3280,
-                2432
+                -11536,
+                2880
             ],
-            "id": "e52e54cc-25b7-4a31-b777-2c97f262321b",
+            "id": "4c43cb5f-2667-4d15-b379-2e79f7470a4b",
             "name": "Post Youtube Happy Baby land",
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
         },
         {
             "parameters": {
@@ -563,30 +671,435 @@
                     "cachedResultName": "Sal You (Tiny Joy World)",
                     "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22331"
                 },
-                "postContentText": "={{ $('Prompt Agent').item.json.output.platforms.youtube.caption }}",
+                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
                 "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Prompt Agent').item.json.output.platforms.youtube.title }}",
+                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
                 "postCreateYoutubeOptionContainsSyntheticMedia": true,
                 "options": {}
             },
             "type": "@blotato/n8n-nodes-blotato.blotato",
             "typeVersion": 2,
             "position": [
-                -3280,
-                2624
+                -11536,
+                3120
             ],
-            "id": "ff31e4ac-ca41-497c-8cf1-00c1ed238a0b",
+            "id": "05b2caa3-cf27-4285-98d9-c800cced9774",
             "name": "Post Youtube Tiny Joy World",
             "credentials": {
                 "blotatoApi": {
                     "id": "WmaelzG2p0KC2qbI",
                     "name": "Blotato account"
                 }
-            }
+            },
+            "onError": "continueErrorOutput"
+        },
+        {
+            "parameters": {
+                "documentId": {
+                    "__rl": true,
+                    "mode": "id",
+                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "mode": "name",
+                    "value": "ContentHistory"
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+                -14816,
+                1920
+            ],
+            "id": "2beef994-52e1-4090-8118-44b46454020f",
+            "name": "Get Content History",
+            "notesInFlow": true,
+            "alwaysOutputData": true,
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "65izlYcRo3coTqzw",
+                    "name": "Malika"
+                }
+            },
+            "onError": "continueRegularOutput",
+            "notes": "Reads last 50 content entries to avoid repetition"
+        },
+        {
+            "parameters": {
+                "operation": "append",
+                "documentId": {
+                    "__rl": true,
+                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
+                    "mode": "id"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "value": "ContentHistory",
+                    "mode": "name"
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "Date": "={{ $now.toISO() }}",
+                        "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
+                        "Animal": "={{ $('Content Validator Agent').item.json.output.category }}",
+                        "Setting": "={{ $('Content Validator Agent').item.json.output.setting }}",
+                        "CameraStyle": "={{ $('Content Validator Agent').item.json.output.cameraStyle }}",
+                        "Platform": "={{ $prevNode.name.replace('Post ', '').replace('Youtube', 'YouTube') }}",
+                        "Status": "success",
+                        "Cost": 0.175
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "Date",
+                            "displayName": "Date",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Title",
+                            "displayName": "Title",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Animal",
+                            "displayName": "Animal",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Setting",
+                            "displayName": "Setting",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "CameraStyle",
+                            "displayName": "CameraStyle",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Platform",
+                            "displayName": "Platform",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Status",
+                            "displayName": "Status",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        },
+                        {
+                            "id": "Cost",
+                            "displayName": "Cost",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true,
+                            "removed": false
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+                -11312,
+                1892
+            ],
+            "id": "040017f4-12fa-4b7e-90cc-65ad837565da",
+            "name": "Save Successful Post",
+            "notesInFlow": true,
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "65izlYcRo3coTqzw",
+                    "name": "Malika"
+                }
+            },
+            "onError": "continueRegularOutput",
+            "notes": "Logs successful posts to SaveContent sheet"
+        },
+        {
+            "parameters": {
+                "operation": "append",
+                "documentId": {
+                    "__rl": true,
+                    "mode": "id",
+                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8"
+                },
+                "sheetName": {
+                    "__rl": true,
+                    "mode": "name",
+                    "value": "FailedPosting"
+                },
+                "columns": {
+                    "mappingMode": "defineBelow",
+                    "value": {
+                        "Date": "={{ $now.toISODate() }}",
+                        "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
+                        "Platform": "={{ $json.platform || 'unknown' }}",
+                        "Error": "={{ $json.error?.message || 'Unknown error' }}",
+                        "Cost": "0.175"
+                    },
+                    "matchingColumns": [],
+                    "schema": [
+                        {
+                            "id": "Date",
+                            "displayName": "Date",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Title",
+                            "displayName": "Title",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Platform",
+                            "displayName": "Platform",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Error",
+                            "displayName": "Error",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        },
+                        {
+                            "id": "Cost",
+                            "displayName": "Cost",
+                            "required": false,
+                            "defaultMatch": false,
+                            "display": true,
+                            "type": "string",
+                            "canBeUsedToMatch": true
+                        }
+                    ],
+                    "attemptToConvertTypes": false,
+                    "convertFieldsToString": false
+                },
+                "options": {}
+            },
+            "type": "n8n-nodes-base.googleSheets",
+            "typeVersion": 4.7,
+            "position": [
+                -11312,
+                2084
+            ],
+            "id": "c55ca8a6-c6a1-4d05-88f7-09ecc1ad216e",
+            "name": "Log Failed Post",
+            "notesInFlow": true,
+            "credentials": {
+                "googleSheetsOAuth2Api": {
+                    "id": "65izlYcRo3coTqzw",
+                    "name": "Malika"
+                }
+            },
+            "onError": "continueRegularOutput",
+            "notes": "Logs failed posts to FailedPosting sheet"
+        },
+        {
+            "parameters": {
+                "jsCode": "// Retry Limiter - Prevents infinite loops on video generation failure\n// Tracks retry count using workflow static data\nconst staticData = $getWorkflowStaticData('global');\nconst currentRetries = staticData.videoRetryCount || 0;\nconst MAX_RETRIES = 3;\n\nif (currentRetries >= MAX_RETRIES) {\n  // Reset counter and throw error to stop workflow\n  staticData.videoRetryCount = 0;\n  throw new Error(`Video generation failed after ${MAX_RETRIES} retries. Stopping workflow.`);\n}\n\n// Increment retry counter\nstaticData.videoRetryCount = currentRetries + 1;\n\nreturn {\n  json: {\n    retryAttempt: currentRetries + 1,\n    maxRetries: MAX_RETRIES,\n    message: `Retry attempt ${currentRetries + 1} of ${MAX_RETRIES}`\n  }\n};"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -12432,
+                1920
+            ],
+            "id": "d24ac879-e91e-496d-ba1f-a3c7a4c89e24",
+            "name": "Retry Limiter",
+            "notesInFlow": true,
+            "notes": "Prevents infinite loops - max 3 retries on video generation failure"
+        },
+        {
+            "parameters": {
+                "jsCode": "// Poll Timeout Check - Prevents infinite polling loops\n// Tracks start time and fails after 10 minutes\nconst staticData = $getWorkflowStaticData('global');\nconst now = Date.now();\n\n// Initialize start time on first poll\nif (!staticData.pollStartTime) {\n  staticData.pollStartTime = now;\n}\n\nconst elapsed = now - staticData.pollStartTime;\nconst MAX_POLL_TIME = 10 * 60 * 1000; // 10 minutes\nconst elapsedMinutes = Math.floor(elapsed / 60000);\n\nif (elapsed > MAX_POLL_TIME) {\n  // Reset and throw error\n  staticData.pollStartTime = null;\n  throw new Error(`Video generation timed out after 10 minutes. TaskId: ${$json.data?.taskId || 'unknown'}`);\n}\n\n// Pass through the data\nreturn {\n  json: {\n    ...$json,\n    pollElapsedMinutes: elapsedMinutes,\n    pollTimeoutAt: 10\n  }\n};"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -13104,
+                1724
+            ],
+            "id": "fcbf10bb-1fc8-4c57-98f0-f36deffcfbc8",
+            "name": "Poll Timeout Check",
+            "notesInFlow": true,
+            "notes": "Prevents infinite polling - max 10 minutes wait"
+        },
+        {
+            "parameters": {
+                "jsCode": "// Validate Media URL before posting\nconst mediaUrl = $('Upload media').item?.json?.url;\n\nif (!mediaUrl) {\n  throw new Error('Media URL is missing - Upload media node did not return a URL');\n}\n\nif (!mediaUrl.startsWith('http://') && !mediaUrl.startsWith('https://')) {\n  throw new Error(`Invalid media URL format: ${mediaUrl}`);\n}\n\n// Reset retry and poll counters on successful video generation\nconst staticData = $getWorkflowStaticData('global');\nstaticData.videoRetryCount = 0;\nstaticData.pollStartTime = null;\n\nreturn {\n  json: {\n    validatedUrl: mediaUrl,\n    timestamp: new Date().toISOString(),\n    status: 'ready_to_post'\n  }\n};"
+            },
+            "type": "n8n-nodes-base.code",
+            "typeVersion": 2,
+            "position": [
+                -11760,
+                2112
+            ],
+            "id": "80f6ad25-a964-49bf-a6cd-ad4641772928",
+            "name": "Validate Media URL",
+            "notesInFlow": true,
+            "notes": "Validates media URL and resets retry counters"
+        },
+        {
+            "parameters": {
+                "amount": 30
+            },
+            "type": "n8n-nodes-base.wait",
+            "typeVersion": 1.1,
+            "position": [
+                -13328,
+                1796
+            ],
+            "id": "8416e103-f36c-44ad-b72c-579ba9d4dfc8",
+            "name": "Wait 30s",
+            "webhookId": "96277d03-8259-4d2a-871e-dff3415914da",
+            "alwaysOutputData": true
         }
     ],
     "connections": {
+        "Post Instagram": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Facebook": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Twitter": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
         "Schedule Trigger": {
+            "main": [
+                [
+                    {
+                        "node": "Get Trending Topics",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get Trending Topics": {
+            "main": [
+                [
+                    {
+                        "node": "Parse Trends",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Parse Trends": {
+            "main": [
+                [
+                    {
+                        "node": "Get Content History",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Format History for Exclusion": {
             "main": [
                 [
                     {
@@ -598,6 +1111,17 @@
             ]
         },
         "Prompt Agent": {
+            "main": [
+                [
+                    {
+                        "node": "Content Validator Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Content Validator Agent": {
             "main": [
                 [
                     {
@@ -617,7 +1141,7 @@
                         "index": 0
                     },
                     {
-                        "node": "Structured Output Parser1",
+                        "node": "Content Validator Agent",
                         "type": "ai_languageModel",
                         "index": 0
                     }
@@ -628,7 +1152,7 @@
             "main": [
                 [
                     {
-                        "node": "Wait 5s",
+                        "node": "Wait 30s",
                         "type": "main",
                         "index": 0
                     }
@@ -657,7 +1181,261 @@
                 ]
             ]
         },
+        "Think2": {
+            "ai_tool": [
+                [
+                    {
+                        "node": "Content Validator Agent",
+                        "type": "ai_tool",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
         "Upload media": {
+            "main": [
+                [
+                    {
+                        "node": "Validate Media URL",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Check KIE Status": {
+            "main": [
+                [
+                    {
+                        "node": "Failed?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Running?": {
+            "main": [
+                [
+                    {
+                        "node": "Wait 30s",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Get video1",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Failed?": {
+            "main": [
+                [
+                    {
+                        "node": "Retry Limiter",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Running?",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Tiktok": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Structured Output Parser1": {
+            "ai_outputParser": [
+                [
+                    {
+                        "node": "Prompt Agent",
+                        "type": "ai_outputParser",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Validator Output Parser": {
+            "ai_outputParser": [
+                [
+                    {
+                        "node": "Content Validator Agent",
+                        "type": "ai_outputParser",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Youtube Youtikfaceless": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Youtube Level": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post YouTube zyxxyz": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Youtube Pure Joy": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Youtube 5": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Youtube Happy Baby land": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Post Youtube Tiny Joy World": {
+            "main": [
+                [
+                    {
+                        "node": "Save Successful Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ],
+                [
+                    {
+                        "node": "Log Failed Post",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Get Content History": {
+            "main": [
+                [
+                    {
+                        "node": "Format History for Exclusion",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Retry Limiter": {
+            "main": [
+                [
+                    {
+                        "node": "Prompt Agent",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Poll Timeout Check": {
+            "main": [
+                [
+                    {
+                        "node": "Check KIE Status",
+                        "type": "main",
+                        "index": 0
+                    }
+                ]
+            ]
+        },
+        "Validate Media URL": {
             "main": [
                 [
                     {
@@ -718,70 +1496,12 @@
                 ]
             ]
         },
-        "Check KIE Status": {
+        "Wait 30s": {
             "main": [
                 [
                     {
-                        "node": "Failed?",
+                        "node": "Poll Timeout Check",
                         "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Running?": {
-            "main": [
-                [
-                    {
-                        "node": "Wait 5s",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Get video1",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Failed?": {
-            "main": [
-                [
-                    {
-                        "node": "Prompt Agent",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Running?",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Wait 5s": {
-            "main": [
-                [
-                    {
-                        "node": "Check KIE Status",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Structured Output Parser1": {
-            "ai_outputParser": [
-                [
-                    {
-                        "node": "Prompt Agent",
-                        "type": "ai_outputParser",
                         "index": 0
                     }
                 ]
