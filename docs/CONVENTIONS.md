@@ -86,3 +86,28 @@ scp -i ~/.ssh/oci-n8n.key -r opc@141.253.112.0:/tmp/n8n-export/* workflows/
 ```
 
 Then review the diff and commit it like any other change.
+
+## Syncing the live instance back into this repository
+
+The n8n instance at https://n8n.youcisla.dev is the source of truth for workflows.
+After creating or editing a workflow there, mirror it here and push:
+
+```bash
+# 1. export from the instance
+ssh -i ~/.ssh/oci-n8n.key opc@141.253.112.0 \
+  'export PATH=/opt/node/bin:$PATH && /opt/npm-global/bin/n8n export:workflow --all --separate --output=/opt/exports'
+
+# 2. pull the JSON down
+scp -i ~/.ssh/oci-n8n.key 'opc@141.253.112.0:/opt/exports/*.json' "$(cygpath -w /tmp/exports)/"
+
+# 3. write each file into workflows/<name>.json, commit, push
+git add workflows/ && git commit -m "sync: <what changed>" && git push origin main
+```
+
+Direction and credentials:
+- Sync is one-way, instance to repo. The repo is private and the server holds no
+  GitHub credential, so the server never pulls.
+- Exports carry `id`, `name` and `active`, so importing them back updates workflows
+  in place. Files in the older clipboard format (`nodes`/`connections`/`pinData`
+  only, no `name`) create a duplicate on every import — avoid that format.
+- Keep `.claude-flow/` ignored; it is Ruflo runtime state, not project content.
