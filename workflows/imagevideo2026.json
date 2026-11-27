@@ -2166,16 +2166,17 @@
   },
   "settings": {
     "availableInMCP": false,
-    "executionOrder": "v1"
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
   },
   "staticData": null,
   "meta": {
     "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
   },
   "pinData": {},
-  "versionId": "9c849fb4-fd5e-4524-aed6-5e2a4644dac2",
+  "versionId": "b2257744-4f53-4b49-aeec-3ef731fff17c",
   "activeVersionId": null,
-  "versionCounter": 5,
+  "versionCounter": 6,
   "triggerCount": 0,
   "tags": [],
   "shared": [
