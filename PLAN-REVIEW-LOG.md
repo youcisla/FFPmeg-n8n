@@ -102,3 +102,18 @@ Append-only. One entry per CLI turn.
 - Verification after fix: static PASS (55 nodes); push round-trip `changed: []`,
   `connectionsEqual: true`, version `c5a16e83-a285-4583-8641-c4fc40a376f0`.
 - Inspection round 2 requested (fresh Codex, base 0ceece8).
+
+## Inspection round 2 (Codex, fresh session, fixes commit 1058c2f)
+
+- First attempt timed out at 600 s; rerun with `--timeout 1800` completed in 528.7 s.
+- Verdict: REVISE — 4 findings (1 high / 3 medium): R5-01 legacy execution order + empty merge
+  input on channel failure, R5-02 transient status-check failure ends reconciliation,
+  R5-03 credential selection lost on next push, R5-04 comparator misses runtime fields/settings.
+- Fix round 2 applied locally: `settings.executionOrder = "v1"`; every post node's error output
+  feeds its Merge input; classifier keeps polling after a failed GET until the 10-minute
+  deadline; comparator covers `alwaysOutputData`, `executeOnce`, `continueOnFail`, `settings`,
+  `active`; credential pull-before-edit ordering documented.
+- Verification: static PASS; push round-trip `changed: []`, `connectionsEqual: true`,
+  `workflowEqual: true`, version `9c849fb4-fd5e-4524-aed6-5e2a4644dac2`.
+- Inspection budget (2 rounds) exhausted. These final edits are **unreviewed**; a fresh
+  inspection is required before activation.

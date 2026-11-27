@@ -1221,7 +1221,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst now = Date.now();\nconst out = [];\nfor (const it of $input.all()) {\n  const m = it.json;\n  const status = m.status;\n  let settled = false;\n  let error = m.error || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) { settled = true; error = error || 'status check failed'; }\n  else if (status === 'published') {\n    if (m.url) settled = true;\n    else if (now - m.attemptStart > 10 * 60 * 1000) {\n      settled = true; finalStatus = 'published_no_url';\n      error = error || 'published without channel URL';\n    }\n  }\n  else if (terminal.has(status)) { settled = true; }\n  else if (now - m.attemptStart > 10 * 60 * 1000) {\n    settled = true; finalStatus = 'timeout_' + status;\n    error = error || 'publish not confirmed within 10 min';\n  }\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, settled,\n    published: finalStatus === 'published' && !!m.url,\n    status: finalStatus, error, url: m.url || '', attemptStart: m.attemptStart,\n  } });\n}\nreturn out;"
+        "jsCode": "const terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst DEADLINE = 10 * 60 * 1000;\nconst now = Date.now();\nconst out = [];\nfor (const it of $input.all()) {\n  const m = it.json;\n  const status = m.status;\n  const late = now - m.attemptStart > DEADLINE;\n  let settled = false;\n  let error = m.error || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) {\n    if (late) { settled = true; error = error || 'status check failed for 10 min'; }\n  }\n  else if (status === 'published') {\n    if (m.url) settled = true;\n    else if (late) { settled = true; finalStatus = 'published_no_url'; error = error || 'published without channel URL'; }\n  }\n  else if (terminal.has(status)) { settled = true; }\n  else if (late) { settled = true; finalStatus = 'timeout_' + status; error = error || 'publish not confirmed within 10 min'; }\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, settled,\n    published: finalStatus === 'published' && !!m.url,\n    status: finalStatus, error, url: m.url || '', attemptStart: m.attemptStart,\n  } });\n}\nreturn out;"
       },
       "id": "2a51d75a-e653-475c-9f50-4fb023e23c61",
       "name": "Classify Post Status",
@@ -1937,6 +1937,11 @@
             "node": "Log Failed Post",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Merge Posts",
+            "type": "main",
+            "index": 0
           }
         ]
       ]
@@ -1955,6 +1960,11 @@
             "node": "Log Failed Post",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Merge Posts",
+            "type": "main",
+            "index": 1
           }
         ]
       ]
@@ -1973,6 +1983,11 @@
             "node": "Log Failed Post",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Merge Posts",
+            "type": "main",
+            "index": 2
           }
         ]
       ]
@@ -1991,6 +2006,11 @@
             "node": "Log Failed Post",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Merge Posts",
+            "type": "main",
+            "index": 3
           }
         ]
       ]
@@ -2009,6 +2029,11 @@
             "node": "Log Failed Post",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Merge Posts",
+            "type": "main",
+            "index": 4
           }
         ]
       ]
@@ -2140,14 +2165,15 @@
     }
   },
   "settings": {
-    "availableInMCP": false
+    "availableInMCP": false,
+    "executionOrder": "v1"
   },
   "staticData": null,
   "meta": {
     "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
   },
   "pinData": {},
-  "versionId": "c5a16e83-a285-4583-8641-c4fc40a376f0",
+  "versionId": "9c849fb4-fd5e-4524-aed6-5e2a4644dac2",
   "activeVersionId": null,
   "versionCounter": 5,
   "triggerCount": 0,

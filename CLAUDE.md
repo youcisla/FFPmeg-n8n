@@ -66,7 +66,9 @@ normalizes it to the single-object form stored in `workflows/`. `versionId` is i
 and changes on import; never assert it across a push. Push aborts if the sync timer is active.
 
 The instance credential store is empty as of 2026-11-27, so exports carry no credential links for
-Kie/DeepSeek/SerpAPI/Sheets. Re-select them in the UI after recreating the credentials.
+Kie/DeepSeek/SerpAPI/Sheets. Re-select them in the UI after recreating the credentials, then run
+`-Mode pull` **before** any local edit. Pushing a file that predates the UI selection overwrites
+those selections with empty credential references.
 
 ## Workflow files
 

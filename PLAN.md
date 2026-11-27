@@ -378,6 +378,17 @@ round 2 (Codex) R2-01…R2-08 — all accepted in revision 3.
   because the credential store is empty; import preserves that absence. They must be selected
   in the UI after credentials are recreated.
 - Live verification remains blocked on the five credentials in §Preconditions.
+  Order of operations after creating them: select each credential in the instance UI, then
+  `sync-n8n.ps1 -Mode pull`, then make local edits, then push. Pushing a pre-selection file
+  erases the UI credential mappings.
+
+Inspection round 2 (Codex, post-fix): REVISE with 4 findings, all addressed in the local build:
+explicit `executionOrder: v1` plus every channel's error output wired into its Merge input
+(R5-01); transient status-check failures stay eligible for polling until the 10-minute deadline
+(R5-02); credential-selection ordering documented (R5-03); comparator now covers
+`alwaysOutputData`, `executeOnce`, `continueOnFail`, workflow settings and `active` (R5-04).
+Inspection budget (2 rounds) is exhausted, so these last edits are **unreviewed by the
+inspector** and must be treated as such until a fresh inspection is run.
 
 ## Non-goals
 

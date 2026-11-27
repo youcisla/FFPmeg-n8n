@@ -41,6 +41,9 @@ if (mode === 'normalize') {
     waitBetweenTries: n.waitBetweenTries,
     disabled: n.disabled,
     webhookId: n.webhookId,
+    alwaysOutputData: n.alwaysOutputData,
+    executeOnce: n.executeOnce,
+    continueOnFail: n.continueOnFail,
   });
   const s = new Map(srv.nodes.map((n) => [n.name, n]));
   const l = new Map(loc.nodes.map((n) => [n.name, n]));
@@ -48,8 +51,10 @@ if (mode === 'normalize') {
   const onlyLocal = [...l.keys()].filter((k) => !s.has(k));
   const changed = [...s.keys()].filter((k) => l.has(k) && sig(s.get(k)) !== sig(l.get(k)));
   const connectionsEqual = stable(srv.connections) === stable(loc.connections);
-  console.log(JSON.stringify({ onlyServer, onlyLocal, changed, connectionsEqual }, null, 2));
-  if (onlyServer.length || onlyLocal.length || changed.length || !connectionsEqual) process.exitCode = 1;
+  const wf = (x) => stable({ settings: x.settings, active: x.active, name: x.name });
+  const workflowEqual = wf(srv) === wf(loc);
+  console.log(JSON.stringify({ onlyServer, onlyLocal, changed, connectionsEqual, workflowEqual }, null, 2));
+  if (onlyServer.length || onlyLocal.length || changed.length || !connectionsEqual || !workflowEqual) process.exitCode = 1;
 } else {
   throw new Error('mode must be normalize, wrap or compare');
 }
