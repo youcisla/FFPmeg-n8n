@@ -1,7 +1,11 @@
 {
+  "updatedAt": "2026-11-27T19:58:43.542Z",
+  "createdAt": "2026-11-27T19:58:43.542Z",
+  "id": "mlXPEwnvQWUMIrjk",
   "name": "YoutubeRepost",
+  "description": null,
   "active": false,
-  "versionId": "35b80b43-41c3-4217-8c46-17367332153c",
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -164,7 +168,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const newVideoId = $json.id;\nconst timestamp = new Date().toISOString();\n\nconst logMessage = `✅ Video Repost Success!\\nNew: https://youtube.com/watch?v=${newVideoId}\\nTimestamp: ${timestamp}`;\n\nconsole.log(logMessage);\n\nreturn [\n  {\n    json: {\n      success: true,\n      newVideoId,\n      newVideoUrl: `https://youtube.com/watch?v=${newVideoId}`,\n      timestamp,\n      logMessage\n    }\n  }\n];"
+        "jsCode": "const newVideoId = $json.id;\nconst timestamp = new Date().toISOString();\n\nconst logMessage = `\u2705 Video Repost Success!\\nNew: https://youtube.com/watch?v=${newVideoId}\\nTimestamp: ${timestamp}`;\n\nconsole.log(logMessage);\n\nreturn [\n  {\n    json: {\n      success: true,\n      newVideoId,\n      newVideoUrl: `https://youtube.com/watch?v=${newVideoId}`,\n      timestamp,\n      logMessage\n    }\n  }\n];"
       },
       "id": "c8d14b97-c2c1-46df-b95c-be2a626be1e6",
       "name": "Success Logger",
@@ -177,7 +181,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const error = $json.error || 'Unknown error';\nconst message = $json.message || '';\nconst timestamp = new Date().toISOString();\n\nconst logMessage = `❌ Video Repost Failed!\\nError: ${error}\\nMessage: ${message}\\nTimestamp: ${timestamp}`;\n\nconsole.error(logMessage);\n\nreturn [\n  {\n    json: {\n      success: false,\n      error,\n      message,\n      timestamp,\n      logMessage\n    }\n  }\n];"
+        "jsCode": "const error = $json.error || 'Unknown error';\nconst message = $json.message || '';\nconst timestamp = new Date().toISOString();\n\nconst logMessage = `\u274c Video Repost Failed!\\nError: ${error}\\nMessage: ${message}\\nTimestamp: ${timestamp}`;\n\nconsole.error(logMessage);\n\nreturn [\n  {\n    json: {\n      success: false,\n      error,\n      message,\n      timestamp,\n      logMessage\n    }\n  }\n];"
       },
       "id": "f77d884a-ecb1-439d-8bb6-fe062e12fad2",
       "name": "Error Logger",
@@ -190,7 +194,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const logMessage = '⚠️  No new videos found to repost';\nconsole.log(logMessage);\n\nreturn [\n  {\n    json: {\n      success: false,\n      reason: 'no_new_videos',\n      timestamp: new Date().toISOString(),\n      logMessage\n    }\n  }\n];"
+        "jsCode": "const logMessage = '\u26a0\ufe0f  No new videos found to repost';\nconsole.log(logMessage);\n\nreturn [\n  {\n    json: {\n      success: false,\n      reason: 'no_new_videos',\n      timestamp: new Date().toISOString(),\n      logMessage\n    }\n  }\n];"
       },
       "id": "5d589e33-3f30-45bc-a5e8-ea910c06a04e",
       "name": "No Videos Logger",
@@ -449,9 +453,35 @@
       ]
     }
   },
-  "pinData": {},
+  "settings": null,
+  "staticData": null,
   "meta": {
     "templateCredsSetupCompleted": true,
     "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
-  }
+  },
+  "pinData": {},
+  "versionId": "267de5ad-4821-4191-b8b4-24dacb5a67f7",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T19:58:43.543Z",
+      "createdAt": "2026-11-27T19:58:43.543Z",
+      "role": "workflow:owner",
+      "workflowId": "mlXPEwnvQWUMIrjk",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }

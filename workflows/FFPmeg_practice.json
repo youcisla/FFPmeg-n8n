@@ -1,4 +1,11 @@
 {
+  "updatedAt": "2026-11-27T19:58:43.449Z",
+  "createdAt": "2026-11-27T19:58:43.449Z",
+  "id": "pkbQ7XKHQXQ48s03",
+  "name": "FFPmeg_practice",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {},
@@ -353,8 +360,34 @@
       ]
     }
   },
-  "pinData": {},
+  "settings": null,
+  "staticData": null,
   "meta": {
     "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
-  }
+  },
+  "pinData": {},
+  "versionId": "4477d6e1-a94c-4682-a58e-fbc0ad26d39d",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T19:58:43.459Z",
+      "createdAt": "2026-11-27T19:58:43.459Z",
+      "role": "workflow:owner",
+      "workflowId": "pkbQ7XKHQXQ48s03",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }

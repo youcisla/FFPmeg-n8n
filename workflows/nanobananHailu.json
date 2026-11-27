@@ -1,1455 +1,1488 @@
 {
-    "nodes": [
-        {
-            "parameters": {
-                "rule": {
-                    "interval": [
-                        {
-                            "field": "cronExpression",
-                            "expression": "0 18 * * *"
-                        }
-                    ]
-                }
-            },
-            "id": "6bd5290d-6207-45f7-b860-5a2bc94ab237",
-            "name": "Schedule Trigger",
-            "type": "n8n-nodes-base.scheduleTrigger",
-            "typeVersion": 1,
-            "position": [
-                -9440,
-                2352
-            ],
-            "notesInFlow": true,
-            "notes": "SUB-FLOW 1: TRIGGER & BRAIN"
-        },
-        {
-            "parameters": {
-                "url": "https://serpapi.com/search",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpQueryAuth",
-                "sendQuery": true,
-                "queryParameters": {
-                    "parameters": [
-                        {
-                            "name": "engine",
-                            "value": "google_trends"
-                        },
-                        {
-                            "name": "q",
-                            "value": "celebrity news"
-                        },
-                        {
-                            "name": "data_type",
-                            "value": "RELATED_QUERIES"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -9664,
-                2352
-            ],
-            "id": "serp-celeb-001",
-            "name": "Get Celebrity Trends",
-            "notesInFlow": true,
-            "credentials": {
-                "httpQueryAuth": {
-                    "id": "your-serpapi-credential-id",
-                    "name": "SerpAPI"
-                }
-            },
-            "onError": "continueRegularOutput",
-            "notes": "Fetches trending celebrity topics"
-        },
-        {
-            "parameters": {
-                "operation": "read",
-                "documentId": {
-                    "__rl": true,
-                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "CelebrityHistory",
-                    "mode": "name"
-                },
-                "options": {
-                    "returnAllMatches": {
-                        "values": {
-                            "returnAll": true
-                        }
-                    }
-                }
-            },
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.7,
-            "position": [
-                -9888,
-                2352
-            ],
-            "id": "get-history-001",
-            "name": "Get Celebrity History",
-            "alwaysOutputData": true,
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "65izlYcRo3coTqzw",
-                    "name": "Malika"
-                }
-            },
-            "onError": "continueRegularOutput",
-            "notes": "Reads celebrity history to avoid repetition"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Format celebrity history for exclusion + parse trends\nconst items = $input.all();\nconst trends = $('Get Celebrity Trends').first()?.json || {};\n\nlet recentTitles = [];\nlet recentCameras = [];\n\n// Date-based filtering (last 7 days)\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\n\nitems.forEach(item => {\n  const itemDate = item.json.Date ? new Date(item.json.Date) : null;\n  if (itemDate && itemDate > sevenDaysAgo) {\n    if (item.json.Title) recentTitles.push(item.json.Title);\n    if (item.json.CameraStyle) recentCameras.push(item.json.CameraStyle);\n  }\n});\n\n// Extract trending topics\nlet trendingTopics = [];\ntry {\n  if (trends.related_queries?.rising) {\n    trendingTopics = trends.related_queries.rising.slice(0, 5).map(q => q.query);\n  } else if (trends.related_queries?.top) {\n    trendingTopics = trends.related_queries.top.slice(0, 5).map(q => q.query);\n  }\n} catch (e) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment'];\n}\n\nif (trendingTopics.length === 0) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment', 'unexpected reaction'];\n}\n\nreturn {\n  json: {\n    exclusionList: {\n      recentTitles: [...new Set(recentTitles)].join('; ') || 'none yet',\n      recentCameras: [...new Set(recentCameras)].join(', ') || 'none yet'\n    },\n    trendingTopics: trendingTopics.join(', '),\n    historyCount: items.length\n  }\n};"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -9440,
-                2352
-            ],
-            "id": "format-exclusion-001",
-            "name": "Format History for Exclusion"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Generate viral celebrity content strategy\nconst now = new Date();\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\n\n// VIRAL CAMERA POVs for celebrity content\nconst viralCameraPOVs = [\n  { style: 'Paparazzi Cam', hook: 'EXCLUSIVE: What the paparazzi caught...', description: 'Long lens telephoto; motion blur pursuit; flash burst; TMZ/tabloid aesthetic' },\n  { style: 'Red Carpet', hook: 'The moment everyone is talking about...', description: 'Press line angle; multiple flash pops; velvet rope foreground; glamorous lighting' },\n  { style: 'Backstage Leak', hook: 'LEAKED: Behind the scenes footage...', description: 'Handheld phone vertical; grainy quality; authentic voyeuristic feel' },\n  { style: 'Interview Setup', hook: 'Watch what happened during this interview...', description: 'Two-shot interview frame; softbox lighting; blurred logo backdrop' },\n  { style: 'Award Show', hook: 'The UNCUT reaction at the awards...', description: 'Wide ballroom shot; table reaction; stage lighting spill; formal atmosphere' },\n  { style: 'Street Style', hook: 'Spotted: This just happened in NYC...', description: 'Street photography; coffee in hand; bodyguard blur; urban backdrop' },\n  { style: 'Premiere Night', hook: 'What really happened at the premiere...', description: 'Step-and-repeat background; dramatic uplighting; cinematic entrance' },\n  { style: 'Private Jet', hook: 'Inside the private jet with...', description: 'Luxury cabin interior; window light; exclusive access aesthetic' },\n  { style: 'Green Room', hook: 'The green room moment nobody saw...', description: 'Waiting room setting; nervous energy; pre-show anticipation' },\n  { style: 'After Party', hook: 'EXCLUSIVE: After party footage reveals...', description: 'Low light club aesthetic; VIP section; champagne; intimate moment' },\n  { style: 'Courtside', hook: 'Courtside cameras caught this...', description: 'Sports arena; celebrity row; game reaction; crowd energy' },\n  { style: 'Fashion Week', hook: 'Front row at Fashion Week...', description: 'Runway adjacent; designer clothes; fashion elite; dramatic lighting' },\n  { style: 'Studio Recording', hook: 'Inside the studio when this happened...', description: 'Recording booth; mixing console visible; creative collaboration' },\n  { style: 'Movie Set', hook: 'On-set footage just leaked...', description: 'Film production equipment visible; director chairs; action/cut moments' }\n];\n\nconst cameraIndex = (dayOfWeek * 3 + Math.floor(hourOfDay / 6)) % viralCameraPOVs.length;\nconst todaysCamera = viralCameraPOVs[cameraIndex];\n\n// Celebrity industry pairings by day\nconst industryPairings = [\n  ['Film', 'Music'],\n  ['Sports', 'Fashion'],\n  ['Tech', 'Music'],\n  ['Comedy', 'Film'],\n  ['Social Media', 'Fashion'],\n  ['Music', 'Sports'],\n  ['Film', 'Tech']\n];\n\n// Interaction dynamics\nconst interactions = [\n  'awestruck first meeting',\n  'competitive tension showdown',\n  'unexpected mentorship moment',\n  'hilarious mishap together',\n  'shared triumph celebration',\n  'surprise collaboration reveal',\n  'emotional reunion'\n];\n\nconst viralHooks = [\n  'Nobody expected this reaction...',\n  'Wait for the moment when...',\n  'This is breaking the internet right now',\n  'The tension is REAL 👀',\n  'This interaction is going VIRAL',\n  'You won\\'t believe what happened next',\n  'The internet is losing it over this'\n];\n\nconst todaysPairing = industryPairings[dayOfWeek];\nconst todaysInteraction = interactions[(dayOfWeek + hourOfDay) % interactions.length];\nconst todaysHook = viralHooks[(dayOfWeek * 2 + hourOfDay) % viralHooks.length];\n\nreturn {\n  json: {\n    viralCamera: todaysCamera,\n    industryPairing: todaysPairing,\n    interactionStyle: todaysInteraction,\n    viralHook: todaysHook,\n    creativeBrief: `Create a ${todaysInteraction} scene between a ${todaysPairing[0]} celebrity and a ${todaysPairing[1]} celebrity. Use ${todaysCamera.style} aesthetic.`,\n    timestamp: now.toISOString()\n  }\n};"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -9216,
-                2352
-            ],
-            "id": "viral-strategy-001",
-            "name": "Viral Strategy Generator"
-        },
-        {
-            "parameters": {
-                "promptType": "define",
-                "text": "=Generate a VIRAL celebrity encounter using this strategy:\n\n### TODAY'S VIRAL CAMERA POV (MUST USE):\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nTechnical: {{ $json.viralCamera.description }}\n\n### TRENDING TOPICS TO INCORPORATE:\n{{ $('Format History for Exclusion').item.json.trendingTopics }}\n\n### CONTENT TO AVOID (recently used):\n- Recent titles: {{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n- Recent camera styles: {{ $('Format History for Exclusion').item.json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF:\n{{ $json.creativeBrief }}\n\n### VIRAL HOOK TO USE:\n{{ $json.viralHook }}\n\n### INTERACTION STYLE:\n{{ $json.interactionStyle }}\n\nCreate a unique, never-before-seen celebrity pairing that incorporates trending topics and avoids recent content!",
-                "hasOutputParser": true,
-                "options": {
-                    "systemMessage": "=You are an expert Creative Director for VIRAL celebrity content. You specialize in generating 'Image-to-Video' concepts that blend celebrity culture with dramatic reactions.\n\n### VIRAL FORMULA:\n1. USE the specified camera POV style EXACTLY (Paparazzi, Red Carpet, Backstage, etc.)\n2. CREATE authentic 'caught on camera' celebrity moments\n3. PAIR unexpected celebrities from different industries\n4. BUILD tension, drama, or heartwarming connection\n\n### CAMERA-SPECIFIC AESTHETICS:\n- **Paparazzi Cam**: Long telephoto lens, flash burst, motion blur, TMZ style\n- **Red Carpet**: Multiple flashes, glamorous lighting, press line angle\n- **Backstage Leak**: Phone vertical, grainy, authentic voyeuristic feel\n- **Award Show**: Wide ballroom, table reaction, formal atmosphere\n- **Interview Setup**: Two-shot, softbox lighting, blurred logo backdrop\n- **Street Style**: Urban backdrop, candid, bodyguard blur\n- **After Party**: Low light club, VIP section, champagne, intimate\n\n### TECHNICAL REQUIREMENTS:\n1. **image_prompt (Nanobana):** Midjourney V6 style. Hyper-realistic celebrity likenesses. Fabric textures (silk, leather), studio lighting. Exclusive setting.\n2. **video_motion_prompt (Hailuo):** \n   - Objective: Main celebrity action\n   - Scene: Environment details\n   - Motion: Character movement/physics\n   - Camera: Tracking, zooming per POV style\n   - Duration: 6-10s for quality\n\n### OUTPUT:\nJSON with: title, image_prompt, video_motion_prompt, camera_style, platforms (tiktok/instagram/youtube/facebook/twitter with captions)"
-                }
-            },
-            "id": "ai-brain-001",
-            "name": "AI Brain (DeepSeek)",
-            "type": "@n8n/n8n-nodes-langchain.agent",
-            "typeVersion": 2.2,
-            "position": [
-                -8992,
-                2352
-            ],
-            "retryOnFail": true,
-            "maxTries": 3
-        },
-        {
-            "parameters": {
-                "options": {}
-            },
-            "id": "41f606e4-35bb-4163-ac95-900a9ec53ef7",
-            "name": "DeepSeek Chat Model",
-            "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
-            "typeVersion": 1,
-            "position": [
-                -8864,
-                2784
-            ],
-            "credentials": {
-                "deepSeekApi": {
-                    "id": "Ho1uO6r0JWhlQaDZ",
-                    "name": "DeepSeek API"
-                }
+  "updatedAt": "2026-11-27T19:58:43.549Z",
+  "createdAt": "2026-11-27T19:58:43.549Z",
+  "id": "LYDX638oAIHVPZk2",
+  "name": "nanobananHailu",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 18 * * *"
             }
-        },
-        {
-            "parameters": {
-                "schemaType": "fromJson",
-                "jsonSchemaExample": "{\n  \"title\": \"Example Title\",\n  \"image_prompt\": \"Midjourney style prompt...\",\n  \"video_motion_prompt\": \"Hailuo motion prompt...\",\n  \"camera_style\": \"Paparazzi Cam\",\n  \"platforms\": {\n    \"instagram\": { \"caption\": \"Caption here\" },\n    \"tiktok\": { \"caption\": \"Caption\", \"title\": \"TikTok Title\" },\n    \"youtube\": { \"caption\": \"Caption\", \"title\": \"YouTube Title\" },\n    \"facebook\": { \"caption\": \"Caption\" },\n    \"twitter\": { \"caption\": \"Caption\" }\n  }\n}",
-                "autoFix": true
-            },
-            "id": "b3a786ac-8483-4ef1-a490-1aec31de5daa",
-            "name": "Structured Parser",
-            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-            "typeVersion": 1.3,
-            "position": [
-                -8800,
-                2576
-            ]
-        },
-        {
-            "parameters": {},
-            "id": "790950c4-db78-40a8-a92a-f928212d824b",
-            "name": "Think",
-            "type": "@n8n/n8n-nodes-langchain.toolThink",
-            "typeVersion": 1.1,
-            "position": [
-                -8928,
-                2576
-            ]
-        },
-        {
-            "parameters": {
-                "promptType": "define",
-                "text": "=Validate and OPTIMIZE this celebrity content for MAXIMUM viral reach:\n\n### GENERATED CONTENT:\nTitle: {{ $json.output.title }}\nImage Prompt: {{ $json.output.image_prompt }}\nVideo Motion: {{ $json.output.video_motion_prompt }}\nCamera Style: {{ $json.output.camera_style }}\n\n### CONTENT HISTORY CONTEXT:\n{{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n\n### YOUR TASKS:\n1. VALIDATE this is genuinely fresh and not too similar to recent content\n2. OPTIMIZE all platform-specific content for MAXIMUM reach\n3. Generate VIRAL-OPTIMIZED titles, captions, hashtags for EACH platform",
-                "hasOutputParser": true,
-                "options": {
-                    "systemMessage": "You are a VIRAL CONTENT OPTIMIZATION SPECIALIST for celebrity/entertainment content. Your job is to validate freshness and maximize reach potential.\n\n### VALIDATION CHECKLIST:\n1. Is this celebrity pairing genuinely unique and newsworthy?\n2. Does it have viral potential? (Drama, surprise, humor, emotion)\n3. Is the camera style authentic and trending?\n\n### PLATFORM OPTIMIZATION RULES:\n\n**TIKTOK** (Algorithm: watch time, shares, comments):\n- Title: MAX 40 chars, punchy, curiosity gap (\"EXCLUSIVE:\", \"LEAKED:\", \"Wait for it...\")\n- Caption: Hook in first line, call-to-action, 3-5 trending hashtags\n- Hashtags: Mix of #fyp #viral + niche (#celebrityreactions #paparazzi #redcarpet)\n- Style: TMZ/tabloid energy, breaking news feel\n\n**YOUTUBE SHORTS** (Algorithm: CTR, watch time, engagement):\n- Title: MAX 100 chars, SEO-optimized (\"[Celebrity 1] REACTS to [Celebrity 2] - You WON'T Believe This!\")\n- Description: 150+ words, keywords first, hashtags at end\n- Tags: 8-12 searchable tags mixing broad + specific celebrity names\n\n**INSTAGRAM REELS** (Algorithm: saves, shares, watch time):\n- Caption: Gossip/tabloid style, storytelling, 2000 char max\n- Hashtags: 20-30 strategic mix:\n  - 5 mega: #celebrity #viral #entertainment #hollywood #drama\n  - 10 large: #celebritynews #paparazzi #redcarpet #exclusive\n  - 10 niche: specific celebrity hashtags\n  - 5 micro: trending topics\n\n**FACEBOOK** (Algorithm: shares, comments, reactions):\n- Caption: Story-style, dramatic hook, question to drive comments\n- Format: \"BREAKING: [Celebrity 1] and [Celebrity 2] just... [story]. What do YOU think?\"\n\n**TWITTER/X** (Algorithm: engagement, retweets):\n- Caption: MAX 280 chars, breaking news style, emoji, engagement bait\n- Format: \"🚨 EXCLUSIVE: [Hook] 🔥 [2-3 hashtags]\"\n\n### VIRAL PSYCHOLOGY:\n- Celebrity drama/tension always works\n- Unexpected pairings create curiosity\n- \"Caught on camera\" authenticity\n- FOMO triggers (\"Nobody has seen this yet\")\n\n### OUTPUT FORMAT:\nReturn complete optimized JSON with title, image_prompt, video_motion_prompt, camera_style, and ALL platform fields (tiktok, instagram, youtube, facebook, twitter) with optimized captions/titles/hashtags."
-                }
-            },
-            "type": "@n8n/n8n-nodes-langchain.agent",
-            "typeVersion": 2.2,
-            "position": [
-                -8768,
-                2352
-            ],
-            "id": "validator-agent-001",
-            "name": "Content Validator Agent",
-            "retryOnFail": true,
-            "maxTries": 3
-        },
-        {
-            "parameters": {
-                "schemaType": "fromJson",
-                "jsonSchemaExample": "{\n  \"title\": \"Optimized Title\",\n  \"image_prompt\": \"Optimized image prompt...\",\n  \"video_motion_prompt\": \"Optimized motion prompt...\",\n  \"camera_style\": \"Paparazzi Cam\",\n  \"platforms\": {\n    \"instagram\": { \"caption\": \"Full caption with hashtags...\" },\n    \"tiktok\": { \"caption\": \"TikTok caption...\", \"title\": \"Punchy Title\" },\n    \"youtube\": { \"caption\": \"SEO description...\", \"title\": \"Clickbait Title\", \"tags\": [\"tag1\", \"tag2\"] },\n    \"facebook\": { \"caption\": \"Story caption...\" },\n    \"twitter\": { \"caption\": \"Short tweet with emoji 🔥\" }\n  }\n}",
-                "autoFix": true
-            },
-            "id": "validator-parser-001",
-            "name": "Validator Output Parser",
-            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-            "typeVersion": 1.3,
-            "position": [
-                -8640,
-                2576
-            ]
-        },
-        {
-            "parameters": {},
-            "id": "think2-001",
-            "name": "Think2",
-            "type": "@n8n/n8n-nodes-langchain.toolThink",
-            "typeVersion": 1.1,
-            "position": [
-                -8768,
-                2576
-            ]
-        },
-        {
-            "parameters": {
-                "method": "POST",
-                "url": "https://api.kie.ai/api/v1/jobs/createTask",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpHeaderAuth",
-                "sendBody": true,
-                "specifyBody": "json",
-                "jsonBody": "={{ JSON.stringify({ model: 'nano-banana-pro', input: { prompt: $('Content Validator Agent').item.json.output.image_prompt, aspect_ratio: '9:16', resolution: '1K', output_format: 'png' } }) }}",
-                "options": {}
-            },
-            "id": "df0ee6b7-477d-4909-99b2-45adcfad58e2",
-            "name": "Create Image (Banana)",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -8544,
-                2352
-            ],
-            "notesInFlow": true,
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            },
-            "notes": "SUB-FLOW 2: IMAGE GEN"
-        },
-        {
-            "parameters": {
-                "amount": 45
-            },
-            "id": "1f966aaf-fcf8-4516-93ff-b8491d2ef6da",
-            "name": "Wait Image",
-            "type": "n8n-nodes-base.wait",
-            "typeVersion": 1.1,
-            "position": [
-                -8320,
-                2352
-            ],
-            "webhookId": "96277d03-8259-4d2a-871e-dff3415914da"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Check for image polling timeout (max 5 minutes)\nconst staticData = $getWorkflowStaticData('global');\nconst MAX_POLL_TIME_MS = 5 * 60 * 1000; // 5 minutes\n\nif (!staticData.imagePollStartTime) {\n  staticData.imagePollStartTime = Date.now();\n}\n\nconst elapsed = Date.now() - staticData.imagePollStartTime;\n\nif (elapsed > MAX_POLL_TIME_MS) {\n  staticData.imagePollStartTime = null;\n  throw new Error(`Image polling timeout after ${Math.round(elapsed / 1000)}s. Max allowed: ${MAX_POLL_TIME_MS / 1000}s`);\n}\n\nreturn $input.all();"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -8096,
-                2352
-            ],
-            "id": "image-timeout-001",
-            "name": "Image Poll Timeout",
-            "notesInFlow": true,
-            "notes": "Max 5 min image polling"
-        },
-        {
-            "parameters": {
-                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpHeaderAuth",
-                "sendQuery": true,
-                "queryParameters": {
-                    "parameters": [
-                        {
-                            "name": "taskId",
-                            "value": "={{ $json.data.taskId }}"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "id": "fc00716b-80ee-41c4-b08a-88a1cf24fcf4",
-            "name": "Check Image Status",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -7872,
-                2352
-            ],
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "conditions": {
-                    "string": [
-                        {
-                            "value1": "={{ $json.data.state }}",
-                            "value2": "success"
-                        }
-                    ]
-                }
-            },
-            "id": "66d4c287-4524-4e6b-9d3d-31c95c7d6076",
-            "name": "Image Ready?",
-            "type": "n8n-nodes-base.if",
-            "typeVersion": 1,
-            "position": [
-                -7648,
-                2352
-            ]
-        },
-        {
-            "parameters": {
-                "jsCode": "// Reset image poll timer on success\nconst staticData = $getWorkflowStaticData('global');\nstaticData.imagePollStartTime = null;\n\n// Extract image URL and validate\nconst resultJson = JSON.parse($json.data.resultJson);\nconst imageUrl = resultJson?.resultUrls?.[0];\n\nif (!imageUrl || !imageUrl.startsWith('http')) {\n  throw new Error('Invalid or missing image URL from Nanobana');\n}\n\nreturn [{ json: { ...$json, imageUrl } }];"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -7424,
-                2352
-            ],
-            "id": "validate-image-001",
-            "name": "Validate Image URL",
-            "notesInFlow": true,
-            "notes": "Validates image before video gen"
-        },
-        {
-            "parameters": {
-                "method": "POST",
-                "url": "https://api.kie.ai/api/v1/jobs/createTask",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpHeaderAuth",
-                "sendBody": true,
-                "specifyBody": "json",
-                "jsonBody": "={{ JSON.stringify({ model: 'hailuo/2-3-image-to-video-pro', input: { prompt: $('Content Validator Agent').item.json.output.video_motion_prompt, image_url: $json.imageUrl, duration: '10', resolution: '768P' } }) }}",
-                "options": {}
-            },
-            "id": "3681a69f-145d-43f4-bc73-52633032a47c",
-            "name": "Create Video (Hailuo)",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -7200,
-                2352
-            ],
-            "notesInFlow": true,
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            },
-            "notes": "SUB-FLOW 3: VIDEO GEN"
-        },
-        {
-            "parameters": {
-                "amount": 1,
-                "unit": "minutes"
-            },
-            "id": "823b79e8-fefa-4fa6-8b0d-51732cc2a99d",
-            "name": "Wait Video",
-            "type": "n8n-nodes-base.wait",
-            "typeVersion": 1.1,
-            "position": [
-                -6976,
-                2352
-            ],
-            "webhookId": "96277d03-8259-4d2a-871e-dff3415914da"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Check for video polling timeout (max 10 minutes)\nconst staticData = $getWorkflowStaticData('global');\nconst MAX_POLL_TIME_MS = 10 * 60 * 1000; // 10 minutes\n\nif (!staticData.videoPollStartTime) {\n  staticData.videoPollStartTime = Date.now();\n}\n\nconst elapsed = Date.now() - staticData.videoPollStartTime;\n\nif (elapsed > MAX_POLL_TIME_MS) {\n  staticData.videoPollStartTime = null;\n  throw new Error(`Video polling timeout after ${Math.round(elapsed / 1000)}s. Max allowed: ${MAX_POLL_TIME_MS / 1000}s`);\n}\n\nreturn $input.all();"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -6752,
-                2352
-            ],
-            "id": "video-timeout-001",
-            "name": "Video Poll Timeout",
-            "notesInFlow": true,
-            "notes": "Max 10 min video polling"
-        },
-        {
-            "parameters": {
-                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpHeaderAuth",
-                "sendQuery": true,
-                "queryParameters": {
-                    "parameters": [
-                        {
-                            "name": "taskId",
-                            "value": "={{ $json.data.taskId }}"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "id": "a73b2c8d-d635-47c8-ae80-9c3ba6a6cbc7",
-            "name": "Check Video Status",
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -6528,
-                2352
-            ],
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "conditions": {
-                    "string": [
-                        {
-                            "value1": "={{ $json.data.state }}",
-                            "value2": "success"
-                        }
-                    ]
-                }
-            },
-            "id": "420a697a-9ea3-4bab-8f7e-f61354a2098d",
-            "name": "Video Ready?",
-            "type": "n8n-nodes-base.if",
-            "typeVersion": 1,
-            "position": [
-                -6304,
-                2352
-            ]
-        },
-        {
-            "parameters": {
-                "jsCode": "// Reset video poll timer and validate URL\nconst staticData = $getWorkflowStaticData('global');\nstaticData.videoPollStartTime = null;\n\n// Extract and validate video URL\nconst resultJson = JSON.parse($json.data.resultJson);\nconst videoUrl = resultJson?.resultUrls?.[0];\n\nif (!videoUrl || !videoUrl.startsWith('http')) {\n  throw new Error('Invalid or missing video URL from Hailuo');\n}\n\nreturn [{ json: { ...$json, videoUrl } }];"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -6080,
-                2352
-            ],
-            "id": "validate-video-001",
-            "name": "Validate Video URL",
-            "notesInFlow": true,
-            "notes": "Validates video before posting"
-        },
-        {
-            "parameters": {
-                "resource": "media",
-                "mediaUrl": "={{ $json.videoUrl }}"
-            },
-            "id": "13b9abf3-e468-4ef8-add2-2dc75b8f74b8",
-            "name": "Upload to Blotato",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5856,
-                2352
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "CelebrityHistory",
-                    "mode": "name"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "Date": "={{ $now.toISO() }}",
-                        "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
-                        "CameraStyle": "={{ $('Content Validator Agent').item.json.output.camera_style || $('Viral Strategy Generator').item.json.viralCamera.style }}",
-                        "Platform": "={{ $prevNode.name.replace('Post ', '') }}",
-                        "Status": "success",
-                        "Cost": 0.25
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "Date",
-                            "displayName": "Date",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Title",
-                            "displayName": "Title",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "CameraStyle",
-                            "displayName": "CameraStyle",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Platform",
-                            "displayName": "Platform",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Status",
-                            "displayName": "Status",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Cost",
-                            "displayName": "Cost",
-                            "type": "number",
-                            "display": true
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.7,
-            "position": [
-                -5408,
-                2352
-            ],
-            "id": "log-success-001",
-            "name": "Log Success",
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "65izlYcRo3coTqzw",
-                    "name": "Malika"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "platform": "twitter",
-                "accountId": {
-                    "__rl": true,
-                    "value": "8697",
-                    "mode": "list",
-                    "cachedResultName": "youcisla"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.twitter.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "options": {}
-            },
-            "id": "8afe1393-48d2-4dd4-8565-59e89e23a9d1",
-            "name": "Post Twitter",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                1776
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "accountId": {
-                    "__rl": true,
-                    "value": "18663",
-                    "mode": "list",
-                    "cachedResultName": "jc2619.jc"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.instagram.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "options": {}
-            },
-            "id": "0eca39d2-45ae-4cb0-9147-e0f542bed995",
-            "name": "Post Instagram",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                1584
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "facebook",
-                "accountId": {
-                    "__rl": true,
-                    "value": "12276",
-                    "mode": "list",
-                    "cachedResultName": "Youc Isla"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.facebook.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "facebookPageId": {
-                    "__rl": true,
-                    "value": "105224422486102",
-                    "mode": "list",
-                    "cachedResultName": "Jarche"
-                },
-                "options": {}
-            },
-            "id": "40147481-93b1-48cf-a8ab-1e7b66921f73",
-            "name": "Post Facebook",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                2160
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "tiktok",
-                "accountId": {
-                    "__rl": true,
-                    "value": "19392",
-                    "mode": "list",
-                    "cachedResultName": "ai_specialists"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "postCreateTiktokOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.title }}",
-                "postCreateTiktokOptionIsAiGenerated": true,
-                "options": {}
-            },
-            "id": "4648f261-b88c-4eb1-9a78-002b580c8e9c",
-            "name": "Post Tiktok",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                1968
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "16269",
-                    "mode": "list",
-                    "cachedResultName": "Malika Hemdi (zyxxyz)"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "id": "2fe20881-732c-4b69-a10c-b54532287726",
-            "name": "Post YouTube zyxxyz",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                2352
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "16538",
-                    "mode": "list",
-                    "cachedResultName": "WildFacts Explorer (Level)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/16538"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "id": "d0435c75-db8b-4167-8d45-c59ea22ca451",
-            "name": "Post YouTube Level",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                2544
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "20765",
-                    "mode": "list",
-                    "cachedResultName": "George (QIK)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20765"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "id": "23748b70-ffc2-4099-a684-0aa827073522",
-            "name": "Post YouTube Youtikfaceless",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                2736
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "20769",
-                    "mode": "list",
-                    "cachedResultName": "Youcef (Pure Joy)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20769"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "id": "27319d5c-53d0-4163-9a97-d60cf67d7f53",
-            "name": "Post YouTube Pure Joy",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                2928
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "20777",
-                    "mode": "list",
-                    "cachedResultName": "islam ch (First Friends)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20777"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
-                "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "id": "a8f54f43-207c-4644-826d-4064b4e1bc6c",
-            "name": "Post YouTube 5",
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -5632,
-                3120
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "FailedPosting",
-                    "mode": "name"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "Date": "={{ $now.toISO() }}",
-                        "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
-                        "Platform": "={{ $prevNode.name.replace('Post ', '') }}",
-                        "Error": "={{ $json.error?.message || 'Unknown error' }}",
-                        "Status": "failed",
-                        "Cost": 0.25
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "Date",
-                            "displayName": "Date",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Title",
-                            "displayName": "Title",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Platform",
-                            "displayName": "Platform",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Error",
-                            "displayName": "Error",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Status",
-                            "displayName": "Status",
-                            "type": "string",
-                            "display": true
-                        },
-                        {
-                            "id": "Cost",
-                            "displayName": "Cost",
-                            "type": "number",
-                            "display": true
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.7,
-            "position": [
-                -5184,
-                2544
-            ],
-            "id": "log-failed-001",
-            "name": "Log Failed Post",
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "65izlYcRo3coTqzw",
-                    "name": "Malika"
-                }
-            }
+          ]
         }
-    ],
-    "connections": {
-        "Schedule Trigger": {
-            "main": [
-                [
-                    {
-                        "node": "Get Celebrity History",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Get Celebrity History": {
-            "main": [
-                [
-                    {
-                        "node": "Get Celebrity Trends",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Get Celebrity Trends": {
-            "main": [
-                [
-                    {
-                        "node": "Format History for Exclusion",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Format History for Exclusion": {
-            "main": [
-                [
-                    {
-                        "node": "Viral Strategy Generator",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Viral Strategy Generator": {
-            "main": [
-                [
-                    {
-                        "node": "AI Brain (DeepSeek)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "AI Brain (DeepSeek)": {
-            "main": [
-                [
-                    {
-                        "node": "Content Validator Agent",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Content Validator Agent": {
-            "main": [
-                [
-                    {
-                        "node": "Create Image (Banana)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "DeepSeek Chat Model": {
-            "ai_languageModel": [
-                [
-                    {
-                        "node": "AI Brain (DeepSeek)",
-                        "type": "ai_languageModel",
-                        "index": 0
-                    },
-                    {
-                        "node": "Content Validator Agent",
-                        "type": "ai_languageModel",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Structured Parser": {
-            "ai_outputParser": [
-                [
-                    {
-                        "node": "AI Brain (DeepSeek)",
-                        "type": "ai_outputParser",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Validator Output Parser": {
-            "ai_outputParser": [
-                [
-                    {
-                        "node": "Content Validator Agent",
-                        "type": "ai_outputParser",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Think": {
-            "ai_tool": [
-                [
-                    {
-                        "node": "AI Brain (DeepSeek)",
-                        "type": "ai_tool",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Think2": {
-            "ai_tool": [
-                [
-                    {
-                        "node": "Content Validator Agent",
-                        "type": "ai_tool",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Create Image (Banana)": {
-            "main": [
-                [
-                    {
-                        "node": "Wait Image",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Wait Image": {
-            "main": [
-                [
-                    {
-                        "node": "Image Poll Timeout",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Image Poll Timeout": {
-            "main": [
-                [
-                    {
-                        "node": "Check Image Status",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Check Image Status": {
-            "main": [
-                [
-                    {
-                        "node": "Image Ready?",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Image Ready?": {
-            "main": [
-                [
-                    {
-                        "node": "Validate Image URL",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Wait Image",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Validate Image URL": {
-            "main": [
-                [
-                    {
-                        "node": "Create Video (Hailuo)",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Create Video (Hailuo)": {
-            "main": [
-                [
-                    {
-                        "node": "Wait Video",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Wait Video": {
-            "main": [
-                [
-                    {
-                        "node": "Video Poll Timeout",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Video Poll Timeout": {
-            "main": [
-                [
-                    {
-                        "node": "Check Video Status",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Check Video Status": {
-            "main": [
-                [
-                    {
-                        "node": "Video Ready?",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Video Ready?": {
-            "main": [
-                [
-                    {
-                        "node": "Validate Video URL",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Wait Video",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Validate Video URL": {
-            "main": [
-                [
-                    {
-                        "node": "Upload to Blotato",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Upload to Blotato": {
-            "main": [
-                [
-                    {
-                        "node": "Post YouTube zyxxyz",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Twitter",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Instagram",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Facebook",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Tiktok",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post YouTube Level",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post YouTube Youtikfaceless",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post YouTube Pure Joy",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post YouTube 5",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Twitter": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Instagram": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Facebook": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Tiktok": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post YouTube zyxxyz": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post YouTube Level": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post YouTube Youtikfaceless": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post YouTube Pure Joy": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post YouTube 5": {
-            "main": [
-                [
-                    {
-                        "node": "Log Success",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        }
+      },
+      "id": "6bd5290d-6207-45f7-b860-5a2bc94ab237",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        -9440,
+        2352
+      ],
+      "notesInFlow": true,
+      "notes": "SUB-FLOW 1: TRIGGER & BRAIN"
     },
-    "pinData": {},
-    "meta": {
-        "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google_trends"
+            },
+            {
+              "name": "q",
+              "value": "celebrity news"
+            },
+            {
+              "name": "data_type",
+              "value": "RELATED_QUERIES"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -9664,
+        2352
+      ],
+      "id": "serp-celeb-001",
+      "name": "Get Celebrity Trends",
+      "notesInFlow": true,
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "your-serpapi-credential-id",
+          "name": "SerpAPI"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Fetches trending celebrity topics"
+    },
+    {
+      "parameters": {
+        "operation": "read",
+        "documentId": {
+          "__rl": true,
+          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CelebrityHistory",
+          "mode": "name"
+        },
+        "options": {
+          "returnAllMatches": {
+            "values": {
+              "returnAll": true
+            }
+          }
+        }
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -9888,
+        2352
+      ],
+      "id": "get-history-001",
+      "name": "Get Celebrity History",
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "65izlYcRo3coTqzw",
+          "name": "Malika"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Reads celebrity history to avoid repetition"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format celebrity history for exclusion + parse trends\nconst items = $input.all();\nconst trends = $('Get Celebrity Trends').first()?.json || {};\n\nlet recentTitles = [];\nlet recentCameras = [];\n\n// Date-based filtering (last 7 days)\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\n\nitems.forEach(item => {\n  const itemDate = item.json.Date ? new Date(item.json.Date) : null;\n  if (itemDate && itemDate > sevenDaysAgo) {\n    if (item.json.Title) recentTitles.push(item.json.Title);\n    if (item.json.CameraStyle) recentCameras.push(item.json.CameraStyle);\n  }\n});\n\n// Extract trending topics\nlet trendingTopics = [];\ntry {\n  if (trends.related_queries?.rising) {\n    trendingTopics = trends.related_queries.rising.slice(0, 5).map(q => q.query);\n  } else if (trends.related_queries?.top) {\n    trendingTopics = trends.related_queries.top.slice(0, 5).map(q => q.query);\n  }\n} catch (e) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment'];\n}\n\nif (trendingTopics.length === 0) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment', 'unexpected reaction'];\n}\n\nreturn {\n  json: {\n    exclusionList: {\n      recentTitles: [...new Set(recentTitles)].join('; ') || 'none yet',\n      recentCameras: [...new Set(recentCameras)].join(', ') || 'none yet'\n    },\n    trendingTopics: trendingTopics.join(', '),\n    historyCount: items.length\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -9440,
+        2352
+      ],
+      "id": "format-exclusion-001",
+      "name": "Format History for Exclusion"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Generate viral celebrity content strategy\nconst now = new Date();\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\n\n// VIRAL CAMERA POVs for celebrity content\nconst viralCameraPOVs = [\n  { style: 'Paparazzi Cam', hook: 'EXCLUSIVE: What the paparazzi caught...', description: 'Long lens telephoto; motion blur pursuit; flash burst; TMZ/tabloid aesthetic' },\n  { style: 'Red Carpet', hook: 'The moment everyone is talking about...', description: 'Press line angle; multiple flash pops; velvet rope foreground; glamorous lighting' },\n  { style: 'Backstage Leak', hook: 'LEAKED: Behind the scenes footage...', description: 'Handheld phone vertical; grainy quality; authentic voyeuristic feel' },\n  { style: 'Interview Setup', hook: 'Watch what happened during this interview...', description: 'Two-shot interview frame; softbox lighting; blurred logo backdrop' },\n  { style: 'Award Show', hook: 'The UNCUT reaction at the awards...', description: 'Wide ballroom shot; table reaction; stage lighting spill; formal atmosphere' },\n  { style: 'Street Style', hook: 'Spotted: This just happened in NYC...', description: 'Street photography; coffee in hand; bodyguard blur; urban backdrop' },\n  { style: 'Premiere Night', hook: 'What really happened at the premiere...', description: 'Step-and-repeat background; dramatic uplighting; cinematic entrance' },\n  { style: 'Private Jet', hook: 'Inside the private jet with...', description: 'Luxury cabin interior; window light; exclusive access aesthetic' },\n  { style: 'Green Room', hook: 'The green room moment nobody saw...', description: 'Waiting room setting; nervous energy; pre-show anticipation' },\n  { style: 'After Party', hook: 'EXCLUSIVE: After party footage reveals...', description: 'Low light club aesthetic; VIP section; champagne; intimate moment' },\n  { style: 'Courtside', hook: 'Courtside cameras caught this...', description: 'Sports arena; celebrity row; game reaction; crowd energy' },\n  { style: 'Fashion Week', hook: 'Front row at Fashion Week...', description: 'Runway adjacent; designer clothes; fashion elite; dramatic lighting' },\n  { style: 'Studio Recording', hook: 'Inside the studio when this happened...', description: 'Recording booth; mixing console visible; creative collaboration' },\n  { style: 'Movie Set', hook: 'On-set footage just leaked...', description: 'Film production equipment visible; director chairs; action/cut moments' }\n];\n\nconst cameraIndex = (dayOfWeek * 3 + Math.floor(hourOfDay / 6)) % viralCameraPOVs.length;\nconst todaysCamera = viralCameraPOVs[cameraIndex];\n\n// Celebrity industry pairings by day\nconst industryPairings = [\n  ['Film', 'Music'],\n  ['Sports', 'Fashion'],\n  ['Tech', 'Music'],\n  ['Comedy', 'Film'],\n  ['Social Media', 'Fashion'],\n  ['Music', 'Sports'],\n  ['Film', 'Tech']\n];\n\n// Interaction dynamics\nconst interactions = [\n  'awestruck first meeting',\n  'competitive tension showdown',\n  'unexpected mentorship moment',\n  'hilarious mishap together',\n  'shared triumph celebration',\n  'surprise collaboration reveal',\n  'emotional reunion'\n];\n\nconst viralHooks = [\n  'Nobody expected this reaction...',\n  'Wait for the moment when...',\n  'This is breaking the internet right now',\n  'The tension is REAL \ud83d\udc40',\n  'This interaction is going VIRAL',\n  'You won\\'t believe what happened next',\n  'The internet is losing it over this'\n];\n\nconst todaysPairing = industryPairings[dayOfWeek];\nconst todaysInteraction = interactions[(dayOfWeek + hourOfDay) % interactions.length];\nconst todaysHook = viralHooks[(dayOfWeek * 2 + hourOfDay) % viralHooks.length];\n\nreturn {\n  json: {\n    viralCamera: todaysCamera,\n    industryPairing: todaysPairing,\n    interactionStyle: todaysInteraction,\n    viralHook: todaysHook,\n    creativeBrief: `Create a ${todaysInteraction} scene between a ${todaysPairing[0]} celebrity and a ${todaysPairing[1]} celebrity. Use ${todaysCamera.style} aesthetic.`,\n    timestamp: now.toISOString()\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -9216,
+        2352
+      ],
+      "id": "viral-strategy-001",
+      "name": "Viral Strategy Generator"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a VIRAL celebrity encounter using this strategy:\n\n### TODAY'S VIRAL CAMERA POV (MUST USE):\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nTechnical: {{ $json.viralCamera.description }}\n\n### TRENDING TOPICS TO INCORPORATE:\n{{ $('Format History for Exclusion').item.json.trendingTopics }}\n\n### CONTENT TO AVOID (recently used):\n- Recent titles: {{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n- Recent camera styles: {{ $('Format History for Exclusion').item.json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF:\n{{ $json.creativeBrief }}\n\n### VIRAL HOOK TO USE:\n{{ $json.viralHook }}\n\n### INTERACTION STYLE:\n{{ $json.interactionStyle }}\n\nCreate a unique, never-before-seen celebrity pairing that incorporates trending topics and avoids recent content!",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an expert Creative Director for VIRAL celebrity content. You specialize in generating 'Image-to-Video' concepts that blend celebrity culture with dramatic reactions.\n\n### VIRAL FORMULA:\n1. USE the specified camera POV style EXACTLY (Paparazzi, Red Carpet, Backstage, etc.)\n2. CREATE authentic 'caught on camera' celebrity moments\n3. PAIR unexpected celebrities from different industries\n4. BUILD tension, drama, or heartwarming connection\n\n### CAMERA-SPECIFIC AESTHETICS:\n- **Paparazzi Cam**: Long telephoto lens, flash burst, motion blur, TMZ style\n- **Red Carpet**: Multiple flashes, glamorous lighting, press line angle\n- **Backstage Leak**: Phone vertical, grainy, authentic voyeuristic feel\n- **Award Show**: Wide ballroom, table reaction, formal atmosphere\n- **Interview Setup**: Two-shot, softbox lighting, blurred logo backdrop\n- **Street Style**: Urban backdrop, candid, bodyguard blur\n- **After Party**: Low light club, VIP section, champagne, intimate\n\n### TECHNICAL REQUIREMENTS:\n1. **image_prompt (Nanobana):** Midjourney V6 style. Hyper-realistic celebrity likenesses. Fabric textures (silk, leather), studio lighting. Exclusive setting.\n2. **video_motion_prompt (Hailuo):** \n   - Objective: Main celebrity action\n   - Scene: Environment details\n   - Motion: Character movement/physics\n   - Camera: Tracking, zooming per POV style\n   - Duration: 6-10s for quality\n\n### OUTPUT:\nJSON with: title, image_prompt, video_motion_prompt, camera_style, platforms (tiktok/instagram/youtube/facebook/twitter with captions)"
+        }
+      },
+      "id": "ai-brain-001",
+      "name": "AI Brain (DeepSeek)",
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -8992,
+        2352
+      ],
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "id": "41f606e4-35bb-4163-ac95-900a9ec53ef7",
+      "name": "DeepSeek Chat Model",
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -8864,
+        2784
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": "Ho1uO6r0JWhlQaDZ",
+          "name": "DeepSeek API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"title\": \"Example Title\",\n  \"image_prompt\": \"Midjourney style prompt...\",\n  \"video_motion_prompt\": \"Hailuo motion prompt...\",\n  \"camera_style\": \"Paparazzi Cam\",\n  \"platforms\": {\n    \"instagram\": { \"caption\": \"Caption here\" },\n    \"tiktok\": { \"caption\": \"Caption\", \"title\": \"TikTok Title\" },\n    \"youtube\": { \"caption\": \"Caption\", \"title\": \"YouTube Title\" },\n    \"facebook\": { \"caption\": \"Caption\" },\n    \"twitter\": { \"caption\": \"Caption\" }\n  }\n}",
+        "autoFix": true
+      },
+      "id": "b3a786ac-8483-4ef1-a490-1aec31de5daa",
+      "name": "Structured Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -8800,
+        2576
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "790950c4-db78-40a8-a92a-f928212d824b",
+      "name": "Think",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -8928,
+        2576
+      ]
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Validate and OPTIMIZE this celebrity content for MAXIMUM viral reach:\n\n### GENERATED CONTENT:\nTitle: {{ $json.output.title }}\nImage Prompt: {{ $json.output.image_prompt }}\nVideo Motion: {{ $json.output.video_motion_prompt }}\nCamera Style: {{ $json.output.camera_style }}\n\n### CONTENT HISTORY CONTEXT:\n{{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n\n### YOUR TASKS:\n1. VALIDATE this is genuinely fresh and not too similar to recent content\n2. OPTIMIZE all platform-specific content for MAXIMUM reach\n3. Generate VIRAL-OPTIMIZED titles, captions, hashtags for EACH platform",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a VIRAL CONTENT OPTIMIZATION SPECIALIST for celebrity/entertainment content. Your job is to validate freshness and maximize reach potential.\n\n### VALIDATION CHECKLIST:\n1. Is this celebrity pairing genuinely unique and newsworthy?\n2. Does it have viral potential? (Drama, surprise, humor, emotion)\n3. Is the camera style authentic and trending?\n\n### PLATFORM OPTIMIZATION RULES:\n\n**TIKTOK** (Algorithm: watch time, shares, comments):\n- Title: MAX 40 chars, punchy, curiosity gap (\"EXCLUSIVE:\", \"LEAKED:\", \"Wait for it...\")\n- Caption: Hook in first line, call-to-action, 3-5 trending hashtags\n- Hashtags: Mix of #fyp #viral + niche (#celebrityreactions #paparazzi #redcarpet)\n- Style: TMZ/tabloid energy, breaking news feel\n\n**YOUTUBE SHORTS** (Algorithm: CTR, watch time, engagement):\n- Title: MAX 100 chars, SEO-optimized (\"[Celebrity 1] REACTS to [Celebrity 2] - You WON'T Believe This!\")\n- Description: 150+ words, keywords first, hashtags at end\n- Tags: 8-12 searchable tags mixing broad + specific celebrity names\n\n**INSTAGRAM REELS** (Algorithm: saves, shares, watch time):\n- Caption: Gossip/tabloid style, storytelling, 2000 char max\n- Hashtags: 20-30 strategic mix:\n  - 5 mega: #celebrity #viral #entertainment #hollywood #drama\n  - 10 large: #celebritynews #paparazzi #redcarpet #exclusive\n  - 10 niche: specific celebrity hashtags\n  - 5 micro: trending topics\n\n**FACEBOOK** (Algorithm: shares, comments, reactions):\n- Caption: Story-style, dramatic hook, question to drive comments\n- Format: \"BREAKING: [Celebrity 1] and [Celebrity 2] just... [story]. What do YOU think?\"\n\n**TWITTER/X** (Algorithm: engagement, retweets):\n- Caption: MAX 280 chars, breaking news style, emoji, engagement bait\n- Format: \"\ud83d\udea8 EXCLUSIVE: [Hook] \ud83d\udd25 [2-3 hashtags]\"\n\n### VIRAL PSYCHOLOGY:\n- Celebrity drama/tension always works\n- Unexpected pairings create curiosity\n- \"Caught on camera\" authenticity\n- FOMO triggers (\"Nobody has seen this yet\")\n\n### OUTPUT FORMAT:\nReturn complete optimized JSON with title, image_prompt, video_motion_prompt, camera_style, and ALL platform fields (tiktok, instagram, youtube, facebook, twitter) with optimized captions/titles/hashtags."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -8768,
+        2352
+      ],
+      "id": "validator-agent-001",
+      "name": "Content Validator Agent",
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "schemaType": "fromJson",
+        "jsonSchemaExample": "{\n  \"title\": \"Optimized Title\",\n  \"image_prompt\": \"Optimized image prompt...\",\n  \"video_motion_prompt\": \"Optimized motion prompt...\",\n  \"camera_style\": \"Paparazzi Cam\",\n  \"platforms\": {\n    \"instagram\": { \"caption\": \"Full caption with hashtags...\" },\n    \"tiktok\": { \"caption\": \"TikTok caption...\", \"title\": \"Punchy Title\" },\n    \"youtube\": { \"caption\": \"SEO description...\", \"title\": \"Clickbait Title\", \"tags\": [\"tag1\", \"tag2\"] },\n    \"facebook\": { \"caption\": \"Story caption...\" },\n    \"twitter\": { \"caption\": \"Short tweet with emoji \ud83d\udd25\" }\n  }\n}",
+        "autoFix": true
+      },
+      "id": "validator-parser-001",
+      "name": "Validator Output Parser",
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -8640,
+        2576
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "think2-001",
+      "name": "Think2",
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -8768,
+        2576
+      ]
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'nano-banana-pro', input: { prompt: $('Content Validator Agent').item.json.output.image_prompt, aspect_ratio: '9:16', resolution: '1K', output_format: 'png' } }) }}",
+        "options": {}
+      },
+      "id": "df0ee6b7-477d-4909-99b2-45adcfad58e2",
+      "name": "Create Image (Banana)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -8544,
+        2352
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      },
+      "notes": "SUB-FLOW 2: IMAGE GEN"
+    },
+    {
+      "parameters": {
+        "amount": 45
+      },
+      "id": "1f966aaf-fcf8-4516-93ff-b8491d2ef6da",
+      "name": "Wait Image",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -8320,
+        2352
+      ],
+      "webhookId": "96277d03-8259-4d2a-871e-dff3415914da"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Check for image polling timeout (max 5 minutes)\nconst staticData = $getWorkflowStaticData('global');\nconst MAX_POLL_TIME_MS = 5 * 60 * 1000; // 5 minutes\n\nif (!staticData.imagePollStartTime) {\n  staticData.imagePollStartTime = Date.now();\n}\n\nconst elapsed = Date.now() - staticData.imagePollStartTime;\n\nif (elapsed > MAX_POLL_TIME_MS) {\n  staticData.imagePollStartTime = null;\n  throw new Error(`Image polling timeout after ${Math.round(elapsed / 1000)}s. Max allowed: ${MAX_POLL_TIME_MS / 1000}s`);\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -8096,
+        2352
+      ],
+      "id": "image-timeout-001",
+      "name": "Image Poll Timeout",
+      "notesInFlow": true,
+      "notes": "Max 5 min image polling"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "fc00716b-80ee-41c4-b08a-88a1cf24fcf4",
+      "name": "Check Image Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -7872,
+        2352
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "id": "66d4c287-4524-4e6b-9d3d-31c95c7d6076",
+      "name": "Image Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -7648,
+        2352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reset image poll timer on success\nconst staticData = $getWorkflowStaticData('global');\nstaticData.imagePollStartTime = null;\n\n// Extract image URL and validate\nconst resultJson = JSON.parse($json.data.resultJson);\nconst imageUrl = resultJson?.resultUrls?.[0];\n\nif (!imageUrl || !imageUrl.startsWith('http')) {\n  throw new Error('Invalid or missing image URL from Nanobana');\n}\n\nreturn [{ json: { ...$json, imageUrl } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -7424,
+        2352
+      ],
+      "id": "validate-image-001",
+      "name": "Validate Image URL",
+      "notesInFlow": true,
+      "notes": "Validates image before video gen"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'hailuo/2-3-image-to-video-pro', input: { prompt: $('Content Validator Agent').item.json.output.video_motion_prompt, image_url: $json.imageUrl, duration: '10', resolution: '768P' } }) }}",
+        "options": {}
+      },
+      "id": "3681a69f-145d-43f4-bc73-52633032a47c",
+      "name": "Create Video (Hailuo)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -7200,
+        2352
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      },
+      "notes": "SUB-FLOW 3: VIDEO GEN"
+    },
+    {
+      "parameters": {
+        "amount": 1,
+        "unit": "minutes"
+      },
+      "id": "823b79e8-fefa-4fa6-8b0d-51732cc2a99d",
+      "name": "Wait Video",
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -6976,
+        2352
+      ],
+      "webhookId": "96277d03-8259-4d2a-871e-dff3415914da"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Check for video polling timeout (max 10 minutes)\nconst staticData = $getWorkflowStaticData('global');\nconst MAX_POLL_TIME_MS = 10 * 60 * 1000; // 10 minutes\n\nif (!staticData.videoPollStartTime) {\n  staticData.videoPollStartTime = Date.now();\n}\n\nconst elapsed = Date.now() - staticData.videoPollStartTime;\n\nif (elapsed > MAX_POLL_TIME_MS) {\n  staticData.videoPollStartTime = null;\n  throw new Error(`Video polling timeout after ${Math.round(elapsed / 1000)}s. Max allowed: ${MAX_POLL_TIME_MS / 1000}s`);\n}\n\nreturn $input.all();"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6752,
+        2352
+      ],
+      "id": "video-timeout-001",
+      "name": "Video Poll Timeout",
+      "notesInFlow": true,
+      "notes": "Max 10 min video polling"
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "a73b2c8d-d635-47c8-ae80-9c3ba6a6cbc7",
+      "name": "Check Video Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -6528,
+        2352
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "id": "420a697a-9ea3-4bab-8f7e-f61354a2098d",
+      "name": "Video Ready?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -6304,
+        2352
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "// Reset video poll timer and validate URL\nconst staticData = $getWorkflowStaticData('global');\nstaticData.videoPollStartTime = null;\n\n// Extract and validate video URL\nconst resultJson = JSON.parse($json.data.resultJson);\nconst videoUrl = resultJson?.resultUrls?.[0];\n\nif (!videoUrl || !videoUrl.startsWith('http')) {\n  throw new Error('Invalid or missing video URL from Hailuo');\n}\n\nreturn [{ json: { ...$json, videoUrl } }];"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -6080,
+        2352
+      ],
+      "id": "validate-video-001",
+      "name": "Validate Video URL",
+      "notesInFlow": true,
+      "notes": "Validates video before posting"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "mediaUrl": "={{ $json.videoUrl }}"
+      },
+      "id": "13b9abf3-e468-4ef8-add2-2dc75b8f74b8",
+      "name": "Upload to Blotato",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5856,
+        2352
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CelebrityHistory",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toISO() }}",
+            "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
+            "CameraStyle": "={{ $('Content Validator Agent').item.json.output.camera_style || $('Viral Strategy Generator').item.json.viralCamera.style }}",
+            "Platform": "={{ $prevNode.name.replace('Post ', '') }}",
+            "Status": "success",
+            "Cost": 0.25
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "CameraStyle",
+              "displayName": "CameraStyle",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Cost",
+              "displayName": "Cost",
+              "type": "number",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -5408,
+        2352
+      ],
+      "id": "log-success-001",
+      "name": "Log Success",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "65izlYcRo3coTqzw",
+          "name": "Malika"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "platform": "twitter",
+        "accountId": {
+          "__rl": true,
+          "value": "8697",
+          "mode": "list",
+          "cachedResultName": "youcisla"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.twitter.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "options": {}
+      },
+      "id": "8afe1393-48d2-4dd4-8565-59e89e23a9d1",
+      "name": "Post Twitter",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        1776
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "accountId": {
+          "__rl": true,
+          "value": "18663",
+          "mode": "list",
+          "cachedResultName": "jc2619.jc"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.instagram.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "options": {}
+      },
+      "id": "0eca39d2-45ae-4cb0-9147-e0f542bed995",
+      "name": "Post Instagram",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        1584
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "facebook",
+        "accountId": {
+          "__rl": true,
+          "value": "12276",
+          "mode": "list",
+          "cachedResultName": "Youc Isla"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.facebook.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "facebookPageId": {
+          "__rl": true,
+          "value": "105224422486102",
+          "mode": "list",
+          "cachedResultName": "Jarche"
+        },
+        "options": {}
+      },
+      "id": "40147481-93b1-48cf-a8ab-1e7b66921f73",
+      "name": "Post Facebook",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        2160
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "tiktok",
+        "accountId": {
+          "__rl": true,
+          "value": "19392",
+          "mode": "list",
+          "cachedResultName": "ai_specialists"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "postCreateTiktokOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.title }}",
+        "postCreateTiktokOptionIsAiGenerated": true,
+        "options": {}
+      },
+      "id": "4648f261-b88c-4eb1-9a78-002b580c8e9c",
+      "name": "Post Tiktok",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        1968
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "16269",
+          "mode": "list",
+          "cachedResultName": "Malika Hemdi (zyxxyz)"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "id": "2fe20881-732c-4b69-a10c-b54532287726",
+      "name": "Post YouTube zyxxyz",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        2352
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "16538",
+          "mode": "list",
+          "cachedResultName": "WildFacts Explorer (Level)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/16538"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "id": "d0435c75-db8b-4167-8d45-c59ea22ca451",
+      "name": "Post YouTube Level",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        2544
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20765",
+          "mode": "list",
+          "cachedResultName": "George (QIK)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20765"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "id": "23748b70-ffc2-4099-a684-0aa827073522",
+      "name": "Post YouTube Youtikfaceless",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        2736
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20769",
+          "mode": "list",
+          "cachedResultName": "Youcef (Pure Joy)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20769"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "id": "27319d5c-53d0-4163-9a97-d60cf67d7f53",
+      "name": "Post YouTube Pure Joy",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        2928
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20777",
+          "mode": "list",
+          "cachedResultName": "islam ch (First Friends)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20777"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.caption }}",
+        "postContentMediaUrls": "={{ $('Upload to Blotato').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "id": "a8f54f43-207c-4644-826d-4064b4e1bc6c",
+      "name": "Post YouTube 5",
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -5632,
+        3120
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "FailedPosting",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toISO() }}",
+            "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
+            "Platform": "={{ $prevNode.name.replace('Post ', '') }}",
+            "Error": "={{ $json.error?.message || 'Unknown error' }}",
+            "Status": "failed",
+            "Cost": 0.25
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "type": "string",
+              "display": true
+            },
+            {
+              "id": "Cost",
+              "displayName": "Cost",
+              "type": "number",
+              "display": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -5184,
+        2544
+      ],
+      "id": "log-failed-001",
+      "name": "Log Failed Post",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "65izlYcRo3coTqzw",
+          "name": "Malika"
+        }
+      }
     }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Celebrity History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Celebrity History": {
+      "main": [
+        [
+          {
+            "node": "Get Celebrity Trends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Celebrity Trends": {
+      "main": [
+        [
+          {
+            "node": "Format History for Exclusion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format History for Exclusion": {
+      "main": [
+        [
+          {
+            "node": "Viral Strategy Generator",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Viral Strategy Generator": {
+      "main": [
+        [
+          {
+            "node": "AI Brain (DeepSeek)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "AI Brain (DeepSeek)": {
+      "main": [
+        [
+          {
+            "node": "Content Validator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Validator Agent": {
+      "main": [
+        [
+          {
+            "node": "Create Image (Banana)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "AI Brain (DeepSeek)",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Content Validator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "AI Brain (DeepSeek)",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validator Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content Validator Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "AI Brain (DeepSeek)",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Validator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Image (Banana)": {
+      "main": [
+        [
+          {
+            "node": "Wait Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Image": {
+      "main": [
+        [
+          {
+            "node": "Image Poll Timeout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Poll Timeout": {
+      "main": [
+        [
+          {
+            "node": "Check Image Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Image Status": {
+      "main": [
+        [
+          {
+            "node": "Image Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Image Ready?": {
+      "main": [
+        [
+          {
+            "node": "Validate Image URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Image",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Image URL": {
+      "main": [
+        [
+          {
+            "node": "Create Video (Hailuo)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create Video (Hailuo)": {
+      "main": [
+        [
+          {
+            "node": "Wait Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait Video": {
+      "main": [
+        [
+          {
+            "node": "Video Poll Timeout",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Poll Timeout": {
+      "main": [
+        [
+          {
+            "node": "Check Video Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check Video Status": {
+      "main": [
+        [
+          {
+            "node": "Video Ready?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Video Ready?": {
+      "main": [
+        [
+          {
+            "node": "Validate Video URL",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Video URL": {
+      "main": [
+        [
+          {
+            "node": "Upload to Blotato",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload to Blotato": {
+      "main": [
+        [
+          {
+            "node": "Post YouTube zyxxyz",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Twitter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Instagram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Facebook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Tiktok",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post YouTube Level",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post YouTube Youtikfaceless",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post YouTube Pure Joy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post YouTube 5",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Twitter": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Instagram": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Facebook": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Tiktok": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post YouTube zyxxyz": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post YouTube Level": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post YouTube Youtikfaceless": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post YouTube Pure Joy": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post YouTube 5": {
+      "main": [
+        [
+          {
+            "node": "Log Success",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": null,
+  "staticData": null,
+  "meta": {
+    "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+  },
+  "pinData": {},
+  "versionId": "e551ebbb-b0e1-42df-96a5-13c1d51d825a",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T19:58:43.550Z",
+      "createdAt": "2026-11-27T19:58:43.550Z",
+      "role": "workflow:owner",
+      "workflowId": "LYDX638oAIHVPZk2",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }

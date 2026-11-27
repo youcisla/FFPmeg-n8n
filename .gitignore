@@ -55,3 +55,6 @@ logs/
 npm-debug.log*
 yarn-debug.log*
 yarn-error.log*
+
+# Ruflo/claude-flow runtime state
+.claude-flow/

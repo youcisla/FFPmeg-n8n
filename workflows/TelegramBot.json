@@ -1,4 +1,11 @@
 {
+  "updatedAt": "2026-11-27T19:58:43.465Z",
+  "createdAt": "2026-11-27T19:58:43.465Z",
+  "id": "Kjg8mcYiE0hrmIbT",
+  "name": "TelegramBot",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -569,8 +576,34 @@
       ]
     }
   },
-  "pinData": {},
+  "settings": null,
+  "staticData": null,
   "meta": {
     "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
-  }
+  },
+  "pinData": {},
+  "versionId": "42f414ff-5331-48ac-bda7-0b5dd155927e",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T19:58:43.466Z",
+      "createdAt": "2026-11-27T19:58:43.466Z",
+      "role": "workflow:owner",
+      "workflowId": "Kjg8mcYiE0hrmIbT",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }

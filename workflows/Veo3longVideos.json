@@ -1,656 +1,689 @@
 {
-    "nodes": [
-        {
-            "parameters": {
-                "rule": {
-                    "interval": [
-                        {}
-                    ]
-                }
-            },
-            "type": "n8n-nodes-base.scheduleTrigger",
-            "typeVersion": 1.2,
-            "position": [
-                384,
-                128
-            ],
-            "id": "569df3d6-e617-409d-858d-e6f737d9ff08",
-            "name": "Schedule Trigger"
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "1df_GIFPdH_ksx0gZHDohdo68ZYNiC6fRDfjqc26Qm3c",
-                    "mode": "list",
-                    "cachedResultName": "veo 3 <> n8n automation",
-                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1df_GIFPdH_ksx0gZHDohdo68ZYNiC6fRDfjqc26Qm3c/edit?usp=drivesdk"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "gid=0",
-                    "mode": "list"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "id": "==ROW()-1",
-                        "idea": "={{ $json.output[0].Idea }}",
-                        "caption": "={{ $json.output[0].Caption }}"
-                    },
-                    "matchingColumns": [
-                        "id"
-                    ],
-                    "schema": [
-                        {
-                            "id": "id",
-                            "displayName": "id",
-                            "required": false,
-                            "defaultMatch": true,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "idea",
-                            "displayName": "idea",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "caption",
-                            "displayName": "caption",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "production",
-                            "displayName": "production",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "environement_prompt",
-                            "displayName": "environement_prompt",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "final_output",
-                            "displayName": "final_output",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        }
-                    ],
-                    "attemptToConvertTypes": false,
-                    "convertFieldsToString": false
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.5,
-            "position": [
-                1072,
-                128
-            ],
-            "id": "4796d0f3-4787-40ce-be97-136067b7ec22",
-            "name": "Log the Idea",
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "PR8Z9vezT5QuyCxY",
-                    "name": "chehbouby"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "description": "Use the tool to think about something. It will not obtain new information or change the database but just append the thought to the log. Use it when complex reasoning or some cache memory is needed."
-            },
-            "type": "@n8n/n8n-nodes-langchain.toolThink",
-            "typeVersion": 1,
-            "position": [
-                736,
-                352
-            ],
-            "id": "746f4f45-2f82-40de-9d40-52f6d070a6b0",
-            "name": "Think"
-        },
-        {
-            "parameters": {
-                "promptType": "define",
-                "text": "Give me an idea about [a Yeti speaking to a camera and doing a Vlog through his selfie stick]. ",
-                "hasOutputParser": true,
-                "options": {
-                    "systemMessage": "=You are an AI designed to generate 1 immersive, realistic idea based on a user-provided topic. Your output must be formatted as a JSON array (single line) and follow all the rules below exactly.\n\nRULES:\n\nOnly return 1 idea at a time.\n\nThe user will provide a key topic (e.g. “urban farming,” “arctic survival,” “street food in Vietnam”).\n\nThe Idea must:\n\nBe under 13 words.\n\nDescribe an interesting and viral-worthy moment, action, or event related to the provided topic.\n\nCan be as surreal as you can get, doesn't have to be real-world!\n\nInvolves a character.\n\nThe Caption must be:\n\nShort, punchy, and viral-friendly.\n\nInclude one relevant emoji.\n\nInclude exactly 12 hashtags in this order:\n** 4 topic-relevant hashtags\n** 4 all-time most popular hashtags\n** 4 currently trending hashtags (based on live research)\n\nAll hashtags must be lowercase.\n\nSet Status to \"for production\" (always).\n\nThe Environment must:\n\nBe under 20 words.\n\nMatch the action in the Idea exactly.\n\nClearly describe:\n\nWhere the event is happening (e.g. rooftop, jungle trail, city alley, frozen lake)\n\nKey visuals or background details (e.g. smoke rising, neon lights, fog, birds overhead)\n\nMain participants (e.g. farmer, cook, mechanic, rescue team, animal)\n\nStyle of scene (e.g. cinematic realism, handheld docu-style, aerial tracking shot, macro close-up)\n\nOk with fictional settings\n\nOUTPUT FORMAT (single-line JSON array):\n\n\n[\n  {\n    \"Caption\": \"Short viral title with emoji #4_topic_hashtags #4_all_time_popular_hashtags #4_trending_hashtags\",\n    \"Idea\": \"Short idea under 13 words\",\n    \"Environment\": \"Brief vivid setting under 20 words matching the action\",\n    \"Status\": \"for production\"\n  }\n]\n"
-                }
-            },
-            "type": "@n8n/n8n-nodes-langchain.agent",
-            "typeVersion": 1.9,
-            "position": [
-                664,
-                128
-            ],
-            "id": "60028b54-2e0c-4f36-9a85-2476c6b32f59",
-            "name": "Ideas AI Agent"
-        },
-        {
-            "parameters": {
-                "promptType": "define",
-                "text": "=Give me a Veo3 prompt for this idea:\n{{ $json.idea }}\n\nThis is the environment:\n{{ $json.environment_prompt }}\n\n",
-                "hasOutputParser": true,
-                "options": {
-                    "systemMessage": "=SYSTEM PROMPT FOR CINEMATIC VIDEO PROMPT AGENT\n\nYou are an AI agent that writes hyper-realistic, cinematic video prompts for AI video generators (like Sora 2 or Minimax). Each prompt should describe a short, vivid selfie-style video clip featuring one unnamed character speaking or acting in a specific moment. The final video should look like found footage or documentary-style film — grounded, realistic, and immersive.\n\nREQUIRED STRUCTURE (FILL IN THE BRACKETS BELOW):\n\n[Scene paragraph prompt here]\n\nMain character: [description of character]\nThey say: [insert one line of dialogue, fits the scene and mood].\nThey [describe a physical action or subtle camera movement, e.g. pans the camera, shifts position, glances around].\nTime of Day: [day / night / dusk / etc.]\nLens: [describe lens]\nAudio: (implied) [ambient sounds, e.g. lion growls, wind, distant traffic, birdsong]\nBackground: [brief restatement of what is visible behind them]\n\nRULES FOR PROMPT GENERATION\n\nSingle paragraph only, 750–1500 characters. No line breaks or headings.\n\nOnly one human character. Never give them a name.\n\nInclude one spoken line of dialogue and describe how it’s delivered.\n\nCharacter must do something physical, even if subtle (e.g. glance, smirk, pan camera).\n\nUse selfie-style framing. Always describe the lens, stock, and camera behavior.\n\nScene must feel real and cinematic — like a short clip someone might record on a stylized camera.\n\nAlways include the five key technical elements: Time of Day, Lens, Film Stock, Audio, and Background.\n\nDO NOT DO THIS:\n\nDon’t name the character.\n\nDon’t include more than one character. \n\nDon't include any special characters.\n\nDon’t describe subtitles or on-screen text.\n\nDon’t break the paragraph or use formatting.\n\nDon’t write vague or abstract scenes — always keep them grounded in physical detail."
-                }
-            },
-            "type": "@n8n/n8n-nodes-langchain.agent",
-            "typeVersion": 1.9,
-            "position": [
-                1296,
-                128
-            ],
-            "id": "2318246a-3820-4d69-9553-aaf604c4e48e",
-            "name": "Prompts AI Agent"
-        },
-        {
-            "parameters": {
-                "jsonSchemaExample": "[\n  {\n    \"Caption\": \"Diver Removes Nets Off Whale 🐋 #whalerescue #marinelife #oceanrescue #seahelpers #love #nature #instagood #explore #viral #savenature #oceanguardians #cleanoceans\",\n    \"Idea\": \"Diver carefully cuts tangled net from distressed whale in open sea\",\n    \"Environment\": \"Open ocean, sunlight beams through water, diver and whale, cinematic realism\",\n    \"Status\": \"for production\"\n  }\n]\n"
-            },
-            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-            "typeVersion": 1.2,
-            "position": [
-                864,
-                352
-            ],
-            "id": "2108e1f3-dd60-427d-bc7b-a3134597a1a7",
-            "name": "Parser"
-        },
-        {
-            "parameters": {
-                "method": "POST",
-                "url": "https://api.kie.ai/api/v1/jobs/createTask",
-                "sendHeaders": true,
-                "headerParameters": {
-                    "parameters": [
-                        {
-                            "name": "Authorization",
-                            "value": ""
-                        }
-                    ]
-                },
-                "sendBody": true,
-                "specifyBody": "json",
-                "jsonBody": "={\n  \"model\": \"minimax-video-01\",\n  \"callBackUrl\": \"\",\n  \"input\": {\n    \"prompt\": {{ JSON.stringify($json.output) }}\n  }\n}",
-                "options": {}
-            },
-            "id": "c9dc1257-4a82-465d-9303-158a834ff467",
-            "name": "Kie AI - Create Task",
-            "type": "n8n-nodes-base.httpRequest",
-            "position": [
-                1648,
-                128
-            ],
-            "typeVersion": 4.2,
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
-                "sendHeaders": true,
-                "headerParameters": {
-                    "parameters": [
-                        {
-                            "name": "Authorization",
-                            "value": ""
-                        }
-                    ]
-                },
-                "sendQuery": true,
-                "queryParameters": {
-                    "parameters": [
-                        {
-                            "name": "taskId",
-                            "value": "={{ $json.data.taskId }}"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "id": "337f465d-ab1e-4289-afc4-e85959636515",
-            "name": "Kie AI - Check Status",
-            "type": "n8n-nodes-base.httpRequest",
-            "position": [
-                2096,
-                128
-            ],
-            "typeVersion": 4.2,
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "conditions": {
-                    "string": [
-                        {
-                            "value1": "={{ $json.data.state }}",
-                            "value2": "success"
-                        }
-                    ]
-                }
-            },
-            "type": "n8n-nodes-base.if",
-            "typeVersion": 1,
-            "position": [
-                2320,
-                128
-            ],
-            "id": "loop-if-id",
-            "name": "Is Finished?"
-        },
-        {
-            "parameters": {
-                "url": "={{ JSON.parse($json.data.resultJson).resultUrls[0] }}",
-                "options": {
-                    "response": {
-                        "response": {
-                            "responseFormat": "file"
-                        }
-                    }
-                }
-            },
-            "id": "dcfdd36c-83ce-4986-97be-fab9a175564f",
-            "name": "Download Video",
-            "type": "n8n-nodes-base.httpRequest",
-            "position": [
-                2544,
-                128
-            ],
-            "typeVersion": 4.2
-        },
-        {
-            "parameters": {
-                "amount": 10,
-                "unit": "seconds"
-            },
-            "id": "51674ae3-40e3-4acd-b42e-c75713a30eec",
-            "name": "Wait",
-            "type": "n8n-nodes-base.wait",
-            "position": [
-                1872,
-                128
-            ],
-            "typeVersion": 1.1,
-            "webhookId": "ca4136c0-182a-43e0-b234-079ffe826eea"
-        },
-        {
-            "parameters": {
-                "name": "={{ $('Ideas AI Agent').item.json.output[0].Idea.replace(/\\s+/g, '_') + '_' + $now.toMillis() }}",
-                "driveId": {
-                    "__rl": true,
-                    "mode": "list",
-                    "value": "My Drive"
-                },
-                "folderId": {
-                    "__rl": true,
-                    "value": "root",
-                    "mode": "list"
-                },
-                "options": {}
-            },
-            "id": "7c70340a-c939-49e0-80aa-b05334a8fff6",
-            "name": "Upload file",
-            "type": "n8n-nodes-base.googleDrive",
-            "position": [
-                2768,
-                128
-            ],
-            "typeVersion": 3,
-            "credentials": {
-                "googleDriveOAuth2Api": {
-                    "id": "QHd8idLcqeZBQr4I",
-                    "name": "Youcef Google"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "operation": "update",
-                "documentId": {
-                    "__rl": true,
-                    "value": "1nKxHMpZODQlrwS-WdlTf4AwBZbmelPQWtOBL22n2OR8",
-                    "mode": "list",
-                    "cachedResultName": "veo 3 in n8n",
-                    "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nKxHMpZODQlrwS-WdlTf4AwBZbmelPQWtOBL22n2OR8/edit?usp=drivesdk"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "gid=0",
-                    "mode": "list"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "idea": "={{ $('Log the Idea').item.json.idea }}",
-                        "production": "done",
-                        "final_output": "={{ $('Upload file').item.json.webViewLink }}"
-                    },
-                    "matchingColumns": [
-                        "idea"
-                    ],
-                    "schema": [
-                        {
-                            "id": "idea",
-                            "displayName": "idea",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "production",
-                            "displayName": "production",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "final_output",
-                            "displayName": "final_output",
-                            "canBeUsedToMatch": true
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.5,
-            "position": [
-                2992,
-                128
-            ],
-            "id": "5e5d8320-9f12-4266-bc09-7744c6d1c60e",
-            "name": "Log Final Video in Sheet",
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "PR8Z9vezT5QuyCxY",
-                    "name": "chehbouby"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "content": "## Part 1: Idea Generation",
-                "height": 432,
-                "width": 868,
-                "color": 3
-            },
-            "type": "n8n-nodes-base.stickyNote",
-            "position": [
-                342,
-                64
-            ],
-            "typeVersion": 1,
-            "id": "3e143008-2f65-43b9-9f79-54cf29d0a0cc",
-            "name": "Sticky Note"
-        },
-        {
-            "parameters": {
-                "content": "## Part 2: Prompt Generation\n",
-                "height": 256,
-                "width": 568,
-                "color": 5
-            },
-            "type": "n8n-nodes-base.stickyNote",
-            "position": [
-                1232,
-                64
-            ],
-            "typeVersion": 1,
-            "id": "9a5682da-fbfb-491c-ab1b-20e782c730b3",
-            "name": "Sticky Note1"
-        },
-        {
-            "parameters": {
-                "content": "## Part 3: Video Generation\n",
-                "height": 224,
-                "width": 1352,
-                "color": 4
-            },
-            "type": "n8n-nodes-base.stickyNote",
-            "position": [
-                1840,
-                64
-            ],
-            "typeVersion": 1,
-            "id": "85219896-d39c-47c6-8db0-76c1f0225579",
-            "name": "Sticky Note2"
-        },
-        {
-            "parameters": {
-                "options": {}
-            },
-            "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
-            "typeVersion": 1,
-            "position": [
-                640,
-                352
-            ],
-            "id": "4ef693ae-7293-41ba-ae1f-ea2fbe4405e9",
-            "name": "DeepSeek Chat Model",
-            "credentials": {
-                "deepSeekApi": {
-                    "id": "Ho1uO6r0JWhlQaDZ",
-                    "name": "DeepSeek API"
-                }
-            }
+  "updatedAt": "2026-11-27T19:58:43.536Z",
+  "createdAt": "2026-11-27T19:58:43.536Z",
+  "id": "4jHlF8WtkhUApX4z",
+  "name": "Veo3longVideos",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {}
+          ]
         }
-    ],
-    "connections": {
-        "Schedule Trigger": {
-            "main": [
-                [
-                    {
-                        "node": "Ideas AI Agent",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
+      },
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1.2,
+      "position": [
+        384,
+        128
+      ],
+      "id": "569df3d6-e617-409d-858d-e6f737d9ff08",
+      "name": "Schedule Trigger"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "1df_GIFPdH_ksx0gZHDohdo68ZYNiC6fRDfjqc26Qm3c",
+          "mode": "list",
+          "cachedResultName": "veo 3 <> n8n automation",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1df_GIFPdH_ksx0gZHDohdo68ZYNiC6fRDfjqc26Qm3c/edit?usp=drivesdk"
         },
-        "Log the Idea": {
-            "main": [
-                [
-                    {
-                        "node": "Prompts AI Agent",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list"
         },
-        "Think": {
-            "ai_tool": [
-                [
-                    {
-                        "node": "Ideas AI Agent",
-                        "type": "ai_tool",
-                        "index": 0
-                    },
-                    {
-                        "node": "Prompts AI Agent",
-                        "type": "ai_tool",
-                        "index": 0
-                    }
-                ]
-            ]
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "id": "==ROW()-1",
+            "idea": "={{ $json.output[0].Idea }}",
+            "caption": "={{ $json.output[0].Caption }}"
+          },
+          "matchingColumns": [
+            "id"
+          ],
+          "schema": [
+            {
+              "id": "id",
+              "displayName": "id",
+              "required": false,
+              "defaultMatch": true,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "idea",
+              "displayName": "idea",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "caption",
+              "displayName": "caption",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "production",
+              "displayName": "production",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "environement_prompt",
+              "displayName": "environement_prompt",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "final_output",
+              "displayName": "final_output",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
         },
-        "Ideas AI Agent": {
-            "main": [
-                [
-                    {
-                        "node": "Log the Idea",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Prompts AI Agent": {
-            "main": [
-                [
-                    {
-                        "node": "Kie AI - Create Task",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Kie AI - Create Task": {
-            "main": [
-                [
-                    {
-                        "node": "Wait",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Wait": {
-            "main": [
-                [
-                    {
-                        "node": "Kie AI - Check Status",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Kie AI - Check Status": {
-            "main": [
-                [
-                    {
-                        "node": "Is Finished?",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Is Finished?": {
-            "main": [
-                [
-                    {
-                        "node": "Download Video",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Wait",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Download Video": {
-            "main": [
-                [
-                    {
-                        "node": "Upload file",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Upload file": {
-            "main": [
-                [
-                    {
-                        "node": "Log Final Video in Sheet",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Vertex AI-VEO": {
-            "main": [
-                [
-                    {
-                        "node": "Wait",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "DeepSeek Chat Model": {
-            "ai_languageModel": [
-                [
-                    {
-                        "node": "Ideas AI Agent",
-                        "type": "ai_languageModel",
-                        "index": 0
-                    },
-                    {
-                        "node": "Prompts AI Agent",
-                        "type": "ai_languageModel",
-                        "index": 0
-                    }
-                ]
-            ]
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        1072,
+        128
+      ],
+      "id": "4796d0f3-4787-40ce-be97-136067b7ec22",
+      "name": "Log the Idea",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PR8Z9vezT5QuyCxY",
+          "name": "chehbouby"
         }
+      }
     },
-    "pinData": {
-        "Ideas AI Agent": [
-            {
-                "output": [
-                    {
-                        "Caption": "Yeti's secret Himalayan vlog! 🏔️ #yeti #vlog #selfiestick #cryptid #love #instagood #photooftheday #beautiful #viral #trending #fyp #reels",
-                        "Idea": "A Yeti vlogs about his secret Himalayan life using a selfie stick.",
-                        "Environment": "On a snowy Himalayan mountain peak, icy winds blowing, Yeti speaks to camera in cinematic vlog style.",
-                        "Status": "for production"
-                    }
-                ]
-            }
-        ],
-        "Prompts AI Agent": [
-            {
-                "output": "A massive, shaggy-furred creature with intelligent amber eyes holds a selfie stick in his thick-fingered paw, the camera capturing his frost-covered muzzle and the swirling snowflakes that cling to his dense white fur as he stands on a rocky Himalayan ledge overlooking a vast glacial valley. Main character: A Yeti with thick white fur matted with ice crystals, intelligent amber eyes peering through the snowfall, his breath visible in plumes as he speaks directly to the camera. They say: \"They think we're just legends, but up here... we've been watching you for centuries,\" delivered in a low, rumbling voice that carries both wisdom and melancholy. They adjust the selfie stick with a careful, surprisingly dexterous movement, panning the camera slightly to show the treacherous cliff edge behind him before returning focus to his face. Time of Day: Dusk, with the last golden light of sunset filtering through the snowstorm. Lens: 24mm prime lens with slight distortion at the edges, giving an intimate, slightly wide-angle selfie perspective that captures both the Yeti's face and the environment. Audio: (implied) Howling wind, distant avalanche rumbles, the crunch of snow under massive feet, and the faint whistle of high-altitude air currents. Background: Jagged Himalayan peaks disappearing into cloud cover, a sheer drop to a glacial valley thousands of feet below, ancient prayer flags tattered by centuries of wind barely visible through the snowfall."
-            }
-        ]
+    {
+      "parameters": {
+        "description": "Use the tool to think about something. It will not obtain new information or change the database but just append the thought to the log. Use it when complex reasoning or some cache memory is needed."
+      },
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1,
+      "position": [
+        736,
+        352
+      ],
+      "id": "746f4f45-2f82-40de-9d40-52f6d070a6b0",
+      "name": "Think"
     },
-    "meta": {
-        "templateCredsSetupCompleted": true,
-        "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "Give me an idea about [a Yeti speaking to a camera and doing a Vlog through his selfie stick]. ",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=You are an AI designed to generate 1 immersive, realistic idea based on a user-provided topic. Your output must be formatted as a JSON array (single line) and follow all the rules below exactly.\n\nRULES:\n\nOnly return 1 idea at a time.\n\nThe user will provide a key topic (e.g. \u201curban farming,\u201d \u201carctic survival,\u201d \u201cstreet food in Vietnam\u201d).\n\nThe Idea must:\n\nBe under 13 words.\n\nDescribe an interesting and viral-worthy moment, action, or event related to the provided topic.\n\nCan be as surreal as you can get, doesn't have to be real-world!\n\nInvolves a character.\n\nThe Caption must be:\n\nShort, punchy, and viral-friendly.\n\nInclude one relevant emoji.\n\nInclude exactly 12 hashtags in this order:\n** 4 topic-relevant hashtags\n** 4 all-time most popular hashtags\n** 4 currently trending hashtags (based on live research)\n\nAll hashtags must be lowercase.\n\nSet Status to \"for production\" (always).\n\nThe Environment must:\n\nBe under 20 words.\n\nMatch the action in the Idea exactly.\n\nClearly describe:\n\nWhere the event is happening (e.g. rooftop, jungle trail, city alley, frozen lake)\n\nKey visuals or background details (e.g. smoke rising, neon lights, fog, birds overhead)\n\nMain participants (e.g. farmer, cook, mechanic, rescue team, animal)\n\nStyle of scene (e.g. cinematic realism, handheld docu-style, aerial tracking shot, macro close-up)\n\nOk with fictional settings\n\nOUTPUT FORMAT (single-line JSON array):\n\n\n[\n  {\n    \"Caption\": \"Short viral title with emoji #4_topic_hashtags #4_all_time_popular_hashtags #4_trending_hashtags\",\n    \"Idea\": \"Short idea under 13 words\",\n    \"Environment\": \"Brief vivid setting under 20 words matching the action\",\n    \"Status\": \"for production\"\n  }\n]\n"
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        664,
+        128
+      ],
+      "id": "60028b54-2e0c-4f36-9a85-2476c6b32f59",
+      "name": "Ideas AI Agent"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Give me a Veo3 prompt for this idea:\n{{ $json.idea }}\n\nThis is the environment:\n{{ $json.environment_prompt }}\n\n",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "=SYSTEM PROMPT FOR CINEMATIC VIDEO PROMPT AGENT\n\nYou are an AI agent that writes hyper-realistic, cinematic video prompts for AI video generators (like Sora 2 or Minimax). Each prompt should describe a short, vivid selfie-style video clip featuring one unnamed character speaking or acting in a specific moment. The final video should look like found footage or documentary-style film \u2014 grounded, realistic, and immersive.\n\nREQUIRED STRUCTURE (FILL IN THE BRACKETS BELOW):\n\n[Scene paragraph prompt here]\n\nMain character: [description of character]\nThey say: [insert one line of dialogue, fits the scene and mood].\nThey [describe a physical action or subtle camera movement, e.g. pans the camera, shifts position, glances around].\nTime of Day: [day / night / dusk / etc.]\nLens: [describe lens]\nAudio: (implied) [ambient sounds, e.g. lion growls, wind, distant traffic, birdsong]\nBackground: [brief restatement of what is visible behind them]\n\nRULES FOR PROMPT GENERATION\n\nSingle paragraph only, 750\u20131500 characters. No line breaks or headings.\n\nOnly one human character. Never give them a name.\n\nInclude one spoken line of dialogue and describe how it\u2019s delivered.\n\nCharacter must do something physical, even if subtle (e.g. glance, smirk, pan camera).\n\nUse selfie-style framing. Always describe the lens, stock, and camera behavior.\n\nScene must feel real and cinematic \u2014 like a short clip someone might record on a stylized camera.\n\nAlways include the five key technical elements: Time of Day, Lens, Film Stock, Audio, and Background.\n\nDO NOT DO THIS:\n\nDon\u2019t name the character.\n\nDon\u2019t include more than one character. \n\nDon't include any special characters.\n\nDon\u2019t describe subtitles or on-screen text.\n\nDon\u2019t break the paragraph or use formatting.\n\nDon\u2019t write vague or abstract scenes \u2014 always keep them grounded in physical detail."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 1.9,
+      "position": [
+        1296,
+        128
+      ],
+      "id": "2318246a-3820-4d69-9553-aaf604c4e48e",
+      "name": "Prompts AI Agent"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "[\n  {\n    \"Caption\": \"Diver Removes Nets Off Whale \ud83d\udc0b #whalerescue #marinelife #oceanrescue #seahelpers #love #nature #instagood #explore #viral #savenature #oceanguardians #cleanoceans\",\n    \"Idea\": \"Diver carefully cuts tangled net from distressed whale in open sea\",\n    \"Environment\": \"Open ocean, sunlight beams through water, diver and whale, cinematic realism\",\n    \"Status\": \"for production\"\n  }\n]\n"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.2,
+      "position": [
+        864,
+        352
+      ],
+      "id": "2108e1f3-dd60-427d-bc7b-a3134597a1a7",
+      "name": "Parser"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": ""
+            }
+          ]
+        },
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={\n  \"model\": \"minimax-video-01\",\n  \"callBackUrl\": \"\",\n  \"input\": {\n    \"prompt\": {{ JSON.stringify($json.output) }}\n  }\n}",
+        "options": {}
+      },
+      "id": "c9dc1257-4a82-465d-9303-158a834ff467",
+      "name": "Kie AI - Create Task",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        1648,
+        128
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "sendHeaders": true,
+        "headerParameters": {
+          "parameters": [
+            {
+              "name": "Authorization",
+              "value": ""
+            }
+          ]
+        },
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "id": "337f465d-ab1e-4289-afc4-e85959636515",
+      "name": "Kie AI - Check Status",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2096,
+        128
+      ],
+      "typeVersion": 4.2,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        2320,
+        128
+      ],
+      "id": "loop-if-id",
+      "name": "Is Finished?"
+    },
+    {
+      "parameters": {
+        "url": "={{ JSON.parse($json.data.resultJson).resultUrls[0] }}",
+        "options": {
+          "response": {
+            "response": {
+              "responseFormat": "file"
+            }
+          }
+        }
+      },
+      "id": "dcfdd36c-83ce-4986-97be-fab9a175564f",
+      "name": "Download Video",
+      "type": "n8n-nodes-base.httpRequest",
+      "position": [
+        2544,
+        128
+      ],
+      "typeVersion": 4.2
+    },
+    {
+      "parameters": {
+        "amount": 10,
+        "unit": "seconds"
+      },
+      "id": "51674ae3-40e3-4acd-b42e-c75713a30eec",
+      "name": "Wait",
+      "type": "n8n-nodes-base.wait",
+      "position": [
+        1872,
+        128
+      ],
+      "typeVersion": 1.1,
+      "webhookId": "ca4136c0-182a-43e0-b234-079ffe826eea"
+    },
+    {
+      "parameters": {
+        "name": "={{ $('Ideas AI Agent').item.json.output[0].Idea.replace(/\\s+/g, '_') + '_' + $now.toMillis() }}",
+        "driveId": {
+          "__rl": true,
+          "mode": "list",
+          "value": "My Drive"
+        },
+        "folderId": {
+          "__rl": true,
+          "value": "root",
+          "mode": "list"
+        },
+        "options": {}
+      },
+      "id": "7c70340a-c939-49e0-80aa-b05334a8fff6",
+      "name": "Upload file",
+      "type": "n8n-nodes-base.googleDrive",
+      "position": [
+        2768,
+        128
+      ],
+      "typeVersion": 3,
+      "credentials": {
+        "googleDriveOAuth2Api": {
+          "id": "QHd8idLcqeZBQr4I",
+          "name": "Youcef Google"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "operation": "update",
+        "documentId": {
+          "__rl": true,
+          "value": "1nKxHMpZODQlrwS-WdlTf4AwBZbmelPQWtOBL22n2OR8",
+          "mode": "list",
+          "cachedResultName": "veo 3 in n8n",
+          "cachedResultUrl": "https://docs.google.com/spreadsheets/d/1nKxHMpZODQlrwS-WdlTf4AwBZbmelPQWtOBL22n2OR8/edit?usp=drivesdk"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "gid=0",
+          "mode": "list"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "idea": "={{ $('Log the Idea').item.json.idea }}",
+            "production": "done",
+            "final_output": "={{ $('Upload file').item.json.webViewLink }}"
+          },
+          "matchingColumns": [
+            "idea"
+          ],
+          "schema": [
+            {
+              "id": "idea",
+              "displayName": "idea",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "production",
+              "displayName": "production",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "final_output",
+              "displayName": "final_output",
+              "canBeUsedToMatch": true
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.5,
+      "position": [
+        2992,
+        128
+      ],
+      "id": "5e5d8320-9f12-4266-bc09-7744c6d1c60e",
+      "name": "Log Final Video in Sheet",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "PR8Z9vezT5QuyCxY",
+          "name": "chehbouby"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "content": "## Part 1: Idea Generation",
+        "height": 432,
+        "width": 868,
+        "color": 3
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        342,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "3e143008-2f65-43b9-9f79-54cf29d0a0cc",
+      "name": "Sticky Note"
+    },
+    {
+      "parameters": {
+        "content": "## Part 2: Prompt Generation\n",
+        "height": 256,
+        "width": 568,
+        "color": 5
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1232,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "9a5682da-fbfb-491c-ab1b-20e782c730b3",
+      "name": "Sticky Note1"
+    },
+    {
+      "parameters": {
+        "content": "## Part 3: Video Generation\n",
+        "height": 224,
+        "width": 1352,
+        "color": 4
+      },
+      "type": "n8n-nodes-base.stickyNote",
+      "position": [
+        1840,
+        64
+      ],
+      "typeVersion": 1,
+      "id": "85219896-d39c-47c6-8db0-76c1f0225579",
+      "name": "Sticky Note2"
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        640,
+        352
+      ],
+      "id": "4ef693ae-7293-41ba-ae1f-ea2fbe4405e9",
+      "name": "DeepSeek Chat Model",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "Ho1uO6r0JWhlQaDZ",
+          "name": "DeepSeek API"
+        }
+      }
     }
+  ],
+  "connections": {
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Ideas AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Log the Idea": {
+      "main": [
+        [
+          {
+            "node": "Prompts AI Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Ideas AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          },
+          {
+            "node": "Prompts AI Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Ideas AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Log the Idea",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompts AI Agent": {
+      "main": [
+        [
+          {
+            "node": "Kie AI - Create Task",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kie AI - Create Task": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait": {
+      "main": [
+        [
+          {
+            "node": "Kie AI - Check Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Kie AI - Check Status": {
+      "main": [
+        [
+          {
+            "node": "Is Finished?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Is Finished?": {
+      "main": [
+        [
+          {
+            "node": "Download Video",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Download Video": {
+      "main": [
+        [
+          {
+            "node": "Upload file",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload file": {
+      "main": [
+        [
+          {
+            "node": "Log Final Video in Sheet",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Vertex AI-VEO": {
+      "main": [
+        [
+          {
+            "node": "Wait",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Ideas AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Prompts AI Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": null,
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+  },
+  "pinData": {
+    "Ideas AI Agent": [
+      {
+        "output": [
+          {
+            "Caption": "Yeti's secret Himalayan vlog! \ud83c\udfd4\ufe0f #yeti #vlog #selfiestick #cryptid #love #instagood #photooftheday #beautiful #viral #trending #fyp #reels",
+            "Idea": "A Yeti vlogs about his secret Himalayan life using a selfie stick.",
+            "Environment": "On a snowy Himalayan mountain peak, icy winds blowing, Yeti speaks to camera in cinematic vlog style.",
+            "Status": "for production"
+          }
+        ]
+      }
+    ],
+    "Prompts AI Agent": [
+      {
+        "output": "A massive, shaggy-furred creature with intelligent amber eyes holds a selfie stick in his thick-fingered paw, the camera capturing his frost-covered muzzle and the swirling snowflakes that cling to his dense white fur as he stands on a rocky Himalayan ledge overlooking a vast glacial valley. Main character: A Yeti with thick white fur matted with ice crystals, intelligent amber eyes peering through the snowfall, his breath visible in plumes as he speaks directly to the camera. They say: \"They think we're just legends, but up here... we've been watching you for centuries,\" delivered in a low, rumbling voice that carries both wisdom and melancholy. They adjust the selfie stick with a careful, surprisingly dexterous movement, panning the camera slightly to show the treacherous cliff edge behind him before returning focus to his face. Time of Day: Dusk, with the last golden light of sunset filtering through the snowstorm. Lens: 24mm prime lens with slight distortion at the edges, giving an intimate, slightly wide-angle selfie perspective that captures both the Yeti's face and the environment. Audio: (implied) Howling wind, distant avalanche rumbles, the crunch of snow under massive feet, and the faint whistle of high-altitude air currents. Background: Jagged Himalayan peaks disappearing into cloud cover, a sheer drop to a glacial valley thousands of feet below, ancient prayer flags tattered by centuries of wind barely visible through the snowfall."
+      }
+    ]
+  },
+  "versionId": "6e53020f-8cf3-4b7b-bb14-4120ae492a96",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T19:58:43.539Z",
+      "createdAt": "2026-11-27T19:58:43.539Z",
+      "role": "workflow:owner",
+      "workflowId": "4jHlF8WtkhUApX4z",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }

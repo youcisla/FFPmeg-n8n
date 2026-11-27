@@ -1,1536 +1,1569 @@
 {
-    "nodes": [
-        {
-            "parameters": {
-                "accountId": {
-                    "__rl": true,
-                    "value": "18663",
-                    "mode": "list",
-                    "cachedResultName": "jc2619.jc"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.instagram.caption }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.instagram.hashtags.join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "e80c2618-ce83-431f-b4f0-6fcffd3a2976",
-            "name": "Post Instagram",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                1536
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
+  "updatedAt": "2026-11-27T19:58:43.552Z",
+  "createdAt": "2026-11-27T19:58:43.552Z",
+  "id": "xLOja3vtDFP6N1wb",
+  "name": "sora2",
+  "description": null,
+  "active": false,
+  "isArchived": false,
+  "nodes": [
+    {
+      "parameters": {
+        "accountId": {
+          "__rl": true,
+          "value": "18663",
+          "mode": "list",
+          "cachedResultName": "jc2619.jc"
         },
-        {
-            "parameters": {
-                "platform": "facebook",
-                "accountId": {
-                    "__rl": true,
-                    "value": "12276",
-                    "mode": "list",
-                    "cachedResultName": "Youc Isla"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.facebook.caption }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "facebookPageId": {
-                    "__rl": true,
-                    "value": "105224422486102",
-                    "mode": "list",
-                    "cachedResultName": "Jarche"
-                },
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "7019dac8-7bac-4f50-99c4-e043034e6a21",
-            "name": "Post Facebook",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                1728
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "twitter",
-                "accountId": {
-                    "__rl": true,
-                    "value": "8697",
-                    "mode": "list",
-                    "cachedResultName": "youcisla"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.twitter.caption }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "ea18b80e-d22e-471b-bf2a-cadd5293f614",
-            "name": "Post Twitter",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                1344
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "rule": {
-                    "interval": [
-                        {
-                            "field": "cronExpression",
-                            "expression": "0 9,13,17,20 * * *"
-                        }
-                    ]
-                }
-            },
-            "id": "6b83d245-b783-42cf-8b5e-b685f7eb65a7",
-            "name": "Schedule Trigger",
-            "type": "n8n-nodes-base.scheduleTrigger",
-            "typeVersion": 1,
-            "position": [
-                -15488,
-                1920
-            ],
-            "notesInFlow": true,
-            "notes": "Runs every 4 hours. Adjust as needed (e.g., every 6 hours or daily)."
-        },
-        {
-            "parameters": {
-                "url": "https://serpapi.com/search.json",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpQueryAuth",
-                "sendQuery": true,
-                "queryParameters": {
-                    "parameters": [
-                        {
-                            "name": "engine",
-                            "value": "google_trends"
-                        },
-                        {
-                            "name": "q",
-                            "value": "unexplained mysteries,ancient technology,time travel evidence,historical anomalies"
-                        },
-                        {
-                            "name": "data_type",
-                            "value": "RELATED_QUERIES"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -15264,
-                1920
-            ],
-            "id": "c42f2247-0f82-45e4-93da-dda07f9471a7",
-            "name": "Get Trending Topics",
-            "notesInFlow": true,
-            "credentials": {
-                "httpQueryAuth": {
-                    "id": "xOzpdRSw03XdHAMZ",
-                    "name": "Serp API"
-                }
-            },
-            "onError": "continueRegularOutput",
-            "notes": "Fetches Google Trends for baby/animal content. Requires SerpAPI credential with httpQueryAuth (api_key)."
-        },
-        {
-            "parameters": {
-                "jsCode": "// Extract trending queries and build historical remix strategy\nconst input = $input.first()?.json || {};\n\nlet trendingThemes = [];\ntry {\n  if (input.related_queries?.rising) {\n    trendingThemes = input.related_queries.rising.slice(0, 5).map(q => q.query);\n  } else if (input.related_queries?.top) {\n    trendingThemes = input.related_queries.top.slice(0, 5).map(q => q.query);\n  }\n} catch (e) {\n  console.log('SerpAPI failed, using fallback');\n  trendingThemes = ['ancient mysteries', 'time travel proof', 'unexplained footage'];\n}\n\n// VIRAL CAMERA STYLES (HISTORICAL & FOUND FOOTAGE)\nconst cameraStyles = [\n  { style: '1920s Silent Film', hook: 'Found this 100-year-old footage...', description: 'Black & white, sped up framerate (18fps), heavy film grain, flicker, vignette' },\n  { style: '1950s Technicolor', hook: 'The future predicted in 1950', description: 'Oversaturated colors, soft focus, glamorous lighting, 35mm film stock' },\n  { style: '1970s Super 8', hook: 'Home movie from 1975 found in attic', description: 'Warm Kodak look, handheld shake, light leaks, dust and scratches' },\n  { style: '1980s VHS Camcorder', hook: 'This tape was labeled DO NOT WATCH', description: 'Tracking lines, magnetic tape noise, on-screen timestamp, low resolution, color bleeding' },\n  { style: '1990s CCTV', hook: 'Security footage from 1999', description: 'Black and white or muted color, low frame rate, heavy compression artifacts, wide angle' },\n  { style: 'Daguerreotype', hook: 'The oldest photograph ever taken...', description: 'Sepia tone, metallic texture, very sharp center with blurry edges, long exposure feel' },\n  { style: 'Medieval Tapestry', hook: 'This tapestry predicted the future', description: 'Flat perspective, woven texture, faded ink colors, animated parchment style' },\n  { style: 'Cave Painting', hook: 'Archaeologists can\\'t explain this', description: 'Ochre and charcoal on rock wall, flickering firelight illumination, primitive motion' },\n  { style: 'Cyberpunk 2077 Glitch', hook: 'Intercepted data stream from future', description: 'Neon colors, digital artifacting, datamoshing, holographic interference' }\n];\n\nconst now = new Date();\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\n\n// Select camera based on rotation\nconst cameraIndex = (dayOfWeek * 3 + Math.floor(hourOfDay / 3)) % cameraStyles.length;\nconst todaysCamera = cameraStyles[cameraIndex];\n\n// ANACHRONISMS / REMIX CONCEPTS\nconst timeTravelConcepts = [\n  { period: 'Ancient Egypt', anachronism: 'Smartphone', context: 'Pharaoh taking a selfie with pyramid workers' },\n  { period: 'Medieval Europe', anachronism: 'Fast Food Chain', context: 'Knights ordering at a wooden drive-thru window' },\n  { period: 'Victorian London', anachronism: 'VR Headset', context: 'Gentleman across a lady wearing bulky VR goggles at tea' },\n  { period: '1920s Jazz Club', anachronism: 'DJ Turntables', context: 'Flapper girls dancing to a DJ mixing on gramophones' },\n  { period: 'Prehistoric', anachronism: 'Shopping Cart', context: 'Caveman pushing a stone shopping cart filled with dino eggs' },\n  { period: 'Renaissance', anachronism: 'Laptop', context: 'Da Vinci coding on a wooden laptop by candlelight' },\n  { period: 'Wild West', anachronism: 'Tesla Cybertruck', context: 'Cowboy leaning against a stainless steel truck outside saloon' },\n  { period: 'Samurai Japan', anachronism: 'Lightsaber', context: 'Samurai duel but swords are glowing plasma blades' },\n  { period: '1969 Moon Landing', anachronism: 'Selfie Stick', context: 'Astronaut taking a group photo with aliens in bg' },\n  { period: 'Roman Colosseum', anachronism: 'Jumbo Tron Screen', context: 'Gladiators looking up at instant replay on giant screen' }\n];\n\n// Select concept - rotate based on hour\nconst conceptIndex = hourOfDay % timeTravelConcepts.length;\nconst todaysConcept = timeTravelConcepts[conceptIndex];\n\n// VIRAL HOOKS\nconst viralHooks = [\n  'Proof of time travel? 😱',\n  'History books didn\\'t show this...',\n  'Found this tape in a time capsule',\n  'The government is hiding this',\n  'Wait until you see it',\n  'Mandela effect proof?'\n];\n\nconst hookIndex = (dayOfWeek + hourOfDay) % viralHooks.length;\n\nreturn {\n  json: {\n    timePeriod: todaysConcept.period,\n    anachronism: todaysConcept.anachronism,\n    conceptContext: todaysConcept.context,\n    camera: todaysCamera,\n    hook: viralHooks[hookIndex],\n    trendingThemes: trendingThemes.join(', '),\n  }\n};"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -15040,
-                1920
-            ],
-            "id": "79374785-de57-4b1b-9795-0ab6091c9ad2",
-            "name": "Parse Trends"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Format content history for exclusion in prompts - DATE-BASED FILTERING\nconst items = $input.all();\nconst trends = $('Parse Trends').first()?.json || {};\n\nlet recentPeriods = [];\nlet recentAnachronisms = [];\nlet recentCameraStyles = [];\nlet recentTitles = [];\n\n// Calculate date thresholds\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\nconst oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);\n\nitems.forEach(item => {\n  const itemDate = item.json.Date ? new Date(item.json.Date) : null;\n  \n  if (itemDate) {\n    // Last 7 days for Time Periods\n    if (itemDate > sevenDaysAgo && item.json.TimePeriod) {\n      recentPeriods.push(item.json.TimePeriod);\n    }\n    // Last 7 days for Anachronisms\n    if (itemDate > sevenDaysAgo && item.json.Anachronism) {\n      recentAnachronisms.push(item.json.Anachronism);\n    }\n    // Last 24 hours for camera style\n    if (itemDate > oneDayAgo && item.json.CameraStyle) {\n      recentCameraStyles.push(item.json.CameraStyle);\n    }\n    if (itemDate > sevenDaysAgo && item.json.Title) {\n      recentTitles.push(item.json.Title);\n    }\n  }\n});\n\nreturn {\n  json: {\n    exclusionList: {\n      periods: [...new Set(recentPeriods)].join(', ') || 'none yet',\n      anachronisms: [...new Set(recentAnachronisms)].join(', ') || 'none yet',\n      lastCameraStyle: recentCameraStyles[0] || 'none yet',\n      recentTitles: recentTitles.slice(0, 10).join('; ') || 'none yet'\n    },\n    trends: trends,\n    historyCount: items.length\n  }\n};"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -14592,
-                1920
-            ],
-            "id": "72ec9c2b-a3f8-4901-8396-1c5a430ee72c",
-            "name": "Format History for Exclusion"
-        },
-        {
-            "parameters": {
-                "promptType": "define",
-                "text": "=Generate a VIRAL 15-second HISTORICAL REMIX / FOUND FOOTAGE video using THIS STRATEGY:\n\n### TIME PERIOD & ANACHRONISM:\nPeriod: {{ $json.trends.timePeriod }}\nAnachronism (The Glitch): {{ $json.trends.anachronism }}\nContext: {{ $json.trends.conceptContext }}\n\n### CAMERA STYLE (MUST USE):\nStyle: {{ $json.trends.camera.style }}\nVisuals: {{ $json.trends.camera.description }}\n\n### VIRAL HOOK:\n{{ $json.trends.hook }}\n\n### TRENDING THEMES:\n{{ $json.trends.trendingThemes }}\n\n### AVOID RECENTLY USED:\n- Time Periods: {{ $json.exclusionList.periods }}\n- Anachronisms: {{ $json.exclusionList.anachronisms }}\n\nCreate a mind-bending visual that looks like authentic found footage containing an impossible object!",
-                "hasOutputParser": true,
-                "options": {
-                    "systemMessage": "You are an expert Visual Historian and Time Travel Archivist. Your job is to generate ONE ultra-realistic 15s 'Found Footage' concept that reveals a glitch in the timeline.\n\n### THE CONCEPT:\nYou are documenting evidence of time travel. Authentic historical settings (Ancient Egypt, 1920s, Medieval) containing ONE distinct modern anachronism (iPhone, Drone, Robot, Fast Food). The clash must look ACCIDENTAL and CAUGHT ON TAPE.\n\n### VISUAL FORMULA:\n1. **AUTHENTICITY:** The footage must look indistinguishable from real historical film/video of that era (grain, scratch, frame rate).\n2. **THE GLITCH:** The anachronism should be blended naturally into the scene, not superimposed. It should exist physically in the world.\n3. **REACTION:** The historical figures should interact with the object in a period-accurate way (e.g., worshipping a drone, fear of a robot).\n\n### CAMERA AESTHETICS (CRITICAL):\n- **Silent Film (1920s):** sped-up motion (18fps), high contrast b&w, flicker, vignettes.\n- **Technicolor (1950s):** lush, oversaturated reds/greens, soft glamour glow.\n- **Super 8 (1970s):** warm shift, handheld shake, light leaks, dust.\n- **VHS (1980s/90s):** tracking glitch line at bottom, magnetic noise, color bleeding, timestamp.\n- **Medieval/Ancient:** Use 'Animated Tapestry' or 'Cave Painting comes to life' style if specified, otherwise realistic cinematic reconstruction.\n\n### TECHNICAL TEMPLATE FOR `prompt` VALUE:\n**Format & Look:** [15s; CAMERA STYLE SPECIFICATIONS; frame rate; film stock details.]\n**Lenses:** [Period-accurate glass; spherical aberration; vignette.]\n**Setting:** [Hyper-detailed historical location; period architecture; atmospheric lighting.]\n**The Anachronism:** [Modern object detailed description; weathering/blending into scene.]\n**Action:** [Historical figures reacting to object; authentic behavior.]\n**Shot Flow:** [0-4s: Establishing authenticity; 4-9s: Reveal of the anomaly; 9-15s: Reaction/Chaos.]\n\n### OUTPUT:\nReturn JSON with: title, prompt (strict template), category (Time Period), setting, cameraStyle (the historical format), platforms."
-                }
-            },
-            "type": "@n8n/n8n-nodes-langchain.agent",
-            "typeVersion": 2.2,
-            "position": [
-                -14368,
-                1920
-            ],
-            "id": "e1fc5f4a-4a14-44da-a293-913b6840fac4",
-            "name": "Prompt Agent",
-            "retryOnFail": true,
-            "maxTries": 5
-        },
-        {
-            "parameters": {
-                "promptType": "define",
-                "text": "=Validate and optimize this HISTORICAL REMIX content for maximum viral reach:\n\n### GENERATED CONTENT:\nTitle: {{ $json.output.title }}\nPrompt: {{ $json.output.prompt }}\nTime Period: {{ $json.output.category }}\nAnachronism: {{ $json.output.setting }}\nCamera Style: {{ $json.output.cameraStyle }}\n\n### CONTENT HISTORY CONTEXT:\n{{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n\n### YOUR TASKS:\n1. VALIDATE the anachronism is subtle enough to look real/accidentally caught\n2. OPTIMIZE all platform content for MAXIMUM viral mystery/debate\n3. Generate conspiracy-style titles, captions, and hashtags",
-                "hasOutputParser": true,
-                "options": {
-                    "systemMessage": "You are a VIRAL MYSTERY & CONSPIRACY SPECIALIST. Your job is to package 'found footage' of time travel glitches to spark debate, fear, and curiosity.\n\n### VALIDATION CHECKLIST:\n1. IS IT BELIEVABLE? The anachronism (iPhone in 1920) must look like an accidental slip-up, not a joke.\n2. IS THE CAMERA STYLE ACCURATE? (Technicolor shouldn't look like VHS).\n3. DOES IT PROVOKE QUESTIONS? The best content makes people ask 'Is this real?' or 'How??'\n\n### PLATFORM OPTIMIZATION RULES:\n\n**TIKTOK** (Algorithm: watch time, comments):\n- Style: 'ConspiracyTok' / 'GlitchInTheMatrix'\n- Title: MAX 40 chars, scary/mysterious (\"Explain this...\", \"Proof?\", \"Don't watch at night\")\n- Caption: Hook + open question to drive debate. Use text-to-speech style writing.\n- Hashtags: #time traveler #glitchinthematrix #creepy #foundfootage #history #conspiracy\n- Audio: Suggest eerie synth or 'Am I Dreaming' sounds\n\n**YOUTUBE SHORTS** (Algorithm: CTR, retention):\n- Title: MAX 100 chars, Clickbait Mystery (\"I Found a SMARTPHONE in this 1950s Video? 😱\")\n- Description: Pretend you found this tape/film. Ask audience for help debunking it.\n- Tags: time travel, explained, scary, creepy, paradox, history mystery, mandela effect\n\n**INSTAGRAM REELS** (Algorithm: shares, saves):\n- Caption: 'Unexplained Phenomena' aesthetic. Short, creepy context.\n- Hashtags: #liminalspaces #weirdcore #dreamcore #historyfacts #paranormal #creepypasta\n\n**FACEBOOK** (Algorithm: shares, comments):\n- Caption: \"This footage from [Year] has scientists baffled... look closely at the [Object]. What do you think?\"\n\n**TWITTER/X** (Algorithm: retweets, threads):\n- Caption: \"🚨 THREAD: Evidence of time travel found in [Year]? Look at the [Object]...\"\n\n### VIRAL PSYCHOLOGY:\n- People LOVE to debunk things. Make it subtle enough that they argue in comments.\n- Use 'Uncanny Valley' feelings.\n- Leverage the 'Mandela Effect' or 'Simulation Theory'.\n\n### OUTPUT FORMAT:\nReturn complete optimized JSON with all platform fields populated."
-                }
-            },
-            "type": "@n8n/n8n-nodes-langchain.agent",
-            "typeVersion": 2.2,
-            "position": [
-                -13960,
-                1796
-            ],
-            "id": "16fd4ecc-4365-4d61-bd7f-d4a4718ad8ea",
-            "name": "Content Validator Agent",
-            "retryOnFail": true,
-            "maxTries": 3
-        },
-        {
-            "parameters": {
-                "options": {}
-            },
-            "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
-            "typeVersion": 1,
-            "position": [
-                -14016,
-                2020
-            ],
-            "id": "f44ef004-b8bc-4b64-a6a2-e38fe47a99ca",
-            "name": "DeepSeek Chat Model1",
-            "credentials": {
-                "deepSeekApi": {
-                    "id": "Ho1uO6r0JWhlQaDZ",
-                    "name": "DeepSeek API"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "method": "POST",
-                "url": "https://api.kie.ai/api/v1/jobs/createTask",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpHeaderAuth",
-                "sendBody": true,
-                "specifyBody": "json",
-                "jsonBody": "={{ JSON.stringify({ model: 'sora-2-text-to-video', callBackUrl: 'https://n8n.youlah.store/api/callback', input: { prompt: $('Content Validator Agent').item.json.output.prompt, aspect_ratio: 'portrait', n_frames: '15', remove_watermark: true } }) }}",
-                "options": {}
-            },
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -13552,
-                1796
-            ],
-            "id": "09a217d3-bdbe-4107-b6f1-61c8b5c30edc",
-            "name": "Create video1",
-            "alwaysOutputData": true,
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpHeaderAuth",
-                "sendQuery": true,
-                "queryParameters": {
-                    "parameters": [
-                        {
-                            "name": "taskId",
-                            "value": "={{ $json.data.taskId }}"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -12208,
-                2112
-            ],
-            "id": "552c2159-22bc-46ea-9744-804bffc8563a",
-            "name": "Get video1",
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            }
-        },
-        {
-            "parameters": {},
-            "type": "@n8n/n8n-nodes-langchain.toolThink",
-            "typeVersion": 1.1,
-            "position": [
-                -14360,
-                2144
-            ],
-            "id": "2de687e8-7408-4428-aec7-c65020486687",
-            "name": "Think"
-        },
-        {
-            "parameters": {},
-            "type": "@n8n/n8n-nodes-langchain.toolThink",
-            "typeVersion": 1.1,
-            "position": [
-                -13888,
-                2020
-            ],
-            "id": "1529ff6f-df11-4bf0-8ca9-1a510d9085b5",
-            "name": "Think2"
-        },
-        {
-            "parameters": {
-                "resource": "media",
-                "mediaUrl": "={{ JSON.parse($json.data.resultJson).resultUrls[0] }}"
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -11984,
-                2112
-            ],
-            "id": "f0748864-9892-435c-a859-001712c23361",
-            "name": "Upload media",
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
-                "authentication": "genericCredentialType",
-                "genericAuthType": "httpHeaderAuth",
-                "sendQuery": true,
-                "queryParameters": {
-                    "parameters": [
-                        {
-                            "name": "taskId",
-                            "value": "={{ $json.data.taskId }}"
-                        }
-                    ]
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.httpRequest",
-            "typeVersion": 4.2,
-            "position": [
-                -12880,
-                1724
-            ],
-            "id": "826d79dc-d8da-40e2-8f10-26f093c86ce2",
-            "name": "Check KIE Status",
-            "credentials": {
-                "httpHeaderAuth": {
-                    "id": "ARIYonzMcGVc65Dg",
-                    "name": "Kie AI"
-                }
-            }
-        },
-        {
-            "parameters": {
-                "conditions": {
-                    "string": [
-                        {
-                            "value1": "={{ $json.data.state }}",
-                            "operation": "notEqual",
-                            "value2": "success"
-                        }
-                    ]
-                }
-            },
-            "type": "n8n-nodes-base.if",
-            "typeVersion": 1,
-            "position": [
-                -12432,
-                2112
-            ],
-            "id": "d386cd9f-62b0-4c92-bd72-d30f7b08f912",
-            "name": "Running?"
-        },
-        {
-            "parameters": {
-                "conditions": {
-                    "string": [
-                        {
-                            "value1": "={{ $json.data.state }}",
-                            "value2": "fail"
-                        }
-                    ]
-                }
-            },
-            "type": "n8n-nodes-base.if",
-            "typeVersion": 1,
-            "position": [
-                -12656,
-                1724
-            ],
-            "id": "f93bb993-5014-4572-bac5-5ef32b8e4d4f",
-            "name": "Failed?"
-        },
-        {
-            "parameters": {
-                "platform": "tiktok",
-                "accountId": {
-                    "__rl": true,
-                    "value": "19392",
-                    "mode": "list",
-                    "cachedResultName": "ai_specialists"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.caption }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.tiktok.hashtags.join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateTiktokOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.title }}",
-                "postCreateTiktokOptionIsAiGenerated": true,
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "da2272b0-1a8f-4ba5-8d43-de071ace7a23",
-            "name": "Post Tiktok",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                1920
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "jsonSchemaExample": "{\n  \"title\": \"1920s Flappers with iPhone\",\n  \"prompt\": \"Format & Look: 15s; 18fps shutter; 1920s BW film stock; heavy grain; flicker; vignette. Lenses: 35mm vintage prime. Lighting: Smoky jazz club atmosphere. Location: Roaring 20s speakeasy. Flapper girls dancing Charleston. The Anachronism: One dancer is holding an iPhone 15 Pro, taking a selfie while dancing. Shot List: 0-4s Wide shot of dance floor; 4-9s Close up of the phone usage; 9-15s Dancer notices camera and hides phone.\",\n  \"category\": \"1920s Jazz Age\",\n  \"setting\": \"iPhone Selfie\",\n  \"cameraStyle\": \"1920s Silent Film\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Proof of time travel in 1924? 😱 #historymystery\"\n    },\n    \"tiktok\": {\n      \"caption\": \"Wait... is that an iPhone? � #glitchinthematrix\",\n      \"title\": \"Only 1% of people see it\"\n    },\n    \"youtube\": {\n      \"caption\": \"We found this 100-year-old film reel in an attic. Look at the 0:07 mark. Is that a smartphone? Explain this. #timetravel #unexplained\",\n      \"title\": \"Time Traveler Caught in 1920s Footage? �\"\n    },\n    \"facebook\": {\n      \"caption\": \"Historians can't explain this footage from 1924... look at her hand!\"\n    },\n    \"twitter\": {\n      \"caption\": \"Found this footage from 1924. Tell me that's not an iPhone. � #timetravel\"\n    }\n  }\n}"
-            },
-            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-            "typeVersion": 1.3,
-            "position": [
-                -14232,
-                2144
-            ],
-            "id": "d5e92177-fbf9-41ff-b429-2784cd1f078c",
-            "name": "Structured Output Parser1"
-        },
-        {
-            "parameters": {
-                "jsonSchemaExample": "{\n  \"isValid\": true,\n  \"validationNotes\": \"Anachronism is subtle and fits the lighting.\",\n  \"title\": \"1920s Flappers with iPhone\",\n  \"prompt\": \"Format & Look: 15s; 18fps shutter; 1920s BW film stock... (full prompt from agent)\",\n  \"category\": \"1920s Jazz Age\",\n  \"setting\": \"iPhone Selfie\",\n  \"cameraStyle\": \"1920s Silent Film\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Proof of time travel in 1924? 😱 #historymystery #foundfootage\",\n      \"hashtags\": [\"#historymystery\", \"#foundfootage\", \"#glitchinthematrix\", \"#timetravel\", \"#weirdcore\", \"#1920s\"],\n      \"altText\": \"Black and white footage of 1920s flappers dancing, one is holding a modern smartphone\"\n    },\n    \"tiktok\": {\n      \"title\": \"Only 1% of people see it\",\n      \"caption\": \"Wait... is that an iPhone? � #glitchinthematrix\",\n      \"hashtags\": [\"#glitchinthematrix\", \"#timetravel\", \"#scary\", \"#conspiracy\"],\n      \"suggestedAudio\": \"Spooky Ambiance or X-Files Theme\"\n    },\n    \"youtube\": {\n      \"title\": \"Time Traveler Caught in 1920s Footage? �\",\n      \"description\": \"We found this 100-year-old film reel in an attic. Look at the 0:07 mark. Is that a smartphone? Explain this. #timetravel #unexplained\",\n      \"tags\": [\"time travel\", \"explained\", \"history mystery\", \"scary\", \"found footage\"]\n    },\n    \"facebook\": {\n      \"caption\": \"Historians can't explain this footage from 1924... look at her hand! What do you think this object is?\"\n    },\n    \"twitter\": {\n      \"caption\": \"Found this footage from 1924. Tell me that's not an iPhone. � #timetravel #glitch\"\n    }\n  }\n}"
-            },
-            "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
-            "typeVersion": 1.3,
-            "position": [
-                -13760,
-                2020
-            ],
-            "id": "2a2595e6-c54d-410c-94b2-021b48ebe203",
-            "name": "Validator Output Parser"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "20765",
-                    "mode": "list",
-                    "cachedResultName": "George (QIK)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20765"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                2304
-            ],
-            "id": "ed35ce92-7908-427b-978e-81501a277ee5",
-            "name": "Post Youtube Youtikfaceless",
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "16538",
-                    "mode": "list",
-                    "cachedResultName": "WildFacts Explorer (Level)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/16538"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                2112
-            ],
-            "id": "4f120927-cc67-4392-b978-4260094c5b97",
-            "name": "Post Youtube Level",
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "16269",
-                    "mode": "list",
-                    "cachedResultName": "Malika Hemdi (zyxxyz)"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "id": "1cb5fb7f-838d-4613-bb75-1800eb1acd62",
-            "name": "Post YouTube zyxxyz",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                1104
-            ],
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "20769",
-                    "mode": "list",
-                    "cachedResultName": "Youcef (Pure Joy)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20769"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                2496
-            ],
-            "id": "f788035c-0ab4-43bd-966f-4088d66c262d",
-            "name": "Post Youtube Pure Joy",
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "20777",
-                    "mode": "list",
-                    "cachedResultName": "islam ch (First Friends)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20777"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                2688
-            ],
-            "id": "de20328e-4420-4022-8bc7-3b6787228366",
-            "name": "Post Youtube 5",
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "22329",
-                    "mode": "list",
-                    "cachedResultName": "You Sala (Happy Baby Land)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22329"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                2880
-            ],
-            "id": "4c43cb5f-2667-4d15-b379-2e79f7470a4b",
-            "name": "Post Youtube Happy Baby land",
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "platform": "youtube",
-                "accountId": {
-                    "__rl": true,
-                    "value": "22331",
-                    "mode": "list",
-                    "cachedResultName": "Sal You (Tiny Joy World)",
-                    "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22331"
-                },
-                "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
-                "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
-                "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
-                "postCreateYoutubeOptionContainsSyntheticMedia": true,
-                "options": {}
-            },
-            "type": "@blotato/n8n-nodes-blotato.blotato",
-            "typeVersion": 2,
-            "position": [
-                -11536,
-                3120
-            ],
-            "id": "05b2caa3-cf27-4285-98d9-c800cced9774",
-            "name": "Post Youtube Tiny Joy World",
-            "credentials": {
-                "blotatoApi": {
-                    "id": "WmaelzG2p0KC2qbI",
-                    "name": "Blotato account"
-                }
-            },
-            "onError": "continueErrorOutput"
-        },
-        {
-            "parameters": {
-                "documentId": {
-                    "__rl": true,
-                    "mode": "id",
-                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "mode": "name",
-                    "value": "ContentHistory"
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.7,
-            "position": [
-                -14816,
-                1920
-            ],
-            "id": "2beef994-52e1-4090-8118-44b46454020f",
-            "name": "Get Content History",
-            "notesInFlow": true,
-            "alwaysOutputData": true,
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "65izlYcRo3coTqzw",
-                    "name": "Malika"
-                }
-            },
-            "onError": "continueRegularOutput",
-            "notes": "Reads last 50 content entries to avoid repetition"
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
-                    "mode": "id"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "value": "ContentHistory",
-                    "mode": "name"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "Date": "={{ $now.toISO() }}",
-                        "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
-                        "TimePeriod": "={{ $('Content Validator Agent').item.json.output.category }}",
-                        "Anachronism": "={{ $('Content Validator Agent').item.json.output.setting }}",
-                        "CameraStyle": "={{ $('Content Validator Agent').item.json.output.cameraStyle }}",
-                        "Platform": "={{ $prevNode.name.replace('Post ', '').replace('Youtube', 'YouTube') }}",
-                        "Status": "success",
-                        "Cost": 0.175
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "Date",
-                            "displayName": "Date",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "Title",
-                            "displayName": "Title",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "TimePeriod",
-                            "displayName": "TimePeriod",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "Anachronism",
-                            "displayName": "Anachronism",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "CameraStyle",
-                            "displayName": "CameraStyle",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "Platform",
-                            "displayName": "Platform",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "Status",
-                            "displayName": "Status",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        },
-                        {
-                            "id": "Cost",
-                            "displayName": "Cost",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true,
-                            "removed": false
-                        }
-                    ],
-                    "attemptToConvertTypes": false,
-                    "convertFieldsToString": false
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.7,
-            "position": [
-                -11312,
-                1892
-            ],
-            "id": "040017f4-12fa-4b7e-90cc-65ad837565da",
-            "name": "Save Successful Post",
-            "notesInFlow": true,
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "65izlYcRo3coTqzw",
-                    "name": "Malika"
-                }
-            },
-            "onError": "continueRegularOutput",
-            "notes": "Logs successful posts to SaveContent sheet"
-        },
-        {
-            "parameters": {
-                "operation": "append",
-                "documentId": {
-                    "__rl": true,
-                    "mode": "id",
-                    "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8"
-                },
-                "sheetName": {
-                    "__rl": true,
-                    "mode": "name",
-                    "value": "FailedPosting"
-                },
-                "columns": {
-                    "mappingMode": "defineBelow",
-                    "value": {
-                        "Date": "={{ $now.toISODate() }}",
-                        "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
-                        "TimePeriod": "={{ $('Content Validator Agent').item.json.output.category }}",
-                        "Anachronism": "={{ $('Content Validator Agent').item.json.output.setting }}",
-                        "Platform": "={{ $json.platform || 'unknown' }}",
-                        "Error": "={{ $json.error?.message || 'Unknown error' }}",
-                        "Cost": "0.175"
-                    },
-                    "matchingColumns": [],
-                    "schema": [
-                        {
-                            "id": "Date",
-                            "displayName": "Date",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "Title",
-                            "displayName": "Title",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "TimePeriod",
-                            "displayName": "TimePeriod",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "Anachronism",
-                            "displayName": "Anachronism",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "Platform",
-                            "displayName": "Platform",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "Error",
-                            "displayName": "Error",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        },
-                        {
-                            "id": "Cost",
-                            "displayName": "Cost",
-                            "required": false,
-                            "defaultMatch": false,
-                            "display": true,
-                            "type": "string",
-                            "canBeUsedToMatch": true
-                        }
-                    ],
-                    "attemptToConvertTypes": false,
-                    "convertFieldsToString": false
-                },
-                "options": {}
-            },
-            "type": "n8n-nodes-base.googleSheets",
-            "typeVersion": 4.7,
-            "position": [
-                -11312,
-                2084
-            ],
-            "id": "c55ca8a6-c6a1-4d05-88f7-09ecc1ad216e",
-            "name": "Log Failed Post",
-            "notesInFlow": true,
-            "credentials": {
-                "googleSheetsOAuth2Api": {
-                    "id": "65izlYcRo3coTqzw",
-                    "name": "Malika"
-                }
-            },
-            "onError": "continueRegularOutput",
-            "notes": "Logs failed posts to FailedPosting sheet"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Retry Limiter - Prevents infinite loops on video generation failure\n// Tracks retry count using workflow static data\nconst staticData = $getWorkflowStaticData('global');\nconst currentRetries = staticData.videoRetryCount || 0;\nconst MAX_RETRIES = 3;\n\nif (currentRetries >= MAX_RETRIES) {\n  // Reset counter and throw error to stop workflow\n  staticData.videoRetryCount = 0;\n  throw new Error(`Video generation failed after ${MAX_RETRIES} retries. Stopping workflow.`);\n}\n\n// Increment retry counter\nstaticData.videoRetryCount = currentRetries + 1;\n\nreturn {\n  json: {\n    retryAttempt: currentRetries + 1,\n    maxRetries: MAX_RETRIES,\n    message: `Retry attempt ${currentRetries + 1} of ${MAX_RETRIES}`\n  }\n};"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -12432,
-                1920
-            ],
-            "id": "d24ac879-e91e-496d-ba1f-a3c7a4c89e24",
-            "name": "Retry Limiter",
-            "notesInFlow": true,
-            "notes": "Prevents infinite loops - max 3 retries on video generation failure"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Poll Timeout Check - Prevents infinite polling loops\n// Tracks start time and fails after 10 minutes\nconst staticData = $getWorkflowStaticData('global');\nconst now = Date.now();\n\n// Initialize start time on first poll\nif (!staticData.pollStartTime) {\n  staticData.pollStartTime = now;\n}\n\nconst elapsed = now - staticData.pollStartTime;\nconst MAX_POLL_TIME = 10 * 60 * 1000; // 10 minutes\nconst elapsedMinutes = Math.floor(elapsed / 60000);\n\nif (elapsed > MAX_POLL_TIME) {\n  // Reset and throw error\n  staticData.pollStartTime = null;\n  throw new Error(`Video generation timed out after 10 minutes. TaskId: ${$json.data?.taskId || 'unknown'}`);\n}\n\n// Pass through the data\nreturn {\n  json: {\n    ...$json,\n    pollElapsedMinutes: elapsedMinutes,\n    pollTimeoutAt: 10\n  }\n};"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -13104,
-                1724
-            ],
-            "id": "fcbf10bb-1fc8-4c57-98f0-f36deffcfbc8",
-            "name": "Poll Timeout Check",
-            "notesInFlow": true,
-            "notes": "Prevents infinite polling - max 10 minutes wait"
-        },
-        {
-            "parameters": {
-                "jsCode": "// Validate Media URL before posting\nconst mediaUrl = $('Upload media').item?.json?.url;\n\nif (!mediaUrl) {\n  throw new Error('Media URL is missing - Upload media node did not return a URL');\n}\n\nif (!mediaUrl.startsWith('http://') && !mediaUrl.startsWith('https://')) {\n  throw new Error(`Invalid media URL format: ${mediaUrl}`);\n}\n\n// Reset retry and poll counters on successful video generation\nconst staticData = $getWorkflowStaticData('global');\nstaticData.videoRetryCount = 0;\nstaticData.pollStartTime = null;\n\nreturn {\n  json: {\n    validatedUrl: mediaUrl,\n    timestamp: new Date().toISOString(),\n    status: 'ready_to_post'\n  }\n};"
-            },
-            "type": "n8n-nodes-base.code",
-            "typeVersion": 2,
-            "position": [
-                -11760,
-                2112
-            ],
-            "id": "80f6ad25-a964-49bf-a6cd-ad4641772928",
-            "name": "Validate Media URL",
-            "notesInFlow": true,
-            "notes": "Validates media URL and resets retry counters"
-        },
-        {
-            "parameters": {
-                "amount": 30
-            },
-            "type": "n8n-nodes-base.wait",
-            "typeVersion": 1.1,
-            "position": [
-                -13328,
-                1796
-            ],
-            "id": "8416e103-f36c-44ad-b72c-579ba9d4dfc8",
-            "name": "Wait 30s",
-            "webhookId": "96277d03-8259-4d2a-871e-dff3415914da",
-            "alwaysOutputData": true
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.instagram.caption }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.instagram.hashtags.join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "e80c2618-ce83-431f-b4f0-6fcffd3a2976",
+      "name": "Post Instagram",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        1536
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
         }
-    ],
-    "connections": {
-        "Post Instagram": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Facebook": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Twitter": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Schedule Trigger": {
-            "main": [
-                [
-                    {
-                        "node": "Get Trending Topics",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Get Trending Topics": {
-            "main": [
-                [
-                    {
-                        "node": "Parse Trends",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Parse Trends": {
-            "main": [
-                [
-                    {
-                        "node": "Get Content History",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Format History for Exclusion": {
-            "main": [
-                [
-                    {
-                        "node": "Prompt Agent",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Prompt Agent": {
-            "main": [
-                [
-                    {
-                        "node": "Content Validator Agent",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Content Validator Agent": {
-            "main": [
-                [
-                    {
-                        "node": "Create video1",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "DeepSeek Chat Model1": {
-            "ai_languageModel": [
-                [
-                    {
-                        "node": "Prompt Agent",
-                        "type": "ai_languageModel",
-                        "index": 0
-                    },
-                    {
-                        "node": "Content Validator Agent",
-                        "type": "ai_languageModel",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Create video1": {
-            "main": [
-                [
-                    {
-                        "node": "Wait 30s",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Get video1": {
-            "main": [
-                [
-                    {
-                        "node": "Upload media",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Think": {
-            "ai_tool": [
-                [
-                    {
-                        "node": "Prompt Agent",
-                        "type": "ai_tool",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Think2": {
-            "ai_tool": [
-                [
-                    {
-                        "node": "Content Validator Agent",
-                        "type": "ai_tool",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Upload media": {
-            "main": [
-                [
-                    {
-                        "node": "Validate Media URL",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Check KIE Status": {
-            "main": [
-                [
-                    {
-                        "node": "Failed?",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Running?": {
-            "main": [
-                [
-                    {
-                        "node": "Wait 30s",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Get video1",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Failed?": {
-            "main": [
-                [
-                    {
-                        "node": "Retry Limiter",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Running?",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Tiktok": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Structured Output Parser1": {
-            "ai_outputParser": [
-                [
-                    {
-                        "node": "Prompt Agent",
-                        "type": "ai_outputParser",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Validator Output Parser": {
-            "ai_outputParser": [
-                [
-                    {
-                        "node": "Content Validator Agent",
-                        "type": "ai_outputParser",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Youtube Youtikfaceless": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Youtube Level": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post YouTube zyxxyz": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Youtube Pure Joy": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Youtube 5": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Youtube Happy Baby land": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Post Youtube Tiny Joy World": {
-            "main": [
-                [
-                    {
-                        "node": "Save Successful Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ],
-                [
-                    {
-                        "node": "Log Failed Post",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Get Content History": {
-            "main": [
-                [
-                    {
-                        "node": "Format History for Exclusion",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Retry Limiter": {
-            "main": [
-                [
-                    {
-                        "node": "Prompt Agent",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Poll Timeout Check": {
-            "main": [
-                [
-                    {
-                        "node": "Check KIE Status",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Validate Media URL": {
-            "main": [
-                [
-                    {
-                        "node": "Post YouTube zyxxyz",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Twitter",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Instagram",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Facebook",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Tiktok",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Youtube Level",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Youtube Youtikfaceless",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Youtube Pure Joy",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Youtube 5",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Youtube Happy Baby land",
-                        "type": "main",
-                        "index": 0
-                    },
-                    {
-                        "node": "Post Youtube Tiny Joy World",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        },
-        "Wait 30s": {
-            "main": [
-                [
-                    {
-                        "node": "Poll Timeout Check",
-                        "type": "main",
-                        "index": 0
-                    }
-                ]
-            ]
-        }
+      },
+      "onError": "continueErrorOutput"
     },
-    "pinData": {},
-    "meta": {
-        "templateCredsSetupCompleted": true,
-        "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+    {
+      "parameters": {
+        "platform": "facebook",
+        "accountId": {
+          "__rl": true,
+          "value": "12276",
+          "mode": "list",
+          "cachedResultName": "Youc Isla"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.facebook.caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "facebookPageId": {
+          "__rl": true,
+          "value": "105224422486102",
+          "mode": "list",
+          "cachedResultName": "Jarche"
+        },
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "7019dac8-7bac-4f50-99c4-e043034e6a21",
+      "name": "Post Facebook",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        1728
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "twitter",
+        "accountId": {
+          "__rl": true,
+          "value": "8697",
+          "mode": "list",
+          "cachedResultName": "youcisla"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.twitter.caption }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "ea18b80e-d22e-471b-bf2a-cadd5293f614",
+      "name": "Post Twitter",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        1344
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "rule": {
+          "interval": [
+            {
+              "field": "cronExpression",
+              "expression": "0 9,13,17,20 * * *"
+            }
+          ]
+        }
+      },
+      "id": "6b83d245-b783-42cf-8b5e-b685f7eb65a7",
+      "name": "Schedule Trigger",
+      "type": "n8n-nodes-base.scheduleTrigger",
+      "typeVersion": 1,
+      "position": [
+        -15488,
+        1920
+      ],
+      "notesInFlow": true,
+      "notes": "Runs every 4 hours. Adjust as needed (e.g., every 6 hours or daily)."
+    },
+    {
+      "parameters": {
+        "url": "https://serpapi.com/search.json",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpQueryAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "engine",
+              "value": "google_trends"
+            },
+            {
+              "name": "q",
+              "value": "unexplained mysteries,ancient technology,time travel evidence,historical anomalies"
+            },
+            {
+              "name": "data_type",
+              "value": "RELATED_QUERIES"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -15264,
+        1920
+      ],
+      "id": "c42f2247-0f82-45e4-93da-dda07f9471a7",
+      "name": "Get Trending Topics",
+      "notesInFlow": true,
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "xOzpdRSw03XdHAMZ",
+          "name": "Serp API"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Fetches Google Trends for baby/animal content. Requires SerpAPI credential with httpQueryAuth (api_key)."
+    },
+    {
+      "parameters": {
+        "jsCode": "// Extract trending queries and build historical remix strategy\nconst input = $input.first()?.json || {};\n\nlet trendingThemes = [];\ntry {\n  if (input.related_queries?.rising) {\n    trendingThemes = input.related_queries.rising.slice(0, 5).map(q => q.query);\n  } else if (input.related_queries?.top) {\n    trendingThemes = input.related_queries.top.slice(0, 5).map(q => q.query);\n  }\n} catch (e) {\n  console.log('SerpAPI failed, using fallback');\n  trendingThemes = ['ancient mysteries', 'time travel proof', 'unexplained footage'];\n}\n\n// VIRAL CAMERA STYLES (HISTORICAL & FOUND FOOTAGE)\nconst cameraStyles = [\n  { style: '1920s Silent Film', hook: 'Found this 100-year-old footage...', description: 'Black & white, sped up framerate (18fps), heavy film grain, flicker, vignette' },\n  { style: '1950s Technicolor', hook: 'The future predicted in 1950', description: 'Oversaturated colors, soft focus, glamorous lighting, 35mm film stock' },\n  { style: '1970s Super 8', hook: 'Home movie from 1975 found in attic', description: 'Warm Kodak look, handheld shake, light leaks, dust and scratches' },\n  { style: '1980s VHS Camcorder', hook: 'This tape was labeled DO NOT WATCH', description: 'Tracking lines, magnetic tape noise, on-screen timestamp, low resolution, color bleeding' },\n  { style: '1990s CCTV', hook: 'Security footage from 1999', description: 'Black and white or muted color, low frame rate, heavy compression artifacts, wide angle' },\n  { style: 'Daguerreotype', hook: 'The oldest photograph ever taken...', description: 'Sepia tone, metallic texture, very sharp center with blurry edges, long exposure feel' },\n  { style: 'Medieval Tapestry', hook: 'This tapestry predicted the future', description: 'Flat perspective, woven texture, faded ink colors, animated parchment style' },\n  { style: 'Cave Painting', hook: 'Archaeologists can\\'t explain this', description: 'Ochre and charcoal on rock wall, flickering firelight illumination, primitive motion' },\n  { style: 'Cyberpunk 2077 Glitch', hook: 'Intercepted data stream from future', description: 'Neon colors, digital artifacting, datamoshing, holographic interference' }\n];\n\nconst now = new Date();\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\n\n// Select camera based on rotation\nconst cameraIndex = (dayOfWeek * 3 + Math.floor(hourOfDay / 3)) % cameraStyles.length;\nconst todaysCamera = cameraStyles[cameraIndex];\n\n// ANACHRONISMS / REMIX CONCEPTS\nconst timeTravelConcepts = [\n  { period: 'Ancient Egypt', anachronism: 'Smartphone', context: 'Pharaoh taking a selfie with pyramid workers' },\n  { period: 'Medieval Europe', anachronism: 'Fast Food Chain', context: 'Knights ordering at a wooden drive-thru window' },\n  { period: 'Victorian London', anachronism: 'VR Headset', context: 'Gentleman across a lady wearing bulky VR goggles at tea' },\n  { period: '1920s Jazz Club', anachronism: 'DJ Turntables', context: 'Flapper girls dancing to a DJ mixing on gramophones' },\n  { period: 'Prehistoric', anachronism: 'Shopping Cart', context: 'Caveman pushing a stone shopping cart filled with dino eggs' },\n  { period: 'Renaissance', anachronism: 'Laptop', context: 'Da Vinci coding on a wooden laptop by candlelight' },\n  { period: 'Wild West', anachronism: 'Tesla Cybertruck', context: 'Cowboy leaning against a stainless steel truck outside saloon' },\n  { period: 'Samurai Japan', anachronism: 'Lightsaber', context: 'Samurai duel but swords are glowing plasma blades' },\n  { period: '1969 Moon Landing', anachronism: 'Selfie Stick', context: 'Astronaut taking a group photo with aliens in bg' },\n  { period: 'Roman Colosseum', anachronism: 'Jumbo Tron Screen', context: 'Gladiators looking up at instant replay on giant screen' }\n];\n\n// Select concept - rotate based on hour\nconst conceptIndex = hourOfDay % timeTravelConcepts.length;\nconst todaysConcept = timeTravelConcepts[conceptIndex];\n\n// VIRAL HOOKS\nconst viralHooks = [\n  'Proof of time travel? \ud83d\ude31',\n  'History books didn\\'t show this...',\n  'Found this tape in a time capsule',\n  'The government is hiding this',\n  'Wait until you see it',\n  'Mandela effect proof?'\n];\n\nconst hookIndex = (dayOfWeek + hourOfDay) % viralHooks.length;\n\nreturn {\n  json: {\n    timePeriod: todaysConcept.period,\n    anachronism: todaysConcept.anachronism,\n    conceptContext: todaysConcept.context,\n    camera: todaysCamera,\n    hook: viralHooks[hookIndex],\n    trendingThemes: trendingThemes.join(', '),\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -15040,
+        1920
+      ],
+      "id": "79374785-de57-4b1b-9795-0ab6091c9ad2",
+      "name": "Parse Trends"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Format content history for exclusion in prompts - DATE-BASED FILTERING\nconst items = $input.all();\nconst trends = $('Parse Trends').first()?.json || {};\n\nlet recentPeriods = [];\nlet recentAnachronisms = [];\nlet recentCameraStyles = [];\nlet recentTitles = [];\n\n// Calculate date thresholds\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\nconst oneDayAgo = new Date(now.getTime() - 24 * 60 * 60 * 1000);\n\nitems.forEach(item => {\n  const itemDate = item.json.Date ? new Date(item.json.Date) : null;\n  \n  if (itemDate) {\n    // Last 7 days for Time Periods\n    if (itemDate > sevenDaysAgo && item.json.TimePeriod) {\n      recentPeriods.push(item.json.TimePeriod);\n    }\n    // Last 7 days for Anachronisms\n    if (itemDate > sevenDaysAgo && item.json.Anachronism) {\n      recentAnachronisms.push(item.json.Anachronism);\n    }\n    // Last 24 hours for camera style\n    if (itemDate > oneDayAgo && item.json.CameraStyle) {\n      recentCameraStyles.push(item.json.CameraStyle);\n    }\n    if (itemDate > sevenDaysAgo && item.json.Title) {\n      recentTitles.push(item.json.Title);\n    }\n  }\n});\n\nreturn {\n  json: {\n    exclusionList: {\n      periods: [...new Set(recentPeriods)].join(', ') || 'none yet',\n      anachronisms: [...new Set(recentAnachronisms)].join(', ') || 'none yet',\n      lastCameraStyle: recentCameraStyles[0] || 'none yet',\n      recentTitles: recentTitles.slice(0, 10).join('; ') || 'none yet'\n    },\n    trends: trends,\n    historyCount: items.length\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -14592,
+        1920
+      ],
+      "id": "72ec9c2b-a3f8-4901-8396-1c5a430ee72c",
+      "name": "Format History for Exclusion"
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Generate a VIRAL 15-second HISTORICAL REMIX / FOUND FOOTAGE video using THIS STRATEGY:\n\n### TIME PERIOD & ANACHRONISM:\nPeriod: {{ $json.trends.timePeriod }}\nAnachronism (The Glitch): {{ $json.trends.anachronism }}\nContext: {{ $json.trends.conceptContext }}\n\n### CAMERA STYLE (MUST USE):\nStyle: {{ $json.trends.camera.style }}\nVisuals: {{ $json.trends.camera.description }}\n\n### VIRAL HOOK:\n{{ $json.trends.hook }}\n\n### TRENDING THEMES:\n{{ $json.trends.trendingThemes }}\n\n### AVOID RECENTLY USED:\n- Time Periods: {{ $json.exclusionList.periods }}\n- Anachronisms: {{ $json.exclusionList.anachronisms }}\n\nCreate a mind-bending visual that looks like authentic found footage containing an impossible object!",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are an expert Visual Historian and Time Travel Archivist. Your job is to generate ONE ultra-realistic 15s 'Found Footage' concept that reveals a glitch in the timeline.\n\n### THE CONCEPT:\nYou are documenting evidence of time travel. Authentic historical settings (Ancient Egypt, 1920s, Medieval) containing ONE distinct modern anachronism (iPhone, Drone, Robot, Fast Food). The clash must look ACCIDENTAL and CAUGHT ON TAPE.\n\n### VISUAL FORMULA:\n1. **AUTHENTICITY:** The footage must look indistinguishable from real historical film/video of that era (grain, scratch, frame rate).\n2. **THE GLITCH:** The anachronism should be blended naturally into the scene, not superimposed. It should exist physically in the world.\n3. **REACTION:** The historical figures should interact with the object in a period-accurate way (e.g., worshipping a drone, fear of a robot).\n\n### CAMERA AESTHETICS (CRITICAL):\n- **Silent Film (1920s):** sped-up motion (18fps), high contrast b&w, flicker, vignettes.\n- **Technicolor (1950s):** lush, oversaturated reds/greens, soft glamour glow.\n- **Super 8 (1970s):** warm shift, handheld shake, light leaks, dust.\n- **VHS (1980s/90s):** tracking glitch line at bottom, magnetic noise, color bleeding, timestamp.\n- **Medieval/Ancient:** Use 'Animated Tapestry' or 'Cave Painting comes to life' style if specified, otherwise realistic cinematic reconstruction.\n\n### TECHNICAL TEMPLATE FOR `prompt` VALUE:\n**Format & Look:** [15s; CAMERA STYLE SPECIFICATIONS; frame rate; film stock details.]\n**Lenses:** [Period-accurate glass; spherical aberration; vignette.]\n**Setting:** [Hyper-detailed historical location; period architecture; atmospheric lighting.]\n**The Anachronism:** [Modern object detailed description; weathering/blending into scene.]\n**Action:** [Historical figures reacting to object; authentic behavior.]\n**Shot Flow:** [0-4s: Establishing authenticity; 4-9s: Reveal of the anomaly; 9-15s: Reaction/Chaos.]\n\n### OUTPUT:\nReturn JSON with: title, prompt (strict template), category (Time Period), setting, cameraStyle (the historical format), platforms."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -14368,
+        1920
+      ],
+      "id": "e1fc5f4a-4a14-44da-a293-913b6840fac4",
+      "name": "Prompt Agent",
+      "retryOnFail": true,
+      "maxTries": 5
+    },
+    {
+      "parameters": {
+        "promptType": "define",
+        "text": "=Validate and optimize this HISTORICAL REMIX content for maximum viral reach:\n\n### GENERATED CONTENT:\nTitle: {{ $json.output.title }}\nPrompt: {{ $json.output.prompt }}\nTime Period: {{ $json.output.category }}\nAnachronism: {{ $json.output.setting }}\nCamera Style: {{ $json.output.cameraStyle }}\n\n### CONTENT HISTORY CONTEXT:\n{{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n\n### YOUR TASKS:\n1. VALIDATE the anachronism is subtle enough to look real/accidentally caught\n2. OPTIMIZE all platform content for MAXIMUM viral mystery/debate\n3. Generate conspiracy-style titles, captions, and hashtags",
+        "hasOutputParser": true,
+        "options": {
+          "systemMessage": "You are a VIRAL MYSTERY & CONSPIRACY SPECIALIST. Your job is to package 'found footage' of time travel glitches to spark debate, fear, and curiosity.\n\n### VALIDATION CHECKLIST:\n1. IS IT BELIEVABLE? The anachronism (iPhone in 1920) must look like an accidental slip-up, not a joke.\n2. IS THE CAMERA STYLE ACCURATE? (Technicolor shouldn't look like VHS).\n3. DOES IT PROVOKE QUESTIONS? The best content makes people ask 'Is this real?' or 'How??'\n\n### PLATFORM OPTIMIZATION RULES:\n\n**TIKTOK** (Algorithm: watch time, comments):\n- Style: 'ConspiracyTok' / 'GlitchInTheMatrix'\n- Title: MAX 40 chars, scary/mysterious (\"Explain this...\", \"Proof?\", \"Don't watch at night\")\n- Caption: Hook + open question to drive debate. Use text-to-speech style writing.\n- Hashtags: #time traveler #glitchinthematrix #creepy #foundfootage #history #conspiracy\n- Audio: Suggest eerie synth or 'Am I Dreaming' sounds\n\n**YOUTUBE SHORTS** (Algorithm: CTR, retention):\n- Title: MAX 100 chars, Clickbait Mystery (\"I Found a SMARTPHONE in this 1950s Video? \ud83d\ude31\")\n- Description: Pretend you found this tape/film. Ask audience for help debunking it.\n- Tags: time travel, explained, scary, creepy, paradox, history mystery, mandela effect\n\n**INSTAGRAM REELS** (Algorithm: shares, saves):\n- Caption: 'Unexplained Phenomena' aesthetic. Short, creepy context.\n- Hashtags: #liminalspaces #weirdcore #dreamcore #historyfacts #paranormal #creepypasta\n\n**FACEBOOK** (Algorithm: shares, comments):\n- Caption: \"This footage from [Year] has scientists baffled... look closely at the [Object]. What do you think?\"\n\n**TWITTER/X** (Algorithm: retweets, threads):\n- Caption: \"\ud83d\udea8 THREAD: Evidence of time travel found in [Year]? Look at the [Object]...\"\n\n### VIRAL PSYCHOLOGY:\n- People LOVE to debunk things. Make it subtle enough that they argue in comments.\n- Use 'Uncanny Valley' feelings.\n- Leverage the 'Mandela Effect' or 'Simulation Theory'.\n\n### OUTPUT FORMAT:\nReturn complete optimized JSON with all platform fields populated."
+        }
+      },
+      "type": "@n8n/n8n-nodes-langchain.agent",
+      "typeVersion": 2.2,
+      "position": [
+        -13960,
+        1796
+      ],
+      "id": "16fd4ecc-4365-4d61-bd7f-d4a4718ad8ea",
+      "name": "Content Validator Agent",
+      "retryOnFail": true,
+      "maxTries": 3
+    },
+    {
+      "parameters": {
+        "options": {}
+      },
+      "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
+      "typeVersion": 1,
+      "position": [
+        -14016,
+        2020
+      ],
+      "id": "f44ef004-b8bc-4b64-a6a2-e38fe47a99ca",
+      "name": "DeepSeek Chat Model1",
+      "credentials": {
+        "deepSeekApi": {
+          "id": "Ho1uO6r0JWhlQaDZ",
+          "name": "DeepSeek API"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'sora-2-text-to-video', callBackUrl: 'https://n8n.youlah.store/api/callback', input: { prompt: $('Content Validator Agent').item.json.output.prompt, aspect_ratio: 'portrait', n_frames: '15', remove_watermark: true } }) }}",
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -13552,
+        1796
+      ],
+      "id": "09a217d3-bdbe-4107-b6f1-61c8b5c30edc",
+      "name": "Create video1",
+      "alwaysOutputData": true,
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -12208,
+        2112
+      ],
+      "id": "552c2159-22bc-46ea-9744-804bffc8563a",
+      "name": "Get video1",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -14360,
+        2144
+      ],
+      "id": "2de687e8-7408-4428-aec7-c65020486687",
+      "name": "Think"
+    },
+    {
+      "parameters": {},
+      "type": "@n8n/n8n-nodes-langchain.toolThink",
+      "typeVersion": 1.1,
+      "position": [
+        -13888,
+        2020
+      ],
+      "id": "1529ff6f-df11-4bf0-8ca9-1a510d9085b5",
+      "name": "Think2"
+    },
+    {
+      "parameters": {
+        "resource": "media",
+        "mediaUrl": "={{ JSON.parse($json.data.resultJson).resultUrls[0] }}"
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -11984,
+        2112
+      ],
+      "id": "f0748864-9892-435c-a859-001712c23361",
+      "name": "Upload media",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
+        "sendQuery": true,
+        "queryParameters": {
+          "parameters": [
+            {
+              "name": "taskId",
+              "value": "={{ $json.data.taskId }}"
+            }
+          ]
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -12880,
+        1724
+      ],
+      "id": "826d79dc-d8da-40e2-8f10-26f093c86ce2",
+      "name": "Check KIE Status",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "ARIYonzMcGVc65Dg",
+          "name": "Kie AI"
+        }
+      }
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "operation": "notEqual",
+              "value2": "success"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -12432,
+        2112
+      ],
+      "id": "d386cd9f-62b0-4c92-bd72-d30f7b08f912",
+      "name": "Running?"
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "string": [
+            {
+              "value1": "={{ $json.data.state }}",
+              "value2": "fail"
+            }
+          ]
+        }
+      },
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -12656,
+        1724
+      ],
+      "id": "f93bb993-5014-4572-bac5-5ef32b8e4d4f",
+      "name": "Failed?"
+    },
+    {
+      "parameters": {
+        "platform": "tiktok",
+        "accountId": {
+          "__rl": true,
+          "value": "19392",
+          "mode": "list",
+          "cachedResultName": "ai_specialists"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.caption }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.tiktok.hashtags.join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateTiktokOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.tiktok.title }}",
+        "postCreateTiktokOptionIsAiGenerated": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "da2272b0-1a8f-4ba5-8d43-de071ace7a23",
+      "name": "Post Tiktok",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        1920
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"title\": \"1920s Flappers with iPhone\",\n  \"prompt\": \"Format & Look: 15s; 18fps shutter; 1920s BW film stock; heavy grain; flicker; vignette. Lenses: 35mm vintage prime. Lighting: Smoky jazz club atmosphere. Location: Roaring 20s speakeasy. Flapper girls dancing Charleston. The Anachronism: One dancer is holding an iPhone 15 Pro, taking a selfie while dancing. Shot List: 0-4s Wide shot of dance floor; 4-9s Close up of the phone usage; 9-15s Dancer notices camera and hides phone.\",\n  \"category\": \"1920s Jazz Age\",\n  \"setting\": \"iPhone Selfie\",\n  \"cameraStyle\": \"1920s Silent Film\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Proof of time travel in 1924? \ud83d\ude31 #historymystery\"\n    },\n    \"tiktok\": {\n      \"caption\": \"Wait... is that an iPhone? \ufffd #glitchinthematrix\",\n      \"title\": \"Only 1% of people see it\"\n    },\n    \"youtube\": {\n      \"caption\": \"We found this 100-year-old film reel in an attic. Look at the 0:07 mark. Is that a smartphone? Explain this. #timetravel #unexplained\",\n      \"title\": \"Time Traveler Caught in 1920s Footage? \ufffd\"\n    },\n    \"facebook\": {\n      \"caption\": \"Historians can't explain this footage from 1924... look at her hand!\"\n    },\n    \"twitter\": {\n      \"caption\": \"Found this footage from 1924. Tell me that's not an iPhone. \ufffd #timetravel\"\n    }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -14232,
+        2144
+      ],
+      "id": "d5e92177-fbf9-41ff-b429-2784cd1f078c",
+      "name": "Structured Output Parser1"
+    },
+    {
+      "parameters": {
+        "jsonSchemaExample": "{\n  \"isValid\": true,\n  \"validationNotes\": \"Anachronism is subtle and fits the lighting.\",\n  \"title\": \"1920s Flappers with iPhone\",\n  \"prompt\": \"Format & Look: 15s; 18fps shutter; 1920s BW film stock... (full prompt from agent)\",\n  \"category\": \"1920s Jazz Age\",\n  \"setting\": \"iPhone Selfie\",\n  \"cameraStyle\": \"1920s Silent Film\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Proof of time travel in 1924? \ud83d\ude31 #historymystery #foundfootage\",\n      \"hashtags\": [\"#historymystery\", \"#foundfootage\", \"#glitchinthematrix\", \"#timetravel\", \"#weirdcore\", \"#1920s\"],\n      \"altText\": \"Black and white footage of 1920s flappers dancing, one is holding a modern smartphone\"\n    },\n    \"tiktok\": {\n      \"title\": \"Only 1% of people see it\",\n      \"caption\": \"Wait... is that an iPhone? \ufffd #glitchinthematrix\",\n      \"hashtags\": [\"#glitchinthematrix\", \"#timetravel\", \"#scary\", \"#conspiracy\"],\n      \"suggestedAudio\": \"Spooky Ambiance or X-Files Theme\"\n    },\n    \"youtube\": {\n      \"title\": \"Time Traveler Caught in 1920s Footage? \ufffd\",\n      \"description\": \"We found this 100-year-old film reel in an attic. Look at the 0:07 mark. Is that a smartphone? Explain this. #timetravel #unexplained\",\n      \"tags\": [\"time travel\", \"explained\", \"history mystery\", \"scary\", \"found footage\"]\n    },\n    \"facebook\": {\n      \"caption\": \"Historians can't explain this footage from 1924... look at her hand! What do you think this object is?\"\n    },\n    \"twitter\": {\n      \"caption\": \"Found this footage from 1924. Tell me that's not an iPhone. \ufffd #timetravel #glitch\"\n    }\n  }\n}"
+      },
+      "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
+      "typeVersion": 1.3,
+      "position": [
+        -13760,
+        2020
+      ],
+      "id": "2a2595e6-c54d-410c-94b2-021b48ebe203",
+      "name": "Validator Output Parser"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20765",
+          "mode": "list",
+          "cachedResultName": "George (QIK)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20765"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        2304
+      ],
+      "id": "ed35ce92-7908-427b-978e-81501a277ee5",
+      "name": "Post Youtube Youtikfaceless",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "16538",
+          "mode": "list",
+          "cachedResultName": "WildFacts Explorer (Level)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/16538"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        2112
+      ],
+      "id": "4f120927-cc67-4392-b978-4260094c5b97",
+      "name": "Post Youtube Level",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "16269",
+          "mode": "list",
+          "cachedResultName": "Malika Hemdi (zyxxyz)"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "id": "1cb5fb7f-838d-4613-bb75-1800eb1acd62",
+      "name": "Post YouTube zyxxyz",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        1104
+      ],
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20769",
+          "mode": "list",
+          "cachedResultName": "Youcef (Pure Joy)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20769"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        2496
+      ],
+      "id": "f788035c-0ab4-43bd-966f-4088d66c262d",
+      "name": "Post Youtube Pure Joy",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "20777",
+          "mode": "list",
+          "cachedResultName": "islam ch (First Friends)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/20777"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        2688
+      ],
+      "id": "de20328e-4420-4022-8bc7-3b6787228366",
+      "name": "Post Youtube 5",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "22329",
+          "mode": "list",
+          "cachedResultName": "You Sala (Happy Baby Land)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22329"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        2880
+      ],
+      "id": "4c43cb5f-2667-4d15-b379-2e79f7470a4b",
+      "name": "Post Youtube Happy Baby land",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "platform": "youtube",
+        "accountId": {
+          "__rl": true,
+          "value": "22331",
+          "mode": "list",
+          "cachedResultName": "Sal You (Tiny Joy World)",
+          "cachedResultUrl": "https://backend.blotato.com/v2/accounts/22331"
+        },
+        "postContentText": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.description }}\n\n{{ $('Content Validator Agent').item.json.output.platforms.youtube.tags.map(t => '#' + t.replace(/\\s+/g, '')).join(' ') }}",
+        "postContentMediaUrls": "={{ $('Upload media').item.json.url }}",
+        "postCreateYoutubeOptionTitle": "={{ $('Content Validator Agent').item.json.output.platforms.youtube.title }}",
+        "postCreateYoutubeOptionContainsSyntheticMedia": true,
+        "options": {}
+      },
+      "type": "@blotato/n8n-nodes-blotato.blotato",
+      "typeVersion": 2,
+      "position": [
+        -11536,
+        3120
+      ],
+      "id": "05b2caa3-cf27-4285-98d9-c800cced9774",
+      "name": "Post Youtube Tiny Joy World",
+      "credentials": {
+        "blotatoApi": {
+          "id": "WmaelzG2p0KC2qbI",
+          "name": "Blotato account"
+        }
+      },
+      "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "ContentHistory"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -14816,
+        1920
+      ],
+      "id": "2beef994-52e1-4090-8118-44b46454020f",
+      "name": "Get Content History",
+      "notesInFlow": true,
+      "alwaysOutputData": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "65izlYcRo3coTqzw",
+          "name": "Malika"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Reads last 50 content entries to avoid repetition"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "ContentHistory",
+          "mode": "name"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toISO() }}",
+            "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
+            "TimePeriod": "={{ $('Content Validator Agent').item.json.output.category }}",
+            "Anachronism": "={{ $('Content Validator Agent').item.json.output.setting }}",
+            "CameraStyle": "={{ $('Content Validator Agent').item.json.output.cameraStyle }}",
+            "Platform": "={{ $prevNode.name.replace('Post ', '').replace('Youtube', 'YouTube') }}",
+            "Status": "success",
+            "Cost": 0.175
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "TimePeriod",
+              "displayName": "TimePeriod",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Anachronism",
+              "displayName": "Anachronism",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "CameraStyle",
+              "displayName": "CameraStyle",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Status",
+              "displayName": "Status",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            },
+            {
+              "id": "Cost",
+              "displayName": "Cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true,
+              "removed": false
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -11312,
+        1892
+      ],
+      "id": "040017f4-12fa-4b7e-90cc-65ad837565da",
+      "name": "Save Successful Post",
+      "notesInFlow": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "65izlYcRo3coTqzw",
+          "name": "Malika"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Logs successful posts to SaveContent sheet"
+    },
+    {
+      "parameters": {
+        "operation": "append",
+        "documentId": {
+          "__rl": true,
+          "mode": "id",
+          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8"
+        },
+        "sheetName": {
+          "__rl": true,
+          "mode": "name",
+          "value": "FailedPosting"
+        },
+        "columns": {
+          "mappingMode": "defineBelow",
+          "value": {
+            "Date": "={{ $now.toISODate() }}",
+            "Title": "={{ $('Content Validator Agent').item.json.output.title }}",
+            "TimePeriod": "={{ $('Content Validator Agent').item.json.output.category }}",
+            "Anachronism": "={{ $('Content Validator Agent').item.json.output.setting }}",
+            "Platform": "={{ $json.platform || 'unknown' }}",
+            "Error": "={{ $json.error?.message || 'Unknown error' }}",
+            "Cost": "0.175"
+          },
+          "matchingColumns": [],
+          "schema": [
+            {
+              "id": "Date",
+              "displayName": "Date",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Title",
+              "displayName": "Title",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "TimePeriod",
+              "displayName": "TimePeriod",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Anachronism",
+              "displayName": "Anachronism",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Platform",
+              "displayName": "Platform",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Error",
+              "displayName": "Error",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            },
+            {
+              "id": "Cost",
+              "displayName": "Cost",
+              "required": false,
+              "defaultMatch": false,
+              "display": true,
+              "type": "string",
+              "canBeUsedToMatch": true
+            }
+          ],
+          "attemptToConvertTypes": false,
+          "convertFieldsToString": false
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -11312,
+        2084
+      ],
+      "id": "c55ca8a6-c6a1-4d05-88f7-09ecc1ad216e",
+      "name": "Log Failed Post",
+      "notesInFlow": true,
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "65izlYcRo3coTqzw",
+          "name": "Malika"
+        }
+      },
+      "onError": "continueRegularOutput",
+      "notes": "Logs failed posts to FailedPosting sheet"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Retry Limiter - Prevents infinite loops on video generation failure\n// Tracks retry count using workflow static data\nconst staticData = $getWorkflowStaticData('global');\nconst currentRetries = staticData.videoRetryCount || 0;\nconst MAX_RETRIES = 3;\n\nif (currentRetries >= MAX_RETRIES) {\n  // Reset counter and throw error to stop workflow\n  staticData.videoRetryCount = 0;\n  throw new Error(`Video generation failed after ${MAX_RETRIES} retries. Stopping workflow.`);\n}\n\n// Increment retry counter\nstaticData.videoRetryCount = currentRetries + 1;\n\nreturn {\n  json: {\n    retryAttempt: currentRetries + 1,\n    maxRetries: MAX_RETRIES,\n    message: `Retry attempt ${currentRetries + 1} of ${MAX_RETRIES}`\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -12432,
+        1920
+      ],
+      "id": "d24ac879-e91e-496d-ba1f-a3c7a4c89e24",
+      "name": "Retry Limiter",
+      "notesInFlow": true,
+      "notes": "Prevents infinite loops - max 3 retries on video generation failure"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Poll Timeout Check - Prevents infinite polling loops\n// Tracks start time and fails after 10 minutes\nconst staticData = $getWorkflowStaticData('global');\nconst now = Date.now();\n\n// Initialize start time on first poll\nif (!staticData.pollStartTime) {\n  staticData.pollStartTime = now;\n}\n\nconst elapsed = now - staticData.pollStartTime;\nconst MAX_POLL_TIME = 10 * 60 * 1000; // 10 minutes\nconst elapsedMinutes = Math.floor(elapsed / 60000);\n\nif (elapsed > MAX_POLL_TIME) {\n  // Reset and throw error\n  staticData.pollStartTime = null;\n  throw new Error(`Video generation timed out after 10 minutes. TaskId: ${$json.data?.taskId || 'unknown'}`);\n}\n\n// Pass through the data\nreturn {\n  json: {\n    ...$json,\n    pollElapsedMinutes: elapsedMinutes,\n    pollTimeoutAt: 10\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -13104,
+        1724
+      ],
+      "id": "fcbf10bb-1fc8-4c57-98f0-f36deffcfbc8",
+      "name": "Poll Timeout Check",
+      "notesInFlow": true,
+      "notes": "Prevents infinite polling - max 10 minutes wait"
+    },
+    {
+      "parameters": {
+        "jsCode": "// Validate Media URL before posting\nconst mediaUrl = $('Upload media').item?.json?.url;\n\nif (!mediaUrl) {\n  throw new Error('Media URL is missing - Upload media node did not return a URL');\n}\n\nif (!mediaUrl.startsWith('http://') && !mediaUrl.startsWith('https://')) {\n  throw new Error(`Invalid media URL format: ${mediaUrl}`);\n}\n\n// Reset retry and poll counters on successful video generation\nconst staticData = $getWorkflowStaticData('global');\nstaticData.videoRetryCount = 0;\nstaticData.pollStartTime = null;\n\nreturn {\n  json: {\n    validatedUrl: mediaUrl,\n    timestamp: new Date().toISOString(),\n    status: 'ready_to_post'\n  }\n};"
+      },
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -11760,
+        2112
+      ],
+      "id": "80f6ad25-a964-49bf-a6cd-ad4641772928",
+      "name": "Validate Media URL",
+      "notesInFlow": true,
+      "notes": "Validates media URL and resets retry counters"
+    },
+    {
+      "parameters": {
+        "amount": 30
+      },
+      "type": "n8n-nodes-base.wait",
+      "typeVersion": 1.1,
+      "position": [
+        -13328,
+        1796
+      ],
+      "id": "8416e103-f36c-44ad-b72c-579ba9d4dfc8",
+      "name": "Wait 30s",
+      "webhookId": "96277d03-8259-4d2a-871e-dff3415914da",
+      "alwaysOutputData": true
     }
+  ],
+  "connections": {
+    "Post Instagram": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Facebook": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Twitter": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Schedule Trigger": {
+      "main": [
+        [
+          {
+            "node": "Get Trending Topics",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Trending Topics": {
+      "main": [
+        [
+          {
+            "node": "Parse Trends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Parse Trends": {
+      "main": [
+        [
+          {
+            "node": "Get Content History",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Format History for Exclusion": {
+      "main": [
+        [
+          {
+            "node": "Prompt Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Prompt Agent": {
+      "main": [
+        [
+          {
+            "node": "Content Validator Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Validator Agent": {
+      "main": [
+        [
+          {
+            "node": "Create video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "DeepSeek Chat Model1": {
+      "ai_languageModel": [
+        [
+          {
+            "node": "Prompt Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          },
+          {
+            "node": "Content Validator Agent",
+            "type": "ai_languageModel",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Create video1": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get video1": {
+      "main": [
+        [
+          {
+            "node": "Upload media",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think": {
+      "ai_tool": [
+        [
+          {
+            "node": "Prompt Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Think2": {
+      "ai_tool": [
+        [
+          {
+            "node": "Content Validator Agent",
+            "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Upload media": {
+      "main": [
+        [
+          {
+            "node": "Validate Media URL",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Check KIE Status": {
+      "main": [
+        [
+          {
+            "node": "Failed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Running?": {
+      "main": [
+        [
+          {
+            "node": "Wait 30s",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Get video1",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Failed?": {
+      "main": [
+        [
+          {
+            "node": "Retry Limiter",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Running?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Tiktok": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Structured Output Parser1": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Prompt Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validator Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content Validator Agent",
+            "type": "ai_outputParser",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Youtikfaceless": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Level": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post YouTube zyxxyz": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Pure Joy": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube 5": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Happy Baby land": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Post Youtube Tiny Joy World": {
+      "main": [
+        [
+          {
+            "node": "Save Successful Post",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Get Content History": {
+      "main": [
+        [
+          {
+            "node": "Format History for Exclusion",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Retry Limiter": {
+      "main": [
+        [
+          {
+            "node": "Prompt Agent",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Poll Timeout Check": {
+      "main": [
+        [
+          {
+            "node": "Check KIE Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validate Media URL": {
+      "main": [
+        [
+          {
+            "node": "Post YouTube zyxxyz",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Twitter",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Instagram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Facebook",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Tiktok",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Level",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Youtikfaceless",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Pure Joy",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube 5",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Happy Baby land",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Youtube Tiny Joy World",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Wait 30s": {
+      "main": [
+        [
+          {
+            "node": "Poll Timeout Check",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    }
+  },
+  "settings": null,
+  "staticData": null,
+  "meta": {
+    "templateCredsSetupCompleted": true,
+    "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
+  },
+  "pinData": {},
+  "versionId": "a079c2ab-eeed-4d4d-ae5d-8a1434d6b816",
+  "activeVersionId": null,
+  "versionCounter": 1,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T19:58:43.553Z",
+      "createdAt": "2026-11-27T19:58:43.553Z",
+      "role": "workflow:owner",
+      "workflowId": "xLOja3vtDFP6N1wb",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }
