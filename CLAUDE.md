@@ -48,14 +48,25 @@ From [docs/CONVENTIONS.md](docs/CONVENTIONS.md) — these are binding, not sugge
 - Commit and push after every creation or change. The push is part of the task.
 - Secrets belong in the n8n credential store. Scrub literal keys/tokens from exported JSON before committing.
 
-## Sync direction is in transition
+## Sync: instance is authoritative, CLI is primary
 
-Two mechanisms are documented, and they conflict by design right now:
+Measured 2026-11-27: `systemctl is-active n8n-sync.timer` returns `inactive` on `opc@141.253.112.0`,
+so the repo→instance auto-pull described in CONVENTIONS §7 is not running. The instance at
+`https://n8n.youcisla.dev` owns the workflows; the repository mirrors it.
 
-1. Server pulls from this repo every 5 minutes and imports. Import replaces any workflow with the same ID, so an edit made on the instance is overwritten by the next tick.
-2. Instance (`https://n8n.youcisla.dev`) is treated as source of truth; workflows are exported down manually and committed here.
+Use the scripts, not the UI:
 
-Before authoring a workflow, establish which side currently owns it. Editing on the instance while the timer is active loses the change within 5 minutes.
+```
+powershell -File scripts/sync-n8n.ps1 -Mode pull   # instance → workflows/imagevideo2026.json
+powershell -File scripts/sync-n8n.ps1 -Mode push   # local → import, then re-export + compare
+```
+
+`n8n export:workflow` writes a JSON array even with `--id`; `scripts/sync-workflow.mjs`
+normalizes it to the single-object form stored in `workflows/`. `versionId` is import metadata
+and changes on import; never assert it across a push. Push aborts if the sync timer is active.
+
+The instance credential store is empty as of 2026-11-27, so exports carry no credential links for
+Kie/DeepSeek/SerpAPI/Sheets. Re-select them in the UI after recreating the credentials.
 
 ## Workflow files
 
@@ -69,7 +80,8 @@ Before authoring a workflow, establish which side currently owns it. Editing on 
 | `Veo3longVideos.json` | 17 | schedule |
 | `YoutubeRepost.json` | 16 | schedule + sub-workflow |
 | `evolution_video.json` | 84 | manual |
-| `nanobananHailu.json` | 36 | schedule |
+| `nanobananHailu.json` | 36 | schedule (pre-Brightbean twin of `imagevideo2026`) |
+| `imagevideo2026.json` | 55 | schedule — canonical, publishes via Brightbean REST |
 | `sora2.json` | 35 | schedule |
 
 `sora2.json` is the most complete example: SerpAPI trends → DeepSeek script → Kie.ai → Blotato posting, with the ContentLogs Google Sheet (tabs `ContentHistory`, `SaveContent`, `FailedPosting`) as ledger. Credential names expected by the JSON are documented in [workflows/sora2_setup.md](workflows/sora2_setup.md).

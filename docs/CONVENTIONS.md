@@ -74,6 +74,10 @@ On the server (`141.253.112.0`, user `opc`):
 - `n8n-sync.timer` runs that service every 5 minutes, and 2 minutes after boot.
   `systemctl list-timers n8n-sync.timer` shows the next run.
 
+  **Measured 2026-11-27:** the timer is `inactive` on `opc@141.253.112.0`. The auto-pull does not
+  run today; treat the instance as authoritative and use `scripts/sync-n8n.ps1` (pull/push) for
+  the round-trip. Re-check `systemctl is-active n8n-sync.timer` before assuming either direction.
+
 The direction is one-way on purpose: pulling would need a GitHub token on a public-facing
 instance. Importing also replaces a workflow that has the same ID, so an edit made on the
 instance is overwritten by the next tick. Change workflows here.

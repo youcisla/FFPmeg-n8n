@@ -1,0 +1,80 @@
+# Plan review log — imagevideo2026 Blotato → Brightbean
+
+Append-only. One entry per CLI turn.
+
+## Setup
+
+- Date: 2026-11-27
+- Host: Claude Code (planner/coordinator, builder)
+- Reviewer: Codex (runner `review` mode, read-only sandbox)
+- Inspector: fresh Codex session after build
+- Plan: `PLAN.md`
+- Repo: `c:/Users/Y.CHEHBOUB/PERSONAL__DO_NOT_TOUCH/FFPmeg-n8n`
+- Model request: none (inherit Codex CLI configuration); observed model recorded from result
+- Round limits: 5 review rounds, 2 build-fix rounds, 2 inspection rounds
+- Inspection: on
+- Authorization: plan only. Build/import/execute not authorized yet; live runs need explicit
+  approval because they spend Kie credits and publish publicly.
+
+## Evidence used for the plan
+
+- Instance export via SSH (`n8n export:workflow --id=IDEy6eNDba5io6E1`), n8n 2.8.4.
+- `n8n-sync.timer` measured inactive; no ffmpeg binary on host.
+- Brightbean OpenAPI at `https://api-platform.brightbean.xyz/api/v1/openapi.json` fetched in an
+  authenticated browser tab; post/media/accounts schemas read directly from the spec.
+- Brightbean workspace account list read from the live app session (tRPC bootstrap batch).
+- User decisions recorded in `PLAN.md` §Decisions.
+
+## Round 1 — provider misconfiguration (not the agreed reviewer)
+
+- Invocation error: `review --host codex` was passed although the host is Claude Code. The runner
+  therefore resolved `planner=codex, reviewer=claude, builder=codex, inspector=claude` and ran a
+  Claude CLI review. Recorded as supplementary review, not an approved Codex review.
+- Reviewer: Claude Code CLI 2.1.330 (observed), model "CLI default (unresolved)".
+- Artifacts: `C:\Users\Y6B1B~1.CHE\AppData\Local\Temp\claudex-ir11j8uu`
+- Plan SHA256: 27b256408a41b6c0db36fda95a7f8cfadca2ed11abbebfabcf479e5a77799fd9
+- Verdict: REVISE (18 findings, 4 high / 10 medium / 4 low)
+- Coverage: plan plus repository files; static only, no executions.
+- Dispositions: all 18 accepted; see `PLAN.md` §Review round 1 dispositions. Plan revised to
+  revision 2, SHA changes.
+
+## Round 2 — Codex review of revision 2
+
+- Command: `runner.py review --host claude --repo … --plan PLAN.md`
+- Expected roles: planner ci=claude, reviewer=codex, builder=claude, inspector=codex.
+- Model request: none (inherit Codex CLI config).
+- Result: Codex CLI 0.172.0, provider `codex`, model "CLI default (unresolved)",
+  roles `{host:claude, planner:claude, reviewer:codex, builder:claude, inspector:codex}`.
+- Plan SHA256: 230cfdf6702230ba8d35ae273aaddd98174e84b51859f1c08a07e7f1a4a6d6bf
+- Verdict: REVISE — 8 findings (3 high / 5 medium): R2-01 idempotency reuse, R2-02 async publish
+  reconciliation, R2-03 TikTok creator preflight, R2-04 JSON serialization, R2-05 export array
+  normalization, R2-06 versionId regeneration, R2-07 multi-item retry, R2-08 scratch trigger.
+- Dispositions: all accepted; plan revision 3 written. Feedback file:
+  `C:/Users/Y.CHEHBOUB/AppData/Local/Temp/claudex-feedback-r3.md`.
+- Coverage/limits recorded: static review only; instance export not in repo; live OpenAPI could
+  not be fetched by the reviewer, used public repo snapshot.
+
+## Round 3 — Codex review of revision 3 (resume)
+
+- Command: `runner.py review --host claude --repo … --plan PLAN.md --resume <round-2 result> --feedback <file>`
+- Result: Codex CLI 0.172.0, provider `codex`; roles `{host:claude, planner:claude,
+  reviewer:codex, builder:claude, inspector:codex}`. Plan SHA256
+  `76d02435670723a1f0643b2bd5ce33a0506f87350bafcc122804ec9309f0c2c0`.
+- Verdict: REVISE — 4 findings (3 high / 1 medium): R3-01 poll loop loses postId, R3-02 missing
+  error handling on TikTok info / status check, R3-03 draft+approval misclassification,
+  R3-04 URL hardening dropped from the plan.
+- Dispositions: all accepted; implemented in the build (see `PLAN.md` §Review round 3
+  dispositions and §Build record).
+
+## Build (user override)
+
+- User instructed "build it now" while round 3 was in flight, overriding the "build once review
+  passes" condition. Build proceeds unapproved; import done; activation waits on a fresh Codex
+  inspection and on credentials.
+- Base: fresh export of `IDEy6eNDba5io6E1` (36 nodes) normalized into
+  `workflows/imagevideo2026.json`; pre-change array backup at
+  `backups/imagevideo2026_pre-brightbean_2026-11-27.json`.
+- Built: 55 nodes. Static checks PASS. Import succeeded. Post-import export diff: nodes,
+  connections, parameters, credentials identical; versionId `c250318c-8f59-49a6-be69-3f3f192e205a`.
+- Instance canvas: 55 nodes / 78 edges via opencli.
+- Not done: live execution (no credentials), activation, fresh Codex inspection.
