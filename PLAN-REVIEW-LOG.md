@@ -78,3 +78,27 @@ Append-only. One entry per CLI turn.
   connections, parameters, credentials identical; versionId `c250318c-8f59-49a6-be69-3f3f192e205a`.
 - Instance canvas: 55 nodes / 78 edges via opencli.
 - Not done: live execution (no credentials), activation, fresh Codex inspection.
+
+## Inspection round 1 (Codex, fresh session, build commit 0ceece8)
+
+- Verdict: REVISE — 12 findings (6 high / 6 medium): R4-01 video URL extraction removed,
+  R4-02 credential on media/storage hosts, R4-03 SplitInBatches outputs reversed, R4-04
+  classifier metadata lost, R4-05 batch loop not reset, R4-06 TikTok failure leaves merge input
+  empty, R4-07 published without URL, R4-08 Download Video lacks onError, R4-09 sync push compares
+  uploaded input, R4-10 no native exit checks, R4-11 weak normalization/compare, R4-12 per-run
+  poll timers not implemented.
+- All accepted. Fix round 1 applied: URL extraction restored with hardening; Brightbean
+  credential removed from downloads and presigned PUT; batch wiring corrected
+  (0=done, 1=loop); status batching replaced by `Merge Status Envelope` carrying metadata;
+  classifier reads envelopes and requires a channel URL for success; TikTok failure feeds merge
+  input 3; poll timers keyed by `$execution.id` with pruning and success resets; sync script uses
+  a remote `mktemp -d`, checks every exit code, exports after import to a distinct file, and
+  compares full node semantics; sync-workflow validates exact id/name/versionId.
+- Automated security review (plugin): SSRF/credential-leak accepted and fixed (no credential on
+  media hosts, redirects disabled, upload-URL validation, size/part caps); Sheets formula
+  injection accepted (append nodes now `cellFormat: RAW`); prompt-injection risk partially
+  mitigated (trend/history strings capped) with residual risk documented; predictable remote
+  temp path replaced by `mktemp -d`.
+- Verification after fix: static PASS (55 nodes); push round-trip `changed: []`,
+  `connectionsEqual: true`, version `c5a16e83-a285-4583-8641-c4fc40a376f0`.
+- Inspection round 2 requested (fresh Codex, base 0ceece8).

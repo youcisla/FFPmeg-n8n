@@ -93,7 +93,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Format celebrity history for exclusion + parse trends\nconst items = $input.all();\nconst trends = $('Get Celebrity Trends').first()?.json || {};\n\nlet recentTitles = [];\nlet recentCameras = [];\n\n// Date-based filtering (last 7 days)\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\n\nitems.forEach(item => {\n  const itemDate = item.json.Date ? new Date(item.json.Date) : null;\n  if (itemDate && itemDate > sevenDaysAgo) {\n    if (item.json.Title) recentTitles.push(item.json.Title);\n    if (item.json.CameraStyle) recentCameras.push(item.json.CameraStyle);\n  }\n});\n\n// Extract trending topics\nlet trendingTopics = [];\ntry {\n  if (trends.related_queries?.rising) {\n    trendingTopics = trends.related_queries.rising.slice(0, 5).map(q => q.query);\n  } else if (trends.related_queries?.top) {\n    trendingTopics = trends.related_queries.top.slice(0, 5).map(q => q.query);\n  }\n} catch (e) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment'];\n}\n\nif (trendingTopics.length === 0) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment', 'unexpected reaction'];\n}\n\nreturn {\n  json: {\n    exclusionList: {\n      recentTitles: [...new Set(recentTitles)].join('; ') || 'none yet',\n      recentCameras: [...new Set(recentCameras)].join(', ') || 'none yet'\n    },\n    trendingTopics: trendingTopics.join(', '),\n    historyCount: items.length\n  }\n};"
+        "jsCode": "// Format celebrity history for exclusion + parse trends\nconst items = $input.all();\nconst trends = $('Get Celebrity Trends').first()?.json || {};\n\nlet recentTitles = [];\nlet recentCameras = [];\n\n// Date-based filtering (last 7 days)\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\n\nitems.forEach(item => {\n  const itemDate = item.json.Date ? new Date(item.json.Date) : null;\n  if (itemDate && itemDate > sevenDaysAgo) {\n    if (item.json.Title) recentTitles.push(item.json.Title);\n    if (item.json.CameraStyle) recentCameras.push(item.json.CameraStyle);\n  }\n});\n\n// Extract trending topics\nlet trendingTopics = [];\ntry {\n  if (trends.related_queries?.rising) {\n    trendingTopics = trends.related_queries.rising.slice(0, 5).map(q => q.query);\n  } else if (trends.related_queries?.top) {\n    trendingTopics = trends.related_queries.top.slice(0, 5).map(q => q.query);\n  }\n} catch (e) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment'];\n}\n\nif (trendingTopics.length === 0) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment', 'unexpected reaction'];\n}\n\nreturn {\n  json: {\n    exclusionList: {\n      recentTitles: ([...new Set(recentTitles)].join('; ') || 'none yet').slice(0, 800),\n      recentCameras: ([...new Set(recentCameras)].join(', ') || 'none yet').slice(0, 400)\n    },\n    trendingTopics: trendingTopics.join(', ').slice(0, 800),\n    historyCount: items.length\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -258,7 +258,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Check for image polling timeout (max 5 minutes)\nconst staticData = $getWorkflowStaticData('global');\nconst MAX_POLL_TIME_MS = 5 * 60 * 1000; // 5 minutes\n\nif (!staticData.imagePollStartTime) {\n  staticData.imagePollStartTime = Date.now();\n}\n\nconst elapsed = Date.now() - staticData.imagePollStartTime;\n\nif (elapsed > MAX_POLL_TIME_MS) {\n  staticData.imagePollStartTime = null;\n  throw new Error(`Image polling timeout after ${Math.round(elapsed / 1000)}s. Max allowed: ${MAX_POLL_TIME_MS / 1000}s`);\n}\n\nreturn $input.all();"
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nsd.pollTimers = sd.pollTimers || {};\nconst now = Date.now();\nfor (const k of Object.keys(sd.pollTimers)) {\n  if (now - (sd.pollTimers[k].touched || 0) > 30 * 60 * 1000) delete sd.pollTimers[k];\n}\nconst id = $execution.id;\nconst e = sd.pollTimers[id] || (sd.pollTimers[id] = {});\nif (!e.imageStart) e.imageStart = now;\ne.touched = now;\nif (now - e.imageStart > 5 * 60 * 1000) {\n  const elapsed = now - e.imageStart;\n  delete e.imageStart;\n  throw new Error('Image polling timeout after ' + Math.round(elapsed / 1000) + 's');\n}\nreturn $input.all();"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -318,7 +318,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Reset image poll timer on success\nconst staticData = $getWorkflowStaticData('global');\nstaticData.imagePollStartTime = null;\n\n// Extract image URL and validate\nconst resultJson = JSON.parse($json.data.resultJson);\nconst imageUrl = resultJson?.resultUrls?.[0];\n\nif (!imageUrl || !imageUrl.startsWith('http')) {\n  throw new Error('Invalid or missing image URL from Nanobana');\n}\n\nreturn [{ json: { ...$json, imageUrl } }];"
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nif (sd.pollTimers && sd.pollTimers[$execution.id]) delete sd.pollTimers[$execution.id].imageStart;\nconst resultJson = JSON.parse($json.data.resultJson);\nconst imageUrl = resultJson?.resultUrls?.[0];\nif (!imageUrl || !imageUrl.startsWith('http')) {\n  throw new Error('Invalid or missing image URL from Nanobana');\n}\nreturn [{ json: { ...$json, imageUrl } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -370,7 +370,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Check for video polling timeout (max 10 minutes)\nconst staticData = $getWorkflowStaticData('global');\nconst MAX_POLL_TIME_MS = 10 * 60 * 1000; // 10 minutes\n\nif (!staticData.videoPollStartTime) {\n  staticData.videoPollStartTime = Date.now();\n}\n\nconst elapsed = Date.now() - staticData.videoPollStartTime;\n\nif (elapsed > MAX_POLL_TIME_MS) {\n  staticData.videoPollStartTime = null;\n  throw new Error(`Video polling timeout after ${Math.round(elapsed / 1000)}s. Max allowed: ${MAX_POLL_TIME_MS / 1000}s`);\n}\n\nreturn $input.all();"
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nsd.pollTimers = sd.pollTimers || {};\nconst now = Date.now();\nfor (const k of Object.keys(sd.pollTimers)) {\n  if (now - (sd.pollTimers[k].touched || 0) > 30 * 60 * 1000) delete sd.pollTimers[k];\n}\nconst id = $execution.id;\nconst e = sd.pollTimers[id] || (sd.pollTimers[id] = {});\nif (!e.videoStart) e.videoStart = now;\ne.touched = now;\nif (now - e.videoStart > 10 * 60 * 1000) {\n  const elapsed = now - e.videoStart;\n  delete e.videoStart;\n  throw new Error('Video polling timeout after ' + Math.round(elapsed / 1000) + 's');\n}\nreturn $input.all();"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -430,7 +430,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const raw = $json.videoUrl;\nif (typeof raw !== 'string' || !(raw.startsWith('http://') || raw.startsWith('https://'))) {\n  throw new Error('Invalid or missing video URL from Hailuo');\n}\nconst u = new URL(raw);\nif (u.protocol !== 'https:') throw new Error('Video URL must use https: ' + u.protocol);\nconst host = u.hostname.toLowerCase();\nif (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.startsWith('[')) {\n  throw new Error('Video URL host not allowed: ' + host);\n}\nconst m = host.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\nif (m) {\n  const [a, b] = [Number(m[1]), Number(m[2])];\n  const bad = a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) ||\n    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||\n    (a === 192 && b === 168) || a >= 224;\n  if (bad) throw new Error('Video URL host not allowed: ' + host);\n}\nreturn [{ json: { ...$json, videoUrl: raw } }];"
+        "jsCode": "const parsed = (() => {\n  try { return JSON.parse($json?.data?.resultJson); } catch (e) { return null; }\n})();\nconst raw = parsed?.resultUrls?.[0];\nif (!raw || typeof raw !== 'string' || !(raw.startsWith('http://') || raw.startsWith('https://'))) {\n  throw new Error('Invalid or missing video URL from Hailuo');\n}\nconst u = new URL(raw);\nif (u.protocol !== 'https:') throw new Error('Video URL must use https: ' + u.protocol);\nconst host = u.hostname.toLowerCase();\nif (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.startsWith('[')) {\n  throw new Error('Video URL host not allowed: ' + host);\n}\nconst m = host.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\nif (m) {\n  const [a, b] = [Number(m[1]), Number(m[2])];\n  const bad = a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) ||\n    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||\n    (a === 192 && b === 168) || a >= 224;\n  if (bad) throw new Error('Video URL host not allowed: ' + host);\n}\nconst sd = $getWorkflowStaticData('global');\nif (sd.pollTimers) delete sd.pollTimers[$execution.id];\nreturn [{ json: { ...$json, videoUrl: raw } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -506,7 +506,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "cellFormat": "RAW"
+        }
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -580,7 +582,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "cellFormat": "RAW"
+        }
       },
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
@@ -617,14 +621,17 @@
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "url": "={{ $('Validate Video URL').first().json.videoUrl }}",
         "options": {
           "response": {
             "response": {
               "responseFormat": "file",
               "outputPropertyName": "data"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
             }
           }
         }
@@ -637,15 +644,10 @@
         -5632,
         2352
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "brightbean-api",
-          "name": "Brightbean API"
-        }
-      },
       "retryOnFail": true,
       "maxTries": 3,
-      "waitBetweenTries": 5000
+      "waitBetweenTries": 5000,
+      "onError": "continueErrorOutput"
     },
     {
       "parameters": {
@@ -706,14 +708,17 @@
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "url": "={{ $('Validate Video URL').first().json.videoUrl }}",
         "options": {
           "response": {
             "response": {
               "responseFormat": "file",
               "outputPropertyName": "data"
+            }
+          },
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
             }
           }
         }
@@ -726,12 +731,6 @@
         -4960,
         2352
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "brightbean-api",
-          "name": "Brightbean API"
-        }
-      },
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 5000,
@@ -739,7 +738,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const init = $('Initiate Upload').first().json;\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst partSize = init.partSize;\n// shortcut: >8 parts unsupported; add POST /media/uploads/{id}/parts continuation before raising this\nif (init.partCount > init.urls.length) {\n  throw new Error('Media needs ' + init.partCount + ' parts but only ' + init.urls.length + ' upload URLs were returned');\n}\nconst out = [];\nfor (const u of init.urls) {\n  const start = (u.partNumber - 1) * partSize;\n  const slice = buf.subarray(start, Math.min(start + partSize, buf.length));\n  const bin = await this.helpers.prepareBinaryData(Buffer.from(slice), 'part-' + u.partNumber + '.bin', 'application/octet-stream');\n  out.push({ json: { partNumber: u.partNumber, url: u.url }, binary: { data: bin } });\n}\nreturn out;"
+        "jsCode": "const init = $('Initiate Upload').first().json;\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst partSize = init.partSize;\n// shortcut: >8 parts unsupported; add POST /media/uploads/{id}/parts continuation before raising this\nif (init.partCount > init.urls.length) {\n  throw new Error('Media needs ' + init.partCount + ' parts but only ' + init.urls.length + ' upload URLs were returned');\n}\nif (buf.length > 200 * 1024 * 1024) throw new Error('Video exceeds 200MB limit: ' + buf.length);\nif (!Number.isInteger(partSize) || partSize <= 0 || partSize > 100 * 1024 * 1024 || init.partCount > 50) {\n  throw new Error('Unreasonable upload parameters: partSize=' + partSize + ' partCount=' + init.partCount);\n}\nconst out = [];\nfor (const u of init.urls) {\n  const pu = new URL(u.url);\n  if (pu.protocol !== 'https:') throw new Error('Upload part URL must use https');\n  const ph = pu.hostname.toLowerCase();\n  if (ph === 'localhost' || ph.startsWith('[')) throw new Error('Upload part URL host not allowed: ' + ph);\n  const m = ph.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\n  if (m) {\n    const a = Number(m[1]); const b = Number(m[2]);\n    if (a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a === 0) {\n      throw new Error('Upload part URL host not allowed: ' + ph);\n    }\n  }\n  const start = (u.partNumber - 1) * partSize;\n  const slice = buf.subarray(start, Math.min(start + partSize, buf.length));\n  const bin = await this.helpers.prepareBinaryData(Buffer.from(slice), 'part-' + u.partNumber + '.bin', 'application/octet-stream');\n  out.push({ json: { partNumber: u.partNumber, url: u.url }, binary: { data: bin } });\n}\nreturn out;"
       },
       "id": "84395d27-5c0f-42ae-9264-6bff8e7fbb32",
       "name": "Split Parts",
@@ -767,8 +766,6 @@
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "PUT",
         "url": "={{ $json.url }}",
         "sendBody": true,
@@ -799,12 +796,6 @@
         -4288,
         2352
       ],
-      "credentials": {
-        "httpHeaderAuth": {
-          "id": "brightbean-api",
-          "name": "Brightbean API"
-        }
-      },
       "retryOnFail": true,
       "maxTries": 3,
       "waitBetweenTries": 3000,
@@ -1164,7 +1155,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const view = $('Content Validator Agent').first().json.output;\nconst labels = {\n  'b7b8793e-8d41-447b-a188-9f12ac440460': 'Facebook Mixelc',\n  'a026961f-27b7-437d-8c81-bff69887fe76': 'Facebook Jarche',\n  '9b7923a6-8531-4895-979a-ac4d88bcfe07': 'Instagram',\n  'bb79d3e5-ecf6-4977-b133-11271819b48f': 'TikTok',\n  'f6fc4ff0-4936-48a6-987a-6bac32af2682': 'YouTube',\n};\nconst out = [];\nfor (const it of $input.all()) {\n  const post = it.json.post || it.json;\n  const ch = (post.channels || [])[0] || {};\n  out.push({ json: {\n    postId: post.id,\n    accountId: ch.accountId,\n    platform: labels[ch.accountId] || ((ch.platform || 'unknown') + ' ' + (ch.handle || '')).trim(),\n    title: view.title,\n    cameraStyle: view.camera_style || '',\n    attemptStart: Date.now(),\n  } });\n}\nreturn out;"
+        "jsCode": "const view = $('Content Validator Agent').first().json.output;\nconst labels = {\n  'b7b8793e-8d41-447b-a188-9f12ac440460': 'Facebook Mixelc',\n  'a026961f-27b7-437d-8c81-bff69887fe76': 'Facebook Jarche',\n  '9b7923a6-8531-4895-979a-ac4d88bcfe07': 'Instagram',\n  'bb79d3e5-ecf6-4977-b133-11271819b48f': 'TikTok',\n  'f6fc4ff0-4936-48a6-987a-6bac32af2682': 'YouTube',\n};\nconst out = [];\nfor (const it of $input.all()) {\n  const post = it.json.post || it.json;\n  if (!post || !post.id) continue;\n  const ch = (post.channels || [])[0] || {};\n  out.push({ json: {\n    postId: post.id,\n    accountId: ch.accountId,\n    platform: labels[ch.accountId] || ((ch.platform || 'unknown') + ' ' + (ch.handle || '')).trim(),\n    title: view.title,\n    cameraStyle: view.camera_style || '',\n    attemptStart: Date.now(),\n  } });\n}\nreturn out;"
       },
       "id": "5749498a-5317-4659-b5eb-0ba3a6c1763b",
       "name": "Collect Post IDs",
@@ -1188,20 +1179,6 @@
         2352
       ],
       "webhookId": "0a6ede3f-b515-4324-818d-dfc0f3e3df48"
-    },
-    {
-      "parameters": {
-        "batchSize": 1,
-        "options": {}
-      },
-      "id": "b1900205-6af4-41aa-8962-80d2e85d0d48",
-      "name": "Split Status In Batches",
-      "type": "n8n-nodes-base.splitInBatches",
-      "typeVersion": 3,
-      "position": [
-        -2496,
-        2352
-      ]
     },
     {
       "parameters": {
@@ -1239,14 +1216,12 @@
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 3000,
+      "retryOnFail": false,
       "onError": "continueRegularOutput"
     },
     {
       "parameters": {
-        "jsCode": "const metas = $input.all();\nconst terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst now = Date.now();\nconst out = [];\nfor (let i = 0; i < metas.length; i++) {\n  const m = metas[i].json;\n  let items = [];\n  try { items = $('Check Post Status').all(0, i) || []; } catch (e) { items = []; }\n  const resp = (items[0] && items[0].json) || {};\n  const body = resp.body || resp;\n  const status = body.status;\n  const chans = body.channels || [];\n  const chErr = chans.map(c => c.error).filter(Boolean).join('; ');\n  const url = (chans.find(c => c.url) || {}).url || '';\n  let settled = false;\n  let error = chErr || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) { settled = true; error = error || 'status check failed'; }\n  else if (terminal.has(status)) { settled = true; }\n  else if (now - m.attemptStart > 10 * 60 * 1000) {\n    settled = true; finalStatus = 'timeout_' + status;\n    error = error || 'publish not confirmed within 10 min';\n  }\n  out.push({ json: { postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title, cameraStyle: m.cameraStyle, settled, published: finalStatus === 'published', status: finalStatus, error, url, attemptStart: m.attemptStart } });\n}\nreturn out;"
+        "jsCode": "const terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst now = Date.now();\nconst out = [];\nfor (const it of $input.all()) {\n  const m = it.json;\n  const status = m.status;\n  let settled = false;\n  let error = m.error || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) { settled = true; error = error || 'status check failed'; }\n  else if (status === 'published') {\n    if (m.url) settled = true;\n    else if (now - m.attemptStart > 10 * 60 * 1000) {\n      settled = true; finalStatus = 'published_no_url';\n      error = error || 'published without channel URL';\n    }\n  }\n  else if (terminal.has(status)) { settled = true; }\n  else if (now - m.attemptStart > 10 * 60 * 1000) {\n    settled = true; finalStatus = 'timeout_' + status;\n    error = error || 'publish not confirmed within 10 min';\n  }\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, settled,\n    published: finalStatus === 'published' && !!m.url,\n    status: finalStatus, error, url: m.url || '', attemptStart: m.attemptStart,\n  } });\n}\nreturn out;"
       },
       "id": "2a51d75a-e653-475c-9f50-4fb023e23c61",
       "name": "Classify Post Status",
@@ -1360,7 +1335,9 @@
             }
           ]
         },
-        "options": {}
+        "options": {
+          "cellFormat": "RAW"
+        }
       },
       "id": "4947a17e-a069-4fb2-8e06-3bd14f36758e",
       "name": "Log Media Failure",
@@ -1401,6 +1378,19 @@
       "position": [
         -6752,
         2544
+      ]
+    },
+    {
+      "parameters": {
+        "jsCode": "const metas = $('Wait Publish').all();\nconst responses = $input.all();\nif (metas.length !== responses.length) throw new Error('status response/metadata count mismatch');\nconst out = [];\nfor (let i = 0; i < responses.length; i++) {\n  const resp = responses[i].json || {};\n  const m = metas[i].json || {};\n  const body = resp.body || resp;\n  const chans = body.channels || [];\n  const url = (chans.find(c => c.url) || {}).url || '';\n  const chErr = chans.map(c => c.error).filter(Boolean).join('; ');\n  const httpErr = resp.error ? (resp.error.message || resp.error) : '';\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, attemptStart: m.attemptStart,\n    status: body.status || null, url, error: chErr || httpErr || '',\n    httpStatus: resp.statusCode || null,\n  } });\n}\nreturn out;"
+      },
+      "id": "ed7ad60c-345e-40ba-9d48-dbc8ef6a7887",
+      "name": "Merge Status Envelope",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -2048,
+        2576
       ]
     }
   ],
@@ -1793,14 +1783,14 @@
       "main": [
         [
           {
-            "node": "Upload Part",
+            "node": "Collect Parts",
             "type": "main",
             "index": 0
           }
         ],
         [
           {
-            "node": "Collect Parts",
+            "node": "Upload Part",
             "type": "main",
             "index": 0
           }
@@ -1924,6 +1914,11 @@
             "node": "Log Failed Post",
             "type": "main",
             "index": 0
+          },
+          {
+            "node": "Merge Posts",
+            "type": "main",
+            "index": 3
           }
         ]
       ]
@@ -2044,25 +2039,7 @@
       "main": [
         [
           {
-            "node": "Split Status In Batches",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Split Status In Batches": {
-      "main": [
-        [
-          {
             "node": "Check Post Status",
-            "type": "main",
-            "index": 0
-          }
-        ],
-        [
-          {
-            "node": "Classify Post Status",
             "type": "main",
             "index": 0
           }
@@ -2073,11 +2050,12 @@
       "main": [
         [
           {
-            "node": "Split Status In Batches",
+            "node": "Merge Status Envelope",
             "type": "main",
             "index": 0
           }
-        ]
+        ],
+        []
       ]
     },
     "Classify Post Status": {
@@ -2148,6 +2126,17 @@
           }
         ]
       ]
+    },
+    "Merge Status Envelope": {
+      "main": [
+        [
+          {
+            "node": "Classify Post Status",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -2158,7 +2147,7 @@
     "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
   },
   "pinData": {},
-  "versionId": "c250318c-8f59-49a6-be69-3f3f192e205a",
+  "versionId": "c5a16e83-a285-4583-8641-c4fc40a376f0",
   "activeVersionId": null,
   "versionCounter": 5,
   "triggerCount": 0,
