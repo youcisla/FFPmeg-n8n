@@ -1,0 +1,20 @@
+# FFPmeg-n8n
+
+n8n workflows for an AI short-form video pipeline.
+
+- Telegram or schedule input
+- DeepSeek writes the script (LangChain agent + structured parser)
+- Kie.ai renders the image, then the video (Veo3 / Sora2 / nano-banana / Wan2.1)
+- ffmpeg assembles the clips and audio
+- Blotato and YouTube publish the result
+
+## Start here
+
+- [docs/AUDIT-2026-11-27.md](docs/AUDIT-2026-11-27.md) — what is risky today, ranked, with evidence
+- [docs/CONVENTIONS.md](docs/CONVENTIONS.md) — how workflows are created, changed and stored
+
+## Run
+
+```
+docker compose up -d --build
+```
