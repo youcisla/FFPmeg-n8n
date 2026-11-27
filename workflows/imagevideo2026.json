@@ -43,11 +43,19 @@
             },
             {
               "name": "q",
-              "value": "celebrity news"
+              "value": "baby animals"
             },
             {
               "name": "data_type",
               "value": "RELATED_QUERIES"
+            },
+            {
+              "name": "geo",
+              "value": "US"
+            },
+            {
+              "name": "hl",
+              "value": "en"
             }
           ]
         },
@@ -63,33 +71,13 @@
       "name": "Get Celebrity Trends",
       "notesInFlow": true,
       "onError": "continueRegularOutput",
-      "notes": "Fetches trending celebrity topics"
-    },
-    {
-      "parameters": {
-        "documentId": {
-          "__rl": true,
-          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "CelebrityHistory",
-          "mode": "name"
-        },
-        "options": {}
-      },
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        -9648,
-        2032
-      ],
-      "id": "ddaaa2e1-f4a1-4057-bc9b-2cb7541eeec2",
-      "name": "Get Celebrity History",
-      "alwaysOutputData": true,
-      "onError": "continueRegularOutput",
-      "notes": "Reads celebrity history to avoid repetition"
+      "notes": "Rising related queries for the family/pets niche",
+      "credentials": {
+        "httpQueryAuth": {
+          "id": "serpapi",
+          "name": "SerpAPI"
+        }
+      }
     },
     {
       "parameters": {
@@ -106,7 +94,7 @@
     },
     {
       "parameters": {
-        "jsCode": "// Generate viral celebrity content strategy\nconst now = new Date();\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\n\n// VIRAL CAMERA POVs for celebrity content\nconst viralCameraPOVs = [\n  { style: 'Paparazzi Cam', hook: 'EXCLUSIVE: What the paparazzi caught...', description: 'Long lens telephoto; motion blur pursuit; flash burst; TMZ/tabloid aesthetic' },\n  { style: 'Red Carpet', hook: 'The moment everyone is talking about...', description: 'Press line angle; multiple flash pops; velvet rope foreground; glamorous lighting' },\n  { style: 'Backstage Leak', hook: 'LEAKED: Behind the scenes footage...', description: 'Handheld phone vertical; grainy quality; authentic voyeuristic feel' },\n  { style: 'Interview Setup', hook: 'Watch what happened during this interview...', description: 'Two-shot interview frame; softbox lighting; blurred logo backdrop' },\n  { style: 'Award Show', hook: 'The UNCUT reaction at the awards...', description: 'Wide ballroom shot; table reaction; stage lighting spill; formal atmosphere' },\n  { style: 'Street Style', hook: 'Spotted: This just happened in NYC...', description: 'Street photography; coffee in hand; bodyguard blur; urban backdrop' },\n  { style: 'Premiere Night', hook: 'What really happened at the premiere...', description: 'Step-and-repeat background; dramatic uplighting; cinematic entrance' },\n  { style: 'Private Jet', hook: 'Inside the private jet with...', description: 'Luxury cabin interior; window light; exclusive access aesthetic' },\n  { style: 'Green Room', hook: 'The green room moment nobody saw...', description: 'Waiting room setting; nervous energy; pre-show anticipation' },\n  { style: 'After Party', hook: 'EXCLUSIVE: After party footage reveals...', description: 'Low light club aesthetic; VIP section; champagne; intimate moment' },\n  { style: 'Courtside', hook: 'Courtside cameras caught this...', description: 'Sports arena; celebrity row; game reaction; crowd energy' },\n  { style: 'Fashion Week', hook: 'Front row at Fashion Week...', description: 'Runway adjacent; designer clothes; fashion elite; dramatic lighting' },\n  { style: 'Studio Recording', hook: 'Inside the studio when this happened...', description: 'Recording booth; mixing console visible; creative collaboration' },\n  { style: 'Movie Set', hook: 'On-set footage just leaked...', description: 'Film production equipment visible; director chairs; action/cut moments' }\n];\n\nconst cameraIndex = (dayOfWeek * 3 + Math.floor(hourOfDay / 6)) % viralCameraPOVs.length;\nconst todaysCamera = viralCameraPOVs[cameraIndex];\n\n// Celebrity industry pairings by day\nconst industryPairings = [\n  ['Film', 'Music'],\n  ['Sports', 'Fashion'],\n  ['Tech', 'Music'],\n  ['Comedy', 'Film'],\n  ['Social Media', 'Fashion'],\n  ['Music', 'Sports'],\n  ['Film', 'Tech']\n];\n\n// Interaction dynamics\nconst interactions = [\n  'awestruck first meeting',\n  'competitive tension showdown',\n  'unexpected mentorship moment',\n  'hilarious mishap together',\n  'shared triumph celebration',\n  'surprise collaboration reveal',\n  'emotional reunion'\n];\n\nconst viralHooks = [\n  'Nobody expected this reaction...',\n  'Wait for the moment when...',\n  'This is breaking the internet right now',\n  'The tension is REAL 👀',\n  'This interaction is going VIRAL',\n  'You won\\'t believe what happened next',\n  'The internet is losing it over this'\n];\n\nconst todaysPairing = industryPairings[dayOfWeek];\nconst todaysInteraction = interactions[(dayOfWeek + hourOfDay) % interactions.length];\nconst todaysHook = viralHooks[(dayOfWeek * 2 + hourOfDay) % viralHooks.length];\n\nreturn {\n  json: {\n    viralCamera: todaysCamera,\n    industryPairing: todaysPairing,\n    interactionStyle: todaysInteraction,\n    viralHook: todaysHook,\n    creativeBrief: `Create a ${todaysInteraction} scene between a ${todaysPairing[0]} celebrity and a ${todaysPairing[1]} celebrity. Use ${todaysCamera.style} aesthetic.`,\n    timestamp: now.toISOString()\n  }\n};"
+        "jsCode": "// Generate a wholesome family/pets short-video concept\nconst now = new Date();\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\n\nconst cameraPOVs = [\n  { style: 'Home Video', hook: 'The moment we almost missed...', description: 'Handheld family camcorder; natural light; imperfect framing; candid' },\n  { style: 'Golden Hour Backyard', hook: 'Wait until the puppy sees...', description: 'Warm backlight; shallow depth of field; grass level; lens flare' },\n  { style: 'Doorbell Cam', hook: 'This is what the camera caught...', description: 'Fisheye porch view; candid arrival; ambient sound' },\n  { style: 'Kitchen Floor', hook: 'Snack time got out of hand...', description: 'Low angle on tiles; crumbs; paws and tiny hands; busy frame' },\n  { style: 'Park Playground', hook: 'First time at the park...', description: 'Wide shot; running motion; dappled light; other families blurred' },\n  { style: 'Bath Time', hook: 'The bath nobody wanted...', description: 'Bubbles; splashes; wet fur; bright bathroom light' },\n  { style: 'Vet Visit', hook: 'The bravest little patient...', description: 'Waiting room; gentle handling; soft light; reassuring tone' },\n  { style: 'First Meeting', hook: 'They just met for the first time...', description: 'Nose to nose; slow motion; soft focus background; quiet room' },\n  { style: 'Bedtime', hook: 'Too sleepy to stay awake...', description: 'Night light; blanket; slow breathing; close-up' },\n  { style: 'Car Ride', hook: 'Window down, ears flapping...', description: 'Back seat view; wind; sunlight strobing; happy motion' },\n  { style: 'Snow Day', hook: 'First snow, first zoomies...', description: 'Cold blue light; visible breath; powder flying; wide then close' },\n  { style: 'Beach Day', hook: 'Sand between tiny paws...', description: 'Waves; sun flare; wet sand reflections; low camera' },\n  { style: 'Puppy Class', hook: 'The smallest one in class...', description: 'Training room; treats; wobbling focus; encouraging tone' },\n  { style: 'Adoption Day', hook: 'He chose them...', description: 'Shelter hallway; gentle light; emotional eye contact; quiet' },\n];\n\nconst cameraIndex = (dayOfWeek * 3 + Math.floor(hourOfDay / 6)) % cameraPOVs.length;\nconst todaysCamera = cameraPOVs[cameraIndex];\n\nconst pairings = [\n  ['Baby', 'Puppy'], ['Kitten', 'Duckling'], ['Toddler', 'Golden Retriever'], ['Puppy', 'Piglet'],\n  ['Baby', 'Bunny'], ['Kid', 'Pony'], ['Puppy', 'Kitten'],\n];\n\nconst interactions = [\n  'gentle first sniff', 'sleepy cuddle', 'playful chase', 'shared snack',\n  'protective nuzzle', 'tiny escape attempt', 'bathtime chaos',\n];\n\nconst hooks = [\n  'Nobody expected them to be best friends...',\n  'Wait for the tiny yawn...',\n  'He thinks he is one of the kids',\n  'The moment she realises...',\n  'This is why we adopted him',\n  'Too small to climb, too stubborn to stop',\n  'The dog knew something was different',\n];\n\nconst todaysPairing = pairings[dayOfWeek];\nconst todaysInteraction = interactions[(dayOfWeek + hourOfDay) % interactions.length];\nconst todaysHook = hooks[(dayOfWeek * 2 + hourOfDay) % hooks.length];\n\nreturn {\n  json: {\n    viralCamera: todaysCamera,\n    industryPairing: todaysPairing,\n    interactionStyle: todaysInteraction,\n    viralHook: todaysHook,\n    creativeBrief: 'A wholesome ' + todaysInteraction + ' moment between a ' + todaysPairing[0] + ' and a ' + todaysPairing[1] + ', filmed like ' + todaysCamera.style + ', made for families.',\n    timestamp: now.toISOString()\n  }\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -120,10 +108,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Generate a VIRAL celebrity encounter using this strategy:\n\n### TODAY'S VIRAL CAMERA POV (MUST USE):\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nTechnical: {{ $json.viralCamera.description }}\n\n### TRENDING TOPICS TO INCORPORATE:\n{{ $('Format History for Exclusion').item.json.trendingTopics }}\n\n### CONTENT TO AVOID (recently used):\n- Recent titles: {{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n- Recent camera styles: {{ $('Format History for Exclusion').item.json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF:\n{{ $json.creativeBrief }}\n\n### VIRAL HOOK TO USE:\n{{ $json.viralHook }}\n\n### INTERACTION STYLE:\n{{ $json.interactionStyle }}\n\nCreate a unique, never-before-seen celebrity pairing that incorporates trending topics and avoids recent content!",
+        "text": "=Create ONE wholesome family-friendly short-video concept from this direction:\n\n### REQUIRED CAMERA POV\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nLook: {{ $json.viralCamera.description }}\n\n### TRENDING FLAVOUR (optional; ignore if off-brand)\n{{ $('Format History for Exclusion').first().json.trendingTopics }}\n\n### RECENTLY USED - DO NOT REPEAT\nTitles: {{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\nCamera styles: {{ $('Format History for Exclusion').first().json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF\n{{ $json.creativeBrief }}\n\n### HOOK AND INTERACTION\nHook: {{ $json.viralHook }}\nInteraction: {{ $json.interactionStyle }}\n\n### HARD RULES\n- Subjects are invented, generic animals and family members. No real people, no celebrities, no recognisable likenesses.\n- No brand logos, no on-screen text, no captions burned into the image.\n- One clear moment, vertical 9:16, 6-10 seconds, natural household or outdoor setting.\n- Warm, wholesome, safe for family audiences.\n\nReturn JSON exactly matching the parser schema: title, image_prompt, video_motion_prompt, camera_style, platforms with captions for instagram, tiktok, youtube, facebook, plus tiktok.title and youtube.title.",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "=You are an expert Creative Director for VIRAL celebrity content. You specialize in generating 'Image-to-Video' concepts that blend celebrity culture with dramatic reactions.\n\n### VIRAL FORMULA:\n1. USE the specified camera POV style EXACTLY (Paparazzi, Red Carpet, Backstage, etc.)\n2. CREATE authentic 'caught on camera' celebrity moments\n3. PAIR unexpected celebrities from different industries\n4. BUILD tension, drama, or heartwarming connection\n\n### CAMERA-SPECIFIC AESTHETICS:\n- **Paparazzi Cam**: Long telephoto lens, flash burst, motion blur, TMZ style\n- **Red Carpet**: Multiple flashes, glamorous lighting, press line angle\n- **Backstage Leak**: Phone vertical, grainy, authentic voyeuristic feel\n- **Award Show**: Wide ballroom, table reaction, formal atmosphere\n- **Interview Setup**: Two-shot, softbox lighting, blurred logo backdrop\n- **Street Style**: Urban backdrop, candid, bodyguard blur\n- **After Party**: Low light club, VIP section, champagne, intimate\n\n### TECHNICAL REQUIREMENTS:\n1. **image_prompt (Nanobana):** Midjourney V6 style. Hyper-realistic celebrity likenesses. Fabric textures (silk, leather), studio lighting. Exclusive setting.\n2. **video_motion_prompt (Hailuo):** \n   - Objective: Main celebrity action\n   - Scene: Environment details\n   - Motion: Character movement/physics\n   - Camera: Tracking, zooming per POV style\n   - Duration: 6-10s for quality\n\n### OUTPUT:\nJSON with: title, image_prompt, video_motion_prompt, camera_style, platforms (tiktok/instagram/youtube/facebook/twitter with captions)"
+          "systemMessage": "=You are a short-form creative director for wholesome family and pet content. Audience: parents and pet owners scrolling Instagram Reels, TikTok, YouTube Shorts and Facebook.\n\n### CAMERA POV\nFollow the requested camera style exactly. The style name and look are part of the concept, not decoration.\n\n### IMAGE PROMPT (nano-banana-pro)\nPhotorealistic, candid, warm light, natural textures (fur, fabric, grass). Vertical 9:16 framing with space for a face-level subject. No text, no logo, no celebrity, no real person likeness.\n\n### VIDEO MOTION PROMPT (Hailuo image-to-video)\nState the subject action, environment, physics (fur, water, fabric), camera movement matching the POV, and keep it 6-10 seconds. Motion must be plausible for a baby or animal. No cuts, no scene changes.\n\n### OUTPUT\nJSON only, matching the parser schema. Captions must be fresh and specific, never generic."
         }
       },
       "id": "a3fe7a8b-4522-4c99-af89-1b0b0256eab1",
@@ -131,7 +119,7 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
-        -8696,
+        -8704,
         2032
       ],
       "retryOnFail": true,
@@ -148,11 +136,17 @@
       "position": [
         -8752,
         2256
-      ]
+      ],
+      "credentials": {
+        "deepSeekApi": {
+          "id": "deepseek-api",
+          "name": "DeepSeek API"
+        }
+      }
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"title\": \"Example Title\",\n  \"image_prompt\": \"Midjourney style prompt...\",\n  \"video_motion_prompt\": \"Hailuo motion prompt...\",\n  \"camera_style\": \"Paparazzi Cam\",\n  \"platforms\": {\n    \"instagram\": { \"caption\": \"Caption here\" },\n    \"tiktok\": { \"caption\": \"Caption\", \"title\": \"TikTok Title\" },\n    \"youtube\": { \"caption\": \"Caption\", \"title\": \"YouTube Title\" },\n    \"facebook\": { \"caption\": \"Caption\" },\n    \"twitter\": { \"caption\": \"Caption\" }\n  }\n}",
+        "jsonSchemaExample": "{\n  \"title\": \"Example Title\",\n  \"image_prompt\": \"Photorealistic vertical image prompt...\",\n  \"video_motion_prompt\": \"Hailuo motion prompt...\",\n  \"camera_style\": \"Golden Hour Backyard\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Caption here\"\n    },\n    \"tiktok\": {\n      \"caption\": \"Caption\",\n      \"title\": \"TikTok Title\"\n    },\n    \"youtube\": {\n      \"caption\": \"Description\",\n      \"title\": \"YouTube Title\"\n    },\n    \"facebook\": {\n      \"caption\": \"Caption\"\n    }\n  }\n}",
         "autoFix": true
       },
       "id": "b97e1f7f-0622-4439-9d54-e67709859271",
@@ -178,10 +172,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Validate and OPTIMIZE this celebrity content for MAXIMUM viral reach:\n\n### GENERATED CONTENT:\nTitle: {{ $json.output.title }}\nImage Prompt: {{ $json.output.image_prompt }}\nVideo Motion: {{ $json.output.video_motion_prompt }}\nCamera Style: {{ $json.output.camera_style }}\n\n### CONTENT HISTORY CONTEXT:\n{{ $('Format History for Exclusion').item.json.exclusionList.recentTitles }}\n\n### YOUR TASKS:\n1. VALIDATE this is genuinely fresh and not too similar to recent content\n2. OPTIMIZE all platform-specific content for MAXIMUM reach\n3. Generate VIRAL-OPTIMIZED titles, captions, hashtags for EACH platform",
+        "text": "=Validate and OPTIMISE this family-friendly animal short for the channels we publish to.\n\n### CONTENT\nTitle: {{ $json.output.title }}\nImage Prompt: {{ $json.output.image_prompt }}\nVideo Motion: {{ $json.output.video_motion_prompt }}\nCamera Style: {{ $json.output.camera_style }}\n\n### RECENTLY USED TITLES\n{{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\n\n### TASKS\n1. Reject or rewrite anything too close to a recent title.\n2. Confirm the concept is wholesome and safe for families; remove anything sexual, violent, medical or brand-promotional.\n3. Rewrite per-channel copy for TikTok, Instagram, YouTube and Facebook using the platform rules in your system message.\n4. Return the full JSON with title, image_prompt, video_motion_prompt, camera_style and platforms for instagram, tiktok, youtube, facebook (plus tiktok.title and youtube.title).",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You are a VIRAL CONTENT OPTIMIZATION SPECIALIST for celebrity/entertainment content. Your job is to validate freshness and maximize reach potential.\n\n### VALIDATION CHECKLIST:\n1. Is this celebrity pairing genuinely unique and newsworthy?\n2. Does it have viral potential? (Drama, surprise, humor, emotion)\n3. Is the camera style authentic and trending?\n\n### PLATFORM OPTIMIZATION RULES:\n\n**TIKTOK** (Algorithm: watch time, shares, comments):\n- Title: MAX 40 chars, punchy, curiosity gap (\"EXCLUSIVE:\", \"LEAKED:\", \"Wait for it...\")\n- Caption: Hook in first line, call-to-action, 3-5 trending hashtags\n- Hashtags: Mix of #fyp #viral + niche (#celebrityreactions #paparazzi #redcarpet)\n- Style: TMZ/tabloid energy, breaking news feel\n\n**YOUTUBE SHORTS** (Algorithm: CTR, watch time, engagement):\n- Title: MAX 100 chars, SEO-optimized (\"[Celebrity 1] REACTS to [Celebrity 2] - You WON'T Believe This!\")\n- Description: 150+ words, keywords first, hashtags at end\n- Tags: 8-12 searchable tags mixing broad + specific celebrity names\n\n**INSTAGRAM REELS** (Algorithm: saves, shares, watch time):\n- Caption: Gossip/tabloid style, storytelling, 2000 char max\n- Hashtags: 20-30 strategic mix:\n  - 5 mega: #celebrity #viral #entertainment #hollywood #drama\n  - 10 large: #celebritynews #paparazzi #redcarpet #exclusive\n  - 10 niche: specific celebrity hashtags\n  - 5 micro: trending topics\n\n**FACEBOOK** (Algorithm: shares, comments, reactions):\n- Caption: Story-style, dramatic hook, question to drive comments\n- Format: \"BREAKING: [Celebrity 1] and [Celebrity 2] just... [story]. What do YOU think?\"\n\n**TWITTER/X** (Algorithm: engagement, retweets):\n- Caption: MAX 280 chars, breaking news style, emoji, engagement bait\n- Format: \"🚨 EXCLUSIVE: [Hook] 🔥 [2-3 hashtags]\"\n\n### VIRAL PSYCHOLOGY:\n- Celebrity drama/tension always works\n- Unexpected pairings create curiosity\n- \"Caught on camera\" authenticity\n- FOMO triggers (\"Nobody has seen this yet\")\n\n### OUTPUT FORMAT:\nReturn complete optimized JSON with title, image_prompt, video_motion_prompt, camera_style, and ALL platform fields (tiktok, instagram, youtube, facebook, twitter) with optimized captions/titles/hashtags."
+          "systemMessage": "You optimise wholesome family/pet short-form video for four channels. Never invent real people, celebrities or brands.\n\n### VALIDATION\n- One clear animal or baby moment, wholesome, no danger, no medical claims, no brand promotion.\n- Distinct from the recent-title list.\n\n### PLATFORM RULES\nTIKTOK\n- Caption <= 2200 characters. Hook in the first line, 3-5 hashtags, conversational.\n- Provide tiktok.title <= 90 characters, curiosity-driven, no clickbait lies.\n\nINSTAGRAM REELS\n- Caption <= 2200 characters, short story arc, line breaks, 20-30 hashtags (5 mega, 10 large, 10 niche).\n\nYOUTUBE SHORTS\n- youtube.title <= 100 characters, searchable, no ALL CAPS.\n- Description 150+ words, keyword first sentence, 8-12 tags implied in the text.\n- No misleading thumbnails/claims.\n\nFACEBOOK\n- Story-style caption, 2-4 short paragraphs, ends with a question that invites comments.\n\n### OUTPUT\nJSON only: title, image_prompt, video_motion_prompt, camera_style, platforms.instagram.caption, platforms.tiktok.caption, platforms.tiktok.title, platforms.youtube.caption, platforms.youtube.title, platforms.facebook.caption."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -197,7 +191,7 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"title\": \"Optimized Title\",\n  \"image_prompt\": \"Optimized image prompt...\",\n  \"video_motion_prompt\": \"Optimized motion prompt...\",\n  \"camera_style\": \"Paparazzi Cam\",\n  \"platforms\": {\n    \"instagram\": { \"caption\": \"Full caption with hashtags...\" },\n    \"tiktok\": { \"caption\": \"TikTok caption...\", \"title\": \"Punchy Title\" },\n    \"youtube\": { \"caption\": \"SEO description...\", \"title\": \"Clickbait Title\", \"tags\": [\"tag1\", \"tag2\"] },\n    \"facebook\": { \"caption\": \"Story caption...\" },\n    \"twitter\": { \"caption\": \"Short tweet with emoji 🔥\" }\n  }\n}",
+        "jsonSchemaExample": "{\n  \"title\": \"Optimised Title\",\n  \"image_prompt\": \"Optimised image prompt...\",\n  \"video_motion_prompt\": \"Optimised motion prompt...\",\n  \"camera_style\": \"Golden Hour Backyard\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Full caption with hashtags...\"\n    },\n    \"tiktok\": {\n      \"caption\": \"TikTok caption...\",\n      \"title\": \"Punchy Title\"\n    },\n    \"youtube\": {\n      \"caption\": \"SEO description...\",\n      \"title\": \"Searchable Title\"\n    },\n    \"facebook\": {\n      \"caption\": \"Story caption...\"\n    }\n  }\n}",
         "autoFix": true
       },
       "id": "c34adf82-15e1-4228-a3b0-3012d03e84a8",
@@ -240,7 +234,13 @@
         2032
       ],
       "notesInFlow": true,
-      "notes": "SUB-FLOW 2: IMAGE GEN"
+      "notes": "SUB-FLOW 2: IMAGE GEN",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kie-ai",
+          "name": "Kie AI"
+        }
+      }
     },
     {
       "parameters": {
@@ -264,7 +264,7 @@
       "typeVersion": 2,
       "position": [
         -7184,
-        1960
+        1968
       ],
       "id": "a5416039-10fb-4389-ac30-455b1d57340f",
       "name": "Image Poll Timeout",
@@ -293,8 +293,14 @@
       "typeVersion": 4.2,
       "position": [
         -6960,
-        1960
-      ]
+        1968
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kie-ai",
+          "name": "Kie AI"
+        }
+      }
     },
     {
       "parameters": {
@@ -351,7 +357,13 @@
         2032
       ],
       "notesInFlow": true,
-      "notes": "SUB-FLOW 3: VIDEO GEN"
+      "notes": "SUB-FLOW 3: VIDEO GEN",
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kie-ai",
+          "name": "Kie AI"
+        }
+      }
     },
     {
       "parameters": {
@@ -376,7 +388,7 @@
       "typeVersion": 2,
       "position": [
         -5840,
-        1960
+        1968
       ],
       "id": "f0b0ca1f-eaea-493f-9a54-7816e7de325c",
       "name": "Video Poll Timeout",
@@ -405,8 +417,14 @@
       "typeVersion": 4.2,
       "position": [
         -5616,
-        1960
-      ]
+        1968
+      ],
+      "credentials": {
+        "httpHeaderAuth": {
+          "id": "kie-ai",
+          "name": "Kie AI"
+        }
+      }
     },
     {
       "parameters": {
@@ -517,7 +535,13 @@
         1936
       ],
       "id": "7bae697e-d386-4bd2-b22e-f06972cf8698",
-      "name": "Log Success"
+      "name": "Log Success",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "malika",
+          "name": "Malika"
+        }
+      }
     },
     {
       "parameters": {
@@ -593,7 +617,13 @@
         2128
       ],
       "id": "927c7139-17ec-444e-88ed-c69dbabd8940",
-      "name": "Log Failed Post"
+      "name": "Log Failed Post",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "malika",
+          "name": "Malika"
+        }
+      }
     },
     {
       "parameters": {
@@ -623,15 +653,15 @@
       "parameters": {
         "url": "={{ $('Validate Video URL').first().json.videoUrl }}",
         "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
           "response": {
             "response": {
               "responseFormat": "file",
               "outputPropertyName": "data"
-            }
-          },
-          "redirect": {
-            "redirect": {
-              "followRedirects": false
             }
           }
         }
@@ -665,10 +695,10 @@
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "url": "https://api-platform.brightbean.xyz/api/v1/media/uploads",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -695,30 +725,30 @@
         -5184,
         2352
       ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "brightbean-api",
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 3000,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
         "url": "={{ $('Validate Video URL').first().json.videoUrl }}",
         "options": {
+          "redirect": {
+            "redirect": {
+              "followRedirects": false
+            }
+          },
           "response": {
             "response": {
               "responseFormat": "file",
               "outputPropertyName": "data"
-            }
-          },
-          "redirect": {
-            "redirect": {
-              "followRedirects": false
             }
           }
         }
@@ -768,9 +798,6 @@
       "parameters": {
         "method": "PUT",
         "url": "={{ $json.url }}",
-        "sendBody": true,
-        "contentType": "binaryData",
-        "inputDataFieldName": "data",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -780,6 +807,9 @@
             }
           ]
         },
+        "sendBody": true,
+        "contentType": "binaryData",
+        "inputDataFieldName": "data",
         "options": {
           "response": {
             "response": {
@@ -817,10 +847,10 @@
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "url": "={{ 'https://api-platform.brightbean.xyz/api/v1/media/uploads/' + $json.mediaAssetId + '/complete' }}",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -847,22 +877,22 @@
         -3840,
         2352
       ],
+      "retryOnFail": true,
+      "maxTries": 3,
+      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "brightbean-api",
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 3,
-      "waitBetweenTries": 3000,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
+        "url": "https://api-platform.brightbean.xyz/api/v1/accounts/bb79d3e5-ecf6-4977-b133-11271819b48f/tiktok-creator-info",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
-        "url": "https://api-platform.brightbean.xyz/api/v1/accounts/bb79d3e5-ecf6-4977-b133-11271819b48f/tiktok-creator-info",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -925,10 +955,10 @@
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "url": "https://api-platform.brightbean.xyz/api/v1/posts/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -955,23 +985,23 @@
         -3392,
         1584
       ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "brightbean-api",
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "url": "https://api-platform.brightbean.xyz/api/v1/posts/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -998,23 +1028,23 @@
         -3392,
         1776
       ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "brightbean-api",
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "url": "https://api-platform.brightbean.xyz/api/v1/posts/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -1041,23 +1071,23 @@
         -3392,
         1968
       ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "brightbean-api",
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "url": "https://api-platform.brightbean.xyz/api/v1/posts/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -1084,23 +1114,23 @@
         -3392,
         2160
       ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "brightbean-api",
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000,
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
         "method": "POST",
         "url": "https://api-platform.brightbean.xyz/api/v1/posts/",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpHeaderAuth",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -1127,15 +1157,15 @@
         -3392,
         2352
       ],
+      "retryOnFail": true,
+      "maxTries": 2,
+      "waitBetweenTries": 3000,
       "credentials": {
         "httpHeaderAuth": {
           "id": "brightbean-api",
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": true,
-      "maxTries": 2,
-      "waitBetweenTries": 3000,
       "onError": "continueErrorOutput"
     },
     {
@@ -1182,9 +1212,9 @@
     },
     {
       "parameters": {
+        "url": "={{ 'https://api-platform.brightbean.xyz/api/v1/posts/' + $json.postId }}",
         "authentication": "genericCredentialType",
         "genericAuthType": "httpHeaderAuth",
-        "url": "={{ 'https://api-platform.brightbean.xyz/api/v1/posts/' + $json.postId }}",
         "sendHeaders": true,
         "headerParameters": {
           "parameters": [
@@ -1210,13 +1240,13 @@
         -2272,
         2352
       ],
+      "retryOnFail": false,
       "credentials": {
         "httpHeaderAuth": {
           "id": "brightbean-api",
           "name": "Brightbean API"
         }
       },
-      "retryOnFail": false,
       "onError": "continueRegularOutput"
     },
     {
@@ -1345,11 +1375,11 @@
       "typeVersion": 4.7,
       "position": [
         -3840,
-        2772
+        2784
       ],
       "credentials": {
         "googleSheetsOAuth2Api": {
-          "id": "65izlYcRo3coTqzw",
+          "id": "malika",
           "name": "Malika"
         }
       }
@@ -1392,6 +1422,38 @@
         -2048,
         2576
       ]
+    },
+    {
+      "parameters": {
+        "documentId": {
+          "__rl": true,
+          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
+          "mode": "id"
+        },
+        "sheetName": {
+          "__rl": true,
+          "value": "CelebrityHistory",
+          "mode": "name"
+        },
+        "options": {}
+      },
+      "type": "n8n-nodes-base.googleSheets",
+      "typeVersion": 4.7,
+      "position": [
+        -9648,
+        2032
+      ],
+      "id": "ddaaa2e1-f4a1-4057-bc9b-2cb7541eeec2",
+      "name": "Get Content History",
+      "alwaysOutputData": true,
+      "onError": "continueRegularOutput",
+      "notes": "Reads recent titles/cameras (sheet tab CelebrityHistory) to avoid repetition",
+      "credentials": {
+        "googleSheetsOAuth2Api": {
+          "id": "malika",
+          "name": "Malika"
+        }
+      }
     }
   ],
   "connections": {
@@ -1399,18 +1461,7 @@
       "main": [
         [
           {
-            "node": "Get Celebrity History",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Get Celebrity History": {
-      "main": [
-        [
-          {
-            "node": "Get Celebrity Trends",
+            "node": "Get Content History",
             "type": "main",
             "index": 0
           }
@@ -1461,17 +1512,6 @@
         ]
       ]
     },
-    "Content Validator Agent": {
-      "main": [
-        [
-          {
-            "node": "Create Image (Banana)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "DeepSeek Chat Model": {
       "ai_languageModel": [
         [
@@ -1499,23 +1539,34 @@
         ]
       ]
     },
-    "Validator Output Parser": {
-      "ai_outputParser": [
-        [
-          {
-            "node": "Content Validator Agent",
-            "type": "ai_outputParser",
-            "index": 0
-          }
-        ]
-      ]
-    },
     "Think": {
       "ai_tool": [
         [
           {
             "node": "AI Brain (DeepSeek)",
             "type": "ai_tool",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Content Validator Agent": {
+      "main": [
+        [
+          {
+            "node": "Create Image (Banana)",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Validator Output Parser": {
+      "ai_outputParser": [
+        [
+          {
+            "node": "Content Validator Agent",
+            "type": "ai_outputParser",
             "index": 0
           }
         ]
@@ -2162,6 +2213,17 @@
           }
         ]
       ]
+    },
+    "Get Content History": {
+      "main": [
+        [
+          {
+            "node": "Get Celebrity Trends",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
   "settings": {
@@ -2174,9 +2236,9 @@
     "instanceId": "5525ce70cbe0e1f4c82dc2aba2383c17ca706a029aa9f21c0b667dbcae454b60"
   },
   "pinData": {},
-  "versionId": "b2257744-4f53-4b49-aeec-3ef731fff17c",
+  "versionId": "094f55e3-d15c-4df2-acd1-a40ea7ce1a9a",
   "activeVersionId": null,
-  "versionCounter": 6,
+  "versionCounter": 7,
   "triggerCount": 0,
   "tags": [],
   "shared": [
