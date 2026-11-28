@@ -2,6 +2,13 @@
 
 This file provides guidance to Claude Code (claude.ai/code) when working with code in this repository.
 
+## Research outputs
+
+Every research session, whether `/last30days`, `/agent-reach`, or plain web search, must be
+written to `docs/<TOPIC>-<YYYY-MM-DD>.md` and listed in [docs/RESEARCH-INDEX.md](docs/RESEARCH-INDEX.md).
+Include the method, sources with links, findings, recommendation, costs, and limits. Raw
+last30days files stay in `~/Documents/Last30Days/` and are referenced, not copied.
+
 ## What this is
 
 An n8n instance definition plus the workflows that drive an AI short-form video pipeline. There is no application source code: no build, no tests, no linter. "Code" here is n8n workflow JSON, Docker config, and three PowerShell helpers. Verification means running a workflow with real input and confirming the output file exists and plays — an import that succeeds proves nothing.
