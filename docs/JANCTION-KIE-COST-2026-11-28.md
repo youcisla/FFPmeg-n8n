@@ -197,9 +197,17 @@ remaining balance:
   clay render". The model preserved composition and added motion/lighting; it did not
   turn the blockout into live action.
 
-Full 8 s Seedance 2.5 at 720p was not run: it needs 608 credits, and the balance was 40.5
-before the Mini test. KIE was not run before this follow-up because the key was not visible
-to the tool process at that time.
+Full 8 s Seedance 2.5 at 720p was run later on 2026-11-28 after topping up KIE:
+
+- Model: `bytedance/seedance-2-5`, 720p, 8 s output + 8 s reference.
+- Cost: 608 credits ($3.04).
+- Task time: 265 seconds.
+- Result: 720x1280, 8.064 s, 24 fps, H.264 plus AAC stereo audio.
+- Visual: stylized clay characters, faces added, camera orbit preserved, no black frames.
+- KIE balance after: 402.5 credits.
+
+The earlier Mini test cost 30 credits. KIE was not run before the Mini test because the key
+was not visible to the tool process at that time.
 
 ## More than one video per day
 

@@ -148,9 +148,9 @@ final art. KIE turns it into the finished look while following the camera motion
   the same run.
 - KIE reference videos must total 30 seconds or less.
 - Blender scripts run with no network. Assets must be passed as URLs or embedded.
-- JANCTION 720p and KIE Seedance 2 Mini 4 s were run on 2026-11-28. Full 8 s Seedance 2.5
-  at 720p has not been run; it needs 608 KIE credits. The dry run and unit tests cover the
-  rest until that final is funded.
+- JANCTION 720p and KIE Seedance 2 Mini 4 s were run on 2026-11-28. A full 8 s Seedance
+  2.5 720p final also ran: 608 credits, 265 seconds, 720x1280 with AAC audio. The dry run
+  and unit tests cover the offline paths.
 
 ## Next step after a successful run
 

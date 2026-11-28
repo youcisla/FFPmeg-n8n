@@ -305,6 +305,7 @@ def main(argv=None):
         "reference_video_url": video_url,
         "task_id": task_id,
         "credits_consumed": record.get("creditsConsumed"),
+        "cost_time_seconds": record.get("costTime"),
         "final": str(final),
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
