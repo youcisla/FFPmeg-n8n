@@ -118,6 +118,52 @@ Examples:
 Why it is an insert tool, not a series engine: style drift, cost per minute, and platform AI
 disclosure.
 
+## Zack D. Films style and the Claude + Blender previz workflow
+
+The linked video [9fC3pnf_Xew](https://www.youtube.com/watch?v=9fC3pnf_Xew) is "How To Save AI
+Credits With Claude + Blender (No One Talks About This Workflow)" by TutStick. The method is
+pre-visualization, not generation:
+
+1. Connect Blender to Claude through a bridge plugin.
+2. Block the scene and camera move in simple 3D geometry, iterating in text at zero video cost.
+3. Export a 1080p 24 fps viewport playblast, roughly 14 seconds.
+4. Give the playblast plus a frame-accurate prompt to the video model (Seedance 2.5, Kling,
+   Higgsfield Cinema Studio) as motion and depth guidance.
+5. Render the final shot once, instead of re-rolling prompts.
+
+This cuts AI video credits because camera direction is solved for free, and yields more
+deterministic motion than a text-only prompt. Blender preview rendering is CPU and GPU work,
+but a low-sample playblast of simple geometry is far lighter than the final video; it can run
+on the laptop for short clips or headless in the cloud for longer ones.
+
+Zack D. Films is the polished endpoint of this style: stylized 3D, subsurface-scattering
+materials, snappy animation, 20 to 45 second vertical shorts, green annotation overlays, calm
+narration. The real channel is not AI generated. Its production stack, per freelancer portfolios
+and its own job posts, is Blender for modeling, rigging, animation, lighting and rendering,
+Cascadeur for physics-assisted character movement, BlenderKit for assets, EmberGen for smoke,
+fire and fluids, After Effects for compositing, and Flamenco for render-farm dispatch. Animators
+start from templates so hundreds of videos keep one look. It is a remote team of contract 3D
+animators, not a solo workflow.
+
+Examples:
+
+- [Zack D. Films channel](https://www.youtube.com/@zackdfilms) and [Shorts tab](https://www.youtube.com/@zackdfilms/shorts)
+- [Claude + Blender previz workflow](https://www.youtube.com/watch?v=9fC3pnf_Xew)
+- [Zack D Films AI video generator](https://github.com/Anil-matcha/zack-d-films-ai-video-generator), an agent skill using character sheets, 3D keyframes and Veo 3.1 through MuAPI
+- [BlendAtlas Zack D Film project file](https://blendatlas.com/products/zack-d-film-project-file), a ready-made Blender environment kit
+- [Bilibili Zack D style pipeline course](https://www.bilibili.com/video/BV1rjSkBLErD/), shape keys, curve animation and texture nodes
+
+Two routes if this is the target style:
+
+- **Authentic 3D:** Blender asset kit plus Cascadeur, cloud render through JANCTION or a render
+  farm, previz with Claude + Blender. Highest consistency, needs 3D skill or a hired animator.
+- **AI-assisted imitation:** KIE Seedance or Kling with character sheets, fixed camera grammar,
+  and the same overlay system. Cheaper and faster, visibly less consistent, and it needs AI
+  disclosure.
+
+Neither route is a laptop render farm. Use cloud Blender for previz and final 3D, and KIE for AI
+shots; the laptop stays an editor and orchestrator.
+
 ## Recommendation
 
 Start with **stickman** or **pixel art**. Both are deterministic, cheap, and can be rendered
