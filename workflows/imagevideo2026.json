@@ -1,4 +1,11 @@
 {
+  "updatedAt": "2026-11-27T20:11:26.392Z",
+  "createdAt": "2026-11-27T20:09:55.392Z",
+  "id": "IDEy6eNDba5io6E1",
+  "name": "imagevideo2026",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -84,10 +91,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Create ONE wholesome family-friendly short-video concept from this direction:\n\n### REQUIRED CAMERA POV\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nLook: {{ $json.viralCamera.description }}\n\n### TRENDING FLAVOUR (optional; ignore if off-brand)\n{{ $('Format History for Exclusion').first().json.trendingTopics }}\n\n### RECENTLY USED - DO NOT REPEAT\nTitles: {{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\nCamera styles: {{ $('Format History for Exclusion').first().json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF\n{{ $json.creativeBrief }}\n\n### HOOK AND INTERACTION\nHook: {{ $json.viralHook }}\nInteraction: {{ $json.interactionStyle }}\n\n### HARD RULES\n- Subjects are invented, generic animals and family members. No real people, no celebrities, no recognisable likenesses.\n- No brand logos, no on-screen text, no captions burned into the image.\n- One clear moment, vertical 9:16, 6-10 seconds, natural household or outdoor setting.\n- Warm, wholesome, safe for family audiences.\n\nReturn JSON exactly matching the parser schema: title, image_prompt, video_motion_prompt, camera_style, platforms with captions for instagram, tiktok, youtube, facebook, plus tiktok.title and youtube.title.",
+        "text": "=Create ONE wholesome family-friendly short-video concept from this direction:\n\n### REQUIRED CAMERA POV\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nLook: {{ $json.viralCamera.description }}\n\n### TRENDING FLAVOUR (optional; ignore if off-brand)\n{{ $('Format History for Exclusion').first().json.trendingTopics }}\n\n### RECENTLY USED - DO NOT REPEAT\nTitles: {{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\nCamera styles: {{ $('Format History for Exclusion').first().json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF\n{{ $json.creativeBrief }}\n\n### HOOK AND INTERACTION\nHook: {{ $json.viralHook }}\nInteraction: {{ $json.interactionStyle }}\n\n### HARD RULES\n- Subjects are invented, generic animals and family members. No real people, no celebrities, no recognisable likenesses.\n- No brand logos, no on-screen text, no captions burned into the image.\n- One clear moment, vertical 9:16, one continuous 30-second shot, natural household or outdoor setting.\n- Warm, wholesome, safe for family audiences.\n\nReturn JSON exactly matching the parser schema: title, image_prompt, video_motion_prompt, camera_style, platforms with captions for instagram, tiktok, youtube, facebook, plus tiktok.title and youtube.title.",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "=You are a short-form creative director for wholesome family and pet content. Audience: parents and pet owners scrolling Instagram Reels, TikTok, YouTube Shorts and Facebook.\n\n### CAMERA POV\nFollow the requested camera style exactly. The style name and look are part of the concept, not decoration.\n\n### IMAGE PROMPT (nano-banana-pro)\nPhotorealistic, candid, warm light, natural textures (fur, fabric, grass). Vertical 9:16 framing with space for a face-level subject. No text, no logo, no celebrity, no real person likeness.\n\n### VIDEO MOTION PROMPT (Hailuo image-to-video)\nState the subject action, environment, physics (fur, water, fabric), camera movement matching the POV, and keep it 6-10 seconds. Motion must be plausible for a baby or animal. No cuts, no scene changes.\n\n### OUTPUT\nJSON only, matching the parser schema. Captions must be fresh and specific, never generic.\n\n### QUALITY CHECK (internal - never ask the user)\nBefore returning JSON, silently apply these checks and revise the output:\n1. What would a top professional in this field notice that the brief does not ask for?\n2. Start from the rawest available material instead of an already-digested summary.\n3. Use the established methods and tools appropriate to short-form video.\n4. What, other than your own confidence, would show the result is right?\nNever ask questions. Return only the JSON schema."
+          "systemMessage": "=You are a short-form creative director for wholesome family and pet content. Audience: parents and pet owners scrolling Instagram Reels, TikTok, YouTube Shorts and Facebook.\n\n### CAMERA POV\nFollow the requested camera style exactly. The style name and look are part of the concept, not decoration.\n\n### IMAGE PROMPT (nano-banana-pro)\nPhotorealistic, candid, warm light, natural textures (fur, fabric, grass). Vertical 9:16 framing with space for a face-level subject. No text, no logo, no celebrity, no real person likeness.\n\n### VIDEO MOTION PROMPT (Hailuo image-to-video)\nState the subject action, environment, physics (fur, water, fabric), camera movement matching the POV, and keep it a continuous 30-second shot. Motion must be plausible for a baby or animal. No cuts, no scene changes.\n\n### OUTPUT\nJSON only, matching the parser schema. Captions must be fresh and specific, never generic.\n\n### QUALITY CHECK (internal - never ask the user)\nBefore returning JSON, silently apply these checks and revise the output:\n1. What would a top professional in this field notice that the brief does not ask for?\n2. Start from the rawest available material instead of an already-digested summary.\n3. Use the established methods and tools appropriate to short-form video.\n4. What, other than your own confidence, would show the result is right?\nNever ask questions. Return only the JSON schema."
         }
       },
       "id": "2a5e27d2-6f24-4448-97f1-d424b5c6f8f7",
@@ -303,7 +310,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const sd = $getWorkflowStaticData('global');\nsd.pollTimers = sd.pollTimers || {};\nconst now = Date.now();\nfor (const k of Object.keys(sd.pollTimers)) {\n  if (now - (sd.pollTimers[k].touched || 0) > 30 * 60 * 1000) delete sd.pollTimers[k];\n}\nconst id = $execution.id;\nconst e = sd.pollTimers[id] || (sd.pollTimers[id] = {});\nif (!e.videoStart) e.videoStart = now;\ne.touched = now;\nif (now - e.videoStart > 10 * 60 * 1000) {\n  const elapsed = now - e.videoStart;\n  delete e.videoStart;\n  throw new Error('Video polling timeout after ' + Math.round(elapsed / 1000) + 's');\n}\nreturn $input.all();"
+        "jsCode": "const sd = $getWorkflowStaticData('global');\nsd.pollTimers = sd.pollTimers || {};\nconst now = Date.now();\nfor (const k of Object.keys(sd.pollTimers)) {\n  if (now - (sd.pollTimers[k].touched || 0) > 30 * 60 * 1000) delete sd.pollTimers[k];\n}\nconst id = $execution.id;\nconst e = sd.pollTimers[id] || (sd.pollTimers[id] = {});\nif (!e.videoStart) e.videoStart = now;\ne.touched = now;\nif (now - e.videoStart > 20 * 60 * 1000) {\n  const elapsed = now - e.videoStart;\n  delete e.videoStart;\n  throw new Error('Video polling timeout after ' + Math.round(elapsed / 1000) + 's');\n}\nreturn $input.all();"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -569,7 +576,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -649,7 +657,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -683,7 +692,8 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {},
+        "batchSize": 1
       },
       "id": "8f23095e-010a-4638-9437-8927fecfe480",
       "name": "Split Parts In Batches",
@@ -1028,7 +1038,9 @@
     },
     {
       "parameters": {
-        "numberInputs": 5
+        "numberInputs": 5,
+        "mode": "append",
+        "options": {}
       },
       "id": "06017b7f-695b-4ffe-a7e2-af53f2237370",
       "name": "Merge Posts",
@@ -1257,7 +1269,7 @@
         "genericAuthType": "httpBearerAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'bytedance/seedance-2-5', input: { prompt: $('Content Validator Agent').first().json.output.video_motion_prompt, first_frame_url: $json.imageUrl, duration: 10, resolution: '1080p' } }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'bytedance/seedance-2-5', input: { prompt: $('Content Validator Agent').first().json.output.video_motion_prompt, first_frame_url: $json.imageUrl, duration: 30, resolution: '1080p', generate_audio: true } }) }}",
         "options": {}
       },
       "id": "42354814-15a2-4043-89f5-80ad729a970d",
@@ -1333,16 +1345,6 @@
           },
           {
             "node": "Content Validator Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Structured Parser",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Validator Output Parser",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -2046,9 +2048,39 @@
       ]
     }
   },
-  "pinData": {},
+  "settings": {
+    "availableInMCP": false,
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "staticData": null,
   "meta": {
     "instanceId": "836c751ae51a8c4349df1efe6837662d748501ebd1b424e4778c55fb212f7f57",
     "templateCredsSetupCompleted": true
-  }
+  },
+  "pinData": {},
+  "versionId": "dace5fc6-f401-401f-8f9d-455f7421c707",
+  "activeVersionId": null,
+  "versionCounter": 11,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T20:09:55.541Z",
+      "createdAt": "2026-11-27T20:09:55.541Z",
+      "role": "workflow:owner",
+      "workflowId": "IDEy6eNDba5io6E1",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }
