@@ -62,3 +62,7 @@ yarn-error.log*
 # Blender/KIE pipeline runs
 pipelines/blender_kie/runs/
 pipelines/blender_kie/.venv/
+
+# Python bytecode
+__pycache__/
+*.pyc
