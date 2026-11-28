@@ -13,6 +13,7 @@ No local Blender and no local video render. Keys come from the environment.
 import argparse
 import json
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -56,6 +57,7 @@ def compose_prompt(spec):
 
 
 def kie_payload(spec, video_url):
+    validate(spec)
     kie = spec.get("kie") or {}
     duration = spec["duration_seconds"]
     if not 4 <= duration <= 30:
@@ -102,7 +104,7 @@ def render_command(scene_path, spec, out_dir, max_yen, test=False):
         "--max-yen", str(max_yen),
     ]
     if test:
-        command += ["--test", "--test-frames", "10"]
+        command += ["--test", "--test-spread"]
     command += ["--wait", "--out", str(out_dir)]
     return command
 
@@ -217,7 +219,7 @@ def main(argv=None):
     parser.add_argument("--spec", required=True, help="scene spec JSON")
     parser.add_argument("--out", default="runs/latest", help="output directory")
     parser.add_argument("--previz", help="existing playblast MP4; skips cloud Blender")
-    parser.add_argument("--test", action="store_true", help="render a 10-frame JANCTION test and stop before KIE")
+    parser.add_argument("--test", action="store_true", help="render a first/middle/last JANCTION test and stop before KIE")
     parser.add_argument("--skip-kie", action="store_true", help="stop after the playblast")
     parser.add_argument("--dry-run", action="store_true", help="print commands and payloads only")
     parser.add_argument("--max-yen", type=int, default=300, help="refuse Blender jobs above this estimate")
@@ -257,10 +259,21 @@ def main(argv=None):
                 raise SystemExit("janction-render not installed: pip install -r requirements.txt")
             if not os.environ.get("JANCTION_RENDER_API_KEY"):
                 raise SystemExit("JANCTION_RENDER_API_KEY is not set")
-            subprocess.run(command, check=True)
             if args.test:
+                result = subprocess.run(command, input=b"", capture_output=True, text=True)
+                output = (result.stdout or "") + (result.stderr or "")
+                print(output, end="")
+                if result.returncode not in (0, 2):
+                    raise SystemExit(f"JANCTION test failed with exit code {result.returncode}")
+                match = re.search(r"test job (j_[A-Za-z0-9]+)", output)
+                if match:
+                    subprocess.run(
+                        ["janction-render", "download", match.group(1), "--out", str(prep_dir)],
+                        check=False,
+                    )
                 print("test gate complete; inspect previz before the full render and KIE call")
                 return 0
+            subprocess.run(command, check=True)
             previz = find_previz(prep_dir)
     print("previz:", previz)
 

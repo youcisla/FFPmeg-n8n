@@ -1,12 +1,51 @@
 """Turn a small JSON spec into a bpy script for headless cloud Blender."""
 
+import ipaddress
 import json
 import re
+import socket
+from urllib.parse import urlparse
 
 CAMERA_MOVES = {"orbit", "push", "pan", "static"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 TEXT_FIELDS = ("shot_id", "action", "camera_detail", "sound", "dialogue", "negative_prompt")
 REFERENCE_KINDS = {"image", "video", "audio"}
+
+
+def _validate_reference_url(value):
+    parsed = urlparse(str(value))
+    if parsed.scheme != "https":
+        raise ValueError("reference url must use https://")
+    if parsed.username or parsed.password:
+        raise ValueError("reference url must not contain credentials")
+    if parsed.port not in (None, 443):
+        raise ValueError("reference url must use port 443")
+    host = (parsed.hostname or "").rstrip(".").lower()
+    if not host:
+        raise ValueError("reference url must contain a host")
+    if host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
+        raise ValueError("reference url must use a public host")
+
+    def require_public(address):
+        ip = ipaddress.ip_address(address)
+        if not ip.is_global:
+            raise ValueError("reference url must resolve to a public address")
+
+    try:
+        ip = ipaddress.ip_address(host)
+    except ValueError:
+        try:
+            addresses = {
+                item[4][0]
+                for item in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
+            }
+        except OSError as exc:
+            raise ValueError("reference host could not be resolved") from exc
+        for address in addresses:
+            require_public(address)
+    else:
+        if not ip.is_global:
+            raise ValueError("reference url must use a public address")
 
 
 def _validate_references(references):
@@ -27,8 +66,8 @@ def _validate_references(references):
                 + ", ".join(sorted(REFERENCE_KINDS))
             )
         url = reference.get("url")
-        if url is not None and not str(url).startswith("https://"):
-            raise ValueError(f"references[{index}].url must be https://")
+        if url is not None:
+            _validate_reference_url(url)
 
 
 def validate(spec):
@@ -128,8 +167,8 @@ body = bpy.context.object
 body.name = "SubjectBody"
 body.data.materials.append(material("SubjectMat2", SUBJECT))
 
-# Friendly cube actor, fixed for series consistency.
-bpy.ops.mesh.primitive_cube_add(size=1.2, location=(1.8, 0, 0.6))
+# Friendly cube actor, fixed on the opposite side of the orbit path.
+bpy.ops.mesh.primitive_cube_add(size=1.2, location=(-1.8, 0, 0.6))
 cube = bpy.context.object
 cube.name = "Companion"
 cube.data.materials.append(material("AccentMat", ACCENT))
@@ -158,7 +197,7 @@ scene.camera = cam
 
 target = bpy.data.objects.new("Target", None)
 scene.collection.objects.link(target)
-target.location = (0.6, 0, 0.8)
+target.location = (-0.9, 0, 0.8)
 track = cam.constraints.new(type="TRACK_TO")
 track.target = target
 track.track_axis = "TRACK_NEGATIVE_Z"

@@ -42,6 +42,22 @@ class SpecTests(unittest.TestCase):
         with self.assertRaises(ValueError):
             build_scene.validate(bad)
 
+    def test_rejects_reference_with_private_address(self):
+        bad = json.loads(json.dumps(SPEC))
+        bad["references"] = [
+            {"name": "sheet", "role": "character", "kind": "image", "url": "https://127.0.0.1/x.png"}
+        ]
+        with self.assertRaises(ValueError):
+            build_scene.validate(bad)
+
+    def test_rejects_reference_with_localhost(self):
+        bad = json.loads(json.dumps(SPEC))
+        bad["references"] = [
+            {"name": "sheet", "role": "character", "kind": "image", "url": "https://localhost/x.png"}
+        ]
+        with self.assertRaises(ValueError):
+            build_scene.validate(bad)
+
     def test_script_sets_frame_range_and_camera(self):
         source = build_scene.build_scene_script(SPEC)
         frames = SPEC["duration_seconds"] * SPEC["fps"]
@@ -49,6 +65,10 @@ class SpecTests(unittest.TestCase):
         self.assertIn("keyframe_insert", source)
         self.assertIn("TRACK_TO", source)
         self.assertIn("Ground", source)
+
+    def test_companion_is_off_the_orbit_path(self):
+        source = build_scene.build_scene_script(SPEC)
+        self.assertIn("location=(-1.8, 0, 0.6)", source)
 
 
 class PayloadTests(unittest.TestCase):
@@ -61,8 +81,8 @@ class PayloadTests(unittest.TestCase):
     def test_render_command_test_gate(self):
         command = pipeline.render_command(Path("scene.py"), SPEC, Path("out"), 100, test=True)
         self.assertIn("--test", command)
-        self.assertIn("--test-frames", command)
-        self.assertIn("10", command)
+        self.assertIn("--test-spread", command)
+        self.assertNotIn("--test-frames", command)
 
     def test_kie_payload_uses_reference_video(self):
         payload = pipeline.kie_payload(SPEC, "https://cdn.example/v.mp4")
@@ -97,22 +117,22 @@ class PayloadTests(unittest.TestCase):
     def test_kie_payload_passes_image_and_audio_references(self):
         spec = json.loads(json.dumps(SPEC))
         spec["references"] = [
-            {"name": "hero", "role": "character", "kind": "image", "url": "https://x/hero.png"},
-            {"name": "room", "role": "location", "kind": "image", "url": "https://x/room.png"},
-            {"name": "vo", "role": "voice", "kind": "audio", "url": "https://x/vo.mp3"},
+            {"name": "hero", "role": "character", "kind": "image", "url": "https://93.184.216.34/hero.png"},
+            {"name": "room", "role": "location", "kind": "image", "url": "https://93.184.216.34/room.png"},
+            {"name": "vo", "role": "voice", "kind": "audio", "url": "https://93.184.216.34/vo.mp3"},
         ]
         payload = pipeline.kie_payload(spec, "https://cdn.example/v.mp4")
         self.assertEqual(
             payload["input"]["reference_image_urls"],
-            ["https://x/hero.png", "https://x/room.png"],
+            ["https://93.184.216.34/hero.png", "https://93.184.216.34/room.png"],
         )
-        self.assertEqual(payload["input"]["reference_audio_urls"], ["https://x/vo.mp3"])
+        self.assertEqual(payload["input"]["reference_audio_urls"], ["https://93.184.216.34/vo.mp3"])
 
     def test_manifest_carries_prompt_and_references(self):
         spec = json.loads(json.dumps(SPEC))
         spec["shot_id"] = "shot-01"
         spec["references"] = [
-            {"name": "hero", "role": "character", "kind": "image", "url": "https://x/hero.png"}
+            {"name": "hero", "role": "character", "kind": "image", "url": "https://93.184.216.34/hero.png"}
         ]
         manifest = pipeline.shot_manifest(
             spec, "spec.json", Path("run"), Path("scene.py"), 192

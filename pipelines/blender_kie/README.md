@@ -56,7 +56,7 @@ Full run, including the KIE final:
 python pipeline.py --spec scene_spec.example.json --out runs/demo
 ```
 
-Render a 10-frame JANCTION test and stop before KIE:
+Render a first/middle/last JANCTION test and stop before KIE:
 
 ```
 python pipeline.py --spec scene_spec.example.json --out runs/demo --test
@@ -129,7 +129,8 @@ final art. KIE turns it into the finished look while following the camera motion
   `--previz runs/<shot>/previz/output.mp4`, and use the same `--out` or a new one.
 - Keep references to the approved character sheet, location, and prop. The playblast is the
   only video reference; do not add a second video reference unless the shot needs it.
-- The `--test` gate stops before KIE. A passing test is not a passing final; check framing,
+- The `--test` gate renders first/middle/last and stops before KIE. A passing test is not a
+  passing final; check framing,
   character visibility, and background before spending KIE credits.
 
 ## Cost and limits
