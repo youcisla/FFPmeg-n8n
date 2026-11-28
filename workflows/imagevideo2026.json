@@ -1,4 +1,11 @@
 {
+  "updatedAt": "2026-11-27T20:11:26.392Z",
+  "createdAt": "2026-11-27T20:09:55.392Z",
+  "id": "IDEy6eNDba5io6E1",
+  "name": "imagevideo2026",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -582,7 +589,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -662,7 +670,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -696,7 +705,8 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {},
+        "batchSize": 1
       },
       "id": "92c3b5a9-b553-4239-b950-2fb941b2119a",
       "name": "Split Parts In Batches",
@@ -1041,7 +1051,9 @@
     },
     {
       "parameters": {
-        "numberInputs": 5
+        "numberInputs": 5,
+        "mode": "append",
+        "options": {}
       },
       "id": "e23c444d-616c-490d-93a6-83084994044b",
       "name": "Merge Posts",
@@ -1346,7 +1358,7 @@
         "genericAuthType": "httpBearerAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'hailuo/2-3-image-to-video-pro', input: { prompt: $('Content Validator Agent').item.json.output.video_motion_prompt, image_url: $json.imageUrl, duration: '10', resolution: '768P' } }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'bytedance/seedance-2-5', input: { prompt: $('Content Validator Agent').first().json.output.video_motion_prompt, first_frame_url: $json.imageUrl, duration: 10, resolution: '1080p' } }) }}",
         "options": {}
       },
       "id": "a0d87e8c-5a51-4b36-96cd-10fa729c34dc",
@@ -2136,9 +2148,39 @@
       ]
     }
   },
-  "pinData": {},
+  "settings": {
+    "availableInMCP": false,
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "staticData": null,
   "meta": {
     "instanceId": "836c751ae51a8c4349df1efe6837662d748501ebd1b424e4778c55fb212f7f57",
     "templateCredsSetupCompleted": true
-  }
+  },
+  "pinData": {},
+  "versionId": "8766f638-3982-48f9-91fc-6dbc67fb8f8a",
+  "activeVersionId": null,
+  "versionCounter": 9,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T20:09:55.541Z",
+      "createdAt": "2026-11-27T20:09:55.541Z",
+      "role": "workflow:owner",
+      "workflowId": "IDEy6eNDba5io6E1",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }
