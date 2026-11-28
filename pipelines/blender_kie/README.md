@@ -102,7 +102,10 @@ python -m unittest discover -s tests -v
 | `kie.generate_audio` | Native audio on or off |
 
 Reference entries are validated before any upload: `name` and `role` are required, `kind` is
-`image`, `video` or `audio`, and `url` must be `https://`. Image references are passed as
+`image`, `video` or `audio`, and `url` must be a KIE file CDN URL
+(`tempfile.redpandaai.co`, `kieai.redpandaai.co`, or `tempfile.aiquickdraw.com`). Upload
+external assets to KIE first, then use the returned URL. Arbitrary hosts are rejected so a
+spec cannot turn KIE into an SSRF proxy. Image references are passed as
 `reference_image_urls`; audio references as `reference_audio_urls`. Keep the list small:
 three views per character plus the location and prop sheet is the discipline used in the
 playlist research. The playblast itself stays the single video reference.

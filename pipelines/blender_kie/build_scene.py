@@ -1,15 +1,20 @@
 """Turn a small JSON spec into a bpy script for headless cloud Blender."""
 
-import ipaddress
 import json
 import re
-import socket
 from urllib.parse import urlparse
 
 CAMERA_MOVES = {"orbit", "push", "pan", "static"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
 TEXT_FIELDS = ("shot_id", "action", "camera_detail", "sound", "dialogue", "negative_prompt")
 REFERENCE_KINDS = {"image", "video", "audio"}
+# KIE fetches these URLs server-side. Allow only KIE's own file CDN so a spec
+# cannot turn KIE into an SSRF proxy for arbitrary hosts.
+REFERENCE_HOSTS = {
+    "tempfile.redpandaai.co",
+    "kieai.redpandaai.co",
+    "tempfile.aiquickdraw.com",
+}
 
 
 def _validate_reference_url(value):
@@ -21,31 +26,10 @@ def _validate_reference_url(value):
     if parsed.port not in (None, 443):
         raise ValueError("reference url must use port 443")
     host = (parsed.hostname or "").rstrip(".").lower()
-    if not host:
-        raise ValueError("reference url must contain a host")
-    if host == "localhost" or host.endswith(".localhost") or host.endswith(".local"):
-        raise ValueError("reference url must use a public host")
-
-    def require_public(address):
-        ip = ipaddress.ip_address(address)
-        if not ip.is_global:
-            raise ValueError("reference url must resolve to a public address")
-
-    try:
-        ip = ipaddress.ip_address(host)
-    except ValueError:
-        try:
-            addresses = {
-                item[4][0]
-                for item in socket.getaddrinfo(host, 443, type=socket.SOCK_STREAM)
-            }
-        except OSError as exc:
-            raise ValueError("reference host could not be resolved") from exc
-        for address in addresses:
-            require_public(address)
-    else:
-        if not ip.is_global:
-            raise ValueError("reference url must use a public address")
+    if host not in REFERENCE_HOSTS:
+        raise ValueError(
+            "reference url must be a KIE file CDN URL; upload the asset to KIE first"
+        )
 
 
 def _validate_references(references):
