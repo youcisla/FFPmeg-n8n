@@ -1,0 +1,6 @@
+# untitled
+> 原文链接: https://www.youtube.com/oembed?url=https://www.youtube.com/watch?v=9fC3pnf_Xew&format=json
+
+---
+
+{"title":"How To Save AI Credits With Claude + Blender (No One Talks About This Workflow)","author\_name":"TutStick","author\_url":"https://www.youtube.com/@TutStick","type":"video","height":113,"width":200,"version":"1.0","provider\_name":"YouTube","provider\_url":"https://www.youtube.com/","thumbnail\_height":360,"thumbnail\_width":480,"thumbnail\_url":"https://i.ytimg.com/vi/9fC3pnf\_Xew/hqdefault.jpg","html":"\\u003ciframe width=\\u0022200\\u0022 height=\\u0022113\\u0022 src=\\u0022https://www.youtube.com/embed/9fC3pnf\_Xew?feature=oembed\\u0022 frameborder=\\u00220\\u0022 allow=\\u0022accelerometer; autoplay; clipboard-write; encrypted-media; gyroscope; picture-in-picture; web-share\\u0022 referrerpolicy=\\u0022strict-origin-when-cross-origin\\u0022 allowfullscreen title=\\u0022How To Save AI Credits With Claude + Blender (No One Talks About This Workflow)\\u0022\\u003e\\u003c/iframe\\u003e"}
