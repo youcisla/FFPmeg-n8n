@@ -76,7 +76,22 @@ Community evidence behind this table:
 | 12-24GB VRAM | Wan 2.2 A14B with 4-step LoRA, LTX-2.5 | more AI coverage, still assemble scene by scene |
 | 24GB+ desktop or cloud | Wan 2.2 A14B, LTX-2.5 22B | near-real-time iteration or full AI short films |
 
-Check the actual machine with `nvidia-smi` before choosing. VRAM, not CPU, decides the tier.
+Check the actual machine before choosing. VRAM, not CPU, decides the tier.
+
+### This machine (measured 2026-11-28)
+
+- CPU: Intel Core Ultra 7 255U, 12 cores / 14 threads
+- RAM: 31.5 GB
+- GPU: Intel Graphics (integrated), about 2 GB shared; `nvidia-smi` is absent and no NVIDIA
+  controller is present
+- Free disk on C: 288 GB
+- Result: **no CUDA GPU**. Local Wan 2.2, FramePack and LTX are not practical; video diffusion
+  on this iGPU is either unsupported or far slower than the laptop benchmarks above.
+
+**Chosen tier: 0 for generation, cloud for motion.** This laptop writes scripts, builds shot
+manifests, fetches stock footage, runs Kokoro/edge TTS, FFmpeg assembly, captions and n8n.
+AI motion clips come from KIE (Kling 4.0 or Wan 3.0) or an occasional rented GPU. SD-Turbo
+image generation on CPU is possible but slow; use it only for stills, not motion.
 
 Render math to plan around: a 10-minute episode at 30 fps is 18,000 frames. Even if only 20% is
 AI generated, that is 3,600 frames, which is 1.5 to 6 hours on a laptop depending on the model.
@@ -102,9 +117,9 @@ Mapping to this repository:
 - Add a separate `longform2026` workflow for planning and shot manifest generation.
 - Use the existing n8n instance for scheduling, state and publishing; Brightbean already posts
   YouTube video, TikTok, Instagram and Facebook.
-- Generation: local ComfyUI for cheap B-roll when the laptop has 6GB+; KIE for shots that need
-  top quality or speed. Kling 4.0 at 30 s 1080p is about $6.38 per clip; Wan 3.0 720p is about
-  $2.40 per 30 s clip.
+- Generation: this machine has no CUDA GPU, so all AI motion comes from KIE. Kling 4.0 at 30 s
+  1080p is about $6.38 per clip; Wan 3.0 720p is about $2.40 per 30 s clip. Local ComfyUI is
+  not part of the plan unless a desktop GPU or rented GPU is added.
 - A realistic 10-minute episode with five 30 s AI inserts costs about $12 to $32 in generation,
   plus TTS and LLM calls, versus $127+ if every shot were AI at Kling 1080p.
 
@@ -169,7 +184,7 @@ Sources: [TechCrunch on YouTube AI slop policy](https://techcrunch.com/2026/07/2
 | Item | Local laptop | Paid API |
 |---|---|---|
 | Script and research | DeepSeek API cents per episode | same |
-| AI B-roll, 5 x 30 s | electricity plus 2-6 hours render | Kling 4.0 1080p: ~$32; Wan 3.0 720p: ~$12 |
+| AI B-roll, 5 x 30 s | not available on this laptop (no CUDA); CPU diffusion is impractical | Kling 4.0 1080p: ~$32; Wan 3.0 720p: ~$12 |
 | Stock footage | free (Pexels, Pixabay, Archive.org) | same |
 | Voice | Kokoro local, free | premium TTS, a few dollars per episode |
 | Assembly | FFmpeg/Remotion, free | editor subscription |
@@ -177,8 +192,9 @@ Sources: [TechCrunch on YouTube AI slop policy](https://techcrunch.com/2026/07/2
 
 ## 30 / 60 / 90 day plan
 
-1. Days 1-7: run `nvidia-smi`; pick the hardware tier; install ComfyUI and Wan 2.2 5B GGUF or
-   SynthReel; produce one 6-minute hybrid episode from stock footage plus three AI inserts.
+1. Days 1-7: hardware is measured (no CUDA GPU). Install FFmpeg, Kokoro/edge TTS and SynthReel
+   only if still images are wanted; produce one 6-minute hybrid episode from stock footage plus
+   three KIE AI inserts (Kling 4.0 or Wan 3.0).
 2. Days 8-30: add a shot-manifest step to n8n; automate TTS, captions, loudness and upload;
    publish one long episode and three shorts per week; record retention and watch time.
 3. Days 31-60: evaluate MakeMovie for shot planning and EDL export; compare a 12-minute episode
@@ -203,4 +219,6 @@ Sources: [TechCrunch on YouTube AI slop policy](https://techcrunch.com/2026/07/2
 - Platform rules change monthly; verify in each platform's help center before relying on a
   threshold.
 - No render was executed for this record; hardware numbers are repo and vendor claims.
-- The laptop model and VRAM are unknown. Tier selection requires `nvidia-smi` output.
+- Hardware was measured on 2026-11-28: Intel Core Ultra 7 255U, 31.5 GB RAM, Intel integrated
+  graphics, no CUDA. The tier decision is therefore cloud-for-motion, local-for-assembly.
+  Render-time figures for discrete GPUs are vendor and repo claims, not measured here.
