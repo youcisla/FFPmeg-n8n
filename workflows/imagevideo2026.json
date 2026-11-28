@@ -1,11 +1,4 @@
 {
-  "updatedAt": "2026-11-27T20:11:26.392Z",
-  "createdAt": "2026-11-27T20:09:55.392Z",
-  "id": "IDEy6eNDba5io6E1",
-  "name": "imagevideo2026",
-  "description": null,
-  "active": false,
-  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -18,13 +11,13 @@
           ]
         }
       },
-      "id": "ebd13d9e-a970-4215-b747-e9cafe80049d",
+      "id": "5524a74d-b37d-4a30-b9a4-efd5dd895372",
       "name": "Schedule Trigger",
       "type": "n8n-nodes-base.scheduleTrigger",
       "typeVersion": 1,
       "position": [
-        -15040,
-        1808
+        -18992,
+        3440
       ],
       "notesInFlow": true,
       "notes": "SUB-FLOW 1: TRIGGER & BRAIN"
@@ -66,10 +59,10 @@
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -14592,
-        1808
+        -18544,
+        3440
       ],
-      "id": "a445553b-9329-4f69-9ce5-33ad6ec99ae1",
+      "id": "0a0e4ca4-d197-4154-ab42-0d44328c4b58",
       "name": "Get Celebrity Trends",
       "notesInFlow": true,
       "onError": "continueRegularOutput",
@@ -82,10 +75,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -14368,
-        1808
+        -18320,
+        3440
       ],
-      "id": "fe359b6a-bea3-4a6c-a2b0-3f383409c98e",
+      "id": "94bfe753-b7ec-4009-98d2-fc2eebaec03b",
       "name": "Format History for Exclusion"
     },
     {
@@ -95,10 +88,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -14144,
-        1808
+        -18096,
+        3440
       ],
-      "id": "ccd4c9fc-32ab-4910-b767-37d21bfc7f9e",
+      "id": "2e11c70f-7134-4ea8-a29d-762b3573e4ae",
       "name": "Viral Strategy Generator"
     },
     {
@@ -110,13 +103,13 @@
           "systemMessage": "=You are a short-form creative director for wholesome family and pet content. Audience: parents and pet owners scrolling Instagram Reels, TikTok, YouTube Shorts and Facebook.\n\n### CAMERA POV\nFollow the requested camera style exactly. The style name and look are part of the concept, not decoration.\n\n### IMAGE PROMPT (nano-banana-pro)\nPhotorealistic, candid, warm light, natural textures (fur, fabric, grass). Vertical 9:16 framing with space for a face-level subject. No text, no logo, no celebrity, no real person likeness.\n\n### VIDEO MOTION PROMPT (Hailuo image-to-video)\nState the subject action, environment, physics (fur, water, fabric), camera movement matching the POV, and keep it 6-10 seconds. Motion must be plausible for a baby or animal. No cuts, no scene changes.\n\n### OUTPUT\nJSON only, matching the parser schema. Captions must be fresh and specific, never generic.\n\n### QUALITY CHECK (internal - never ask the user)\nBefore returning JSON, silently apply these checks and revise the output:\n1. What would a top professional in this field notice that the brief does not ask for?\n2. Start from the rawest available material instead of an already-digested summary.\n3. Use the established methods and tools appropriate to short-form video.\n4. What, other than your own confidence, would show the result is right?\nNever ask questions. Return only the JSON schema."
         }
       },
-      "id": "8c451fba-99f4-47db-afbe-069834f21ca9",
+      "id": "88ef3692-588d-4708-937e-21c3bc7480ed",
       "name": "AI Brain (DeepSeek)",
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
-        -13920,
-        1808
+        -17872,
+        3440
       ],
       "retryOnFail": true,
       "maxTries": 3
@@ -126,13 +119,13 @@
         "model": "deepseek-flash",
         "options": {}
       },
-      "id": "e2b8e576-19aa-44ac-9177-c8be1fe7cf7e",
+      "id": "6406e056-3feb-4eab-9ccb-9effd48b1017",
       "name": "DeepSeek Chat Model",
       "type": "@n8n/n8n-nodes-langchain.lmChatDeepSeek",
       "typeVersion": 1,
       "position": [
-        -13792,
-        2240
+        -17744,
+        3872
       ],
       "credentials": {
         "deepSeekApi": {
@@ -146,24 +139,24 @@
         "jsonSchemaExample": "{\n  \"title\": \"Example Title\",\n  \"image_prompt\": \"Photorealistic vertical image prompt...\",\n  \"video_motion_prompt\": \"Hailuo motion prompt...\",\n  \"camera_style\": \"Golden Hour Backyard\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Caption here\"\n    },\n    \"tiktok\": {\n      \"caption\": \"Caption\",\n      \"title\": \"TikTok Title\"\n    },\n    \"youtube\": {\n      \"caption\": \"Description\",\n      \"title\": \"YouTube Title\"\n    },\n    \"facebook\": {\n      \"caption\": \"Caption\"\n    }\n  }\n}",
         "autoFix": true
       },
-      "id": "da5af461-dc96-4e06-a5df-6554dae0ba02",
+      "id": "24bbd54d-4a62-4da8-bad0-eaf4eae57a42",
       "name": "Structured Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        -13712,
-        2032
+        -17664,
+        3664
       ]
     },
     {
       "parameters": {},
-      "id": "82c173c7-073a-42db-a5b4-19ec8ced254c",
+      "id": "65ad9448-719d-4d53-be41-b18238694941",
       "name": "Think",
       "type": "@n8n/n8n-nodes-langchain.toolThink",
       "typeVersion": 1.1,
       "position": [
-        -13840,
-        2032
+        -17792,
+        3664
       ]
     },
     {
@@ -178,10 +171,10 @@
       "type": "@n8n/n8n-nodes-langchain.agent",
       "typeVersion": 2.2,
       "position": [
-        -13312,
-        1808
+        -17264,
+        3440
       ],
-      "id": "12adad8d-b944-4615-bd8a-8d9d10489902",
+      "id": "8eeec8ac-e4e3-4b05-a311-e59806eedb9e",
       "name": "Content Validator Agent",
       "retryOnFail": true,
       "maxTries": 3
@@ -191,37 +184,37 @@
         "jsonSchemaExample": "{\n  \"title\": \"Optimised Title\",\n  \"image_prompt\": \"Optimised image prompt...\",\n  \"video_motion_prompt\": \"Optimised motion prompt...\",\n  \"camera_style\": \"Golden Hour Backyard\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Full caption with hashtags...\"\n    },\n    \"tiktok\": {\n      \"caption\": \"TikTok caption...\",\n      \"title\": \"Punchy Title\"\n    },\n    \"youtube\": {\n      \"caption\": \"SEO description...\",\n      \"title\": \"Searchable Title\"\n    },\n    \"facebook\": {\n      \"caption\": \"Story caption...\"\n    }\n  }\n}",
         "autoFix": true
       },
-      "id": "4d9a4c91-1e75-4b05-b9cc-ea1533d91ef8",
+      "id": "2b614e6e-072f-4beb-aed4-f87e64c2e619",
       "name": "Validator Output Parser",
       "type": "@n8n/n8n-nodes-langchain.outputParserStructured",
       "typeVersion": 1.3,
       "position": [
-        -13216,
-        2032
+        -17168,
+        3664
       ]
     },
     {
       "parameters": {},
-      "id": "637ecefa-ad7e-4c03-8f04-6a31f29b07cc",
+      "id": "0bd05356-c896-4c1a-81ce-a0d65bee18c5",
       "name": "Think2",
       "type": "@n8n/n8n-nodes-langchain.toolThink",
       "typeVersion": 1.1,
       "position": [
-        -13344,
-        2032
+        -17296,
+        3664
       ]
     },
     {
       "parameters": {
         "amount": 45
       },
-      "id": "d3c28a09-dbe3-4c78-8b6d-aefc1f2b3d0e",
+      "id": "49e4c429-0f4b-4455-8d77-06726a3d6840",
       "name": "Wait Image",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -12624,
-        1808
+        -16576,
+        3440
       ],
       "webhookId": "e1c62f76-1e17-4e58-a516-101cb4d9247f"
     },
@@ -232,10 +225,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -12400,
-        1728
+        -16352,
+        3360
       ],
-      "id": "ad42f7bf-fb61-4a6a-98fb-9aefdfbeec18",
+      "id": "d82b79ff-a8de-4f83-b660-309ad3e41f23",
       "name": "Image Poll Timeout",
       "notesInFlow": true,
       "notes": "Max 5 min image polling"
@@ -244,7 +237,7 @@
       "parameters": {
         "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "genericAuthType": "httpBearerAuth",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -256,14 +249,20 @@
         },
         "options": {}
       },
-      "id": "db972f6b-1519-4cfe-8d83-f7a31fd99f97",
+      "id": "083e7246-a22f-4252-83bf-a5daf8545383",
       "name": "Check Image Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -12176,
-        1728
-      ]
+        -16128,
+        3360
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "IOzx6C6NQUcmhj6K",
+          "name": "Kie Bearer Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -276,13 +275,13 @@
           ]
         }
       },
-      "id": "e168d468-5378-4213-97e6-2a466e69185f",
+      "id": "e902a2a8-3b65-4ff2-9899-ac714d7bd664",
       "name": "Image Ready?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        -11952,
-        1728
+        -15904,
+        3360
       ]
     },
     {
@@ -292,48 +291,26 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -11728,
-        1680
+        -15680,
+        3312
       ],
-      "id": "d096ad15-8a28-46e6-b347-c419f7ba8773",
+      "id": "9d47e043-661e-4914-983d-6845f480aef6",
       "name": "Validate Image URL",
       "notesInFlow": true,
       "notes": "Validates image before video gen"
     },
     {
       "parameters": {
-        "method": "POST",
-        "url": "https://api.kie.ai/api/v1/jobs/createTask",
-        "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
-        "sendBody": true,
-        "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'hailuo/2-3-image-to-video-pro', input: { prompt: $('Content Validator Agent').item.json.output.video_motion_prompt, image_url: $json.imageUrl, duration: '10', resolution: '768P' } }) }}",
-        "options": {}
-      },
-      "id": "33504f0d-6628-492d-890b-e330209a82ca",
-      "name": "Create Video (Hailuo)",
-      "type": "n8n-nodes-base.httpRequest",
-      "typeVersion": 4.2,
-      "position": [
-        -11504,
-        1680
-      ],
-      "notesInFlow": true,
-      "notes": "SUB-FLOW 3: VIDEO GEN"
-    },
-    {
-      "parameters": {
         "amount": 1,
         "unit": "minutes"
       },
-      "id": "5225eb97-ec35-450a-877b-b0ab273f9350",
+      "id": "28460c79-07eb-48d6-a428-8e433ba7ede3",
       "name": "Wait Video",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -11280,
-        1680
+        -15232,
+        3312
       ],
       "webhookId": "2df7cc00-ee0c-44f4-9358-708dcac7a129"
     },
@@ -344,10 +321,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -11056,
-        1616
+        -15008,
+        3248
       ],
-      "id": "e699af29-35dd-4ecb-91c0-0832c148faf8",
+      "id": "23338c2b-d951-4fbc-91cd-908f24666dca",
       "name": "Video Poll Timeout",
       "notesInFlow": true,
       "notes": "Max 10 min video polling"
@@ -356,7 +333,7 @@
       "parameters": {
         "url": "https://api.kie.ai/api/v1/jobs/recordInfo",
         "authentication": "genericCredentialType",
-        "genericAuthType": "httpHeaderAuth",
+        "genericAuthType": "httpBearerAuth",
         "sendQuery": true,
         "queryParameters": {
           "parameters": [
@@ -368,14 +345,20 @@
         },
         "options": {}
       },
-      "id": "41ecc2cc-c8c9-44c7-b8f5-0cbc78c331f3",
+      "id": "b3b5ed31-8d6e-4a2f-bb97-9ad1219bf27c",
       "name": "Check Video Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -10832,
-        1616
-      ]
+        -14784,
+        3248
+      ],
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "IOzx6C6NQUcmhj6K",
+          "name": "Kie Bearer Auth account"
+        }
+      }
     },
     {
       "parameters": {
@@ -388,13 +371,13 @@
           ]
         }
       },
-      "id": "810befa1-8ff1-4a00-9d9e-640ae0c9f131",
+      "id": "9300d130-6605-4d57-8cd2-784e8b3f070b",
       "name": "Video Ready?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        -10608,
-        1616
+        -14560,
+        3248
       ]
     },
     {
@@ -404,10 +387,10 @@
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -10384,
-        1568
+        -14336,
+        3200
       ],
-      "id": "20dc895d-71b2-40c8-a963-9da9f1d37e2f",
+      "id": "fa7d5bc3-3ac3-44be-9f28-bdcae0c9dcfa",
       "name": "Validate Video URL",
       "notesInFlow": true,
       "notes": "Validates video before posting"
@@ -482,10 +465,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -5680,
-        912
+        -9632,
+        2544
       ],
-      "id": "1d4fd1b1-4c49-4163-96fa-f799f3e13b46",
+      "id": "cfc55eb3-176a-45c3-97a5-c99055f9dc7f",
       "name": "Log Success"
     },
     {
@@ -558,10 +541,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -5680,
-        720
+        -9632,
+        2352
       ],
-      "id": "7e8f9fb3-6272-40bd-be33-0b146c7d9fa4",
+      "id": "d3f5a813-a090-4f80-877f-003ceba744be",
       "name": "Log Failed Post"
     },
     {
@@ -579,13 +562,13 @@
         "includeOtherFields": true,
         "options": {}
       },
-      "id": "9fb04176-e2d9-4f58-b3ea-1ddf1a967aa7",
+      "id": "2637563c-da3b-470e-8aea-d6580186f21c",
       "name": "Publish Config",
       "type": "n8n-nodes-base.set",
       "typeVersion": 3.4,
       "position": [
-        -10160,
-        1568
+        -14112,
+        3200
       ]
     },
     {
@@ -599,19 +582,18 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file",
-              "outputPropertyName": "data"
+              "responseFormat": "file"
             }
           }
         }
       },
-      "id": "359e4f8c-c885-4eac-803e-37a4f009f653",
+      "id": "98dcfa93-1c4e-4bca-b020-b246bf3dda8f",
       "name": "Download Video",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -9936,
-        1568
+        -13888,
+        3200
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -622,13 +604,13 @@
       "parameters": {
         "jsCode": "const b = await this.helpers.getBinaryDataBuffer(0, 'data');\nif (b.length > 200 * 1024 * 1024) throw new Error('Video exceeds 200MB limit: ' + b.length);\nreturn [{ json: { mediaType: 'video', sizeBytes: b.length } }];"
       },
-      "id": "0aca842a-3e4a-43cb-a6c0-891733278c38",
+      "id": "dfcb2fab-dac8-4e98-adcf-94266fbff15e",
       "name": "Video Size",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -9712,
-        1488
+        -13664,
+        3120
       ],
       "onError": "continueErrorOutput"
     },
@@ -656,13 +638,13 @@
         "jsonBody": "={{ JSON.stringify({ mediaType: $json.mediaType, sizeBytes: $json.sizeBytes }) }}",
         "options": {}
       },
-      "id": "e1de5ec1-01c6-4b55-af1c-f2d28dd5abc2",
+      "id": "1a18d367-9f59-4008-95f5-4baf6900131a",
       "name": "Initiate Upload",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -9488,
-        1424
+        -13440,
+        3056
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -680,19 +662,18 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file",
-              "outputPropertyName": "data"
+              "responseFormat": "file"
             }
           }
         }
       },
-      "id": "e7869678-cd2a-4a18-b2cf-e86b385d1f3b",
+      "id": "ed3ec9d2-07ed-4bcb-aafd-d3592b80e608",
       "name": "Download Video For Upload",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -9264,
-        1344
+        -13216,
+        2976
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -703,28 +684,27 @@
       "parameters": {
         "jsCode": "const init = $('Initiate Upload').first().json;\nconst buf = await this.helpers.getBinaryDataBuffer(0, 'data');\nconst partSize = init.partSize;\n// shortcut: >8 parts unsupported; add POST /media/uploads/{id}/parts continuation before raising this\nif (init.partCount > init.urls.length) {\n  throw new Error('Media needs ' + init.partCount + ' parts but only ' + init.urls.length + ' upload URLs were returned');\n}\nif (buf.length > 200 * 1024 * 1024) throw new Error('Video exceeds 200MB limit: ' + buf.length);\nif (!Number.isInteger(partSize) || partSize <= 0 || partSize > 100 * 1024 * 1024 || init.partCount > 50) {\n  throw new Error('Unreasonable upload parameters: partSize=' + partSize + ' partCount=' + init.partCount);\n}\nconst out = [];\nfor (const u of init.urls) {\n  const pu = new URL(u.url);\n  if (pu.protocol !== 'https:') throw new Error('Upload part URL must use https');\n  const ph = pu.hostname.toLowerCase();\n  if (ph === 'localhost' || ph.startsWith('[')) throw new Error('Upload part URL host not allowed: ' + ph);\n  const m = ph.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\n  if (m) {\n    const a = Number(m[1]); const b = Number(m[2]);\n    if (a === 10 || a === 127 || (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) || (a === 192 && b === 168) || a === 0) {\n      throw new Error('Upload part URL host not allowed: ' + ph);\n    }\n  }\n  const start = (u.partNumber - 1) * partSize;\n  const slice = buf.subarray(start, Math.min(start + partSize, buf.length));\n  const bin = await this.helpers.prepareBinaryData(Buffer.from(slice), 'part-' + u.partNumber + '.bin', 'application/octet-stream');\n  out.push({ json: { partNumber: u.partNumber, url: u.url }, binary: { data: bin } });\n}\nreturn out;"
       },
-      "id": "ffbdf7ff-c216-43c3-969c-5f0cd45ff6b4",
+      "id": "4acd19bf-728e-4929-ae3a-78b7e2cd2a6f",
       "name": "Split Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -9040,
-        1280
+        -12992,
+        2912
       ],
       "onError": "continueErrorOutput"
     },
     {
       "parameters": {
-        "options": {},
-        "batchSize": 1
+        "options": {}
       },
-      "id": "100e48f1-272e-4a47-b181-5815a546e154",
+      "id": "92c3b5a9-b553-4239-b950-2fb941b2119a",
       "name": "Split Parts In Batches",
       "type": "n8n-nodes-base.splitInBatches",
       "typeVersion": 3,
       "position": [
-        -8816,
-        816
+        -12768,
+        2448
       ]
     },
     {
@@ -751,13 +731,13 @@
           }
         }
       },
-      "id": "2a651b7a-cfb4-4f34-a1b0-e450fb3c7981",
+      "id": "b056ac44-e7a1-40fe-950f-6c06d97639bb",
       "name": "Upload Part",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -8592,
-        96
+        -12544,
+        1728
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -768,13 +748,13 @@
       "parameters": {
         "jsCode": "const init = $('Initiate Upload').first().json;\nconst parts = [];\nfor (let i = 0; i < init.partCount; i++) {\n  let items = [];\n  try { items = $('Upload Part').all(0, i) || []; } catch (e) { items = []; }\n  const h = (items[0] && items[0].json && items[0].json.headers) || {};\n  const etag = h.etag || h.ETag;\n  if (!etag) throw new Error('Missing ETag for part ' + (i + 1));\n  parts.push({ partNumber: i + 1, etag });\n}\nif (parts.length !== init.partCount) throw new Error('Part count mismatch');\nreturn [{ json: { mediaAssetId: init.mediaAssetId, parts } }];"
       },
-      "id": "5f040453-ef20-4f87-ab17-e53457c82e2e",
+      "id": "dd0d5585-3976-4333-b26c-fdff149860a0",
       "name": "Collect Parts",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -8592,
-        1088
+        -12544,
+        2720
       ],
       "onError": "continueErrorOutput"
     },
@@ -802,13 +782,13 @@
         "jsonBody": "={{ JSON.stringify({ parts: $json.parts }) }}",
         "options": {}
       },
-      "id": "0f8da7d6-94d5-4c7b-b54c-0c10c6556851",
+      "id": "9c4954c7-6b0f-44a5-9cef-b5e6d63e74bb",
       "name": "Complete Upload",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -8368,
-        800
+        -12320,
+        2432
       ],
       "retryOnFail": true,
       "maxTries": 3,
@@ -831,13 +811,13 @@
         },
         "options": {}
       },
-      "id": "b3fb76cf-a385-4492-b199-6ea73e8312f7",
+      "id": "6d8c48fb-3463-4ea1-a81f-482287c14386",
       "name": "TikTok Creator Info",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -8144,
-        1296
+        -12096,
+        2928
       ],
       "onError": "continueErrorOutput"
     },
@@ -852,26 +832,26 @@
           ]
         }
       },
-      "id": "6650ef38-5d79-4c17-8c47-012b32838afa",
+      "id": "449cac1f-69a8-466f-8a7d-b997e37213f2",
       "name": "TikTok Can Post?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        -7920,
-        1232
+        -11872,
+        2864
       ]
     },
     {
       "parameters": {
         "jsCode": "let j = {};\ntry { j = $('TikTok Creator Info').first().json || {}; } catch (e) {}\nconst view = $('Content Validator Agent').first().json.output;\nconst err = j.cannotPostReason || ($json.error && ($json.error.message || $json.error)) || 'TikTok preflight failed';\nreturn [{ json: {\n  title: view.title,\n  platform: 'TikTok',\n  status: j.canPost === false ? 'cannot_post' : 'preflight_failed',\n  error: err,\n} }];"
       },
-      "id": "7d408139-5f2a-4676-b624-e1565ae5cdc8",
+      "id": "c19fe0d5-b950-4087-abd0-c6030dc4c952",
       "name": "Build TikTok Failure",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -7696,
-        1392
+        -11648,
+        3024
       ]
     },
     {
@@ -898,13 +878,13 @@
         "jsonBody": "={{ JSON.stringify({ accounts: ['b7b8793e-8d41-447b-a188-9f12ac440460'], caption: $('Content Validator Agent').first().json.output.platforms.facebook.caption, mediaAssetIds: [$('Complete Upload').first().json.id], ...($('Publish Config').first().json.publishMode === 'now' ? { delivery: { mode: 'now' } } : {}), idempotencyKey: $execution.id + '-facebook-mixelc-' + $('Publish Config').first().json.publishMode }) }}",
         "options": {}
       },
-      "id": "9eabfc38-0846-45ad-a131-cc0b0ea2ed24",
+      "id": "ee489a0e-31f9-48ec-9015-cc5b38a39d51",
       "name": "Post Facebook Mixelc",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -7696,
-        240
+        -11648,
+        1872
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -935,13 +915,13 @@
         "jsonBody": "={{ JSON.stringify({ accounts: ['a026961f-27b7-437d-8c81-bff69887fe76'], caption: $('Content Validator Agent').first().json.output.platforms.facebook.caption, mediaAssetIds: [$('Complete Upload').first().json.id], ...($('Publish Config').first().json.publishMode === 'now' ? { delivery: { mode: 'now' } } : {}), idempotencyKey: $execution.id + '-facebook-jarche-' + $('Publish Config').first().json.publishMode }) }}",
         "options": {}
       },
-      "id": "0cfb779e-4721-4fb3-a067-8009b07890ab",
+      "id": "33544bf1-f342-4f8a-a608-aca594fc20df",
       "name": "Post Facebook Jarche",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -7696,
-        608
+        -11648,
+        2240
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -972,13 +952,13 @@
         "jsonBody": "={{ JSON.stringify({ accounts: ['9b7923a6-8531-4895-979a-ac4d88bcfe07'], caption: $('Content Validator Agent').first().json.output.platforms.instagram.caption, mediaAssetIds: [$('Complete Upload').first().json.id], perAccount: { \"9b7923a6-8531-4895-979a-ac4d88bcfe07\": { options: { instagram: { aiGenerated: true } } } }, ...($('Publish Config').first().json.publishMode === 'now' ? { delivery: { mode: 'now' } } : {}), idempotencyKey: $execution.id + '-instagram-' + $('Publish Config').first().json.publishMode }) }}",
         "options": {}
       },
-      "id": "9047c694-8807-47ef-af51-c35a78012968",
+      "id": "ee04f6b0-95e9-458f-9758-eea82fda72b9",
       "name": "Post Instagram",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -7696,
-        800
+        -11648,
+        2432
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -1009,13 +989,13 @@
         "jsonBody": "={{ JSON.stringify({ accounts: ['bb79d3e5-ecf6-4977-b133-11271819b48f'], caption: $('Content Validator Agent').first().json.output.platforms.tiktok.caption, mediaAssetIds: [$('Complete Upload').first().json.id], perAccount: { \"bb79d3e5-ecf6-4977-b133-11271819b48f\": { options: { tiktok: { aiGenerated: true, privacyLevel: ($('TikTok Creator Info').first().json.privacyLevelOptions || []).includes('PUBLIC_TO_EVERYONE') ? 'PUBLIC_TO_EVERYONE' : ($('TikTok Creator Info').first().json.privacyLevelOptions || [])[0], allowComment: !$('TikTok Creator Info').first().json.commentDisabled, allowDuet: !$('TikTok Creator Info').first().json.duetDisabled, allowStitch: !$('TikTok Creator Info').first().json.stitchDisabled } } } }, ...($('Publish Config').first().json.publishMode === 'now' ? { delivery: { mode: 'now' } } : {}), idempotencyKey: $execution.id + '-tiktok-' + $('Publish Config').first().json.publishMode }) }}",
         "options": {}
       },
-      "id": "6d836cfb-38b4-42cd-972c-f8dc56fd3eb1",
+      "id": "d918a256-6bae-42a8-b0f9-a5e2743fe268",
       "name": "Post TikTok",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -7696,
-        1184
+        -11648,
+        2816
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -1046,13 +1026,13 @@
         "jsonBody": "={{ JSON.stringify({ accounts: ['f6fc4ff0-4936-48a6-987a-6bac32af2682'], caption: $('Content Validator Agent').first().json.output.platforms.youtube.caption, mediaAssetIds: [$('Complete Upload').first().json.id], perAccount: { \"f6fc4ff0-4936-48a6-987a-6bac32af2682\": { title: $('Content Validator Agent').first().json.output.platforms.youtube.title, options: { youtube: { containsSyntheticMedia: true } } } }, ...($('Publish Config').first().json.publishMode === 'now' ? { delivery: { mode: 'now' } } : {}), idempotencyKey: $execution.id + '-youtube-' + $('Publish Config').first().json.publishMode }) }}",
         "options": {}
       },
-      "id": "13ef8002-b1ec-401c-99a9-dffd392cf977",
+      "id": "316f4291-e5ed-4902-9178-65e07a4a0ce9",
       "name": "Post YouTube",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -7696,
-        992
+        -11648,
+        2624
       ],
       "retryOnFail": true,
       "maxTries": 2,
@@ -1061,43 +1041,41 @@
     },
     {
       "parameters": {
-        "numberInputs": 5,
-        "mode": "append",
-        "options": {}
+        "numberInputs": 5
       },
-      "id": "0c6c60a0-2cca-4f25-8338-d5451023e0d8",
+      "id": "e23c444d-616c-490d-93a6-83084994044b",
       "name": "Merge Posts",
       "type": "n8n-nodes-base.merge",
       "typeVersion": 3,
       "position": [
-        -7472,
-        288
+        -11424,
+        1920
       ]
     },
     {
       "parameters": {
         "jsCode": "const view = $('Content Validator Agent').first().json.output;\nconst labels = {\n  'b7b8793e-8d41-447b-a188-9f12ac440460': 'Facebook Mixelc',\n  'a026961f-27b7-437d-8c81-bff69887fe76': 'Facebook Jarche',\n  '9b7923a6-8531-4895-979a-ac4d88bcfe07': 'Instagram',\n  'bb79d3e5-ecf6-4977-b133-11271819b48f': 'TikTok',\n  'f6fc4ff0-4936-48a6-987a-6bac32af2682': 'YouTube',\n};\nconst out = [];\nfor (const it of $input.all()) {\n  const post = it.json.post || it.json;\n  if (!post || !post.id) continue;\n  const ch = (post.channels || [])[0] || {};\n  out.push({ json: {\n    postId: post.id,\n    accountId: ch.accountId,\n    platform: labels[ch.accountId] || ((ch.platform || 'unknown') + ' ' + (ch.handle || '')).trim(),\n    title: view.title,\n    cameraStyle: view.camera_style || '',\n    attemptStart: Date.now(),\n  } });\n}\nreturn out;"
       },
-      "id": "ec53b203-11a7-4370-9f30-2225596e30b7",
+      "id": "56096c03-8393-46f4-abe9-a2aa1bf0cbbd",
       "name": "Collect Post IDs",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -7248,
-        336
+        -11200,
+        1968
       ]
     },
     {
       "parameters": {
         "amount": 30
       },
-      "id": "6376913e-844f-4a1c-a8d2-00793ca0391d",
+      "id": "9b0f83df-58c9-4ce3-a622-8efa2fa44157",
       "name": "Wait Publish",
       "type": "n8n-nodes-base.wait",
       "typeVersion": 1.1,
       "position": [
-        -7024,
-        336
+        -10976,
+        1968
       ],
       "webhookId": "0a6ede3f-b515-4324-818d-dfc0f3e3df48"
     },
@@ -1123,13 +1101,13 @@
           }
         }
       },
-      "id": "9c56e12f-f963-418f-a5c4-20a487df42d6",
+      "id": "e96630fc-bb09-4a58-8fdf-f271f9add16a",
       "name": "Check Post Status",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -6800,
-        272
+        -10752,
+        1904
       ],
       "retryOnFail": false,
       "onError": "continueRegularOutput"
@@ -1138,13 +1116,13 @@
       "parameters": {
         "jsCode": "const terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst DEADLINE = 10 * 60 * 1000;\nconst now = Date.now();\nconst out = [];\nfor (const it of $input.all()) {\n  const m = it.json;\n  const status = m.status;\n  const late = now - m.attemptStart > DEADLINE;\n  let settled = false;\n  let error = m.error || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) {\n    if (late) { settled = true; error = error || 'status check failed for 10 min'; }\n  }\n  else if (status === 'published') {\n    if (m.url) settled = true;\n    else if (late) { settled = true; finalStatus = 'published_no_url'; error = error || 'published without channel URL'; }\n  }\n  else if (terminal.has(status)) { settled = true; }\n  else if (late) { settled = true; finalStatus = 'timeout_' + status; error = error || 'publish not confirmed within 10 min'; }\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, settled,\n    published: finalStatus === 'published' && !!m.url,\n    status: finalStatus, error, url: m.url || '', attemptStart: m.attemptStart,\n  } });\n}\nreturn out;"
       },
-      "id": "b16097a8-495b-4029-b114-8dfd9a349e80",
+      "id": "3f4fb868-5e65-4e4f-849a-7d0632ee844a",
       "name": "Classify Post Status",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6352,
-        272
+        -10304,
+        1904
       ]
     },
     {
@@ -1158,13 +1136,13 @@
           ]
         }
       },
-      "id": "c13a924f-34f5-4707-a1ca-6569f9687481",
+      "id": "6b9dd9cc-c2d8-4722-ba6e-a6aee0a5cba9",
       "name": "IF Settled?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        -6128,
-        336
+        -10080,
+        1968
       ]
     },
     {
@@ -1178,13 +1156,13 @@
           ]
         }
       },
-      "id": "8b2a2ebc-1c24-4193-99a2-b51ce157877e",
+      "id": "0cdee0c7-ef27-4247-87c3-5fda318ff16a",
       "name": "IF Published?",
       "type": "n8n-nodes-base.if",
       "typeVersion": 1,
       "position": [
-        -5904,
-        336
+        -9856,
+        1968
       ]
     },
     {
@@ -1254,52 +1232,52 @@
           "cellFormat": "RAW"
         }
       },
-      "id": "27a162b4-6ff1-451e-9040-9a97f8586404",
+      "id": "71b68ef7-443c-4f96-ad77-985a87721404",
       "name": "Log Media Failure",
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -8144,
-        96
+        -12096,
+        1728
       ]
     },
     {
       "parameters": {
         "jsCode": "for (const it of $input.all()) {\n  if (it.json && it.json.data && it.json.data.state === 'fail') {\n    throw new Error('Kie image failed: ' + (it.json.data.failMsg || it.json.data.state));\n  }\n}\nreturn $input.all();"
       },
-      "id": "6cb32b35-b9ac-41c5-8537-0028c296e348",
+      "id": "91c25e24-c321-4aa7-a00c-527fb9b436df",
       "name": "Image Failed?",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -11728,
-        1904
+        -15680,
+        3536
       ]
     },
     {
       "parameters": {
         "jsCode": "for (const it of $input.all()) {\n  if (it.json && it.json.data && it.json.data.state === 'fail') {\n    throw new Error('Kie video failed: ' + (it.json.data.failMsg || it.json.data.state));\n  }\n}\nreturn $input.all();"
       },
-      "id": "08c565d1-4f38-4905-a598-ea8b097259e4",
+      "id": "9794981b-f27e-475b-9dee-da5164d449e2",
       "name": "Video Failed?",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -10384,
-        1776
+        -14336,
+        3408
       ]
     },
     {
       "parameters": {
         "jsCode": "const metas = $('Wait Publish').all();\nconst responses = $input.all();\nif (metas.length !== responses.length) throw new Error('status response/metadata count mismatch');\nconst out = [];\nfor (let i = 0; i < responses.length; i++) {\n  const resp = responses[i].json || {};\n  const m = metas[i].json || {};\n  const body = resp.body || resp;\n  const chans = body.channels || [];\n  const url = (chans.find(c => c.url) || {}).url || '';\n  const chErr = chans.map(c => c.error).filter(Boolean).join('; ');\n  const httpErr = resp.error ? (resp.error.message || resp.error) : '';\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, attemptStart: m.attemptStart,\n    status: body.status || null, url, error: chErr || httpErr || '',\n    httpStatus: resp.statusCode || null,\n  } });\n}\nreturn out;"
       },
-      "id": "4844ed2b-d13b-49ef-ae81-dcfce5ce23da",
+      "id": "f90aefee-cf69-4218-8ef0-2775426279c0",
       "name": "Merge Status Envelope",
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -6576,
-        272
+        -10528,
+        1904
       ]
     },
     {
@@ -1319,10 +1297,10 @@
       "type": "n8n-nodes-base.googleSheets",
       "typeVersion": 4.7,
       "position": [
-        -14816,
-        1808
+        -18768,
+        3440
       ],
-      "id": "3b2a0123-4fdf-405d-8f11-6a91576a96b3",
+      "id": "c54973f9-5aa0-4674-9bf7-e90647528f8c",
       "name": "Get Content History",
       "alwaysOutputData": true,
       "onError": "continueRegularOutput",
@@ -1332,15 +1310,8 @@
       "parameters": {
         "method": "POST",
         "url": "https://api.kie.ai/api/v1/jobs/createTask",
-        "sendHeaders": true,
-        "headerParameters": {
-          "parameters": [
-            {
-              "name": "Authorization",
-              "value": "Bearer <token>"
-            }
-          ]
-        },
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
         "sendBody": true,
         "specifyBody": "json",
         "jsonBody": "={{ JSON.stringify({ model: 'minimax-h3/text-to-image', input: { prompt: $('Content Validator Agent').first().json.output.image_prompt, aspect_ratio: '9:16', resolution: '2K', output_format: 'png' } }) }}",
@@ -1350,16 +1321,50 @@
           }
         }
       },
-      "id": "9198314e-ade6-4c58-b09c-5cd883cfea2c",
+      "id": "08916a65-cacd-45d6-8d41-372ecf9424fd",
       "name": "MiniMax H3",
       "type": "n8n-nodes-base.httpRequest",
       "typeVersion": 4.2,
       "position": [
-        -12848,
-        1808
+        -16800,
+        3440
       ],
       "notesInFlow": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "IOzx6C6NQUcmhj6K",
+          "name": "Kie Bearer Auth account"
+        }
+      },
       "notes": "SUB-FLOW 2: IMAGE GEN"
+    },
+    {
+      "parameters": {
+        "method": "POST",
+        "url": "https://api.kie.ai/api/v1/jobs/createTask",
+        "authentication": "genericCredentialType",
+        "genericAuthType": "httpBearerAuth",
+        "sendBody": true,
+        "specifyBody": "json",
+        "jsonBody": "={{ JSON.stringify({ model: 'hailuo/2-3-image-to-video-pro', input: { prompt: $('Content Validator Agent').item.json.output.video_motion_prompt, image_url: $json.imageUrl, duration: '10', resolution: '768P' } }) }}",
+        "options": {}
+      },
+      "id": "a0d87e8c-5a51-4b36-96cd-10fa729c34dc",
+      "name": "Create Video (Seedance 2.5)",
+      "type": "n8n-nodes-base.httpRequest",
+      "typeVersion": 4.2,
+      "position": [
+        -15456,
+        3312
+      ],
+      "notesInFlow": true,
+      "credentials": {
+        "httpBearerAuth": {
+          "id": "IOzx6C6NQUcmhj6K",
+          "name": "Kie Bearer Auth account"
+        }
+      },
+      "notes": "SUB-FLOW 3: VIDEO GEN"
     }
   ],
   "connections": {
@@ -1544,18 +1549,7 @@
       "main": [
         [
           {
-            "node": "Create Video (Hailuo)",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Create Video (Hailuo)": {
-      "main": [
-        [
-          {
-            "node": "Wait Video",
+            "node": "Create Video (Seedance 2.5)",
             "type": "main",
             "index": 0
           }
@@ -2129,41 +2123,22 @@
           }
         ]
       ]
+    },
+    "Create Video (Seedance 2.5)": {
+      "main": [
+        [
+          {
+            "node": "Wait Video",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "settings": {
-    "availableInMCP": false,
-    "executionOrder": "v1",
-    "timezone": "Europe/Paris"
-  },
-  "staticData": null,
+  "pinData": {},
   "meta": {
     "instanceId": "836c751ae51a8c4349df1efe6837662d748501ebd1b424e4778c55fb212f7f57",
     "templateCredsSetupCompleted": true
-  },
-  "pinData": {},
-  "versionId": "2043a6d3-2a54-4f4c-bd8a-95204d386ff0",
-  "activeVersionId": null,
-  "versionCounter": 8,
-  "triggerCount": 0,
-  "tags": [],
-  "shared": [
-    {
-      "updatedAt": "2026-11-27T20:09:55.541Z",
-      "createdAt": "2026-11-27T20:09:55.541Z",
-      "role": "workflow:owner",
-      "workflowId": "IDEy6eNDba5io6E1",
-      "projectId": "VB8HsUpMbjN9XRDZ",
-      "project": {
-        "updatedAt": "2026-11-27T17:20:51.005Z",
-        "createdAt": "2026-11-27T14:38:17.543Z",
-        "id": "VB8HsUpMbjN9XRDZ",
-        "name": "youcef youcef <malikahemdi2@gmail.com>",
-        "type": "personal",
-        "icon": null,
-        "description": null,
-        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
-      }
-    }
-  ]
+  }
 }
