@@ -1,0 +1,411 @@
+{
+  "series_id": "business-collapse-001",
+  "run_id": "2026-11-28-a",
+  "title": "The collapse of Kodak",
+  "fps": 24,
+  "resolution": [
+    480,
+    854
+  ],
+  "segment_seconds": 15,
+  "kie": {
+    "model": "bytedance/seedance-2-mini",
+    "resolution": "480p",
+    "aspect_ratio": "9:16",
+    "generate_audio": false
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "REPLACE_ME",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.5,
+    "similarity_boost": 0.75
+  },
+  "budget_usd": 20,
+  "segments": [
+    {
+      "shot_id": "s01",
+      "prompt": "cluttered lab bench, one capsule figure holding a boxy device, slow push in",
+      "camera_move": "push",
+      "camera_detail": "cluttered lab bench, one capsule figure holding a boxy device, slow push in",
+      "palette": {
+        "ground": "#20242c",
+        "subject": "#d8b48a",
+        "accent": "#4a90a4"
+      },
+      "narration": "In 1975, a young Kodak engineer named Steven Sasson built a strange machine from spare parts, pointed it at a colleague, and recorded the first digital photograph on a cassette tape. His employer had invented the future."
+    },
+    {
+      "shot_id": "s02",
+      "prompt": "boardroom table, capsule figure presenting, cube figure turning away, static camera",
+      "camera_move": "static",
+      "camera_detail": "boardroom table, capsule figure presenting, cube figure turning away, static camera",
+      "palette": {
+        "ground": "#1d232b",
+        "subject": "#c9a27a",
+        "accent": "#b5533c"
+      },
+      "narration": "Kodak's reaction matters more than the invention. Executives questioned whether customers would view photos on a television, and the project moved slowly, while the company kept funding digital research in other units."
+    },
+    {
+      "shot_id": "s03",
+      "prompt": "wide factory floor, rows of identical shapes, slow orbit",
+      "camera_move": "orbit",
+      "camera_detail": "wide factory floor, rows of identical shapes, slow orbit",
+      "palette": {
+        "ground": "#262b33",
+        "subject": "#e0c39a",
+        "accent": "#3f7f8c"
+      },
+      "narration": "To understand why, you need the scale. At its peak in the late nineteen eighties, Kodak employed roughly one hundred forty-five thousand people and sold film in almost every country on earth."
+    },
+    {
+      "shot_id": "s04",
+      "prompt": "old storefront counter, capsule figure handing a small camera to another, pan",
+      "camera_move": "pan",
+      "camera_detail": "old storefront counter, capsule figure handing a small camera to another, pan",
+      "palette": {
+        "ground": "#1b2026",
+        "subject": "#e8c9a0",
+        "accent": "#5c8a5e"
+      },
+      "narration": "George Eastman introduced the Kodak camera in eighteen eighty-eight with a simple promise: you press the button, we do the rest. Photography stopped being a profession and became a habit."
+    },
+    {
+      "shot_id": "s05",
+      "prompt": "conveyor of small boxes feeding a central cash-like cube, push",
+      "camera_move": "push",
+      "camera_detail": "conveyor of small boxes feeding a central cash-like cube, push",
+      "palette": {
+        "ground": "#20242c",
+        "subject": "#d8b48a",
+        "accent": "#4a90a4"
+      },
+      "narration": "That habit produced one of the best business models in American history. Kodak sold cheap cameras, then earned recurring revenue from film, chemicals, paper, and processing at very high margins."
+    },
+    {
+      "shot_id": "s06",
+      "prompt": "three connected stations, capsule moving between them, orbit",
+      "camera_move": "orbit",
+      "camera_detail": "three connected stations, capsule moving between them, orbit",
+      "palette": {
+        "ground": "#1d232b",
+        "subject": "#c9a27a",
+        "accent": "#b5533c"
+      },
+      "narration": "The model worked because every part reinforced the others. More cameras meant more film. More film meant more processing. More processing meant more stores, labs, and advertising that competitors could not easily copy."
+    },
+    {
+      "shot_id": "s07",
+      "prompt": "one station goes dark as a single device replaces the chain, static",
+      "camera_move": "static",
+      "camera_detail": "one station goes dark as a single device replaces the chain, static",
+      "palette": {
+        "ground": "#262b33",
+        "subject": "#e0c39a",
+        "accent": "#3f7f8c"
+      },
+      "narration": "Digital photography attacked the middle of that loop. A digital camera removed film and processing entirely, which meant the customer paid once and the recurring revenue disappeared."
+    },
+    {
+      "shot_id": "s08",
+      "prompt": "lab bench with several devices, capsule figure comparing two boxes, pan",
+      "camera_move": "pan",
+      "camera_detail": "lab bench with several devices, capsule figure comparing two boxes, pan",
+      "palette": {
+        "ground": "#1b2026",
+        "subject": "#e8c9a0",
+        "accent": "#5c8a5e"
+      },
+      "narration": "Kodak did not ignore digital technology. It invested in sensors, partnered on early cameras, and eventually sold millions of EasyShare point-and-shoots. The problem was the economics, not the engineering."
+    },
+    {
+      "shot_id": "s09",
+      "prompt": "identical cubes shrinking in a row, push",
+      "camera_move": "push",
+      "camera_detail": "identical cubes shrinking in a row, push",
+      "palette": {
+        "ground": "#20242c",
+        "subject": "#d8b48a",
+        "accent": "#4a90a4"
+      },
+      "narration": "Digital cameras were a better product and a worse business for Kodak. Prices fell every year, margins compressed, and the company was competing with electronics giants on their home turf."
+    },
+    {
+      "shot_id": "s10",
+      "prompt": "two scales, one heavy gold cube and one small bright cube, slow orbit",
+      "camera_move": "orbit",
+      "camera_detail": "two scales, one heavy gold cube and one small bright cube, slow orbit",
+      "palette": {
+        "ground": "#1d232b",
+        "subject": "#c9a27a",
+        "accent": "#b5533c"
+      },
+      "narration": "Meanwhile, film was still profitable. That is the trap. When a new product cannibalizes your most profitable line, every internal metric rewards the team that delays it, including the people who honestly believe they are protecting the company."
+    },
+    {
+      "shot_id": "s11",
+      "prompt": "lecture-style board with two diverging paths, static camera",
+      "camera_move": "static",
+      "camera_detail": "lecture-style board with two diverging paths, static camera",
+      "palette": {
+        "ground": "#262b33",
+        "subject": "#e0c39a",
+        "accent": "#3f7f8c"
+      },
+      "narration": "This is the pattern Clayton Christensen called the innovator's dilemma. Incumbents listen to their best customers, invest where margins are highest, and rationally under-invest in the market that eventually replaces them."
+    },
+    {
+      "shot_id": "s12",
+      "prompt": "balance beam loaded with unmarked blocks, capsule figure adjusting, orbit",
+      "camera_move": "orbit",
+      "camera_detail": "balance beam loaded with unmarked blocks, capsule figure adjusting, orbit",
+      "palette": {
+        "ground": "#1b2026",
+        "subject": "#e8c9a0",
+        "accent": "#5c8a5e"
+      },
+      "narration": "Kodak's leaders were not stupid. They could see the trend. But each year, the film business still paid for pensions, factories, research, and dividends, and each year the digital business needed more capital to compete."
+    },
+    {
+      "shot_id": "s13",
+      "prompt": "pocket-sized slab replaces a camera on a pedestal, push",
+      "camera_move": "push",
+      "camera_detail": "pocket-sized slab replaces a camera on a pedestal, push",
+      "palette": {
+        "ground": "#20242c",
+        "subject": "#d8b48a",
+        "accent": "#4a90a4"
+      },
+      "narration": "The smartphone made the decision for everyone. After two thousand seven, the best camera became the one already in your pocket, and the point-and-shoot market that Kodak had fought to win began to disappear."
+    },
+    {
+      "shot_id": "s14",
+      "prompt": "emptying office floor, chairs disappearing one by one, pan",
+      "camera_move": "pan",
+      "camera_detail": "emptying office floor, chairs disappearing one by one, pan",
+      "palette": {
+        "ground": "#1d232b",
+        "subject": "#c9a27a",
+        "accent": "#b5533c"
+      },
+      "narration": "The collapse was fast in public and slow in private. Consumer film volumes fell year after year, restructuring followed restructuring, and each round of layoffs removed capability the company would later need."
+    },
+    {
+      "shot_id": "s15",
+      "prompt": "revolving door with capsule figures, static",
+      "camera_move": "static",
+      "camera_detail": "revolving door with capsule figures, static",
+      "palette": {
+        "ground": "#262b33",
+        "subject": "#e0c39a",
+        "accent": "#3f7f8c"
+      },
+      "narration": "Leadership changed repeatedly. Each new chief executive promised a digital future, then faced the same balance sheet: declining film cash, expensive legacy obligations, and a digital business that could not yet replace either."
+    },
+    {
+      "shot_id": "s16",
+      "prompt": "stack of documents moved from one side to another, orbit",
+      "camera_move": "orbit",
+      "camera_detail": "stack of documents moved from one side to another, orbit",
+      "palette": {
+        "ground": "#1b2026",
+        "subject": "#e8c9a0",
+        "accent": "#5c8a5e"
+      },
+      "narration": "Kodak tried the obvious moves. It licensed technology, sold divisions, cut costs, and leaned on its patent portfolio. For a while, licensing and litigation produced real money."
+    },
+    {
+      "shot_id": "s17",
+      "prompt": "empty shelf where a trophy used to stand, slow push",
+      "camera_move": "push",
+      "camera_detail": "empty shelf where a trophy used to stand, slow push",
+      "palette": {
+        "ground": "#20242c",
+        "subject": "#d8b48a",
+        "accent": "#4a90a4"
+      },
+      "narration": "But selling a patent portfolio is a one-time event, not a business model. Licensing can last longer, but only while the patents remain enforceable and someone keeps inventing new ones."
+    },
+    {
+      "shot_id": "s18",
+      "prompt": "closed factory gate, single capsule figure outside, static",
+      "camera_move": "static",
+      "camera_detail": "closed factory gate, single capsule figure outside, static",
+      "palette": {
+        "ground": "#1d232b",
+        "subject": "#c9a27a",
+        "accent": "#b5533c"
+      },
+      "narration": "By twenty eleven, the company was burning cash and running out of options. On January nineteenth, twenty twelve, Kodak filed for Chapter eleven bankruptcy protection and began a court-supervised reorganization."
+    },
+    {
+      "shot_id": "s19",
+      "prompt": "layers of buried boxes uncovered under a floor, pan",
+      "camera_move": "pan",
+      "camera_detail": "layers of buried boxes uncovered under a floor, pan",
+      "palette": {
+        "ground": "#262b33",
+        "subject": "#e0c39a",
+        "accent": "#3f7f8c"
+      },
+      "narration": "The filing exposed obligations that had been invisible to most customers for decades: pension promises, retiree health benefits, environmental cleanup, and supply contracts signed when film still looked permanent."
+    },
+    {
+      "shot_id": "s20",
+      "prompt": "large structure shrinks into a small solid block, orbit",
+      "camera_move": "orbit",
+      "camera_detail": "large structure shrinks into a small solid block, orbit",
+      "palette": {
+        "ground": "#1b2026",
+        "subject": "#e8c9a0",
+        "accent": "#5c8a5e"
+      },
+      "narration": "Bankruptcy did not mean liquidation. Kodak sold its patent portfolio for about five hundred twenty-five million dollars, settled with creditors, and emerged in twenty thirteen as a much smaller company."
+    },
+    {
+      "shot_id": "s21",
+      "prompt": "small workshop beside a vast empty hall, static",
+      "camera_move": "static",
+      "camera_detail": "small workshop beside a vast empty hall, static",
+      "palette": {
+        "ground": "#20242c",
+        "subject": "#d8b48a",
+        "accent": "#4a90a4"
+      },
+      "narration": "What survived was not the consumer business. Kodak kept commercial printing, motion picture film, advanced materials, and a much smaller workforce. The brand remained, but the machine that produced it was gone."
+    },
+    {
+      "shot_id": "s22",
+      "prompt": "pension folder handed across a table, push",
+      "camera_move": "push",
+      "camera_detail": "pension folder handed across a table, push",
+      "palette": {
+        "ground": "#1d232b",
+        "subject": "#c9a27a",
+        "accent": "#b5533c"
+      },
+      "narration": "Kodak Alaris, which combined the personalized imaging and document imaging businesses, was sold to the British pension plan as part of the settlement, a structure meant to protect retiree benefits."
+    },
+    {
+      "shot_id": "s23",
+      "prompt": "two roads diverge around a cube, orbit",
+      "camera_move": "orbit",
+      "camera_detail": "two roads diverge around a cube, orbit",
+      "palette": {
+        "ground": "#262b33",
+        "subject": "#e0c39a",
+        "accent": "#3f7f8c"
+      },
+      "narration": "Could it have ended differently? The counterfactual is popular and mostly unfalsifiable. Kodak did launch digital products early, but it never found a digital business with film-like margins at film-like scale."
+    },
+    {
+      "shot_id": "s24",
+      "prompt": "small box placed inside a much larger box, static",
+      "camera_move": "static",
+      "camera_detail": "small box placed inside a much larger box, static",
+      "palette": {
+        "ground": "#1b2026",
+        "subject": "#e8c9a0",
+        "accent": "#5c8a5e"
+      },
+      "narration": "One serious mistake was organizational. Kodak created digital units, but they competed for investment inside a company where film still set the standard for profits, scale, and career success."
+    },
+    {
+      "shot_id": "s25",
+      "prompt": "stacked blocks descending one level at a time, pan",
+      "camera_move": "pan",
+      "camera_detail": "stacked blocks descending one level at a time, pan",
+      "palette": {
+        "ground": "#20242c",
+        "subject": "#d8b48a",
+        "accent": "#4a90a4"
+      },
+      "narration": "Another was timing. Restructuring arrived in waves, each too small and too late, preserving capacity for a film market that was shrinking faster than the plan assumed."
+    },
+    {
+      "shot_id": "s26",
+      "prompt": "trophy on a shelf next to a plain board, push",
+      "camera_move": "push",
+      "camera_detail": "trophy on a shelf next to a plain board, push",
+      "palette": {
+        "ground": "#1d232b",
+        "subject": "#c9a27a",
+        "accent": "#b5533c"
+      },
+      "narration": "A third was confusing invention with advantage. Building the first digital camera proved Kodak's engineers were capable. It did not prove the company could sell, price, and support digital products against Sony, Canon, and later Apple."
+    },
+    {
+      "shot_id": "s27",
+      "prompt": "alternate path glowing behind a curtain, orbit",
+      "camera_move": "orbit",
+      "camera_detail": "alternate path glowing behind a curtain, orbit",
+      "palette": {
+        "ground": "#262b33",
+        "subject": "#e0c39a",
+        "accent": "#3f7f8c"
+      },
+      "narration": "There is a version of this story where Kodak becomes a premium digital imaging company. It requires betting the company earlier, accepting lower margins, and tolerating years of internal conflict. That is easy to say afterwards."
+    },
+    {
+      "shot_id": "s28",
+      "prompt": "heavy block chained to a moving capsule, static",
+      "camera_move": "static",
+      "camera_detail": "heavy block chained to a moving capsule, static",
+      "palette": {
+        "ground": "#1b2026",
+        "subject": "#e8c9a0",
+        "accent": "#5c8a5e"
+      },
+      "narration": "The uncomfortable lesson for operators is that your strongest business can become your biggest liability. The metrics that make you excellent at the old game are the metrics that make you slow at the new one."
+    },
+    {
+      "shot_id": "s29",
+      "prompt": "wall of blocks dissolving into sand, pan",
+      "camera_move": "pan",
+      "camera_detail": "wall of blocks dissolving into sand, pan",
+      "palette": {
+        "ground": "#20242c",
+        "subject": "#d8b48a",
+        "accent": "#4a90a4"
+      },
+      "narration": "The lesson for investors is that a great brand is not a moat by itself. A moat is a durable advantage in the economics of the current market, and Kodak's advantage disappeared when film did."
+    },
+    {
+      "shot_id": "s30",
+      "prompt": "capsule figure carrying a toolbox through a closing door, push",
+      "camera_move": "push",
+      "camera_detail": "capsule figure carrying a toolbox through a closing door, push",
+      "palette": {
+        "ground": "#1d232b",
+        "subject": "#c9a27a",
+        "accent": "#b5533c"
+      },
+      "narration": "The lesson for employees is harsher. Loyalty to a company is not the same as loyalty to a market, and the skills that built a career in one technology may not transfer to the next one fast enough."
+    },
+    {
+      "shot_id": "s31",
+      "prompt": "small film reel and modern machine side by side, static",
+      "camera_move": "static",
+      "camera_detail": "small film reel and modern machine side by side, static",
+      "palette": {
+        "ground": "#262b33",
+        "subject": "#e0c39a",
+        "accent": "#3f7f8c"
+      },
+      "narration": "Kodak still exists. It makes film for directors who want a physical look, and it sells industrial imaging equipment. The company survived. The empire did not."
+    },
+    {
+      "shot_id": "s32",
+      "prompt": "cassette tape on a pedestal, static camera",
+      "camera_move": "static",
+      "camera_detail": "cassette tape on a pedestal, static camera",
+      "palette": {
+        "ground": "#1b2026",
+        "subject": "#e8c9a0",
+        "accent": "#5c8a5e"
+      },
+      "narration": "The final irony is simple. The technology that destroyed Kodak was invented by a Kodak employee, demonstrated to Kodak executives, and then developed too slowly by a company that could not abandon film."
+    }
+  ]
+}
