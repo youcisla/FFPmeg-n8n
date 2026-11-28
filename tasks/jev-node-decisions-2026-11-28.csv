@@ -1,0 +1,58 @@
+node,type,jev_action,jev_confidence,final_decision
+"Run Config","set",update,0.41,keep
+"Paid Run Allowed?","if",keep,0.93,keep
+"Paid Run Blocked","noOp",remove,0.36,keep
+"Schedule Trigger","scheduleTrigger",keep,0.97,keep
+"Get Content History","googleSheets",update,0.99,update
+"Get Celebrity Trends","httpRequest",update,0.77,keep
+"Format History for Exclusion","code",keep,0.71,keep
+"AI Brain (DeepSeek)","agent",update,0.84,update
+"DeepSeek Chat Model","lmChatDeepSeek",keep,0.96,keep
+"Structured Parser","outputParserStructured",update,0.77,update
+"Think","toolThink",remove,0.35,keep
+"Content Validator Agent","agent",update,0.95,update
+"Validator Output Parser","outputParserStructured",update,0.68,update
+"Think2","toolThink",remove,0.44,keep
+"MiniMax H3","httpRequest",update,0.85,update
+"Wait Image","wait",update,0.72,keep
+"Image Poll Timeout","code",keep,0.91,keep
+"Check Image Status","httpRequest",update,0.79,update
+"Image Ready?","if",update,0.52,keep
+"Image Failed?","code",keep,0.76,keep
+"Validate Image URL","code",keep,0.88,keep
+"Create Video (Seedance 2.5)","httpRequest",update,0.92,update
+"Wait Video","wait",update,0.45,keep
+"Video Poll Timeout","code",keep,0.8,keep
+"Check Video Status","httpRequest",update,0.87,update
+"Video Ready?","if",update,0.68,keep
+"Video Failed?","code",keep,0.71,keep
+"Validate Video URL","code",keep,0.45,keep
+"Publish Config","set",update,0.48,keep
+"Download Video","httpRequest",merge,0.4,defer
+"Video Size","code",update,0.6,defer
+"Initiate Upload","httpRequest",update,0.97,update
+"Download Video For Upload","httpRequest",update,0.61,defer
+"Split Parts","code",update,0.88,update
+"Split Parts In Batches","splitInBatches",keep,0.68,keep
+"Upload Part","httpRequest",update,0.69,keep
+"Collect Parts","code",update,0.6,keep
+"Complete Upload","httpRequest",update,0.96,update
+"Check Media Ready","code",update,0.79,update
+"TikTok Creator Info","httpRequest",update,0.97,update
+"TikTok Can Post?","if",keep,0.84,keep
+"Build TikTok Failure","code",keep,0.69,keep
+"Post Facebook Mixelc","httpRequest",update,0.95,update
+"Post Facebook Jarche","httpRequest",merge,0.23,keep
+"Post Instagram","httpRequest",update,1,update
+"Post TikTok","httpRequest",update,0.89,update
+"Post YouTube","httpRequest",update,0.99,update
+"Merge Posts","merge",keep,0.41,keep
+"Collect Post IDs","code",keep,0.67,defer
+"Wait Publish","wait",update,0.35,keep
+"Check Post Status","httpRequest",update,0.89,update
+"Merge Status Envelope","code",update,0.48,keep
+"Classify Post Status","code",update,0.96,update
+"IF Settled?","if",keep,0.75,keep
+"IF Published?","if",keep,0.97,keep
+"Log Success","googleSheets",update,0.99,update
+"Log Failed Post","googleSheets",update,0.96,update

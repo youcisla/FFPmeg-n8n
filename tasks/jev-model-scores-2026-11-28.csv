@@ -1,0 +1,16 @@
+kind,model,score,rounded_level,confidence
+video,Kling 4.0,4,4,1
+video,Wan 3.0,3.95,4,0.95
+video,Seedance 2.5 flash,3.01,3,0.99
+video,Seedance 2.5,3,3,0.99
+video,Seedance 2.0,2,2,1
+video,Hailuo 2.3 Pro,0.84,1,0.86
+video,Wan 2.6 flash,0.64,1,0.69
+video,Veo 3.1 Quality,0.36,0,0.69
+video,Veo 3.1 Lite,0.01,0,1
+image,nano-banana-pro,2.99,3,1
+image,seedream 5.5,2.99,3,1
+image,qwen image 3.0 Pro,2.98,3,0.99
+image,gpt-image-2-6 sunburst,2.97,3,0.98
+image,nano-banana-2-1,2,2,0.99
+image,MiniMax H3,0.27,0,0.74
