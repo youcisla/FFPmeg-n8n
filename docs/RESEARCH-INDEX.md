@@ -11,5 +11,6 @@ Every research session gets a dated document in `docs/` and a line here.
 | 2026-11-28 | [ELEVENLABS-VIDEO-COST-2026-11-28.md](ELEVENLABS-VIDEO-COST-2026-11-28.md) | Free trials, ElevenLabs whole-video costs, length limits, plan capacity |
 | 2026-11-28 | [YOUTUBE-3D-ANIMATION-PLAYLIST-2026-11-28.md](YOUTUBE-3D-ANIMATION-PLAYLIST-2026-11-28.md) | TutStick "3D Animation" playlist: 48 video workflows, tools, findings |
 | 2026-11-28 | [YOUTUBE-CLAUDE-VIDEO-WORKFLOWS-2026-11-28.md](YOUTUBE-CLAUDE-VIDEO-WORKFLOWS-2026-11-28.md) | "Create YouTube videos with Claude" search: 20 results, workflows, costs |
+| 2026-11-28 | [MAGI2-VS-SEEDANCE-2026-11-28.md](MAGI2-VS-SEEDANCE-2026-11-28.md) | MAGI 2 API, 1080p reference-to-video, cost vs Seedance 2.5 |
 
 Raw last30days outputs live in `~/Documents/Last30Days/` and are linked from each document.
