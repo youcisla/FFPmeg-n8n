@@ -9,5 +9,6 @@ Every research session gets a dated document in `docs/` and a line here.
 | 2026-11-28 | [NO-LAPTOP-VIDEO-PIPELINES-2026-11-28.md](NO-LAPTOP-VIDEO-PIPELINES-2026-11-28.md) | Cloud render pipelines, stylized series, style examples |
 | 2026-11-28 | [JANCTION-KIE-COST-2026-11-28.md](JANCTION-KIE-COST-2026-11-28.md) | JANCTION key, per-clip cost, render time, multi-video-per-day scale |
 | 2026-11-28 | [ELEVENLABS-VIDEO-COST-2026-11-28.md](ELEVENLABS-VIDEO-COST-2026-11-28.md) | Free trials, ElevenLabs whole-video costs, length limits, plan capacity |
+| 2026-11-28 | [YOUTUBE-3D-ANIMATION-PLAYLIST-2026-11-28.md](YOUTUBE-3D-ANIMATION-PLAYLIST-2026-11-28.md) | TutStick "3D Animation" playlist: 48 video workflows, tools, findings |
 
 Raw last30days outputs live in `~/Documents/Last30Days/` and are linked from each document.
