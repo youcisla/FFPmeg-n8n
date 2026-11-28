@@ -164,6 +164,27 @@ End-to-end per clip:
 The 30 s JANCTION wall time follows from about 1,920 GPU-seconds of work; actual splitting
 decides whether that is 10 minutes or 30.
 
+## First live 720p test
+
+Run on 2026-11-28 with a new no-card key. The test scene is the generated blockout at
+720x1280, 24 fps, 8 seconds, 192 frames, EEVEE, MP4.
+
+- Key: created with `POST /v1/keys`; stored at `~/.janction-render.json`. No card, no
+  payment method, 100 JPY welcome credit.
+- Preview: 4 frames, 9.41 GPU-seconds, free under the 2 GPU-minute/day preview allowance.
+- Final: 248.85 GPU-seconds, about 25 JPY of the welcome credit, 0 yen charged. The
+  estimate was 349 GPU-seconds / 35 JPY, so the actual came in lower.
+- Wall time: the estimate was 70 seconds; the job finished inside a 3-minute poll window.
+- Output: 720x1280, 8.000 s, 24 fps, H.264, 728,937 bytes, 192 frames, no audio track.
+- Delivery report: 192/192 frames present, contiguous, no black frames, no flicker.
+- Remaining welcome credit after the test: 741.7 GPU-seconds / 74 JPY.
+- Framing defect: the generated orbit lets the cube companion pass in front of the
+  capsule character around the midpoint. The render is valid, but the scene generator
+  needs a wider orbit or a different cube position before this shot is usable.
+
+This confirms the JANCTION half of the pipeline end to end. KIE was not run because no KIE
+key was configured in the test.
+
 ## More than one video per day
 
 Cost scales linearly. Time does not, until the JANCTION queue saturates.
