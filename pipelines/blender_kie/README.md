@@ -100,8 +100,9 @@ final art. KIE turns it into the finished look while following the camera motion
 - JANCTION: 0.1 JPY per GPU-second for finals; previews free up to 2 GPU-minutes a day.
   `--max-yen` refuses a job above the estimate.
 - KIE Seedance 2.5 reference-video pricing is the "with video input" rate and bills input plus
-  output duration. At 720p that is roughly 25.5 credits per second, so an 8 s playblast plus an
-  8 s output is about $2.04. Verify on the live price card before a batch.
+  output duration. At 720p that is 38 credits per second ($0.19/s), so an 8 s playblast plus an
+  8 s output is about $3.04. At 1080p it is 95 credits per second ($0.475/s), about $7.60 for the
+  same 16 billed seconds. Verify on the live price card before a batch.
 - JANCTION results are deleted after 24 hours (7 days for paid keys); the pipeline downloads in
   the same run.
 - KIE reference videos must total 30 seconds or less.
