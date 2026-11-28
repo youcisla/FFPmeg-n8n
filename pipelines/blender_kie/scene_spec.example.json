@@ -1,6 +1,10 @@
 {
   "title": "first meeting blockout",
+  "shot_id": "first-meeting",
   "prompt": "A tiny stickman character meets a large friendly cube in a soft studio room. Stylized 3D, matte clay materials, gentle rim light, vertical 9:16, no text, no logos.",
+  "action": "the capsule turns toward the cube and takes one step back",
+  "camera_detail": "slow orbit; keep both characters in frame",
+  "sound": "soft room tone, no music",
   "duration_seconds": 8,
   "fps": 24,
   "resolution": [1080, 1920],

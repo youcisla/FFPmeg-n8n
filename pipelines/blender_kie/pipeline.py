@@ -29,24 +29,70 @@ STYLE_SUFFIX = (
 )
 
 
+def compose_prompt(spec):
+    parts = [spec["prompt"].strip()]
+
+    def clause(label, value):
+        value = (value or "").strip()
+        if not value:
+            return ""
+        if value[-1] not in ".!?":
+            value += "."
+        return f"{label}: {value}"
+
+    for label, field in (
+        ("Action", "action"),
+        ("Camera", "camera_detail"),
+        ("Dialogue", "dialogue"),
+        ("Sound", "sound"),
+    ):
+        text = clause(label, spec.get(field))
+        if text:
+            parts.append(text)
+    negative = clause("Avoid", spec.get("negative_prompt"))
+    if negative:
+        parts.append(negative)
+    return " ".join(parts)
+
+
 def kie_payload(spec, video_url):
     kie = spec.get("kie") or {}
-    return {
+    duration = spec["duration_seconds"]
+    if not 4 <= duration <= 30:
+        raise ValueError("KIE duration must be between 4 and 30 seconds")
+    references = spec.get("references") or []
+    images = [
+        ref["url"]
+        for ref in references
+        if ref.get("kind", "image") == "image" and ref.get("url")
+    ]
+    audios = [
+        ref["url"]
+        for ref in references
+        if ref.get("kind") == "audio" and ref.get("url")
+    ]
+    payload = {
         "model": kie.get("model", "bytedance/seedance-2-5"),
         "input": {
-            "prompt": spec["prompt"].strip() + STYLE_SUFFIX,
+            "prompt": compose_prompt(spec) + STYLE_SUFFIX,
             "reference_video_urls": [video_url],
-            "duration": spec["duration_seconds"],
+            "duration": duration,
             "resolution": kie.get("resolution", "720p"),
+            "aspect_ratio": kie.get("aspect_ratio", "9:16"),
             "generate_audio": bool(kie.get("generate_audio", True)),
         },
     }
+    if images:
+        payload["input"]["reference_image_urls"] = images
+    if audios:
+        payload["input"]["reference_audio_urls"] = audios
+    return payload
 
 
-def render_command(scene_path, spec, out_dir, max_yen):
+def render_command(scene_path, spec, out_dir, max_yen, test=False):
     frames = spec["duration_seconds"] * spec["fps"]
     width, height = spec["resolution"]
-    return [
+    command = [
         "janction-render", "render", str(scene_path),
         "--frames", f"1-{frames}",
         "--size", f"{width}x{height}",
@@ -54,9 +100,32 @@ def render_command(scene_path, spec, out_dir, max_yen):
         "--engine", "eevee",
         "--output", "mp4",
         "--max-yen", str(max_yen),
-        "--wait",
-        "--out", str(out_dir),
     ]
+    if test:
+        command += ["--test", "--test-frames", "10"]
+    command += ["--wait", "--out", str(out_dir)]
+    return command
+
+
+def shot_manifest(spec, spec_path, out_dir, scene_path, frames):
+    return {
+        "shot_id": spec.get("shot_id") or Path(out_dir).name,
+        "spec": str(spec_path),
+        "scene": str(scene_path),
+        "prompt": compose_prompt(spec),
+        "camera_move": spec["camera_move"],
+        "camera_detail": spec.get("camera_detail") or "",
+        "action": spec.get("action") or "",
+        "sound": spec.get("sound") or "",
+        "dialogue": spec.get("dialogue") or "",
+        "negative_prompt": spec.get("negative_prompt") or "",
+        "duration_seconds": spec["duration_seconds"],
+        "fps": spec["fps"],
+        "resolution": spec["resolution"],
+        "frames": frames,
+        "references": spec.get("references") or [],
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }
 
 
 def find_previz(directory):
@@ -148,11 +217,14 @@ def main(argv=None):
     parser.add_argument("--spec", required=True, help="scene spec JSON")
     parser.add_argument("--out", default="runs/latest", help="output directory")
     parser.add_argument("--previz", help="existing playblast MP4; skips cloud Blender")
+    parser.add_argument("--test", action="store_true", help="render a 10-frame JANCTION test and stop before KIE")
     parser.add_argument("--skip-kie", action="store_true", help="stop after the playblast")
     parser.add_argument("--dry-run", action="store_true", help="print commands and payloads only")
     parser.add_argument("--max-yen", type=int, default=300, help="refuse Blender jobs above this estimate")
     parser.add_argument("--timeout", type=int, default=900, help="KIE poll timeout in seconds")
     args = parser.parse_args(argv)
+    if args.previz and args.test:
+        raise SystemExit("--test renders a fresh Blender test; do not combine it with --previz")
 
     spec = validate(json.loads(Path(args.spec).read_text(encoding="utf8")))
     out_dir = Path(args.out)
@@ -162,15 +234,23 @@ def main(argv=None):
     scene_path.write_text(build_scene_script(spec), encoding="utf8")
     print("scene:", scene_path)
 
+    frames = spec["duration_seconds"] * spec["fps"]
+    manifest = shot_manifest(spec, args.spec, out_dir, scene_path, frames)
+    (out_dir / "shot.json").write_text(json.dumps(manifest, indent=2), encoding="utf8")
+    print("shot:", out_dir / "shot.json")
+
     prep_dir = out_dir / "previz"
     if args.previz:
         previz = Path(args.previz)
         if not previz.exists():
             raise SystemExit("previz not found: " + str(previz))
     else:
-        command = render_command(scene_path, spec, prep_dir, args.max_yen)
+        command = render_command(scene_path, spec, prep_dir, args.max_yen, test=args.test)
         print("blender:", " ".join(command))
         if args.dry_run:
+            if args.test:
+                print("test gate: dry run; no KIE call")
+                return 0
             previz = prep_dir / "output.mp4"
         else:
             if not shutil.which("janction-render"):
@@ -178,6 +258,9 @@ def main(argv=None):
             if not os.environ.get("JANCTION_RENDER_API_KEY"):
                 raise SystemExit("JANCTION_RENDER_API_KEY is not set")
             subprocess.run(command, check=True)
+            if args.test:
+                print("test gate complete; inspect previz before the full render and KIE call")
+                return 0
             previz = find_previz(prep_dir)
     print("previz:", previz)
 
@@ -204,6 +287,7 @@ def main(argv=None):
 
     run = {
         "spec": args.spec,
+        "shot": manifest,
         "previz": str(previz),
         "reference_video_url": video_url,
         "task_id": task_id,

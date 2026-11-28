@@ -56,6 +56,15 @@ Full run, including the KIE final:
 python pipeline.py --spec scene_spec.example.json --out runs/demo
 ```
 
+Render a 10-frame JANCTION test and stop before KIE:
+
+```
+python pipeline.py --spec scene_spec.example.json --out runs/demo --test
+```
+
+Inspect `runs/demo/previz/` before spending KIE credits. The test is billed as a final, so
+the estimate still applies; `--max-yen` refuses a test above the cap.
+
 Reuse an existing playblast, skipping cloud Blender:
 
 ```
@@ -75,6 +84,13 @@ python -m unittest discover -s tests -v
 | Field | Meaning |
 |---|---|
 | `prompt` | What the shot should show; style suffix is appended automatically |
+| `shot_id` | Optional stable id; written to `shot.json` and `run.json` |
+| `action` | Optional character action; appended to the KIE prompt |
+| `camera_detail` | Optional camera instruction; appended to the KIE prompt |
+| `dialogue` | Optional spoken line; appended to the KIE prompt |
+| `sound` | Optional sound instruction; appended to the KIE prompt |
+| `negative_prompt` | Optional avoid-list; appended as `Avoid: ...` |
+| `references` | Optional list of `{name, role, kind, url, rights}` reference assets |
 | `duration_seconds` | 1 to 30, used for both Blender frames and KIE duration |
 | `fps` | 12 to 60 |
 | `resolution` | Blender output `[width, height]`; use vertical `[1080, 1920]` |
@@ -82,7 +98,14 @@ python -m unittest discover -s tests -v
 | `palette` | `ground`, `subject`, `accent` as `#rrggbb`; fixes the series look |
 | `kie.model` | Defaults to `bytedance/seedance-2-5` |
 | `kie.resolution` | `480p`, `720p`, `1080p` or `4k` |
+| `kie.aspect_ratio` | Defaults to `9:16` |
 | `kie.generate_audio` | Native audio on or off |
+
+Reference entries are validated before any upload: `name` and `role` are required, `kind` is
+`image`, `video` or `audio`, and `url` must be `https://`. Image references are passed as
+`reference_image_urls`; audio references as `reference_audio_urls`. Keep the list small:
+three views per character plus the location and prop sheet is the discipline used in the
+playlist research. The playblast itself stays the single video reference.
 
 The generated blockout is intentionally simple: ground plane, capsule character, cube
 companion, two area lights, animated camera with a track-to constraint. It is previz, not the
@@ -91,9 +114,23 @@ final art. KIE turns it into the finished look while following the camera motion
 ## Output
 
 - `runs/<name>/scene.py` - generated Blender script
+- `runs/<name>/shot.json` - prompt, structured fields, camera, duration, fps, resolution,
+  frames, references, and output paths
 - `runs/<name>/previz/` - cloud Blender artifacts, including the playblast MP4
 - `runs/<name>/final.mp4` - KIE render
-- `runs/<name>/run.json` - spec path, reference video URL, KIE task ID, credits consumed, timestamp
+- `runs/<name>/run.json` - shot manifest, spec path, reference video URL, KIE task ID, credits
+  consumed, timestamp
+
+## Shot-level rules
+
+- Use `kie.resolution: "480p"` or `"720p"` for drafts; move to `"1080p"` only after the shot
+  is approved.
+- Regenerate one shot without rebuilding the series: keep its `shot.json`, rerun with
+  `--previz runs/<shot>/previz/output.mp4`, and use the same `--out` or a new one.
+- Keep references to the approved character sheet, location, and prop. The playblast is the
+  only video reference; do not add a second video reference unless the shot needs it.
+- The `--test` gate stops before KIE. A passing test is not a passing final; check framing,
+  character visibility, and background before spending KIE credits.
 
 ## Cost and limits
 
@@ -107,8 +144,9 @@ final art. KIE turns it into the finished look while following the camera motion
   the same run.
 - KIE reference videos must total 30 seconds or less.
 - Blender scripts run with no network. Assets must be passed as URLs or embedded.
-- This scaffold has not been run against live accounts yet. The dry run and unit tests are the
-  only verified paths until keys are configured.
+- JANCTION 720p and KIE Seedance 2 Mini 4 s were run on 2026-11-28. Full 8 s Seedance 2.5
+  at 720p has not been run; it needs 608 KIE credits. The dry run and unit tests cover the
+  rest until that final is funded.
 
 ## Next step after a successful run
 

@@ -5,6 +5,30 @@ import re
 
 CAMERA_MOVES = {"orbit", "push", "pan", "static"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
+TEXT_FIELDS = ("shot_id", "action", "camera_detail", "sound", "dialogue", "negative_prompt")
+REFERENCE_KINDS = {"image", "video", "audio"}
+
+
+def _validate_references(references):
+    if references is None:
+        return
+    if not isinstance(references, list):
+        raise ValueError("references must be a list")
+    for index, reference in enumerate(references):
+        if not isinstance(reference, dict):
+            raise ValueError(f"references[{index}] must be an object")
+        for key in ("name", "role"):
+            if not str(reference.get(key, "")).strip():
+                raise ValueError(f"references[{index}].{key} is required")
+        kind = reference.get("kind", "image")
+        if kind not in REFERENCE_KINDS:
+            raise ValueError(
+                f"references[{index}].kind must be one of "
+                + ", ".join(sorted(REFERENCE_KINDS))
+            )
+        url = reference.get("url")
+        if url is not None and not str(url).startswith("https://"):
+            raise ValueError(f"references[{index}].url must be https://")
 
 
 def validate(spec):
@@ -12,6 +36,11 @@ def validate(spec):
         raise ValueError("spec must be an object")
     if not spec.get("prompt", "").strip():
         raise ValueError("prompt is required")
+    for field in TEXT_FIELDS:
+        value = spec.get(field)
+        if value is not None and not isinstance(value, str):
+            raise ValueError(field + " must be a string")
+    _validate_references(spec.get("references"))
     if spec.get("camera_move") not in CAMERA_MOVES:
         raise ValueError("camera_move must be one of " + ", ".join(sorted(CAMERA_MOVES)))
     duration = spec.get("duration_seconds")
