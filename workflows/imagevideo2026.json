@@ -1,4 +1,11 @@
 {
+  "updatedAt": "2026-11-27T20:11:26.392Z",
+  "createdAt": "2026-11-27T20:09:55.392Z",
+  "id": "IDEy6eNDba5io6E1",
+  "name": "imagevideo2026",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -70,29 +77,16 @@
     },
     {
       "parameters": {
-        "jsCode": "// Format celebrity history for exclusion + parse trends\nconst items = $input.all();\nconst trends = $('Get Celebrity Trends').first()?.json || {};\n\nlet recentTitles = [];\nlet recentCameras = [];\n\n// Date-based filtering (last 7 days)\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\n\nitems.forEach(item => {\n  const itemDate = item.json.Date ? new Date(item.json.Date) : null;\n  if (itemDate && itemDate > sevenDaysAgo) {\n    if (item.json.Title) recentTitles.push(item.json.Title);\n    if (item.json.CameraStyle) recentCameras.push(item.json.CameraStyle);\n  }\n});\n\n// Extract trending topics\nlet trendingTopics = [];\ntry {\n  if (trends.related_queries?.rising) {\n    trendingTopics = trends.related_queries.rising.slice(0, 5).map(q => q.query);\n  } else if (trends.related_queries?.top) {\n    trendingTopics = trends.related_queries.top.slice(0, 5).map(q => q.query);\n  }\n} catch (e) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment'];\n}\n\nif (trendingTopics.length === 0) {\n  trendingTopics = ['celebrity encounter', 'surprise meeting', 'viral moment', 'unexpected reaction'];\n}\n\nreturn {\n  json: {\n    exclusionList: {\n      recentTitles: ([...new Set(recentTitles)].join('; ') || 'none yet').slice(0, 800),\n      recentCameras: ([...new Set(recentCameras)].join(', ') || 'none yet').slice(0, 400)\n    },\n    trendingTopics: trendingTopics.join(', ').slice(0, 800),\n    historyCount: items.length\n  }\n};"
+        "jsCode": "// Build exclusions from recent history and today's creative direction\nconst history = $('Get Content History').all().map((i) => i.json).filter(Boolean);\nconst trends = $('Get Celebrity Trends').first()?.json || {};\n\nconst now = new Date();\nconst sevenDaysAgo = new Date(now.getTime() - 7 * 24 * 60 * 60 * 1000);\nconst recentTitles = [];\nconst recentCameras = [];\nfor (const item of history) {\n  const d = item.Date ? new Date(item.Date) : null;\n  if (d && d > sevenDaysAgo) {\n    if (item.Title) recentTitles.push(item.Title);\n    if (item.CameraStyle) recentCameras.push(item.CameraStyle);\n  }\n}\n\nlet trendingTopics = [];\ntry {\n  if (trends.related_queries?.rising) trendingTopics = trends.related_queries.rising.slice(0, 5).map((q) => q.query);\n  else if (trends.related_queries?.top) trendingTopics = trends.related_queries.top.slice(0, 5).map((q) => q.query);\n} catch (e) { trendingTopics = []; }\nif (!trendingTopics.length) trendingTopics = ['baby animals', 'puppy and kitten', 'first meeting'];\n\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\nconst cameraPOVs = [\n  { style: 'Home Video', hook: 'The moment we almost missed...', description: 'Handheld family camcorder; natural light; imperfect framing; candid' },\n  { style: 'Golden Hour Backyard', hook: 'Wait until the puppy sees...', description: 'Warm backlight; shallow depth of field; grass level; lens flare' },\n  { style: 'Doorbell Cam', hook: 'This is what the camera caught...', description: 'Fisheye porch view; candid arrival; ambient sound' },\n  { style: 'Kitchen Floor', hook: 'Snack time got out of hand...', description: 'Low angle on tiles; crumbs; paws and tiny hands; busy frame' },\n  { style: 'Park Playground', hook: 'First time at the park...', description: 'Wide shot; running motion; dappled light; other families blurred' },\n  { style: 'Bath Time', hook: 'The bath nobody wanted...', description: 'Bubbles; splashes; wet fur; bright bathroom light' },\n  { style: 'Vet Visit', hook: 'The bravest little patient...', description: 'Waiting room; gentle handling; soft light; reassuring tone' },\n  { style: 'First Meeting', hook: 'They just met for the first time...', description: 'Nose to nose; slow motion; soft focus background; quiet room' },\n  { style: 'Bedtime', hook: 'Too sleepy to stay awake...', description: 'Night light; blanket; slow breathing; close-up' },\n  { style: 'Car Ride', hook: 'Window down, ears flapping...', description: 'Back seat view; wind; sunlight strobing; happy motion' },\n  { style: 'Snow Day', hook: 'First snow, first zoomies...', description: 'Cold blue light; visible breath; powder flying; wide then close' },\n  { style: 'Beach Day', hook: 'Sand between tiny paws...', description: 'Waves; sun flare; wet sand reflections; low camera' },\n  { style: 'Puppy Class', hook: 'The smallest one in class...', description: 'Training room; treats; wobbling focus; encouraging tone' },\n  { style: 'Adoption Day', hook: 'He chose them...', description: 'Shelter hallway; gentle light; emotional eye contact; quiet' },\n];\nconst todaysCamera = cameraPOVs[(dayOfWeek * 3 + Math.floor(hourOfDay / 6)) % cameraPOVs.length];\nconst pairings = [\n  ['Baby', 'Puppy'], ['Kitten', 'Duckling'], ['Toddler', 'Golden Retriever'], ['Puppy', 'Piglet'],\n  ['Baby', 'Bunny'], ['Kid', 'Pony'], ['Puppy', 'Kitten'],\n];\nconst interactions = ['gentle first sniff', 'sleepy cuddle', 'playful chase', 'shared snack', 'protective nuzzle', 'tiny escape attempt', 'bathtime chaos'];\nconst hooks = [\n  'Nobody expected them to be best friends...', 'Wait for the tiny yawn...', 'He thinks he is one of the kids',\n  'The moment she realises...', 'This is why we adopted him', 'Too small to climb, too stubborn to stop',\n  'The dog knew something was different',\n];\nconst todaysPairing = pairings[dayOfWeek];\nconst todaysInteraction = interactions[(dayOfWeek + hourOfDay) % interactions.length];\nconst todaysHook = hooks[(dayOfWeek * 2 + hourOfDay) % hooks.length];\n\nreturn {\n  json: {\n    exclusionList: {\n      recentTitles: ([...new Set(recentTitles)].join('; ') || 'none yet').slice(0, 800),\n      recentCameras: ([...new Set(recentCameras)].join(', ') || 'none yet').slice(0, 400),\n    },\n    trendingTopics: trendingTopics.join(', ').slice(0, 800),\n    historyCount: history.length,\n    viralCamera: todaysCamera,\n    industryPairing: todaysPairing,\n    interactionStyle: todaysInteraction,\n    viralHook: todaysHook,\n    creativeBrief: 'A wholesome ' + todaysInteraction + ' moment between a ' + todaysPairing[0] + ' and a ' + todaysPairing[1] + ', filmed like ' + todaysCamera.style + ', made for families.',\n    timestamp: now.toISOString(),\n  },\n};"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
       "position": [
-        -22032,
-        2992
+        -8976,
+        2032
       ],
       "id": "8769117c-f4e8-4ec2-85c2-a88b818fd4cc",
       "name": "Format History for Exclusion"
-    },
-    {
-      "parameters": {
-        "jsCode": "// Generate a wholesome family/pets short-video concept\nconst now = new Date();\nconst dayOfWeek = now.getDay();\nconst hourOfDay = now.getHours();\n\nconst cameraPOVs = [\n  { style: 'Home Video', hook: 'The moment we almost missed...', description: 'Handheld family camcorder; natural light; imperfect framing; candid' },\n  { style: 'Golden Hour Backyard', hook: 'Wait until the puppy sees...', description: 'Warm backlight; shallow depth of field; grass level; lens flare' },\n  { style: 'Doorbell Cam', hook: 'This is what the camera caught...', description: 'Fisheye porch view; candid arrival; ambient sound' },\n  { style: 'Kitchen Floor', hook: 'Snack time got out of hand...', description: 'Low angle on tiles; crumbs; paws and tiny hands; busy frame' },\n  { style: 'Park Playground', hook: 'First time at the park...', description: 'Wide shot; running motion; dappled light; other families blurred' },\n  { style: 'Bath Time', hook: 'The bath nobody wanted...', description: 'Bubbles; splashes; wet fur; bright bathroom light' },\n  { style: 'Vet Visit', hook: 'The bravest little patient...', description: 'Waiting room; gentle handling; soft light; reassuring tone' },\n  { style: 'First Meeting', hook: 'They just met for the first time...', description: 'Nose to nose; slow motion; soft focus background; quiet room' },\n  { style: 'Bedtime', hook: 'Too sleepy to stay awake...', description: 'Night light; blanket; slow breathing; close-up' },\n  { style: 'Car Ride', hook: 'Window down, ears flapping...', description: 'Back seat view; wind; sunlight strobing; happy motion' },\n  { style: 'Snow Day', hook: 'First snow, first zoomies...', description: 'Cold blue light; visible breath; powder flying; wide then close' },\n  { style: 'Beach Day', hook: 'Sand between tiny paws...', description: 'Waves; sun flare; wet sand reflections; low camera' },\n  { style: 'Puppy Class', hook: 'The smallest one in class...', description: 'Training room; treats; wobbling focus; encouraging tone' },\n  { style: 'Adoption Day', hook: 'He chose them...', description: 'Shelter hallway; gentle light; emotional eye contact; quiet' },\n];\n\nconst cameraIndex = (dayOfWeek * 3 + Math.floor(hourOfDay / 6)) % cameraPOVs.length;\nconst todaysCamera = cameraPOVs[cameraIndex];\n\nconst pairings = [\n  ['Baby', 'Puppy'], ['Kitten', 'Duckling'], ['Toddler', 'Golden Retriever'], ['Puppy', 'Piglet'],\n  ['Baby', 'Bunny'], ['Kid', 'Pony'], ['Puppy', 'Kitten'],\n];\n\nconst interactions = [\n  'gentle first sniff', 'sleepy cuddle', 'playful chase', 'shared snack',\n  'protective nuzzle', 'tiny escape attempt', 'bathtime chaos',\n];\n\nconst hooks = [\n  'Nobody expected them to be best friends...',\n  'Wait for the tiny yawn...',\n  'He thinks he is one of the kids',\n  'The moment she realises...',\n  'This is why we adopted him',\n  'Too small to climb, too stubborn to stop',\n  'The dog knew something was different',\n];\n\nconst todaysPairing = pairings[dayOfWeek];\nconst todaysInteraction = interactions[(dayOfWeek + hourOfDay) % interactions.length];\nconst todaysHook = hooks[(dayOfWeek * 2 + hourOfDay) % hooks.length];\n\nreturn {\n  json: {\n    viralCamera: todaysCamera,\n    industryPairing: todaysPairing,\n    interactionStyle: todaysInteraction,\n    viralHook: todaysHook,\n    creativeBrief: 'A wholesome ' + todaysInteraction + ' moment between a ' + todaysPairing[0] + ' and a ' + todaysPairing[1] + ', filmed like ' + todaysCamera.style + ', made for families.',\n    timestamp: now.toISOString()\n  }\n};"
-      },
-      "type": "n8n-nodes-base.code",
-      "typeVersion": 2,
-      "position": [
-        -21808,
-        2992
-      ],
-      "id": "42c46e90-9360-4c4e-abbd-53de92d2adaf",
-      "name": "Viral Strategy Generator"
     },
     {
       "parameters": {
@@ -489,9 +483,9 @@
           "value": {
             "Date": "={{ $now.toISO() }}",
             "Title": "={{ $json.title || $('Content Validator Agent').first().json.output.title }}",
-            "Platform": "={{ $json.platform || $prevNode.name.replace(\"Post \", \"\") }}",
+            "Platform": "={{ $json.platform || ($prevNode.name.startsWith('Post ') ? $prevNode.name.replace('Post ', '') : 'media') }}",
             "Error": "={{ $json.error?.message || $json.error || $json.status || 'unknown' }}",
-            "Status": "={{ $json.status || \"failed\" }}",
+            "Status": "={{ $json.status || ($prevNode.name.startsWith('Post ') ? 'failed' : 'media_failed') }}",
             "Cost": 0.25
           },
           "matchingColumns": [],
@@ -582,7 +576,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -662,7 +657,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -696,7 +692,8 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {},
+        "batchSize": 1
       },
       "id": "066a1b7d-c4f5-4857-9763-8b169c8187e7",
       "name": "Split Parts In Batches",
@@ -1041,7 +1038,9 @@
     },
     {
       "parameters": {
-        "numberInputs": 5
+        "numberInputs": 5,
+        "mode": "append",
+        "options": {}
       },
       "id": "25c40990-fd54-4ee0-b2ad-ac5cade84149",
       "name": "Merge Posts",
@@ -1163,82 +1162,6 @@
       "position": [
         -14144,
         2736
-      ]
-    },
-    {
-      "parameters": {
-        "operation": "append",
-        "documentId": {
-          "__rl": true,
-          "value": "11WY9uewcvWgO4M4ivZp_uDtzv_l1AcHucmnUIEYrAZ8",
-          "mode": "id"
-        },
-        "sheetName": {
-          "__rl": true,
-          "value": "FailedPosting",
-          "mode": "name"
-        },
-        "columns": {
-          "mappingMode": "defineBelow",
-          "value": {
-            "Date": "={{ $now.toISO() }}",
-            "Title": "={{ $('Content Validator Agent').first().json.output.title }}",
-            "Platform": "media",
-            "Error": "={{ $json.error?.message || $json.error || 'media upload failed' }}",
-            "Status": "media_failed",
-            "Cost": 0.25
-          },
-          "matchingColumns": [],
-          "schema": [
-            {
-              "id": "Date",
-              "displayName": "Date",
-              "type": "string",
-              "display": true
-            },
-            {
-              "id": "Title",
-              "displayName": "Title",
-              "type": "string",
-              "display": true
-            },
-            {
-              "id": "Platform",
-              "displayName": "Platform",
-              "type": "string",
-              "display": true
-            },
-            {
-              "id": "Error",
-              "displayName": "Error",
-              "type": "string",
-              "display": true
-            },
-            {
-              "id": "Status",
-              "displayName": "Status",
-              "type": "string",
-              "display": true
-            },
-            {
-              "id": "Cost",
-              "displayName": "Cost",
-              "type": "number",
-              "display": true
-            }
-          ]
-        },
-        "options": {
-          "cellFormat": "RAW"
-        }
-      },
-      "id": "c2dc1996-7d60-4eb2-8369-2dbf55c37f17",
-      "name": "Log Media Failure",
-      "type": "n8n-nodes-base.googleSheets",
-      "typeVersion": 4.7,
-      "position": [
-        -13280,
-        2832
       ]
     },
     {
@@ -1394,17 +1317,6 @@
       "main": [
         [
           {
-            "node": "Viral Strategy Generator",
-            "type": "main",
-            "index": 0
-          }
-        ]
-      ]
-    },
-    "Viral Strategy Generator": {
-      "main": [
-        [
-          {
             "node": "AI Brain (DeepSeek)",
             "type": "main",
             "index": 0
@@ -1433,16 +1345,6 @@
           },
           {
             "node": "Content Validator Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Structured Parser",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Validator Output Parser",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -1650,7 +1552,7 @@
         ],
         [
           {
-            "node": "Log Media Failure",
+            "node": "Log Failed Post",
             "type": "main",
             "index": 0
           }
@@ -1668,7 +1570,7 @@
         ],
         [
           {
-            "node": "Log Media Failure",
+            "node": "Log Failed Post",
             "type": "main",
             "index": 0
           }
@@ -1686,7 +1588,7 @@
         ],
         [
           {
-            "node": "Log Media Failure",
+            "node": "Log Failed Post",
             "type": "main",
             "index": 0
           }
@@ -1704,7 +1606,7 @@
         ],
         [
           {
-            "node": "Log Media Failure",
+            "node": "Log Failed Post",
             "type": "main",
             "index": 0
           }
@@ -1722,7 +1624,7 @@
         ],
         [
           {
-            "node": "Log Media Failure",
+            "node": "Log Failed Post",
             "type": "main",
             "index": 0
           }
@@ -1758,7 +1660,7 @@
         ],
         [
           {
-            "node": "Log Media Failure",
+            "node": "Log Failed Post",
             "type": "main",
             "index": 0
           }
@@ -1776,7 +1678,7 @@
         ],
         [
           {
-            "node": "Log Media Failure",
+            "node": "Log Failed Post",
             "type": "main",
             "index": 0
           }
@@ -1814,7 +1716,7 @@
         ],
         [
           {
-            "node": "Log Media Failure",
+            "node": "Log Failed Post",
             "type": "main",
             "index": 0
           }
@@ -2146,9 +2048,39 @@
       ]
     }
   },
-  "pinData": {},
+  "settings": {
+    "availableInMCP": false,
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "staticData": null,
   "meta": {
     "instanceId": "836c751ae51a8c4349df1efe6837662d748501ebd1b424e4778c55fb212f7f57",
     "templateCredsSetupCompleted": true
-  }
+  },
+  "pinData": {},
+  "versionId": "a46ef180-9a85-4639-aaaa-d78104233113",
+  "activeVersionId": null,
+  "versionCounter": 10,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T20:09:55.541Z",
+      "createdAt": "2026-11-27T20:09:55.541Z",
+      "role": "workflow:owner",
+      "workflowId": "IDEy6eNDba5io6E1",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }
