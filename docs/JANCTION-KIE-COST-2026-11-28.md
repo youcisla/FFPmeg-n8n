@@ -182,8 +182,24 @@ Run on 2026-11-28 with a new no-card key. The test scene is the generated blocko
   capsule character around the midpoint. The render is valid, but the scene generator
   needs a wider orbit or a different cube position before this shot is usable.
 
-This confirms the JANCTION half of the pipeline end to end. KIE was not run because no KIE
-key was configured in the test.
+This confirms the JANCTION half of the pipeline end to end.
+
+KIE follow-up on the same day, using the cheapest Seedance-family model that fit the
+remaining balance:
+
+- Model: `bytedance/seedance-2-mini`.
+- Input: the last 2 seconds of the JANCTION playblast as the reference video.
+- Output: 4 seconds, 720p, 9:16, audio on.
+- Cost: 30 credits ($0.15), 97 seconds wall time.
+- Result: 720x1280, 4.096 s, 24 fps, H.264 plus AAC stereo audio.
+- Balance after: 10.5 credits.
+- The output still reads as low-poly 3D because the prompt and reference say "stylized
+  clay render". The model preserved composition and added motion/lighting; it did not
+  turn the blockout into live action.
+
+Full 8 s Seedance 2.5 at 720p was not run: it needs 608 credits, and the balance was 40.5
+before the Mini test. KIE was not run before this follow-up because the key was not visible
+to the tool process at that time.
 
 ## More than one video per day
 
