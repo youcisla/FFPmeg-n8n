@@ -5,6 +5,23 @@ Author: Codex — planner and reviewer
 Status: proposed plan only; implementation and live validation have not started  
 Scope: [workflows/imagevideo2026.json](../workflows/imagevideo2026.json)
 
+## Current revision and zero-cost constraint
+
+**Latest review:** [imagevideo2026-zero-cost-review.md](imagevideo2026-zero-cost-review.md).
+The source has changed to 54 nodes, SHA-256
+`4e905ad4ec3159cb6f135e3241c8709b98d1b9f6d38659b6cf26ae2a4950d274`.
+Trend fan-out, model naming, and draft/approval routing were addressed; readiness, cost
+propagation, and reconciliation still have demonstrated gaps. The latest review records
+20 local checks: 13 passed, 7 failed.
+
+The user's current requirement is **zero spending on tests**. The Z1–Z6 sequence in the
+latest review takes priority over the original implementation/testing order below.
+Use fixtures, mocked dependencies, and existing outputs; do not generate new images,
+videos, language-model benchmarks, or publication records for validation. Existing history
+and analytics are optional inputs, not prerequisites for the free correctness review.
+Any later paid canary requires a separate decision and explicit cost ceiling. The original
+53-node findings below remain an attributed baseline; consult the latest review for status.
+
 ## Recommendation
 
 Keep the existing image-to-video pipeline and BrightBean publishing. Simplify the repeated work: use one content-generation chain, download the video once, and process channel records through shared publishing logic. Preserve TikTok preflight, bounded polling, credential separation, and publication confirmation.
@@ -89,7 +106,7 @@ Tasks and checkpoints are tracked in [todo.md](todo.md). Every change below is p
 - Check required fields, lengths, selected camera style, and normalized title duplication in code. Keep semantic safety instructions and human evaluation: string/schema validation cannot establish safe or compelling content. Allow at most one repair attempt before stopping ahead of paid rendering.
 - Simplify the long caption/hashtag formulas into a concise baseline, then test copy choices against channel metrics. Do not claim a universally optimal hashtag count.
 
-**Acceptance:** with 0, 1, and 100 history rows, exactly one brief is produced and the trend request count is zero, or exactly one if retained. Twenty saved briefs produce schema-valid output or a recorded rejection before rendering. In a shuffled comparison against the two-agent baseline, an independent reviewer finds no material loss in specificity, safety, or caption quality. Keep the baseline if the one-chain version fails that comparison.
+**Acceptance:** with 0, 1, and 100 history rows, exactly one brief is produced and the trend request count is zero, or exactly one if retained. Saved or synthetic response fixtures pass schema checks or produce a recorded rejection before rendering. If existing paired outputs are available, use a shuffled independent comparison to assess specificity, safety, and caption quality. Otherwise leave creative equivalence unverified; do not incur model charges to create a benchmark under the current zero-cost constraint.
 
 The [Basic LLM Chain](https://docs.n8n.io/integrations/builtin/cluster-nodes/root-nodes/n8n-nodes-langchain.chainllm/) supports a prompt with an output parser. An [explicit Structured Output Parser schema](https://docs.n8n.io/integrations/builtin/cluster-nodes/sub-nodes/n8n-nodes-langchain.outputparserstructured) can express stronger structural constraints than an example alone.
 
@@ -136,8 +153,8 @@ The [n8n error-handling documentation](https://docs.n8n.io/flow-logic/error-hand
 
 **Addresses:** all findings, especially F12. **Dependencies:** T2–T5. **Scope:** medium.
 
-1. Establish a baseline from the last 20 executions, or all available if fewer: paid task count, usable videos, source downloads, delivery outcomes, elapsed time, actual cost, and manual recovery effort.
-2. Run the fixture checks above with saved/sanitized responses. Then validate an inactive candidate using a saved video and draft-only delivery, once an actual runtime check is authorized. This avoids generating new media merely to test publishing logic.
+1. Establish a baseline from existing executions if available: paid task count, usable videos, source downloads, delivery outcomes, elapsed time, actual cost, and manual recovery effort. Missing history does not block the offline work.
+2. Run the fixture checks above with saved/sanitized or synthetic responses. Validate the inactive candidate against mocked dependencies with outbound egress blocked and no production credentials. A saved video may be reused locally. Draft-only delivery alone does not make a full workflow execution free; paid generation and all external writes remain outside the current validation scope.
 3. Confirm technical quality with original media, decoder output, provider records, and BrightBean responses. Verify live platform URLs and statuses only during a separately authorized publication trial.
 4. After technical acceptance, compare native retention/watch-time, completion, and shares/saves where available. Use 28 days of per-post analytics to select one content hypothesis, then change one variable at a time. Compare within the same platform and observation window; platform view counts are not interchangeable. A small pilot identifies direction, not statistical certainty.
 
@@ -178,7 +195,7 @@ The migration review already identified lost metadata, empty Merge inputs, crede
 3. **Specific methods and tools:** Python/Node JSON and graph inspection; n8n execution viewer and sanitized fixtures; explicit JSON Schema plus deterministic validation; Kie task/usage records; BrightBean's OpenAPI and post/channel statuses; `ffprobe` plus full decoder checks outside production; a shuffled human quality comparison; and native platform analytics for a controlled single-variable content trial.
 4. **Independent proof:** provider records establish paid-task counts and costs; replay fixtures establish duplicate prevention; decoder output and original-file playback establish technical media validity; BrightBean channel records and native platform URLs establish delivery; an independent reviewer and native audience metrics assess creative usefulness. No single one proves all the others.
 
-**Request:** please provide one sanitized evidence bundle containing:
+**Original optional evidence request:** the following existing material can improve later runtime and audience assessment. The current zero-cost review does not require creating any of it, and missing history does not block local fixtures:
 
 - A full export of the running workflow, its installed n8n version and workflow settings. Retain credential references but remove secrets.
 - The last 20 raw execution records, including node inputs/outputs, timings, errors/retries and provider IDs, plus the corresponding Kie usage/credit records. If fewer exist, provide all available.

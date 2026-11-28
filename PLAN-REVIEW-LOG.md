@@ -141,3 +141,27 @@ Append-only. One entry per CLI turn.
 - Next assistant: Claude for requirements confirmation and implementation only if requested;
   Codex retains plan/review responsibility. Raw execution/media/cost/analytics evidence is
   requested before making runtime or performance claims. Existing activation review remains open.
+
+## 2026-11-28 — Codex review of current revision, zero-cost constraint
+
+- Author / role: Codex, reviewer and planner. User said generation is too expensive to test
+  before correctness is established. Current work stays at zero provider charges and plan-only scope.
+- Reviewed `b663d72`, workflow SHA-256
+  `4e905ad4ec3159cb6f135e3241c8709b98d1b9f6d38659b6cf26ae2a4950d274`:
+  54 nodes / 84 total connections. Compared semantic changes against `d531536`.
+- Confirmed improvements: trend `executeOnce`, current model naming, and accepted-result
+  routing for draft/approval states. Explicit processing failure now stops the media path.
+- Ran 20 local checks against extracted JavaScript and graph/schema data: 13 passed, 7 failed.
+  Remaining failures: pending/processing/missing readiness passes; cost is lost in the status
+  envelope; missing usage becomes zero; saved `post_id` is dropped; reordered response fixtures
+  mismatch identity. Reordering is a fixture-demonstrated fragility, not a claimed live observation.
+- Current video request is 30s / 1080p. Direct public price-card retrieval gives an estimated
+  $23.70 video-only charge at the listed no-video-input rate; no generation was submitted.
+- Detailed evidence, method, and revised sequence:
+  [tasks/imagevideo2026-zero-cost-review.md](tasks/imagevideo2026-zero-cost-review.md).
+  Updated the plan/checklist to prioritize zero-cost fixes and mock-engine checks; historical
+  outputs are optional and must not be newly generated merely to satisfy the original request.
+- Verdict: known defects remain; paid-run readiness is not established. Current JSON left
+  unchanged. No external writes, credentials changes, import, activation, commit, or push.
+- Next assistant: Claude for implementation if requested; Codex for review and verification
+  of the resulting candidate. Any later paid canary requires a separate budgeted decision.
