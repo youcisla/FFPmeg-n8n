@@ -106,5 +106,104 @@ Findings and dispositions:
 - Approval is bound to `PLAN-8MIN.md` at the SHA256 above. Any further edit needs re-review.
 - Build: not started, awaiting explicit user authorization.
 
+## Build
+
+- Authorization: user said "build it now" after Round 4 approval.
+- Builder: Claude. Base commit: `f62a408`.
+- Files: new `pipelines/blender_kie/long_pipeline.py`, new
+  `pipelines/blender_kie/tests/test_long_pipeline.py`, new fixture
+  `pipelines/blender_kie/tests/fixtures/series_8min.json`; `pipeline.upload_to_kie` gained an
+  optional `remote_name` parameter (single-shot default unchanged); README section added.
+- Proof: `python -I -m unittest discover -s tests` - 55 tests OK (18 pre-existing + 37 new).
+  Dry run: 32 JANCTION jobs, 32 KIE tasks, 32 TTS requests, 7,160 characters, $16.78,
+  11,616 frames, 484 s, no network, no run directory created.
+- No live provider call, no spend.
+
+## Inspection round 1
+
+- Result: REVISE, 18 findings (`8MIN-014`..`8MIN-031`). Fresh Codex session, CLI 0.172.0,
+  `gpt-6.1-sol`, `xhigh`.
+- Runner: `C:\Users\Y6B1B~1.CHE\AppData\Local\Temp\claudex-8min-inspect1\*\result.json`.
+- Limitations: static review; no tests executed by the inspector.
+- All 18 accepted and fixed in build-fix round 1:
+  - 014 estimate CLI args, fail-closed estimate, estimate id persisted and passed to render.
+  - 015 polling timeout no longer spawns a second paid task; only a confirmed terminal
+    failure allows the single retry; both attempt IDs stay in the ledger.
+  - 016 resume polls persisted KIE task IDs, reuses voice attempt history, rejects duplicate
+    operation keys, and commits only after a validated clip exists.
+  - 017 lock acquired before initialization; lock ignores itself in the emptiness check.
+  - 018 preflight adds disk space, ElevenLabs quota, pending-work budget with retry reserve,
+    and fails closed when JANCTION balance cannot be read.
+  - 019 normalization judges shortness by duration, pads with tpad, and re-probes the exact
+    360-frame 480x854 output.
+  - 020 black detection intersects the story interval and fails when ffmpeg fails.
+  - 021 per-clip artifact bindings (shot id plus SHA256) persisted and verified before
+    assembly and in `check`.
+  - 022 one voice validator for new and resumed files, including silence; short files are
+    padded, not regenerated.
+  - 023 `write_report` merges into `long-run.json` and keeps providers, uploads, ledger
+    history, hashes, and voice durations.
+  - 024 run paths must resolve to `runs/<series_id>/<run_id>` for plan, render, and resume.
+  - 025 stale lock detected by PID liveness; live owners still excluded.
+  - 026 preflight and quota checks use only pending work.
+  - 027 `check` verifies final dimensions, fps, duration, H.264/AAC stereo, hash, previz and
+    card frames, and requires a loudness measurement.
+  - 028 stored uploads are probed for reachability before reuse; retries rebuild the payload
+    from a refreshed reference.
+  - 029 references carried into the derived spec, validated, and forwarded to KIE.
+  - 030 non-finite JSON rejected on load and write; budgets and estimates must be finite.
+  - 031 music restricted to a local file, copied into the run at init, hash verified on resume.
+- Build-fix proof after fixes: 55 tests OK; dry run unchanged.
+
+## Inspection round 2
+
+- Result: REVISE, 15 findings (`8MIN-032`..`8MIN-046`). Fresh Codex session, CLI 0.172.0,
+  `gpt-6.1-sol`, `xhigh`.
+- Runner: `C:\Users\Y6B1B~1.CHE\AppData\Local\Temp\claudex-8min-inspect2\claudex-xutpu6y7\result.json`.
+- Limitations: static review only; inspector executed nothing.
+- All 15 accepted and addressed in build-fix round 2:
+  - 032 committed TTS attempt with a missing MP3 now stops for reconciliation and never
+    resubmits under the committed key.
+  - 033 KIE state reconstruction covers a1 and a2 entries, polls known tasks after a1 failure
+    or a2 submission, and distinguishes terminal failure from transient polling errors.
+  - 034 accepted clips reconcile provider binding and ledger before skipping; finalization is
+    idempotent and commits only after a validated clip exists.
+  - 035 reservations are amended through a budget-checked `amend_reservation`, and committed
+    actuals are never overwritten by a new estimate.
+  - 036 locking uses an OS-held exclusive lock (msvcrt/flock) released on process death; no
+    stale-file unlink path remains.
+  - 037 JANCTION attempt-2 path is **not implemented**. A failed previz render keeps the a1
+    intent and resume reissues the same idempotency key. Recorded as an open deviation.
+  - 038 completed JANCTION jobs record `gpu_seconds` when the CLI prints it and commit the
+    settled cost, capped by the reservation; otherwise the estimate is committed.
+  - 039 pending-work counts exclude tasks with a persisted provider ID or committed entry, so
+    recovery needs no fresh credits.
+  - 040 ElevenLabs quota now requires initial plus one regeneration per pending chunk
+    (`TTS_ATTEMPT_FACTOR = 2`).
+  - 041 request IDs are stored on their attempt ledger entry before commit and per attempt in
+    `providers.tts_a1/tts_a2`.
+  - 042 resume validates the captured music hash, not the original external path.
+  - 043 run paths must be relative, free of `..`, contained by `./runs`, and end with
+    `runs/<series_id>/<run_id>`; reserved Windows basenames with extensions are rejected.
+  - 044 voice artifacts are bound to shot ID, narration hash, audio hash, attempt, and request
+    ID; assembly and `check` verify the bindings.
+  - 045 blackdetect threshold is 0.5 s and any >= 0.5 s overlap with the story interval is
+    rejected.
+  - 046 JANCTION preflight uses `available_yen` (prepaid plus welcome credit), falling back to
+    `balance_yen`, and fails closed on an unsuccessful balance response.
+- Build-fix proof after round 2: 55 tests OK; dry run unchanged (32/32/32, 7,160 characters,
+  $16.78, 11,616 frames), no run directory created.
+
+## Inspection budget
+
+- `MAX_INSPECTION_ROUNDS` is 2: initial plus one reinspection, both used.
+- The round-2 fixes above are therefore **unreviewed** by the independent inspector.
+- Remaining known gaps, reported rather than hidden:
+  - `8MIN-037`: no JANCTION attempt-2 path; retries reuse the idempotent a1 key.
+  - JANCTION actual cost is only reconciled when the CLI exposes `gpu_seconds`.
+  - No live provider call, render, or assembled 8-minute artifact exists. Media and provider
+    behavior remain unverified runtime criteria.
+- Build is complete at the code and offline-proof level. A live pilot is a separate decision.
+
 
 

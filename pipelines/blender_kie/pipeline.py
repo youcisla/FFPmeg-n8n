@@ -142,14 +142,15 @@ def _request():
     return requests
 
 
-def upload_to_kie(path, key):
+def upload_to_kie(path, key, remote_name=None):
     requests = _request()
+    name = remote_name or Path(path).name
     with open(path, "rb") as handle:
         response = requests.post(
             KIE_FILES,
             headers={"Authorization": "Bearer " + key},
-            data={"uploadPath": "videos/user-uploads", "fileName": Path(path).name},
-            files={"file": (Path(path).name, handle, "video/mp4")},
+            data={"uploadPath": "videos/user-uploads", "fileName": name},
+            files={"file": (name, handle, "video/mp4")},
             timeout=600,
         )
     response.raise_for_status()

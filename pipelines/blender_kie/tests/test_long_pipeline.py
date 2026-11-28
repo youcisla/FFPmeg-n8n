@@ -1,0 +1,379 @@
+import copy
+import io
+import json
+import sys
+import tempfile
+import unittest
+from contextlib import redirect_stdout
+from pathlib import Path
+from types import SimpleNamespace
+from unittest import mock
+
+ROOT = Path(__file__).resolve().parents[1]
+sys.path.insert(0, str(ROOT))
+
+import build_scene  # noqa: E402
+import long_pipeline as lp  # noqa: E402
+import pipeline  # noqa: E402
+
+SERIES = json.loads((ROOT / "tests" / "fixtures" / "series_8min.json").read_text(encoding="utf8"))
+
+
+class ValidationTests(unittest.TestCase):
+    def test_fixture_is_valid_for_a_dry_run(self):
+        original = copy.deepcopy(SERIES)
+        self.assertIs(lp.validate_series(original, dry_run=True), original)
+        self.assertEqual(original, SERIES)
+
+    def test_fixture_matches_the_planned_character_budget(self):
+        chars = lp.narration_characters(SERIES)
+        self.assertGreaterEqual(chars, 6900)
+        self.assertLessEqual(chars, 7500)
+        cost = lp.estimate(SERIES)
+        self.assertAlmostEqual(cost["kie_credits"], 2304.0)
+        self.assertAlmostEqual(cost["janction_usd"], 3.83, places=2)
+        self.assertAlmostEqual(cost["total_usd"], 16.79, places=1)
+
+    def test_rejects_wrong_segment_count(self):
+        bad = copy.deepcopy(SERIES)
+        bad["segments"] = bad["segments"][:31]
+        with self.assertRaises(ValueError):
+            lp.validate_series(bad, dry_run=True)
+
+    def test_rejects_case_insensitive_duplicate_shot_id(self):
+        bad = copy.deepcopy(SERIES)
+        bad["segments"][1]["shot_id"] = "S01"
+        with self.assertRaises(ValueError):
+            lp.validate_series(bad, dry_run=True)
+
+    def test_rejects_traversal_shot_id(self):
+        bad = copy.deepcopy(SERIES)
+        bad["segments"][0]["shot_id"] = "../evil"
+        with self.assertRaises(ValueError):
+            lp.validate_series(bad, dry_run=True)
+
+    def test_rejects_short_and_long_narration(self):
+        for words in (10, 24, 43, 60):
+            bad = copy.deepcopy(SERIES)
+            bad["segments"][0]["narration"] = " ".join(["word"] * words)
+            with self.assertRaises(ValueError):
+                lp.validate_series(bad, dry_run=True)
+
+    def test_rejects_narration_with_line_break_or_ssml(self):
+        for text in ("one line\nsecond line", "<speak>hello</speak>"):
+            bad = copy.deepcopy(SERIES)
+            bad["segments"][0]["narration"] = text + " " + " ".join(["word"] * 30)
+            with self.assertRaises(ValueError):
+                lp.validate_series(bad, dry_run=True)
+
+    def test_rejects_placeholder_voice_on_a_real_run(self):
+        with self.assertRaises(ValueError):
+            lp.validate_series(copy.deepcopy(SERIES), dry_run=False)
+
+    def test_derive_scene_spec_injects_timing_without_touching_the_series(self):
+        before = copy.deepcopy(SERIES)
+        spec = lp.derive_scene_spec(SERIES, SERIES["segments"][0])
+        source = build_scene.build_scene_script(spec)
+        self.assertIn(f"FRAMES = {lp.SEGMENT_FRAMES}", source)
+        self.assertIn(f"WIDTH = {lp.WIDTH}", source)
+        self.assertIn(f"HEIGHT = {lp.HEIGHT}", source)
+        self.assertEqual(SERIES, before)
+        self.assertNotIn("duration_seconds", SERIES["segments"][0])
+
+    def test_plan_summary_has_32_jobs_and_the_exact_timeline(self):
+        summary = lp.plan_summary(SERIES)
+        self.assertEqual(summary["janction_jobs"], 32)
+        self.assertEqual(summary["kie_tasks"], 32)
+        self.assertEqual(summary["tts_requests"], 32)
+        self.assertEqual(summary["frames_per_clip"], 360)
+        self.assertEqual(summary["total_frames"], 11616)
+        self.assertEqual(summary["total_seconds"], 484.0)
+
+    def test_plan_command_needs_no_network(self):
+        args = SimpleNamespace(series=str(ROOT / "tests" / "fixtures" / "series_8min.json"),
+                               out=None, dry_run=True)
+        with mock.patch.object(lp, "_requests", side_effect=AssertionError("network")), \
+                mock.patch.object(pipeline, "_request", side_effect=AssertionError("network")), \
+                redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(lp.command_plan(args), 0)
+        body = json.loads(out.getvalue())
+        self.assertEqual(body["segments"], 32)
+        self.assertTrue(body["dry_run"])
+
+
+class UploadTests(unittest.TestCase):
+    def test_remote_names_are_unique_per_run_and_never_use_shot_ids(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "previz_01.mp4"
+            path.write_bytes(b"video")
+            first = lp._upload_name("uuid-a", 1, 1, path)
+            second = lp._upload_name("uuid-b", 1, 1, path)
+            self.assertNotEqual(first, second)
+            self.assertTrue(first.startswith("uuid-a_01_g1_"))
+            self.assertIn(lp._sha256_file(path)[:12], first)
+
+    def test_stored_upload_is_reused_inside_the_safety_window(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "previz_01.mp4"
+            path.write_bytes(b"video")
+            calls = []
+
+            def upload(p, key, name):
+                calls.append(name)
+                return "https://tempfile.redpandaai.co/" + name
+
+            uploads = {"uploads": {}}
+            first = lp.ensure_reference(uploads, "uuid", 1, path, "k", upload=upload, now=1000, probe=lambda u: True)
+            again = lp.ensure_reference(uploads, "uuid", 1, path, "k", upload=upload, now=2000, probe=lambda u: True)
+            self.assertEqual(first, again)
+            self.assertEqual(len(calls), 1)
+
+    def test_expired_upload_is_refreshed_under_a_new_generation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "previz_01.mp4"
+            path.write_bytes(b"video")
+            calls = []
+
+            def upload(p, key, name):
+                calls.append(name)
+                return "https://tempfile.redpandaai.co/" + name
+
+            uploads = {"uploads": {}}
+            first = lp.ensure_reference(uploads, "uuid", 1, path, "k", upload=upload, now=1000, probe=lambda u: True)
+            later = 1000 + lp.UPLOAD_TTL_SECONDS + 60
+            second = lp.ensure_reference(uploads, "uuid", 1, path, "k", upload=upload, now=later, probe=lambda u: True)
+            self.assertNotEqual(first, second)
+            self.assertEqual(len(calls), 2)
+            self.assertIn("_g2_", calls[1])
+            self.assertEqual(uploads["uploads"]["1"]["generation"], 2)
+
+    def test_changed_artifact_forces_a_fresh_upload(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "previz_01.mp4"
+            path.write_bytes(b"video")
+            calls = []
+
+            def upload(p, key, name):
+                calls.append(name)
+                return "https://tempfile.redpandaai.co/" + name
+
+            uploads = {"uploads": {}}
+            lp.ensure_reference(uploads, "uuid", 1, path, "k", upload=upload, now=1000, probe=lambda u: True)
+            path.write_bytes(b"different")
+            lp.ensure_reference(uploads, "uuid", 1, path, "k", upload=upload, now=1100, probe=lambda u: True)
+            self.assertEqual(len(calls), 2)
+
+    def test_operation_keys_do_not_collide_across_run_uuids(self):
+        one = {"run_uuid": "aaaaaaaa-0000-0000-0000-000000000000"}
+        two = {"run_uuid": "bbbbbbbb-0000-0000-0000-000000000000"}
+        self.assertNotEqual(lp.op_key(one, "kie", 1), lp.op_key(two, "kie", 1))
+        self.assertNotEqual(lp.op_key(one, "kie", 1), lp.op_key(one, "kie", 1, attempt=2))
+
+
+class LedgerTests(unittest.TestCase):
+    def test_reserve_commit_and_spend(self):
+        ledger = {"entries": []}
+        lp.reserve(ledger, 10.0, "k1", 2.0, "kie", 1)
+        lp.commit(ledger, "k1", 1.5)
+        state = lp.ledger_state(ledger)
+        self.assertEqual(state["spent_usd"], 1.5)
+        self.assertEqual(state["reserved_usd"], 0.0)
+
+    def test_budget_refuses_the_second_retry_before_sending(self):
+        ledger = {"entries": []}
+        lp.reserve(ledger, 1.0, "k1", 0.6, "kie", 1)
+        with self.assertRaises(lp.BudgetError):
+            lp.reserve(ledger, 1.0, "k2", 0.6, "kie", 1, 2)
+
+    def test_unknown_outcome_blocks_continuation(self):
+        ledger = {"entries": []}
+        lp.reserve(ledger, 10.0, "k1", 1.0, "kie", 1)
+        lp.mark_unknown(ledger, "k1")
+        with self.assertRaises(SystemExit):
+            lp.assert_no_unknown(ledger, "kie")
+
+    def test_open_intent_from_a_crash_also_blocks(self):
+        ledger = {"entries": []}
+        lp.reserve(ledger, 10.0, "k1", 1.0, "kie", 1)
+        with self.assertRaises(SystemExit):
+            lp.assert_no_unknown(ledger, "kie")
+
+    def test_kie_actual_cost_uses_reported_credits(self):
+        self.assertAlmostEqual(lp._kie_actual({"creditsConsumed": 60}, 9.0), 0.30)
+        self.assertEqual(lp._kie_actual({}, 9.0), 9.0)
+
+    def test_intent_is_written_before_the_kie_submit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger_path = run / "ledger.json"
+            (run / "previz").mkdir()
+            for ordinal in range(1, 33):
+                (run / "previz" / f"previz_{ordinal:02d}.mp4").write_bytes(b"v")
+            seen = {}
+
+            def create_task(payload, key):
+                ledger = json.loads(ledger_path.read_text(encoding="utf8"))
+                seen["intent"] = any(e["state"] == "intent" for e in ledger["entries"])
+                raise RuntimeError("lost response")
+
+            with mock.patch.object(lp, "previz_ok", return_value=True), \
+                    mock.patch.object(lp, "ensure_reference",
+                                      return_value="https://tempfile.redpandaai.co/x.mp4"), \
+                    mock.patch.object(pipeline, "create_task", side_effect=create_task):
+                with self.assertRaises(RuntimeError):
+                    lp.stage_clips(run, SERIES, approval, ledger_path, "k")
+            self.assertTrue(seen["intent"])
+            ledger = json.loads(ledger_path.read_text(encoding="utf8"))
+            self.assertIn("unknown", {e["state"] for e in ledger["entries"]})
+
+
+class HardeningTests(unittest.TestCase):
+    def test_nan_budget_is_rejected_before_json_parsing(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "series.json"
+            text = json.dumps(SERIES).replace('"budget_usd": 20', '"budget_usd": NaN')
+            path.write_text(text, encoding="utf8")
+            with self.assertRaises(ValueError):
+                lp.load_series(path)
+
+    def test_non_finite_state_cannot_be_serialized(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            with self.assertRaises(ValueError):
+                lp._write_json(Path(tmp) / "state.json", {"usd": float("inf")})
+
+    def test_run_path_must_end_with_series_and_run(self):
+        good = lp.validate_run_path("runs/business-collapse-001/2026-11-28-a", SERIES)
+        self.assertTrue(str(good).endswith("2026-11-28-a"))
+        for bad in ("runs/business-collapse-001/other",
+                    "runs/business-collapse-001/2026-11-28-a/../escape",
+                    "C:/tmp/outside"):
+            with self.assertRaises(ValueError):
+                lp.validate_run_path(bad, SERIES)
+
+    def test_unreachable_cached_url_is_refreshed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "previz_01.mp4"
+            path.write_bytes(b"video")
+            calls = []
+
+            def upload(p, key, name):
+                calls.append(name)
+                return "https://tempfile.redpandaai.co/" + name
+
+            uploads = {"uploads": {}}
+            lp.ensure_reference(uploads, "uuid", 1, path, "k", upload=upload,
+                                now=1000, probe=lambda url: True)
+            lp.ensure_reference(uploads, "uuid", 1, path, "k", upload=upload,
+                                now=1100, probe=lambda url: False)
+            self.assertEqual(len(calls), 2)
+            self.assertIn("_g2_", calls[1])
+
+    def test_entirely_black_video_is_flagged(self):
+        errors = lp.black_errors([(0.0, 484.0, 484.0)])
+        self.assertEqual(len(errors), 1)
+
+    def test_short_video_is_rejected_before_encoding(self):
+        probe = {"frames": 288, "fps": 24.0, "width": 480, "height": 854, "duration": 12.0}
+        with mock.patch.object(lp, "ffprobe", return_value=probe):
+            with self.assertRaises(ValueError):
+                lp.normalize_video("short.mp4", "out.mp4")
+
+    def test_normalization_pads_an_acceptable_shortfall_and_verifies(self):
+        source = {"frames": 356, "fps": 24.0, "width": 480, "height": 854, "duration": 14.83}
+        result = {"frames": 360, "fps": 24.0, "width": 480, "height": 854, "duration": 15.0}
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            return SimpleNamespace(stdout="", stderr="")
+
+        with mock.patch.object(lp, "ffprobe", side_effect=[source, result]), \
+                mock.patch.object(lp.subprocess, "run", side_effect=fake_run):
+            lp.normalize_video("in.mp4", "out.mp4")
+        self.assertTrue(any("tpad=" in str(part) for part in calls[0]))
+
+
+class CheckHelperTests(unittest.TestCase):
+    def test_black_run_in_the_body_is_an_error_but_the_cards_are_not(self):
+        self.assertEqual(lp.black_errors([]), [])
+        self.assertEqual(lp.black_errors([(0.0, 2.0, 2.0)]), [])
+        self.assertEqual(lp.black_errors([(482.0, 484.0, 2.0)]), [])
+        self.assertEqual(len(lp.black_errors([(100.0, 105.0, 5.0)])), 1)
+        self.assertEqual(len(lp.black_errors([(100.0, 101.5, 1.5)])), 1)
+        self.assertEqual(len(lp.black_errors([(1.8, 3.0, 1.2)])), 1)
+        self.assertEqual(lp.black_errors([(100.0, 100.4, 0.4)]), [])
+
+    def test_mapping_rejects_duplicated_or_reordered_segments(self):
+        expected = ["s01", "s02", "s03"]
+        self.assertEqual(lp.mapping_errors(expected, expected), [])
+        self.assertEqual(len(lp.mapping_errors(["s02", "s01", "s03"], expected)), 1)
+        self.assertEqual(len(lp.mapping_errors(["s01", "s01", "s03"], expected)), 1)
+        self.assertEqual(len(lp.mapping_errors([], expected)), 1)
+
+    def test_mean_volume_is_parsed_from_ffmpeg_output(self):
+        fake = SimpleNamespace(stdout="", stderr="[Parsed_volumedetect] mean_volume: -23.4 dB", returncode=0)
+        with mock.patch.object(lp.subprocess, "run", return_value=fake):
+            self.assertEqual(lp.mean_volume("final.mp4"), -23.4)
+
+    def test_silent_audio_is_below_the_floor(self):
+        fake = SimpleNamespace(stdout="", stderr="mean_volume: -91.0 dB", returncode=0)
+        with mock.patch.object(lp.subprocess, "run", return_value=fake):
+            self.assertLessEqual(lp.mean_volume("voice.mp3"), -50.0)
+
+    def test_black_runs_are_parsed(self):
+        fake = SimpleNamespace(
+            stdout="",
+            stderr="[blackdetect @ 0x1] black_start:10 black_end:13 black_duration:3", returncode=0,
+        )
+        with mock.patch.object(lp.subprocess, "run", return_value=fake):
+            self.assertEqual(lp.black_runs("final.mp4"), [(10.0, 13.0, 3.0)])
+
+
+class MediaCommandTests(unittest.TestCase):
+    def test_voice_padding_uses_apad_atrim_and_48k(self):
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            return SimpleNamespace(stdout="", stderr="")
+
+        with mock.patch.object(lp.subprocess, "run", side_effect=fake_run):
+            lp.normalize_voice("voice.mp3", "voice.wav")
+        command = calls[0]
+        self.assertIn("apad,atrim=0:15,asetpts=N/SR/TB", command)
+        self.assertIn("48000", command)
+
+    def test_concat_caps_the_video_at_11616_frames(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            parts = []
+            for index in range(3):
+                part = Path(tmp) / f"p{index}.mp4"
+                part.write_bytes(b"x")
+                parts.append(part)
+            calls = []
+
+            def fake_run(command, **kwargs):
+                calls.append(command)
+                return SimpleNamespace(stdout="", stderr="")
+
+            with mock.patch.object(lp.subprocess, "run", side_effect=fake_run):
+                lp.concat_files(parts, Path(tmp) / "video.mp4",
+                                reencode_video=True, frames=lp.TOTAL_FRAMES)
+            self.assertIn("-frames:v", calls[0])
+            self.assertEqual(calls[0][calls[0].index("-frames:v") + 1], "11616")
+
+    def test_snapshot_tampering_blocks_a_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            lp.init_run(run, SERIES, 20.0)
+            snapshot = run / "series.snapshot.json"
+            data = json.loads(snapshot.read_text(encoding="utf8"))
+            data["title"] = "changed after approval"
+            snapshot.write_text(json.dumps(data), encoding="utf8")
+            with self.assertRaises(SystemExit):
+                lp.load_run(run)
+
+
+if __name__ == "__main__":
+    unittest.main()

@@ -1,0 +1,1631 @@
+"""8-minute business case-study pipeline: 32 previz shots, voiceover, KIE, assembly.
+
+Plan: PLAN-8MIN.md (approved revision 4). One command produces a 484 s vertical video:
+  1. validate series.json and estimate the cost from the fixture
+  2. render 32 x 15 s Blender previz jobs on JANCTION (480x854, 24 fps)
+  3. synthesize 32 ElevenLabs narration chunks
+  4. render 32 x 15 s Seedance 2 Mini 480p clips on KIE from the previz references
+  5. normalize, concat, mux voice, check frame counts
+
+Nothing here spends money unless `render` is called with `--approve-budget`.
+No network call happens in `plan`. Keys come from the environment.
+"""
+
+import argparse
+import hashlib
+import json
+import math
+import os
+import re
+import shutil
+import subprocess
+import sys
+import time
+import uuid
+from contextlib import contextmanager
+from pathlib import Path
+
+import build_scene
+import pipeline
+
+SEGMENTS = 32
+FPS = 24
+SEGMENT_SECONDS = 15
+SEGMENT_FRAMES = SEGMENT_SECONDS * FPS  # 360
+CARD_FRAMES = 48
+LEAD_SECONDS = 2
+TAIL_SECONDS = 2
+TOTAL_FRAMES = CARD_FRAMES * 2 + SEGMENTS * SEGMENT_FRAMES  # 11616
+TOTAL_SECONDS = TOTAL_FRAMES / FPS  # 484
+WIDTH, HEIGHT = 480, 854
+SAMPLE_RATE = 48000
+
+JANCTION_GPU_SECONDS_PER_FRAME = 0.525
+JANCTION_JPY_PER_GPU_SECOND = 0.1
+JPY_PER_USD = 3.83 / 605  # measured: 605 JPY for 32 x 360 frames
+KIE_BILLED_SECONDS_PER_TASK = 30
+KIE_CREDITS_PER_SECOND = 2.4  # seedance-2-mini 480p with video reference
+USD_PER_CREDIT = 0.005
+KIE_TASK_CREDITS = KIE_BILLED_SECONDS_PER_TASK * KIE_CREDITS_PER_SECOND  # 72
+TTS_USD_PER_CREDIT = 0.0002  # ElevenLabs Starter: $6 / 30,000 credits
+TTS_ATTEMPT_FACTOR = 2  # initial request plus one permitted regeneration per chunk
+UPLOAD_TTL_SECONDS = 24 * 3600
+UPLOAD_SAFETY_SECONDS = 3600
+RETRY_RESERVE_FRACTION = 0.10
+MIN_FREE_BYTES = 2 * 1024 ** 3
+
+SHOT_ID = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+WINDOWS_RESERVED = {
+    "CON", "PRN", "AUX", "NUL",
+    *(f"COM{i}" for i in range(1, 10)),
+    *(f"LPT{i}" for i in range(1, 10)),
+}
+
+ELEVEN_TTS = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
+ELEVEN_SUBSCRIPTION = "https://api.elevenlabs.io/v1/user/subscription"
+KIE_CREDIT_URL = pipeline.KIE_API + "/chat/credit"
+STYLE_SUFFIX = pipeline.STYLE_SUFFIX
+
+
+class BudgetError(RuntimeError):
+    pass
+
+
+# ---------------------------------------------------------------- validation
+
+
+def _reject_constant(value):
+    raise ValueError("non-finite JSON number is not allowed: " + value)
+
+
+def load_series(path):
+    return json.loads(Path(path).read_text(encoding="utf8"),
+                      parse_constant=_reject_constant)
+
+
+def _finite_number(value, label, minimum=0.0):
+    if isinstance(value, bool) or not isinstance(value, (int, float)):
+        raise ValueError(label + " must be a number")
+    if not math.isfinite(float(value)) or float(value) < minimum:
+        raise ValueError(label + " must be finite and >= " + str(minimum))
+    return float(value)
+
+
+def safe_component(value, label):
+    if not isinstance(value, str) or not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", value):
+        raise ValueError(label + " must be a safe path component")
+    stem = value.split(".")[0].rstrip(".").upper()
+    if stem in WINDOWS_RESERVED or value in (".", ".."):
+        raise ValueError(label + " is a reserved name")
+    return value
+
+
+def validate_run_path(path, series):
+    """The run directory must be a relative path under ./runs/<series>/<run>."""
+    if path is None:
+        return None
+    safe_component(series["series_id"], "series_id")
+    safe_component(series["run_id"], "run_id")
+    raw = Path(path)
+    if raw.is_absolute():
+        raise ValueError("run directory must be relative to the working directory")
+    if ".." in raw.parts:
+        raise ValueError("run directory must not contain ..")
+    resolved = raw.resolve()
+    root = (Path.cwd() / "runs").resolve()
+    if not resolved.is_relative_to(root):
+        raise ValueError("run directory escapes the runs root: " + str(resolved))
+    expected = Path("runs", series["series_id"], series["run_id"])
+    if resolved.parts[-3:] != expected.parts:
+        raise ValueError(f"run directory must end with {expected}; got {resolved}")
+    return resolved
+
+
+def narration_words(text):
+    return len(str(text).split())
+
+
+def validate_series(series, dry_run=False, check_music=True):
+    if not isinstance(series, dict):
+        raise ValueError("series must be an object")
+    for key in ("series_id", "run_id", "title"):
+        if not str(series.get(key, "")).strip():
+            raise ValueError(key + " is required")
+    if series.get("fps") != FPS:
+        raise ValueError(f"fps must be {FPS}")
+    if list(series.get("resolution") or []) != [WIDTH, HEIGHT]:
+        raise ValueError(f"resolution must be [{WIDTH}, {HEIGHT}]")
+    if series.get("segment_seconds") != SEGMENT_SECONDS:
+        raise ValueError(f"segment_seconds must be {SEGMENT_SECONDS}")
+    kie = series.get("kie") or {}
+    if kie.get("model") != "bytedance/seedance-2-mini":
+        raise ValueError("kie.model must be bytedance/seedance-2-mini")
+    if kie.get("resolution") != "480p":
+        raise ValueError("kie.resolution must be 480p")
+    if kie.get("aspect_ratio") != "9:16":
+        raise ValueError("kie.aspect_ratio must be 9:16")
+    if kie.get("generate_audio") is not False:
+        raise ValueError("kie.generate_audio must be false; narration is separate")
+    voice = series.get("voice") or {}
+    if voice.get("provider") != "elevenlabs":
+        raise ValueError("voice.provider must be elevenlabs")
+    if not str(voice.get("voice_id", "")).strip():
+        raise ValueError("voice.voice_id is required")
+    if not dry_run and voice.get("voice_id") == "REPLACE_ME":
+        raise ValueError("voice.voice_id still holds the placeholder")
+    safe_component(series["series_id"], "series_id")
+    safe_component(series["run_id"], "run_id")
+    budget = _finite_number(series.get("budget_usd"), "budget_usd")
+    if budget <= 0:
+        raise ValueError("budget_usd must be positive")
+    music = series.get("music")
+    if music is not None and check_music:
+        if not isinstance(music, str) or "://" in music:
+            raise ValueError("music must be a local file path, not a URL")
+        if not Path(music).expanduser().is_file():
+            raise ValueError("music file does not exist: " + music)
+
+    segments = series.get("segments")
+    if not isinstance(segments, list) or len(segments) != SEGMENTS:
+        raise ValueError(f"segments must contain exactly {SEGMENTS} entries")
+    seen = set()
+    for ordinal, segment in enumerate(segments, start=1):
+        where = f"segments[{ordinal - 1}]"
+        if not isinstance(segment, dict):
+            raise ValueError(where + " must be an object")
+        shot_id = segment.get("shot_id")
+        if not isinstance(shot_id, str) or not SHOT_ID.match(shot_id):
+            raise ValueError(where + ".shot_id must match ^[A-Za-z0-9_-]{1,32}$")
+        if shot_id.upper() in WINDOWS_RESERVED:
+            raise ValueError(where + ".shot_id is a Windows reserved name")
+        folded = shot_id.casefold()
+        if folded in seen:
+            raise ValueError("duplicate shot_id (case-insensitive): " + shot_id)
+        seen.add(folded)
+        narration = segment.get("narration")
+        if not isinstance(narration, str) or not narration.strip():
+            raise ValueError(where + ".narration is required")
+        if "\n" in narration or "\r" in narration or "<" in narration:
+            raise ValueError(where + ".narration must be one plain-text line")
+        if not 25 <= narration_words(narration) <= 42:
+            raise ValueError(where + ".narration must be 25-42 words")
+        build_scene.validate(derive_scene_spec(series, segment))
+    return series
+
+
+def derive_scene_spec(series, segment):
+    """Copy a shot's visual fields and inject the series timing; snapshot untouched."""
+    spec = {
+        key: segment[key]
+        for key in ("shot_id", "prompt", "action", "camera_move", "camera_detail",
+                    "negative_prompt", "palette", "references")
+        if key in segment
+    }
+    spec["duration_seconds"] = series["segment_seconds"]
+    spec["fps"] = series["fps"]
+    spec["resolution"] = list(series["resolution"])
+    return spec
+
+
+# ---------------------------------------------------------------- estimates
+
+
+def narration_characters(series):
+    return sum(len(segment["narration"]) for segment in series["segments"])
+
+
+def estimate(series):
+    previz_yen = (
+        SEGMENTS * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
+        * JANCTION_JPY_PER_GPU_SECOND
+    )
+    kie_credits = SEGMENTS * KIE_TASK_CREDITS
+    tts_credits = narration_characters(series)
+    previz_usd = previz_yen * JPY_PER_USD
+    kie_usd = kie_credits * USD_PER_CREDIT
+    tts_usd = tts_credits * TTS_USD_PER_CREDIT
+    return {
+        "janction_jobs": SEGMENTS,
+        "janction_yen": round(previz_yen, 2),
+        "janction_usd": round(previz_usd, 2),
+        "kie_tasks": SEGMENTS,
+        "kie_credits": round(kie_credits, 2),
+        "kie_usd": round(kie_usd, 2),
+        "tts_requests": SEGMENTS,
+        "tts_characters": tts_credits,
+        "tts_usd": round(tts_usd, 2),
+        "total_usd": round(previz_usd + kie_usd + tts_usd, 2),
+    }
+
+
+def plan_summary(series):
+    summary = estimate(series)
+    summary.update({
+        "series_id": series["series_id"],
+        "run_id": series["run_id"],
+        "segments": len(series["segments"]),
+        "frames_per_clip": SEGMENT_FRAMES,
+        "card_frames": CARD_FRAMES,
+        "total_frames": TOTAL_FRAMES,
+        "total_seconds": TOTAL_SECONDS,
+        "shots": [
+            {"ordinal": i, "shot_id": s["shot_id"],
+             "narration_words": narration_words(s["narration"])}
+            for i, s in enumerate(series["segments"], start=1)
+        ],
+    })
+    return summary
+
+
+# ---------------------------------------------------------------- atomic state
+
+
+def _write_json(path, data):
+    path = Path(path)
+    tmp = path.with_name(path.name + ".tmp")
+    tmp.write_text(json.dumps(data, indent=2, allow_nan=False), encoding="utf8")
+    os.replace(tmp, path)
+
+
+def _read_json(path, default=None):
+    path = Path(path)
+    if not path.exists():
+        return default
+    return json.loads(path.read_text(encoding="utf8"), parse_constant=_reject_constant)
+
+
+def _sha256_file(path):
+    digest = hashlib.sha256()
+    with open(path, "rb") as handle:
+        for chunk in iter(lambda: handle.read(1 << 20), b""):
+            digest.update(chunk)
+    return digest.hexdigest()
+
+
+def _sha256_bytes(data):
+    return hashlib.sha256(data).hexdigest()
+
+
+@contextmanager
+def run_lock(run_dir):
+    """OS-held exclusive lock; released by the kernel if the process dies."""
+    lock = Path(run_dir) / "lock"
+    handle = open(lock, "a+", encoding="utf8")
+    try:
+        if os.name == "nt":
+            import msvcrt
+            msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
+        else:
+            import fcntl
+            fcntl.flock(handle, fcntl.LOCK_EX | fcntl.LOCK_NB)
+    except OSError:
+        handle.close()
+        raise SystemExit("run is locked by another process: " + str(lock))
+    handle.seek(0)
+    handle.truncate()
+    handle.write(str(os.getpid()))
+    handle.flush()
+    try:
+        yield
+    finally:
+        try:
+            if os.name == "nt":
+                import msvcrt
+                handle.seek(0)
+                msvcrt.locking(handle.fileno(), msvcrt.LK_UNLCK, 1)
+            else:
+                import fcntl
+                fcntl.flock(handle, fcntl.LOCK_UN)
+        finally:
+            handle.close()
+
+
+def plan_hash():
+    candidate = Path(__file__).resolve().parents[2] / "PLAN-8MIN.md"
+    if candidate.exists():
+        return _sha256_file(candidate)
+    return None
+
+
+def init_run(run_dir, series, approved_budget):
+    run_dir = Path(run_dir)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    existing = [p for p in run_dir.iterdir() if p.name != "lock"]
+    if existing:
+        raise SystemExit("run directory is not empty; use resume: " + str(run_dir))
+    snapshot = run_dir / "series.snapshot.json"
+    _write_json(snapshot, series)
+    music = series.get("music")
+    music_sha = None
+    if music:
+        captured = run_dir / ("music" + Path(music).suffix.lower())
+        shutil.copyfile(Path(music).expanduser(), captured)
+        music_sha = _sha256_file(captured)
+    approval = {
+        "run_uuid": str(uuid.uuid4()),
+        "approved_budget_usd": round(_finite_number(approved_budget, "approved budget"), 2),
+        "series_sha256": _sha256_file(snapshot),
+        "plan_sha256": plan_hash(),
+        "music_sha256": music_sha,
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }
+    _write_json(run_dir / "approval.json", approval)
+    _write_json(run_dir / "ledger.json", {"entries": []})
+    _write_json(run_dir / "uploads.json", {"uploads": {}})
+    return approval
+
+
+def load_run(run_dir):
+    run_dir = Path(run_dir)
+    approval = _read_json(run_dir / "approval.json")
+    if not approval:
+        raise SystemExit("not a run directory (approval.json missing): " + str(run_dir))
+    snapshot = run_dir / "series.snapshot.json"
+    if _sha256_file(snapshot) != approval["series_sha256"]:
+        raise SystemExit("series snapshot hash mismatch; refusing to resume")
+    series = _read_json(snapshot)
+    validate_series(series, check_music=False)
+    _finite_number(approval.get("approved_budget_usd"), "approved_budget_usd")
+    if approval.get("music_sha256"):
+        captured = next(run_dir.glob("music.*"), None)
+        if captured is None or _sha256_file(captured) != approval["music_sha256"]:
+            raise SystemExit("captured music file is missing or changed; refusing to resume")
+    return series, approval
+
+
+def op_key(approval, stage, ordinal, attempt=1):
+    return f"{approval['run_uuid']}-{stage}-{ordinal:02d}-a{attempt}"
+
+
+# ---------------------------------------------------------------- ledger
+
+
+def ledger_state(ledger):
+    spent = 0.0
+    reserved = 0.0
+    unknown = []
+    for entry in ledger["entries"]:
+        if entry["state"] == "committed":
+            spent += entry.get("usd", 0.0)
+        elif entry["state"] in ("intent", "unknown"):
+            reserved += entry.get("usd", 0.0)
+        if entry["state"] == "unknown":
+            unknown.append(entry["key"])
+    return {"spent_usd": round(spent, 4), "reserved_usd": round(reserved, 4),
+            "unknown": unknown}
+
+
+def reserve(ledger, approved_usd, key, usd, stage, ordinal, attempt=1,
+            provider_id=None, note=None):
+    if any(entry["key"] == key for entry in ledger["entries"]):
+        raise RuntimeError("operation key already recorded: " + key)
+    state = ledger_state(ledger)
+    if state["spent_usd"] + state["reserved_usd"] + usd > approved_usd + 1e-9:
+        raise BudgetError(
+            f"{key}: budget {approved_usd} would be exceeded "
+            f"(spent {state['spent_usd']}, reserved {state['reserved_usd']}, need {usd})"
+        )
+    ledger["entries"].append({
+        "key": key, "stage": stage, "ordinal": ordinal, "attempt": attempt,
+        "state": "intent", "usd": round(usd, 4),
+        "provider_id": provider_id, "note": note,
+        "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    })
+
+
+def amend_reservation(ledger, approved_usd, key, usd):
+    """Replace an open intent's estimate while enforcing the full budget."""
+    entry = find_entry(ledger, key)
+    if entry is None or entry["state"] != "intent":
+        raise RuntimeError("no open intent to amend: " + key)
+    state = ledger_state(ledger)
+    others = state["spent_usd"] + state["reserved_usd"] - entry.get("usd", 0.0)
+    if others + usd > approved_usd + 1e-9:
+        raise BudgetError(
+            f"{key}: amended estimate {usd} would exceed budget {approved_usd} "
+            f"(other committed {others})"
+        )
+    entry["usd"] = round(usd, 4)
+
+
+def set_provider(ledger, key, provider_id):
+    for entry in ledger["entries"]:
+        if entry["key"] == key:
+            entry["provider_id"] = provider_id
+            return
+    raise KeyError("no intent for " + key)
+
+
+def commit(ledger, key, usd=None):
+    for entry in reversed(ledger["entries"]):
+        if entry["key"] == key and entry["state"] in ("intent", "unknown"):
+            entry["state"] = "committed"
+            if usd is not None:
+                entry["usd"] = round(usd, 4)
+            entry["committed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
+            return
+    raise KeyError("no open intent for " + key)
+
+
+def release(ledger, key, note="failed before charge"):
+    for entry in reversed(ledger["entries"]):
+        if entry["key"] == key and entry["state"] == "intent":
+            entry["state"] = "committed"
+            entry["usd"] = 0.0
+            entry["note"] = note
+            return
+    raise KeyError("no open intent for " + key)
+
+
+def mark_unknown(ledger, key):
+    for entry in ledger["entries"]:
+        if entry["key"] == key and entry["state"] == "intent":
+            entry["state"] = "unknown"
+            return
+    raise KeyError("no open intent for " + key)
+
+
+def find_entry(ledger, key):
+    for entry in reversed(ledger["entries"]):
+        if entry["key"] == key:
+            return entry
+    return None
+
+
+def blocking_entries(ledger, stage):
+    """Open submissions that cannot be reconstructed safely at stage start.
+
+    JANCTION is idempotent, so an open previz intent is resubmitted with the
+    same key. A KIE intent with a task ID is polled instead of resubmitted.
+    Everything else (TTS, or a KIE intent with no task ID) is a hard stop.
+    """
+    blocking = []
+    for entry in ledger["entries"]:
+        if entry["stage"] != stage:
+            continue
+        if entry["state"] == "unknown":
+            blocking.append(entry)
+        elif entry["state"] == "intent":
+            if stage == "previz":
+                continue
+            if stage == "kie" and entry.get("provider_id"):
+                continue
+            blocking.append(entry)
+    return blocking
+
+
+def assert_no_unknown(ledger, stage):
+    blocking = blocking_entries(ledger, stage)
+    if blocking:
+        raise SystemExit(
+            "unreconciled submissions must be resolved before continuing: "
+            + ", ".join(entry["key"] for entry in blocking)
+        )
+
+
+def record_provider(run_dir, stage, ordinal, value):
+    path = Path(run_dir) / "long-run.json"
+    record = _read_json(path, {}) or {}
+    record.setdefault("providers", {}).setdefault(stage, {})[f"{ordinal:02d}"] = value
+    _write_json(path, record)
+
+
+def _kie_actual(record, fallback_usd):
+    credits = (record or {}).get("creditsConsumed")
+    return float(credits) * USD_PER_CREDIT if credits is not None else fallback_usd
+
+
+# ---------------------------------------------------------------- uploads
+
+
+def _upload_name(run_uuid, ordinal, generation, path):
+    return f"{run_uuid}_{ordinal:02d}_g{generation}_{_sha256_file(path)[:12]}.mp4"
+
+
+def _url_reachable(url):
+    try:
+        response = pipeline._request().head(url, timeout=15, allow_redirects=True)
+        return response.status_code < 400
+    except Exception:
+        return False
+
+
+def ensure_reference(uploads, run_uuid, ordinal, path, key,
+                     upload=None, now=None, probe=None):
+    """Return a live KIE reference URL, refreshing an expired or dead upload.
+
+    KIE deletes uploads after 24 h. Reuse a stored URL only inside the safety
+    window and only when it still answers; otherwise upload the validated local
+    artifact under a new generation name so stale CDN state cannot serve the
+    expired object.
+    """
+    upload = upload or pipeline.upload_to_kie
+    probe = probe or _url_reachable
+    now = time.time() if now is None else now
+    slot = uploads["uploads"].setdefault(str(ordinal), {"generation": 0})
+    expires_at = slot.get("expires_at", 0)
+    usable = (
+        slot.get("url")
+        and slot.get("sha256") == _sha256_file(path)
+        and expires_at - UPLOAD_SAFETY_SECONDS > now
+        and probe(slot["url"])
+    )
+    if usable:
+        return slot["url"]
+    slot["generation"] = int(slot.get("generation", 0)) + 1
+    name = _upload_name(run_uuid, ordinal, slot["generation"], path)
+    url = upload(path, key, name)
+    slot.update({
+        "url": url,
+        "remote_name": name,
+        "sha256": _sha256_file(path),
+        "uploaded_at": now,
+        "expires_at": now + UPLOAD_TTL_SECONDS,
+    })
+    return url
+
+
+# ---------------------------------------------------------------- media
+
+
+def _run(command, **kwargs):
+    return subprocess.run(command, capture_output=True, text=True, check=True, **kwargs)
+
+
+def ffprobe(path):
+    result = _run([
+        "ffprobe", "-v", "error", "-count_frames",
+        "-show_entries", "stream=width,height,r_frame_rate,nb_read_frames",
+        "-show_entries", "format=duration", "-of", "json", str(path),
+    ])
+    data = json.loads(result.stdout)
+    stream = (data.get("streams") or [{}])[0]
+    num, _, den = str(stream.get("r_frame_rate", "0/1")).partition("/")
+    fps = float(num) / float(den or 1) if float(den or 1) else 0.0
+    return {
+        "width": stream.get("width"),
+        "height": stream.get("height"),
+        "fps": round(fps, 3),
+        "frames": int(stream.get("nb_read_frames") or 0),
+        "duration": float((data.get("format") or {}).get("duration") or 0.0),
+    }
+
+
+def normalize_video(src, dst, frames=SEGMENT_FRAMES, short_tolerance=0.2):
+    probe = ffprobe(src)
+    if probe["fps"] <= 0:
+        raise ValueError(f"{src}: unknown frame rate")
+    seconds = probe["frames"] / probe["fps"]
+    if seconds < frames / FPS - short_tolerance:
+        raise ValueError(
+            f"{src}: {seconds:.3f} s, more than {short_tolerance} s short of {frames / FPS:.3f} s"
+        )
+    vf = (
+        f"fps={FPS},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,"
+        f"pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2,setsar=1,"
+        f"tpad=stop_mode=clone:stop_duration={float(short_tolerance)}"
+    )
+    _run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vf", vf,
+        "-frames:v", str(frames), "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        "-r", str(FPS), str(dst),
+    ])
+    result = ffprobe(dst)
+    if result["frames"] != frames or (result["width"], result["height"]) != (WIDTH, HEIGHT):
+        raise ValueError(
+            f"{dst}: normalized to {result['frames']} frames "
+            f"{result['width']}x{result['height']}, expected {frames} {WIDTH}x{HEIGHT}"
+        )
+    return dst
+
+
+def make_card(dst, color_hex, frames=CARD_FRAMES):
+    color = "0x" + color_hex.lstrip("#")
+    _run([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-f", "lavfi", "-i",
+        f"color=c={color}:s={WIDTH}x{HEIGHT}:r={FPS}:d={frames / FPS}",
+        "-frames:v", str(frames), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+        "-r", str(FPS), str(dst),
+    ])
+    probe = ffprobe(dst)
+    if probe["frames"] != frames:
+        raise ValueError(f"{dst}: card has {probe['frames']} frames, expected {frames}")
+    return dst
+
+
+def normalize_voice(src, dst, seconds=SEGMENT_SECONDS):
+    _run([
+        "ffmpeg", "-y", "-loglevel", "error", "-i", str(src),
+        "-af", f"apad,atrim=0:{seconds},asetpts=N/SR/TB",
+        "-ar", str(SAMPLE_RATE), "-ac", "2", "-c:a", "pcm_s16le", str(dst),
+    ])
+    return dst
+
+
+def make_silence(dst, seconds):
+    _run([
+        "ffmpeg", "-y", "-loglevel", "error",
+        "-f", "lavfi", "-i", f"anullsrc=r={SAMPLE_RATE}:cl=stereo",
+        "-t", str(seconds), "-c:a", "pcm_s16le", str(dst),
+    ])
+    return dst
+
+
+def concat_files(paths, dst, reencode_video=False, frames=None):
+    listing = Path(dst).with_suffix(".concat.txt")
+    listing.write_text(
+        "".join("file '" + str(Path(p).resolve()).replace("'", "'\\''") + "'\n" for p in paths),
+        encoding="utf8",
+    )
+    if reencode_video:
+        _run([
+            "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+            "-i", str(listing), "-vf", f"fps={FPS},scale={WIDTH}:{HEIGHT},setsar=1",
+            "-frames:v", str(frames or TOTAL_FRAMES),
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(FPS), str(dst),
+        ])
+    else:
+        _run([
+            "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+            "-i", str(listing), "-c", "copy", str(dst),
+        ])
+    return dst
+
+
+def mux(video, audio, dst, music=None):
+    if music:
+        _run([
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(audio),
+            "-i", str(music), "-filter_complex",
+            "[2:a]volume=0.12[bed];[bed][1:a]sidechaincompress=threshold=0.03:ratio=8[ducked];"
+            "[1:a][ducked]amix=inputs=2:duration=first:dropout_transition=0,"
+            "loudnorm=I=-14:TP=-1.5:LRA=11[aout]",
+            "-map", "0:v", "-map", "[aout]", "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "192k", "-shortest", str(dst),
+        ])
+    else:
+        _run([
+            "ffmpeg", "-y", "-loglevel", "error", "-i", str(video), "-i", str(audio),
+            "-af", "loudnorm=I=-14:TP=-1.5:LRA=11",
+            "-map", "0:v", "-map", "1:a", "-c:v", "copy",
+            "-c:a", "aac", "-b:a", "192k", "-shortest", str(dst),
+        ])
+    return dst
+
+
+def mean_volume(path):
+    result = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "volumedetect",
+         "-f", "null", "-"],
+        capture_output=True, text=True,
+    )
+    match = re.search(r"mean_volume:\s*(-?[\d.]+) dB", (result.stdout or "") + (result.stderr or ""))
+    if not match:
+        raise ValueError("no mean_volume in ffmpeg output for " + str(path))
+    return float(match.group(1))
+
+
+def black_runs(path, duration=0.5, pix_th=0.10):
+    result = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(path), "-vf",
+         f"blackdetect=d={duration}:pix_th={pix_th}", "-an", "-f", "null", "-"],
+        capture_output=True, text=True,
+    )
+    if result.returncode != 0:
+        raise RuntimeError("blackdetect failed: " + (result.stderr or "")[-300:])
+    runs = []
+    for match in re.finditer(
+        r"black_start:([\d.]+)\s+black_end:([\d.]+)\s+black_duration:([\d.]+)",
+        (result.stdout or "") + (result.stderr or ""),
+    ):
+        runs.append(tuple(float(value) for value in match.groups()))
+    return runs
+
+
+def integrated_loudness(path):
+    result = subprocess.run(
+        ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128",
+         "-f", "null", "-"],
+        capture_output=True, text=True,
+    )
+    matches = re.findall(r"I:\s*(-?[\d.]+) LUFS", (result.stdout or "") + (result.stderr or ""))
+    return float(matches[-1]) if matches else None
+
+
+def black_errors(runs):
+    """Reject black overlap with the story interval, ignoring card-only black."""
+    errors = []
+    for start, end, _duration in runs:
+        overlap_start = max(start, LEAD_SECONDS)
+        overlap_end = min(end, TOTAL_SECONDS - TAIL_SECONDS)
+        if overlap_end - overlap_start >= 0.5:
+            errors.append(
+                f"black run {overlap_start:.2f}-{overlap_end:.2f} s inside the story"
+            )
+    return errors
+
+
+def mapping_errors(mapped, expected):
+    if not mapped:
+        return ["segment mapping is empty"]
+    if mapped != expected:
+        return ["segment mapping does not match snapshot order"]
+    return []
+
+
+# ---------------------------------------------------------------- provider calls
+
+
+def _requests():
+    return pipeline._request()
+
+
+def elevenlabs_tts(series, text, key, speed=None):
+    requests = _requests()
+    voice = series["voice"]
+    payload = {
+        "text": text,
+        "model_id": voice.get("model_id", "eleven_multilingual_v2"),
+        "voice_settings": {
+            "stability": voice.get("stability", 0.5),
+            "similarity_boost": voice.get("similarity_boost", 0.75),
+        },
+    }
+    if speed:
+        payload["voice_settings"]["speed"] = speed
+    response = requests.post(
+        ELEVEN_TTS.format(voice_id=voice["voice_id"]),
+        headers={"xi-api-key": key, "Accept": "audio/mpeg",
+                 "Content-Type": "application/json"},
+        json=payload, timeout=300,
+    )
+    response.raise_for_status()
+    return response.content, response.headers.get("request-id")
+
+
+def elevenlabs_remaining(key):
+    requests = _requests()
+    response = requests.get(ELEVEN_SUBSCRIPTION, headers={"xi-api-key": key}, timeout=60)
+    response.raise_for_status()
+    body = response.json()
+    return int(body.get("character_limit", 0)) - int(body.get("character_count", 0))
+
+
+def kie_credits(key):
+    requests = _requests()
+    response = requests.get(KIE_CREDIT_URL, headers={"Authorization": "Bearer " + key}, timeout=60)
+    response.raise_for_status()
+    body = response.json()
+    if body.get("code") != 200:
+        raise RuntimeError("KIE credit check failed: " + json.dumps(body)[:300])
+    return float(body["data"])
+
+
+def janction_balance_yen():
+    result = subprocess.run(["janction-render", "balance"], capture_output=True, text=True)
+    if result.returncode != 0:
+        return None
+    try:
+        body = json.loads(result.stdout)
+    except ValueError:
+        return None
+    value = body.get("available_yen")
+    if value is None:
+        value = body.get("balance_yen")
+    return float(value) if value is not None else None
+
+
+def janction_estimate(scene_path, max_yen):
+    result = subprocess.run(
+        ["janction-render", "estimate", str(scene_path),
+         "--frames", f"1-{SEGMENT_FRAMES}", "--size", f"{WIDTH}x{HEIGHT}",
+         "--engine", "eevee", "--max-yen", str(max_yen)],
+        capture_output=True, text=True,
+    )
+    if result.returncode not in (0, 5):
+        raise RuntimeError("janction estimate failed: " + (result.stderr or "")[-400:])
+    if result.returncode == 5:
+        raise SystemExit(f"JANCTION estimate for {scene_path} exceeds --max-yen {max_yen}")
+    try:
+        body = json.loads(result.stdout)
+    except ValueError:
+        raise RuntimeError("janction estimate returned no JSON: " + result.stdout[-200:])
+    cost = body.get("cost") or {}
+    yen = cost.get("reserved_yen") or cost.get("estimated_yen")
+    if yen is None:
+        raise RuntimeError("janction estimate has no price: " + json.dumps(body)[:300])
+    return {"yen": _finite_number(yen, "janction estimate yen"),
+            "estimate_id": body.get("estimate_id")}
+
+
+def janction_render(scene_path, out_dir, max_yen, idem_key, estimate_id=None):
+    command = pipeline.render_command(scene_path, {
+        "duration_seconds": SEGMENT_SECONDS, "fps": FPS, "resolution": [WIDTH, HEIGHT],
+    }, out_dir, max_yen)
+    command += ["--idempotency-key", idem_key]
+    if estimate_id:
+        command += ["--estimate-id", estimate_id]
+    result = subprocess.run(command, capture_output=True, text=True)
+    output = (result.stdout or "") + (result.stderr or "")
+    if result.returncode != 0:
+        raise RuntimeError(f"JANCTION render failed ({result.returncode}): {output[-600:]}")
+    return output
+
+
+# ---------------------------------------------------------------- stages
+
+
+def _previz_path(run_dir, ordinal):
+    return Path(run_dir) / "previz" / f"previz_{ordinal:02d}.mp4"
+
+
+def _voice_path(run_dir, ordinal):
+    return Path(run_dir) / "voice" / f"voice_{ordinal:02d}.mp3"
+
+
+def _clip_path(run_dir, ordinal):
+    return Path(run_dir) / "clips" / f"clip_{ordinal:02d}.mp4"
+
+
+def _scene_path(run_dir, ordinal):
+    return Path(run_dir) / "previz" / f"scene_{ordinal:02d}.py"
+
+
+def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
+    run_dir = Path(run_dir)
+    (run_dir / "previz").mkdir(parents=True, exist_ok=True)
+    ledger = _read_json(ledger_path)
+    assert_no_unknown(ledger, "previz")
+    for ordinal, segment in enumerate(series["segments"], start=1):
+        final = _previz_path(run_dir, ordinal)
+        key = op_key(approval, "previz", ordinal)
+        entry = find_entry(ledger, key)
+        if previz_ok(final):
+            if entry and entry["state"] == "intent":
+                commit(ledger, key, entry.get("usd"))
+                _write_json(ledger_path, ledger)
+            continue
+        if entry and entry["state"] == "committed":
+            raise SystemExit(
+                f"previz {ordinal:02d} was recorded as accepted but is missing or invalid"
+            )
+        derived = derive_scene_spec(series, segment)
+        scene = _scene_path(run_dir, ordinal)
+        source = build_scene.build_scene_script(derived)
+        if f"FRAMES = {SEGMENT_FRAMES}" not in source:
+            raise RuntimeError(f"scene {ordinal:02d} does not declare {SEGMENT_FRAMES} frames")
+        if f"WIDTH = {WIDTH}" not in source or f"HEIGHT = {HEIGHT}" not in source:
+            raise RuntimeError(f"scene {ordinal:02d} has wrong dimensions")
+        scene.write_text(source, encoding="utf8")
+
+        estimate_value = janction_estimate(scene, max_yen_per_job)
+        ceiling_usd = estimate_value["yen"] * JPY_PER_USD
+        if entry is None:
+            reserve(ledger, approval["approved_budget_usd"], key, ceiling_usd,
+                    "previz", ordinal, note={"estimate_yen": estimate_value["yen"],
+                                             "estimate_id": estimate_value["estimate_id"]})
+        else:
+            amend_reservation(ledger, approval["approved_budget_usd"], key, ceiling_usd)
+            entry["note"] = {"estimate_yen": estimate_value["yen"],
+                             "estimate_id": estimate_value["estimate_id"]}
+        _write_json(ledger_path, ledger)
+        work = run_dir / "previz" / f"job_{ordinal:02d}"
+        try:
+            output = janction_render(scene, work, int(estimate_value["yen"]), key,
+                                     estimate_value["estimate_id"])
+        except Exception:
+            # JANCTION's idempotency key makes a same-key retry safe; keep the
+            # intent open so resume reissues it instead of losing the job.
+            _write_json(ledger_path, ledger)
+            raise
+        match = re.search(r"job (j_[A-Za-z0-9]+)", output)
+        if match:
+            set_provider(ledger, key, match.group(1))
+            _write_json(ledger_path, ledger)
+            subprocess.run(["janction-render", "download", match.group(1),
+                            "--out", str(work)], check=False, capture_output=True)
+        source_mp4 = pipeline.find_previz(work)
+        normalize_video(source_mp4, final)
+        if not previz_ok(final):
+            raise RuntimeError(f"previz {ordinal:02d} failed frame validation")
+        gpu = re.search(r"gpu_seconds[\"':\s]+([\d.]+)", output)
+        actual_usd = (float(gpu.group(1)) * JANCTION_JPY_PER_GPU_SECOND * JPY_PER_USD
+                      if gpu else ceiling_usd)
+        commit(ledger, key, min(actual_usd, ceiling_usd))
+        _write_json(ledger_path, ledger)
+        record_provider(run_dir, "previz", ordinal, {
+            "job_id": match.group(1) if match else None,
+            "sha256": _sha256_file(final),
+            "estimate_yen": estimate_value["yen"],
+            "gpu_seconds": float(gpu.group(1)) if gpu else None,
+        })
+
+
+def previz_ok(path):
+    path = Path(path)
+    if not path.exists():
+        return False
+    try:
+        probe = ffprobe(path)
+    except Exception:
+        return False
+    return (probe["frames"] == SEGMENT_FRAMES
+            and (probe["width"], probe["height"]) == (WIDTH, HEIGHT)
+            and abs(probe["fps"] - FPS) <= 0.01)
+
+
+def voice_ok(path):
+    path = Path(path)
+    if not path.exists():
+        return False
+    try:
+        probe = ffprobe(path)
+        return 0 < probe["duration"] <= 14.5 and mean_volume(path) > -50
+    except Exception:
+        return False
+
+
+def _narration_sha(text):
+    return _sha256_bytes(text.encode("utf8"))
+
+
+def record_voice(run_dir, series, ordinal, attempt, request_id):
+    path = _voice_path(run_dir, ordinal)
+    record = _read_json(Path(run_dir) / "long-run.json", {}) or {}
+    record.setdefault("voices", {})[f"{ordinal:02d}"] = {
+        "shot_id": series["segments"][ordinal - 1]["shot_id"],
+        "narration_sha256": _narration_sha(series["segments"][ordinal - 1]["narration"]),
+        "sha256": _sha256_file(path),
+        "duration": ffprobe(path)["duration"],
+        "attempt": attempt,
+        "request_id": request_id,
+    }
+    _write_json(Path(run_dir) / "long-run.json", record)
+
+
+def voice_binding_ok(run_dir, series, ordinal):
+    if not voice_ok(_voice_path(run_dir, ordinal)):
+        return False
+    record = _read_json(Path(run_dir) / "long-run.json", {}) or {}
+    entry = (record.get("voices") or {}).get(f"{ordinal:02d}")
+    segment = series["segments"][ordinal - 1]
+    return bool(
+        entry
+        and entry.get("shot_id") == segment["shot_id"]
+        and entry.get("narration_sha256") == _narration_sha(segment["narration"])
+        and entry.get("sha256") == _sha256_file(_voice_path(run_dir, ordinal))
+    )
+
+
+def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
+    run_dir = Path(run_dir)
+    (run_dir / "voice").mkdir(parents=True, exist_ok=True)
+    ledger = _read_json(ledger_path)
+    assert_no_unknown(ledger, "tts")
+    pending_chars = sum(
+        len(series["segments"][i - 1]["narration"])
+        for i in range(1, SEGMENTS + 1)
+        if not voice_binding_ok(run_dir, series, i)
+    )
+    remaining = elevenlabs_remaining(eleven_key)
+    if remaining < pending_chars * TTS_ATTEMPT_FACTOR:
+        raise SystemExit(f"ElevenLabs quota too low: {remaining} characters left")
+
+    def generate(ordinal, segment, key, attempt, speed):
+        existing = find_entry(ledger, key)
+        if existing and existing["state"] == "committed":
+            raise SystemExit(
+                f"narration {ordinal:02d} attempt {attempt} was already committed; "
+                "reconcile manually"
+            )
+        usd = len(segment["narration"]) * TTS_USD_PER_CREDIT
+        if existing is None:
+            reserve(ledger, approval["approved_budget_usd"], key, usd, "tts", ordinal, attempt)
+            _write_json(ledger_path, ledger)
+        try:
+            audio, request_id = elevenlabs_tts(series, segment["narration"], eleven_key, speed=speed)
+        except Exception:
+            mark_unknown(ledger, key)
+            _write_json(ledger_path, ledger)
+            raise
+        voice_dir = Path(run_dir) / "voice"
+        voice_path = _voice_path(run_dir, ordinal)
+        tmp = voice_path.with_suffix(".mp3.tmp")
+        tmp.write_bytes(audio)
+        os.replace(tmp, voice_path)
+        set_provider(ledger, key, request_id)
+        commit(ledger, key, usd)
+        _write_json(ledger_path, ledger)
+        record_provider(run_dir, f"tts_a{attempt}", ordinal, {
+            "request_id": request_id, "attempt": attempt,
+            "duration": ffprobe(voice_path)["duration"],
+        })
+        record_voice(run_dir, series, ordinal, attempt, request_id)
+        return ffprobe(voice_path)["duration"]
+
+    for ordinal, segment in enumerate(series["segments"], start=1):
+        if voice_binding_ok(run_dir, series, ordinal):
+            continue
+        voice_path = _voice_path(run_dir, ordinal)
+        first_key = op_key(approval, "tts", ordinal)
+        retry_key = op_key(approval, "tts", ordinal, attempt=2)
+        first = find_entry(ledger, first_key)
+        if find_entry(ledger, retry_key):
+            raise SystemExit(
+                f"narration {ordinal:02d} already used its retry and is still invalid; "
+                "reconcile manually"
+            )
+        if first and first["state"] == "committed":
+            if not voice_path.exists():
+                raise SystemExit(
+                    f"narration {ordinal:02d} was paid for but its MP3 is missing; "
+                    "reconcile manually"
+                )
+            if voice_ok(voice_path):
+                raise SystemExit(
+                    f"narration {ordinal:02d} has audio without a matching accepted "
+                    "record; reconcile manually"
+                )
+            key, attempt, speed = retry_key, 2, 1.05
+        else:
+            key, attempt, speed = first_key, 1, None
+        duration = generate(ordinal, segment, key, attempt, speed)
+        if duration > 14.5:
+            if attempt == 2:
+                raise SystemExit(f"narration {ordinal:02d} still over 14.5 s after retry")
+            duration = generate(ordinal, segment, retry_key, 2, 1.05)
+            attempt = 2
+            if duration > 14.5:
+                raise SystemExit(f"narration {ordinal:02d} still over 14.5 s after retry")
+        if mean_volume(voice_path) <= -50:
+            if attempt == 2:
+                raise SystemExit(f"narration {ordinal:02d} is silent after retry")
+            generate(ordinal, segment, retry_key, 2, None)
+            if not voice_ok(voice_path):
+                raise SystemExit(f"narration {ordinal:02d} is silent after retry")
+
+
+def clip_ok(path):
+    path = Path(path)
+    if not path.exists():
+        return False
+    try:
+        probe = ffprobe(path)
+    except Exception:
+        return False
+    return (probe["frames"] == SEGMENT_FRAMES
+            and (probe["width"], probe["height"]) == (WIDTH, HEIGHT)
+            and abs(probe["fps"] - FPS) <= 0.01)
+
+
+def _kie_payload(run_dir, series, segment, ordinal, uploads, approval, kie_key):
+    previz = _previz_path(run_dir, ordinal)
+    url = ensure_reference(uploads, approval["run_uuid"], ordinal, previz, kie_key)
+    _write_json(Path(run_dir) / "uploads.json", uploads)
+    derived = derive_scene_spec(series, segment)
+    derived["kie"] = dict(series["kie"])
+    return pipeline.kie_payload(derived, url)
+
+
+def _finish_kie_clip(run_dir, series, ordinal, task_id, record, kie_key,
+                     ledger, ledger_path, key, fallback_usd):
+    result_url, record = pipeline.poll_task(task_id, kie_key)
+    raw = Path(run_dir) / "clips" / f"raw_{ordinal:02d}.mp4"
+    pipeline.download(result_url, raw)
+    clip = _clip_path(run_dir, ordinal)
+    normalize_video(raw, clip)
+    if not clip_ok(clip):
+        raise RuntimeError(f"clip {ordinal:02d} failed frame validation")
+    _record_clip(run_dir, series, ordinal, task_id, record.get("creditsConsumed"))
+    entry = find_entry(ledger, key)
+    if entry and entry["state"] == "intent":
+        commit(ledger, key, _kie_actual(record, fallback_usd))
+        _write_json(ledger_path, ledger)
+
+
+def _terminal(error):
+    return isinstance(error, RuntimeError) and str(error).startswith("KIE task failed:")
+
+
+def _record_clip(run_dir, series, ordinal, task_id, credits):
+    clip = _clip_path(run_dir, ordinal)
+    record_provider(run_dir, "kie", ordinal, {
+        "task_id": task_id,
+        "shot_id": series["segments"][ordinal - 1]["shot_id"],
+        "sha256": _sha256_file(clip),
+        "credits": credits,
+    })
+
+
+def reconcile_accepted_clip(run_dir, series, ordinal, approval, ledger, ledger_path):
+    """Clips are skipped only after their accepted-artifact record exists."""
+    keys = [op_key(approval, "kie", ordinal),
+            op_key(approval, "kie", ordinal, attempt=2)]
+    entries = [find_entry(ledger, key) for key in keys]
+    for entry in entries:
+        if entry and entry["state"] == "unknown":
+            raise SystemExit(f"shot {ordinal:02d} has an unknown paid submission")
+        if entry and entry["state"] == "intent":
+            if not entry.get("provider_id"):
+                raise SystemExit(
+                    f"shot {ordinal:02d} has an open submission without a task ID"
+                )
+            commit(ledger, entry["key"], entry.get("usd"))
+            _write_json(ledger_path, ledger)
+    seen = [entry for entry in entries if entry and entry["state"] == "committed"]
+    if not seen:
+        raise SystemExit(
+            f"clip {ordinal:02d} exists without a matching provider record"
+        )
+    task_id = seen[-1].get("provider_id")
+    _record_clip(run_dir, series, ordinal, task_id, None)
+
+
+def stage_clips(run_dir, series, approval, ledger_path, kie_key):
+    run_dir = Path(run_dir)
+    (run_dir / "clips").mkdir(parents=True, exist_ok=True)
+    ledger = _read_json(ledger_path)
+    assert_no_unknown(ledger, "kie")
+    uploads_path = run_dir / "uploads.json"
+    uploads = _read_json(uploads_path)
+    usd = KIE_TASK_CREDITS * USD_PER_CREDIT
+
+    def submit(ordinal, segment, key, attempt):
+        payload = _kie_payload(run_dir, series, segment, ordinal, uploads, approval, kie_key)
+        if find_entry(ledger, key) is None:
+            reserve(ledger, approval["approved_budget_usd"], key, usd, "kie", ordinal, attempt)
+        _write_json(ledger_path, ledger)
+        try:
+            task_id = pipeline.create_task(payload, kie_key)
+        except Exception:
+            mark_unknown(ledger, key)
+            _write_json(ledger_path, ledger)
+            raise
+        set_provider(ledger, key, task_id)
+        _write_json(ledger_path, ledger)
+        return task_id
+
+    def finish(ordinal, task_id, record, key):
+        _finish_kie_clip(run_dir, series, ordinal, task_id, record, kie_key,
+                         ledger, ledger_path, key, usd)
+
+    for ordinal, segment in enumerate(series["segments"], start=1):
+        if clip_ok(_clip_path(run_dir, ordinal)):
+            reconcile_accepted_clip(run_dir, series, ordinal, approval, ledger, ledger_path)
+            continue
+        if not previz_ok(_previz_path(run_dir, ordinal)):
+            raise SystemExit(f"previz {ordinal:02d} missing or invalid")
+        key1 = op_key(approval, "kie", ordinal)
+        key2 = op_key(approval, "kie", ordinal, attempt=2)
+        e1, e2 = find_entry(ledger, key1), find_entry(ledger, key2)
+
+        for entry in (e2, e1):
+            if entry and entry["state"] == "unknown":
+                raise SystemExit(
+                    f"shot {ordinal:02d} has an unknown submission; reconcile manually"
+                )
+
+        if e2:
+            if e2["state"] == "intent":
+                if not e2.get("provider_id"):
+                    raise SystemExit(
+                        f"retry submission for shot {ordinal:02d} has no task ID"
+                    )
+                try:
+                    _, record = pipeline.poll_task(e2["provider_id"], kie_key)
+                except Exception as error:
+                    raise SystemExit(
+                        f"KIE retry task {e2['provider_id']} for shot {ordinal:02d} is "
+                        f"not finished ({error}); resume to poll it again"
+                    )
+                finish(ordinal, e2["provider_id"], record, key2)
+                continue
+            if not e2.get("provider_id"):
+                raise SystemExit(f"shot {ordinal:02d} retry has no task ID")
+            _, record = pipeline.poll_task(e2["provider_id"], kie_key)
+            finish(ordinal, e2["provider_id"], record, key2)
+            continue
+
+        if e1 and e1["state"] == "committed":
+            if not e1.get("provider_id"):
+                raise SystemExit(f"shot {ordinal:02d} has a committed task without an ID")
+            _, record = pipeline.poll_task(e1["provider_id"], kie_key)
+            finish(ordinal, e1["provider_id"], record, key1)
+            continue
+
+        if e1 and e1["state"] == "intent":
+            if not e1.get("provider_id"):
+                raise SystemExit(
+                    f"KIE submission for shot {ordinal:02d} has no task ID; reconcile manually"
+                )
+            try:
+                _, record = pipeline.poll_task(e1["provider_id"], kie_key)
+            except Exception as error:
+                if not _terminal(error):
+                    raise SystemExit(
+                        f"KIE task {e1['provider_id']} for shot {ordinal:02d} could not "
+                        f"be polled ({error}); resume to poll it again"
+                    )
+                release(ledger, key1, note="terminal provider failure")
+                _write_json(ledger_path, ledger)
+                task_id = submit(ordinal, segment, key2, 2)
+                try:
+                    _, record = pipeline.poll_task(task_id, kie_key)
+                except Exception as retry_error:
+                    raise SystemExit(
+                        f"KIE retry task {task_id} for shot {ordinal:02d} did not finish "
+                        f"({retry_error}); resume to poll it again"
+                    )
+                finish(ordinal, task_id, record, key2)
+                time.sleep(2)
+                continue
+            finish(ordinal, e1["provider_id"], record, key1)
+            continue
+
+        task_id = submit(ordinal, segment, key1, 1)
+        try:
+            _, record = pipeline.poll_task(task_id, kie_key)
+        except Exception as error:
+            if not _terminal(error):
+                raise SystemExit(
+                    f"KIE task {task_id} for shot {ordinal:02d} could not be polled "
+                    f"({error}); resume to poll it again"
+                )
+            release(ledger, key1, note="terminal provider failure")
+            _write_json(ledger_path, ledger)
+            if find_entry(ledger, key2):
+                raise SystemExit(f"shot {ordinal:02d} already used its KIE retry")
+            task_id = submit(ordinal, segment, key2, 2)
+            try:
+                _, record = pipeline.poll_task(task_id, kie_key)
+            except Exception as retry_error:
+                raise SystemExit(
+                    f"KIE retry task {task_id} for shot {ordinal:02d} did not finish "
+                    f"({retry_error}); resume to poll it again"
+                )
+            finish(ordinal, task_id, record, key2)
+            time.sleep(2)
+            continue
+        finish(ordinal, task_id, record, key1)
+        time.sleep(2)
+
+
+def binding_errors(run_dir, series):
+    """Each accepted clip must be the recorded artifact for that shot ordinal."""
+    record = _read_json(Path(run_dir) / "long-run.json") or {}
+    providers = (record.get("providers") or {}).get("kie") or {}
+    errors = []
+    for ordinal, segment in enumerate(series["segments"], start=1):
+        entry = providers.get(f"{ordinal:02d}")
+        clip = _clip_path(run_dir, ordinal)
+        if not entry:
+            errors.append(f"shot {ordinal:02d} has no accepted KIE artifact record")
+            continue
+        if entry.get("shot_id") != segment["shot_id"]:
+            errors.append(f"shot {ordinal:02d} artifact belongs to {entry.get('shot_id')}")
+        if not clip.exists():
+            errors.append(f"clip {ordinal:02d} missing")
+        elif entry.get("sha256") != _sha256_file(clip):
+            errors.append(f"clip {ordinal:02d} bytes do not match the accepted artifact")
+    return errors
+
+
+def stage_assemble(run_dir, series):
+    run_dir = Path(run_dir)
+    errors = binding_errors(run_dir, series)
+    if errors:
+        raise SystemExit("cannot assemble: " + "; ".join(errors))
+    cards = run_dir / "cards"
+    cards.mkdir(parents=True, exist_ok=True)
+    title = make_card(cards / "title.mp4", series["segments"][0]["palette"]["ground"])
+    outro = make_card(cards / "outro.mp4", series["segments"][-1]["palette"]["ground"])
+
+    clips = [_clip_path(run_dir, i) for i in range(1, SEGMENTS + 1)]
+    missing = [str(p) for p in clips if not p.exists()]
+    if missing:
+        raise SystemExit("missing clips: " + ", ".join(missing))
+    silent = concat_files([title] + clips + [outro], run_dir / "video.mp4",
+                          reencode_video=True, frames=TOTAL_FRAMES)
+
+    voice_dir = run_dir / "voice"
+    bad_voice = [i for i in range(1, SEGMENTS + 1)
+                 if not voice_binding_ok(run_dir, series, i)]
+    if bad_voice:
+        raise SystemExit("voice artifacts missing or unbound: " + ", ".join(map(str, bad_voice)))
+    lead = make_silence(voice_dir / "lead.wav", LEAD_SECONDS)
+    tail = make_silence(voice_dir / "tail.wav", TAIL_SECONDS)
+    padded = [
+        normalize_voice(_voice_path(run_dir, i), voice_dir / f"pad_{i:02d}.wav")
+        for i in range(1, SEGMENTS + 1)
+    ]
+    audio = concat_files([lead] + padded + [tail], run_dir / "voice.wav")
+
+    music = next(run_dir.glob("music.*"), None)
+    final = mux(silent, audio, run_dir / "final.mp4", music=music)
+    probe = ffprobe(final)
+    if probe["frames"] != TOTAL_FRAMES:
+        raise SystemExit(f"final has {probe['frames']} frames, expected {TOTAL_FRAMES}")
+    return final
+
+
+# ---------------------------------------------------------------- check
+
+
+def check_run(run_dir):
+    run_dir = Path(run_dir)
+    series, approval = load_run(run_dir)
+    errors = []
+    ledger = _read_json(run_dir / "ledger.json")
+    errors.extend("unknown submission: " + entry["key"]
+                  for entry in blocking_entries(ledger, "tts")
+                           + blocking_entries(ledger, "kie"))
+
+    for ordinal in range(1, SEGMENTS + 1):
+        previz = _previz_path(run_dir, ordinal)
+        if not previz_ok(previz):
+            errors.append(f"previz {ordinal:02d} missing or outside 360 frames 480x854 24 fps")
+        clip = _clip_path(run_dir, ordinal)
+        if not clip_ok(clip):
+            errors.append(f"clip {ordinal:02d} missing or outside 360 frames 480x854 24 fps")
+
+    errors.extend(binding_errors(run_dir, series))
+    errors.extend(
+        f"narration {ordinal:02d} missing or unbound"
+        for ordinal in range(1, SEGMENTS + 1)
+        if not voice_binding_ok(run_dir, series, ordinal)
+    )
+
+    final = run_dir / "final.mp4"
+    if not final.exists():
+        errors.append("final.mp4 missing")
+        return errors
+    probe = ffprobe(final)
+    if probe["frames"] != TOTAL_FRAMES:
+        errors.append(f"final has {probe['frames']} frames, expected {TOTAL_FRAMES}")
+    if (probe["width"], probe["height"]) != (WIDTH, HEIGHT):
+        errors.append(f"final is {probe['width']}x{probe['height']}")
+    if abs(probe["fps"] - FPS) > 0.01:
+        errors.append(f"final is {probe['fps']} fps")
+    if abs(probe["duration"] - TOTAL_SECONDS) > 0.25:
+        errors.append(f"final lasts {probe['duration']:.2f} s, expected {TOTAL_SECONDS}")
+    streams = _streams(final)
+    video = next((s for s in streams if s.get("codec_type") == "video"), {})
+    audio = next((s for s in streams if s.get("codec_type") == "audio"), {})
+    if video.get("codec_name") != "h264":
+        errors.append("final video codec is not h264")
+    if audio.get("codec_name") != "aac":
+        errors.append("final audio codec is not aac")
+    if audio.get("channels") != 2:
+        errors.append("final audio is not stereo")
+    if mean_volume(final) <= -50:
+        errors.append("final audio is silent")
+    errors.extend(black_errors(black_runs(final)))
+
+    expected = [segment["shot_id"] for segment in series["segments"]]
+    record = _read_json(run_dir / "long-run.json") or {}
+    mapped = [entry.get("shot_id") for entry in record.get("segments", [])]
+    errors.extend(mapping_errors(mapped, expected))
+    loudness = integrated_loudness(final)
+    if loudness is None:
+        errors.append("integrated loudness could not be measured")
+    elif not -16.0 <= loudness <= -12.0:
+        errors.append(f"integrated loudness {loudness} LUFS outside -16..-12")
+    recorded = (record.get("final_sha256"))
+    if recorded and recorded != _sha256_file(final):
+        errors.append("final.mp4 changed after it was recorded")
+    return errors
+
+
+def _streams(path):
+    result = _run([
+        "ffprobe", "-v", "error", "-show_entries",
+        "stream=codec_type,codec_name,channels", "-of", "json", str(path),
+    ])
+    return json.loads(result.stdout).get("streams") or []
+
+
+def write_report(run_dir, series, approval):
+    run_dir = Path(run_dir)
+    ledger = _read_json(run_dir / "ledger.json")
+    record = _read_json(run_dir / "long-run.json", {}) or {}
+    record.update({
+        "series_id": series["series_id"],
+        "run_id": series["run_id"],
+        "run_uuid": approval["run_uuid"],
+        "series_sha256": approval["series_sha256"],
+        "plan_sha256": approval.get("plan_sha256"),
+        "approved_budget_usd": approval["approved_budget_usd"],
+        "ledger_state": ledger_state(ledger),
+        "ledger": ledger,
+        "uploads": (_read_json(run_dir / "uploads.json") or {}).get("uploads", {}),
+        "segments": [
+            {"ordinal": i, "shot_id": s["shot_id"],
+             "clip": str(_clip_path(run_dir, i)),
+             "clip_sha256": (
+                 _sha256_file(_clip_path(run_dir, i))
+                 if _clip_path(run_dir, i).exists() else None
+             ),
+             "voice": str(_voice_path(run_dir, i)),
+             "voice_duration": (
+                 ffprobe(_voice_path(run_dir, i))["duration"]
+                 if _voice_path(run_dir, i).exists() else None
+             )}
+            for i, s in enumerate(series["segments"], start=1)
+        ],
+        "final": str(run_dir / "final.mp4"),
+        "final_sha256": (
+            _sha256_file(run_dir / "final.mp4")
+            if (run_dir / "final.mp4").exists() else None
+        ),
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    })
+    _write_json(run_dir / "long-run.json", record)
+    return record
+
+
+# ---------------------------------------------------------------- commands
+
+
+def pending_work(series, run_dir):
+    """Work that still needs a NEW paid submission, not polling or finalizing."""
+    run_dir = Path(run_dir)
+    ledger = _read_json(run_dir / "ledger.json", {"entries": []})
+    approval = _read_json(run_dir / "approval.json", {})
+    run_uuid = approval.get("run_uuid", "")
+    previz = 0
+    kie = 0
+    voice_chars = 0
+    for i in range(1, SEGMENTS + 1):
+        if not previz_ok(_previz_path(run_dir, i)):
+            if find_entry(ledger, f"{run_uuid}-previz-{i:02d}-a1") is None:
+                previz += 1
+        if not voice_binding_ok(run_dir, series, i):
+            voice_chars += len(series["segments"][i - 1]["narration"])
+        if not clip_ok(_clip_path(run_dir, i)):
+            entries = [find_entry(ledger, f"{run_uuid}-kie-{i:02d}-a{attempt}")
+                       for attempt in (1, 2)]
+            if not any(e and (e.get("provider_id") or e["state"] == "committed")
+                       for e in entries):
+                kie += 1
+    previz_yen = (previz * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
+                  * JANCTION_JPY_PER_GPU_SECOND)
+    usd = (previz_yen * JPY_PER_USD
+           + kie * KIE_TASK_CREDITS * USD_PER_CREDIT
+           + voice_chars * TTS_USD_PER_CREDIT)
+    return {
+        "previz_jobs": previz,
+        "voice_characters": voice_chars,
+        "kie_tasks": kie,
+        "previz_yen": previz_yen,
+        "usd": round(usd, 2),
+        "retry_reserve_usd": round(usd * RETRY_RESERVE_FRACTION, 2),
+    }
+
+
+def command_plan(args):
+    series = validate_series(load_series(args.series), dry_run=args.dry_run)
+    if args.out:
+        validate_run_path(args.out, series)
+    summary = plan_summary(series)
+    estimated = summary["total_usd"]
+    if args.dry_run:
+        summary["dry_run"] = True
+        summary["within_budget"] = estimated <= series["budget_usd"]
+    print(json.dumps(summary, indent=2))
+    return 0 if estimated <= series["budget_usd"] else 3
+
+
+def _preflight(series, approval, run_dir):
+    for binary in ("ffmpeg", "ffprobe", "janction-render"):
+        if not shutil.which(binary):
+            raise SystemExit(binary + " is not installed")
+    for name in ("JANCTION_RENDER_API_KEY", "KIE_API_KEY", "ELEVENLABS_API_KEY"):
+        if not os.environ.get(name):
+            raise SystemExit(name + " is not set")
+    run_dir = Path(run_dir)
+    run_dir.mkdir(parents=True, exist_ok=True)
+    free = shutil.disk_usage(run_dir).free
+    if free < MIN_FREE_BYTES:
+        raise SystemExit(f"not enough free disk: {free} bytes")
+    pending = pending_work(series, run_dir)
+    required = pending["usd"] + pending["retry_reserve_usd"]
+    if required > approval["approved_budget_usd"]:
+        raise SystemExit(
+            f"remaining work ${required} exceeds approved budget "
+            f"${approval['approved_budget_usd']}"
+        )
+    if pending["kie_tasks"]:
+        credits = kie_credits(os.environ["KIE_API_KEY"])
+        if credits < pending["kie_tasks"] * KIE_TASK_CREDITS * (1 + RETRY_RESERVE_FRACTION):
+            raise SystemExit(f"KIE balance too low: {credits} credits")
+    if pending["voice_characters"]:
+        remaining = elevenlabs_remaining(os.environ["ELEVENLABS_API_KEY"])
+        if remaining < pending["voice_characters"] * TTS_ATTEMPT_FACTOR:
+            raise SystemExit(f"ElevenLabs quota too low: {remaining} characters left")
+    if pending["previz_jobs"]:
+        balance = janction_balance_yen()
+        if balance is None:
+            raise SystemExit("JANCTION balance could not be read; refusing to spend")
+        if balance < pending["previz_yen"] * (1 + RETRY_RESERVE_FRACTION):
+            raise SystemExit(f"JANCTION balance too low: {balance} JPY")
+
+
+def _execute(out, series, approval, args):
+    out = Path(out)
+    _preflight(series, approval, out)
+    ledger_path = out / "ledger.json"
+    stage_previz(out, series, approval, ledger_path, args.max_yen)
+    stage_voice(out, series, approval, ledger_path, os.environ["ELEVENLABS_API_KEY"])
+    stage_clips(out, series, approval, ledger_path, os.environ["KIE_API_KEY"])
+    stage_assemble(out, series)
+    record = write_report(out, series, approval)
+    errors = check_run(out)
+    if errors:
+        raise SystemExit("check failed: " + "; ".join(errors))
+    print("final:", record["final"])
+
+
+def command_render(args):
+    series = validate_series(load_series(args.series))
+    out = validate_run_path(args.out, series)
+    approved = min(_finite_number(series["budget_usd"], "budget_usd"),
+                   _finite_number(args.approve_budget, "approve budget", minimum=0.01))
+    out.mkdir(parents=True, exist_ok=True)
+    with run_lock(out):
+        approval = init_run(out, series, approved)
+        _execute(out, series, approval, args)
+    return 0
+
+
+def command_resume(args):
+    out = Path(args.run)
+    series, approval = load_run(out)
+    out = validate_run_path(out, series)
+    with run_lock(out):
+        _execute(out, series, approval, args)
+    return 0
+
+
+def command_check(args):
+    errors = check_run(args.run)
+    if errors:
+        for error in errors:
+            print("FAIL:", error)
+        return 1
+    print("OK: 32 clips, 11616 frames, voice present, no black runs, mapping ordered")
+    return 0
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    sub = parser.add_subparsers(dest="command", required=True)
+
+    plan = sub.add_parser("plan", help="validate the series and print the plan and cost")
+    plan.add_argument("--series", required=True)
+    plan.add_argument("--out", help="run directory the plan would use")
+    plan.add_argument("--dry-run", action="store_true", help="offline; no keys, no network")
+    plan.set_defaults(fn=command_plan)
+
+    render = sub.add_parser("render", help="run the full pipeline; spends money")
+    render.add_argument("--series", required=True)
+    render.add_argument("--out", required=True)
+    render.add_argument("--approve-budget", type=float, required=True, help="USD ceiling")
+    render.add_argument("--max-yen", type=int, default=40, help="per-job JANCTION ceiling")
+    render.set_defaults(fn=command_render)
+
+    resume = sub.add_parser("resume", help="continue an existing run from its snapshot")
+    resume.add_argument("--run", required=True)
+    resume.add_argument("--max-yen", type=int, default=40)
+    resume.set_defaults(fn=command_resume)
+
+    check = sub.add_parser("check", help="verify artifacts without spending")
+    check.add_argument("--run", required=True)
+    check.set_defaults(fn=command_check)
+
+    args = parser.parse_args(argv)
+    return args.fn(args)
+
+
+if __name__ == "__main__":
+    sys.exit(main())

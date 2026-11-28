@@ -77,6 +77,36 @@ Tests (offline, no keys):
 python -m unittest discover -s tests -v
 ```
 
+## Long-form 8-minute pipeline
+
+`long_pipeline.py` builds one 484 s vertical video from 32 shots. Plan and review:
+`PLAN-8MIN.md` and `PLAN-8MIN-REVIEW.md` at the repository root.
+
+```
+python long_pipeline.py plan --series tests/fixtures/series_8min.json \
+  --out runs/business-collapse-001/2026-11-28-a --dry-run
+python long_pipeline.py render --series series.json \
+  --out runs/business-collapse-001/2026-11-28-a --approve-budget 20
+python long_pipeline.py resume --run runs/business-collapse-001/2026-11-28-a
+python long_pipeline.py check --run runs/business-collapse-001/2026-11-28-a
+```
+
+`plan` is offline and prints 32 JANCTION jobs, 32 KIE tasks, 32 TTS requests, the narration
+character count, and a fixture-derived cost. `render` spends money and needs
+`JANCTION_RENDER_API_KEY`, `KIE_API_KEY`, `ELEVENLABS_API_KEY`, and `--approve-budget`.
+`resume` rebuilds work from `series.snapshot.json` and never re-reads a changed series file.
+`check` verifies 32 x 360-frame clips, the 11,616-frame final, voice presence, black runs, and
+segment order without spending.
+
+Run artifacts: `series.snapshot.json`, `approval.json` (run UUID, approved budget, snapshot
+hash), `ledger.json` (reservations and actuals), `uploads.json` (KIE reference URLs with
+expiry), `long-run.json` (provider IDs, mapping, final hash), plus `previz/`, `voice/`,
+`clips/`, and `final.mp4`. The orchestrator writes `long-run.json`, never `run.json`.
+
+Cost model: 32 x 360 frames at 0.525 GPU-s/frame and 0.1 JPY/GPU-s, 32 KIE Mini 480p tasks at
+72 credits each, and ElevenLabs at one credit per character. The fixture (~7,200 characters)
+estimates $16.78 per video.
+
 ## Spec
 
 `scene_spec.example.json` is the whole input:
