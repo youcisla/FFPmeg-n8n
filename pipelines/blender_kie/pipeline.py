@@ -1,0 +1,219 @@
+"""Cloud Blender previz plus KIE Seedance final render.
+
+One command:
+  1. build a bpy blockout script from a JSON spec
+  2. render it on JANCTION's cloud Blender
+  3. upload the playblast to KIE
+  4. render a final clip with Seedance 2.5 using the playblast as motion reference
+  5. download the result
+
+No local Blender and no local video render. Keys come from the environment.
+"""
+
+import argparse
+import json
+import os
+import shutil
+import subprocess
+import sys
+import time
+from pathlib import Path
+
+from build_scene import build_scene_script, validate
+
+KIE_API = "https://api.kie.ai/api/v1"
+KIE_FILES = "https://kieai.redpandaai.co/api/file-stream-upload"
+STYLE_SUFFIX = (
+    " Stylized 3D clay render, consistent character design, soft studio lighting, "
+    "vertical 9:16, no text, no logos, no real people."
+)
+
+
+def kie_payload(spec, video_url):
+    kie = spec.get("kie") or {}
+    return {
+        "model": kie.get("model", "bytedance/seedance-2-5"),
+        "input": {
+            "prompt": spec["prompt"].strip() + STYLE_SUFFIX,
+            "reference_video_urls": [video_url],
+            "duration": spec["duration_seconds"],
+            "resolution": kie.get("resolution", "720p"),
+            "generate_audio": bool(kie.get("generate_audio", True)),
+        },
+    }
+
+
+def render_command(scene_path, spec, out_dir, max_yen):
+    frames = spec["duration_seconds"] * spec["fps"]
+    width, height = spec["resolution"]
+    return [
+        "janction-render", "render", str(scene_path),
+        "--frames", f"1-{frames}",
+        "--size", f"{width}x{height}",
+        "--fps", str(spec["fps"]),
+        "--engine", "eevee",
+        "--output", "mp4",
+        "--max-yen", str(max_yen),
+        "--wait",
+        "--out", str(out_dir),
+    ]
+
+
+def find_previz(directory):
+    files = sorted(Path(directory).rglob("*.mp4"), key=lambda p: p.stat().st_mtime, reverse=True)
+    if not files:
+        raise FileNotFoundError("no MP4 found under " + str(directory))
+    return files[0]
+
+
+def _request():
+    import requests  # imported lazily so dry runs and tests need no dependency
+    return requests
+
+
+def upload_to_kie(path, key):
+    requests = _request()
+    with open(path, "rb") as handle:
+        response = requests.post(
+            KIE_FILES,
+            headers={"Authorization": "Bearer " + key},
+            data={"uploadPath": "videos/user-uploads", "fileName": Path(path).name},
+            files={"file": (Path(path).name, handle, "video/mp4")},
+            timeout=600,
+        )
+    response.raise_for_status()
+    body = response.json()
+    if not body.get("success") or body.get("code") != 200:
+        raise RuntimeError("KIE upload failed: " + json.dumps(body)[:500])
+    return body["data"]["downloadUrl"]
+
+
+def create_task(payload, key):
+    requests = _request()
+    response = requests.post(
+        KIE_API + "/jobs/createTask",
+        headers={"Authorization": "Bearer " + key, "Content-Type": "application/json"},
+        json=payload,
+        timeout=120,
+    )
+    response.raise_for_status()
+    body = response.json()
+    if body.get("code") != 200:
+        raise RuntimeError("KIE createTask failed: " + json.dumps(body)[:500])
+    return body["data"]["taskId"]
+
+
+def poll_task(task_id, key, timeout=900, interval=5):
+    requests = _request()
+    deadline = time.time() + timeout
+    while time.time() < deadline:
+        response = requests.get(
+            KIE_API + "/jobs/recordInfo",
+            headers={"Authorization": "Bearer " + key},
+            params={"taskId": task_id},
+            timeout=60,
+        )
+        response.raise_for_status()
+        body = response.json()
+        if body.get("code") != 200:
+            raise RuntimeError("KIE recordInfo failed: " + json.dumps(body)[:500])
+        data = body["data"]
+        state = data.get("state")
+        if state == "success":
+            result = data.get("response") or {}
+            if not result.get("resultUrls") and data.get("resultJson"):
+                result = json.loads(data["resultJson"])
+            urls = result.get("resultUrls") or []
+            if not urls:
+                raise RuntimeError("KIE task succeeded without resultUrls")
+            return urls[0], data
+        if state == "fail":
+            raise RuntimeError("KIE task failed: " + str(data.get("failMsg") or data.get("failCode")))
+        time.sleep(interval)
+    raise TimeoutError("KIE task " + task_id + " did not finish in " + str(timeout) + "s")
+
+
+def download(url, destination):
+    requests = _request()
+    with requests.get(url, stream=True, timeout=600) as response:
+        response.raise_for_status()
+        with open(destination, "wb") as handle:
+            for chunk in response.iter_content(chunk_size=1 << 20):
+                handle.write(chunk)
+    return destination
+
+
+def main(argv=None):
+    parser = argparse.ArgumentParser(description=__doc__)
+    parser.add_argument("--spec", required=True, help="scene spec JSON")
+    parser.add_argument("--out", default="runs/latest", help="output directory")
+    parser.add_argument("--previz", help="existing playblast MP4; skips cloud Blender")
+    parser.add_argument("--skip-kie", action="store_true", help="stop after the playblast")
+    parser.add_argument("--dry-run", action="store_true", help="print commands and payloads only")
+    parser.add_argument("--max-yen", type=int, default=300, help="refuse Blender jobs above this estimate")
+    parser.add_argument("--timeout", type=int, default=900, help="KIE poll timeout in seconds")
+    args = parser.parse_args(argv)
+
+    spec = validate(json.loads(Path(args.spec).read_text(encoding="utf8")))
+    out_dir = Path(args.out)
+    out_dir.mkdir(parents=True, exist_ok=True)
+
+    scene_path = out_dir / "scene.py"
+    scene_path.write_text(build_scene_script(spec), encoding="utf8")
+    print("scene:", scene_path)
+
+    prep_dir = out_dir / "previz"
+    if args.previz:
+        previz = Path(args.previz)
+        if not previz.exists():
+            raise SystemExit("previz not found: " + str(previz))
+    else:
+        command = render_command(scene_path, spec, prep_dir, args.max_yen)
+        print("blender:", " ".join(command))
+        if args.dry_run:
+            previz = prep_dir / "output.mp4"
+        else:
+            if not shutil.which("janction-render"):
+                raise SystemExit("janction-render not installed: pip install -r requirements.txt")
+            if not os.environ.get("JANCTION_RENDER_API_KEY"):
+                raise SystemExit("JANCTION_RENDER_API_KEY is not set")
+            subprocess.run(command, check=True)
+            previz = find_previz(prep_dir)
+    print("previz:", previz)
+
+    if args.skip_kie:
+        return 0
+
+    kie_key = os.environ.get("KIE_API_KEY")
+    if args.dry_run:
+        payload = kie_payload(spec, "https://example.invalid/previz.mp4")
+        print("kie upload:", KIE_FILES)
+        print("kie task:", json.dumps(payload, indent=2))
+        return 0
+    if not kie_key:
+        raise SystemExit("KIE_API_KEY is not set")
+
+    video_url = upload_to_kie(previz, kie_key)
+    print("kie reference:", video_url)
+    payload = kie_payload(spec, video_url)
+    task_id = create_task(payload, kie_key)
+    print("kie task:", task_id)
+    result_url, record = poll_task(task_id, kie_key, timeout=args.timeout)
+    final = download(result_url, out_dir / "final.mp4")
+    print("final:", final)
+
+    run = {
+        "spec": args.spec,
+        "previz": str(previz),
+        "reference_video_url": video_url,
+        "task_id": task_id,
+        "credits_consumed": record.get("creditsConsumed"),
+        "final": str(final),
+        "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+    }
+    (out_dir / "run.json").write_text(json.dumps(run, indent=2), encoding="utf8")
+    return 0
+
+
+if __name__ == "__main__":
+    sys.exit(main())

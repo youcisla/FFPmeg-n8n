@@ -1,0 +1,18 @@
+{
+  "title": "first meeting blockout",
+  "prompt": "A tiny stickman character meets a large friendly cube in a soft studio room. Stylized 3D, matte clay materials, gentle rim light, vertical 9:16, no text, no logos.",
+  "duration_seconds": 8,
+  "fps": 24,
+  "resolution": [1080, 1920],
+  "camera_move": "orbit",
+  "palette": {
+    "ground": "#d9c7a3",
+    "subject": "#e05a3f",
+    "accent": "#1f2a44"
+  },
+  "kie": {
+    "model": "bytedance/seedance-2-5",
+    "resolution": "720p",
+    "generate_audio": true
+  }
+}
