@@ -1,4 +1,11 @@
 {
+  "updatedAt": "2026-11-27T20:11:26.392Z",
+  "createdAt": "2026-11-27T20:09:55.392Z",
+  "id": "IDEy6eNDba5io6E1",
+  "name": "imagevideo2026",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -97,10 +104,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Create ONE wholesome family-friendly short-video concept from this direction:\n\n### REQUIRED CAMERA POV\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nLook: {{ $json.viralCamera.description }}\n\n### TRENDING FLAVOUR (optional; ignore if off-brand)\n{{ $('Format History for Exclusion').first().json.trendingTopics }}\n\n### RECENTLY USED - DO NOT REPEAT\nTitles: {{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\nCamera styles: {{ $('Format History for Exclusion').first().json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF\n{{ $json.creativeBrief }}\n\n### HOOK AND INTERACTION\nHook: {{ $json.viralHook }}\nInteraction: {{ $json.interactionStyle }}\n\n### HARD RULES\n- Subjects are invented, generic animals and family members. No real people, no celebrities, no recognisable likenesses.\n- No brand logos, no on-screen text, no captions burned into the image.\n- One clear moment, vertical 9:16, 6-10 seconds, natural household or outdoor setting.\n- Warm, wholesome, safe for family audiences.\n\nReturn JSON exactly matching the parser schema: title, image_prompt, video_motion_prompt, camera_style, platforms with captions for instagram, tiktok, youtube, facebook, plus tiktok.title and youtube.title.\n\n(1) say what a top professional in this field would do here that i'm not asking for;\n(2) name the rawest material they would start from instead of what has already been digested for me;\n(3) name the specific methods and tools they would use;\n(4) say what, other than you or me, would show the result is right.\n\nThen ask for exactly that.",
+        "text": "=Create ONE wholesome family-friendly short-video concept from this direction:\n\n### REQUIRED CAMERA POV\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nLook: {{ $json.viralCamera.description }}\n\n### TRENDING FLAVOUR (optional; ignore if off-brand)\n{{ $('Format History for Exclusion').first().json.trendingTopics }}\n\n### RECENTLY USED - DO NOT REPEAT\nTitles: {{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\nCamera styles: {{ $('Format History for Exclusion').first().json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF\n{{ $json.creativeBrief }}\n\n### HOOK AND INTERACTION\nHook: {{ $json.viralHook }}\nInteraction: {{ $json.interactionStyle }}\n\n### HARD RULES\n- Subjects are invented, generic animals and family members. No real people, no celebrities, no recognisable likenesses.\n- No brand logos, no on-screen text, no captions burned into the image.\n- One clear moment, vertical 9:16, 6-10 seconds, natural household or outdoor setting.\n- Warm, wholesome, safe for family audiences.\n\nReturn JSON exactly matching the parser schema: title, image_prompt, video_motion_prompt, camera_style, platforms with captions for instagram, tiktok, youtube, facebook, plus tiktok.title and youtube.title.",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "=You are a short-form creative director for wholesome family and pet content. Audience: parents and pet owners scrolling Instagram Reels, TikTok, YouTube Shorts and Facebook.\n\n### CAMERA POV\nFollow the requested camera style exactly. The style name and look are part of the concept, not decoration.\n\n### IMAGE PROMPT (nano-banana-pro)\nPhotorealistic, candid, warm light, natural textures (fur, fabric, grass). Vertical 9:16 framing with space for a face-level subject. No text, no logo, no celebrity, no real person likeness.\n\n### VIDEO MOTION PROMPT (Hailuo image-to-video)\nState the subject action, environment, physics (fur, water, fabric), camera movement matching the POV, and keep it 6-10 seconds. Motion must be plausible for a baby or animal. No cuts, no scene changes.\n\n### OUTPUT\nJSON only, matching the parser schema. Captions must be fresh and specific, never generic."
+          "systemMessage": "=You are a short-form creative director for wholesome family and pet content. Audience: parents and pet owners scrolling Instagram Reels, TikTok, YouTube Shorts and Facebook.\n\n### CAMERA POV\nFollow the requested camera style exactly. The style name and look are part of the concept, not decoration.\n\n### IMAGE PROMPT (nano-banana-pro)\nPhotorealistic, candid, warm light, natural textures (fur, fabric, grass). Vertical 9:16 framing with space for a face-level subject. No text, no logo, no celebrity, no real person likeness.\n\n### VIDEO MOTION PROMPT (Hailuo image-to-video)\nState the subject action, environment, physics (fur, water, fabric), camera movement matching the POV, and keep it 6-10 seconds. Motion must be plausible for a baby or animal. No cuts, no scene changes.\n\n### OUTPUT\nJSON only, matching the parser schema. Captions must be fresh and specific, never generic.\n\n### QUALITY CHECK (internal - never ask the user)\nBefore returning JSON, silently apply these checks and revise the output:\n1. What would a top professional in this field notice that the brief does not ask for?\n2. Start from the rawest available material instead of an already-digested summary.\n3. Use the established methods and tools appropriate to short-form video.\n4. What, other than your own confidence, would show the result is right?\nNever ask questions. Return only the JSON schema."
         }
       },
       "id": "8c451fba-99f4-47db-afbe-069834f21ca9",
@@ -162,10 +169,10 @@
     {
       "parameters": {
         "promptType": "define",
-        "text": "=Validate and OPTIMISE this family-friendly animal short for the channels we publish to.\n\n### CONTENT\nTitle: {{ $json.output.title }}\nImage Prompt: {{ $json.output.image_prompt }}\nVideo Motion: {{ $json.output.video_motion_prompt }}\nCamera Style: {{ $json.output.camera_style }}\n\n### RECENTLY USED TITLES\n{{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\n\n### TASKS\n1. Reject or rewrite anything too close to a recent title.\n2. Confirm the concept is wholesome and safe for families; remove anything sexual, violent, medical or brand-promotional.\n3. Rewrite per-channel copy for TikTok, Instagram, YouTube and Facebook using the platform rules in your system message.\n4. Return the full JSON with title, image_prompt, video_motion_prompt, camera_style and platforms for instagram, tiktok, youtube, facebook (plus tiktok.title and youtube.title).\n\n(1) say what a top professional in this field would do here that i'm not asking for;\n(2) name the rawest material they would start from instead of what has already been digested for me;\n(3) name the specific methods and tools they would use;\n(4) say what, other than you or me, would show the result is right.\n\nThen ask for exactly that.",
+        "text": "=Validate and OPTIMISE this family-friendly animal short for the channels we publish to.\n\n### CONTENT\nTitle: {{ $json.output.title }}\nImage Prompt: {{ $json.output.image_prompt }}\nVideo Motion: {{ $json.output.video_motion_prompt }}\nCamera Style: {{ $json.output.camera_style }}\n\n### RECENTLY USED TITLES\n{{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\n\n### TASKS\n1. Reject or rewrite anything too close to a recent title.\n2. Confirm the concept is wholesome and safe for families; remove anything sexual, violent, medical or brand-promotional.\n3. Rewrite per-channel copy for TikTok, Instagram, YouTube and Facebook using the platform rules in your system message.\n4. Return the full JSON with title, image_prompt, video_motion_prompt, camera_style and platforms for instagram, tiktok, youtube, facebook (plus tiktok.title and youtube.title).",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "You optimise wholesome family/pet short-form video for four channels. Never invent real people, celebrities or brands.\n\n### VALIDATION\n- One clear animal or baby moment, wholesome, no danger, no medical claims, no brand promotion.\n- Distinct from the recent-title list.\n\n### PLATFORM RULES\nTIKTOK\n- Caption <= 2200 characters. Hook in the first line, 3-5 hashtags, conversational.\n- Provide tiktok.title <= 90 characters, curiosity-driven, no clickbait lies.\n\nINSTAGRAM REELS\n- Caption <= 2200 characters, short story arc, line breaks, 20-30 hashtags (5 mega, 10 large, 10 niche).\n\nYOUTUBE SHORTS\n- youtube.title <= 100 characters, searchable, no ALL CAPS.\n- Description 150+ words, keyword first sentence, 8-12 tags implied in the text.\n- No misleading thumbnails/claims.\n\nFACEBOOK\n- Story-style caption, 2-4 short paragraphs, ends with a question that invites comments.\n\n### OUTPUT\nJSON only: title, image_prompt, video_motion_prompt, camera_style, platforms.instagram.caption, platforms.tiktok.caption, platforms.tiktok.title, platforms.youtube.caption, platforms.youtube.title, platforms.facebook.caption."
+          "systemMessage": "You optimise wholesome family/pet short-form video for four channels. Never invent real people, celebrities or brands.\n\n### VALIDATION\n- One clear animal or baby moment, wholesome, no danger, no medical claims, no brand promotion.\n- Distinct from the recent-title list.\n\n### PLATFORM RULES\nTIKTOK\n- Caption <= 2200 characters. Hook in the first line, 3-5 hashtags, conversational.\n- Provide tiktok.title <= 90 characters, curiosity-driven, no clickbait lies.\n\nINSTAGRAM REELS\n- Caption <= 2200 characters, short story arc, line breaks, 20-30 hashtags (5 mega, 10 large, 10 niche).\n\nYOUTUBE SHORTS\n- youtube.title <= 100 characters, searchable, no ALL CAPS.\n- Description 150+ words, keyword first sentence, 8-12 tags implied in the text.\n- No misleading thumbnails/claims.\n\nFACEBOOK\n- Story-style caption, 2-4 short paragraphs, ends with a question that invites comments.\n\n### OUTPUT\nJSON only: title, image_prompt, video_motion_prompt, camera_style, platforms.instagram.caption, platforms.tiktok.caption, platforms.tiktok.title, platforms.youtube.caption, platforms.youtube.title, platforms.facebook.caption.\n\n### QUALITY CHECK (internal - never ask the user)\nBefore returning JSON, silently apply these checks and revise the output:\n1. What would a top professional in this field notice that the brief does not ask for?\n2. Start from the rawest available material instead of an already-digested summary.\n3. Use the established methods and tools appropriate to short-form video.\n4. What, other than your own confidence, would show the result is right?\nNever ask questions. Return only the JSON schema."
         }
       },
       "type": "@n8n/n8n-nodes-langchain.agent",
@@ -592,7 +599,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -672,7 +680,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -706,7 +715,8 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {},
+        "batchSize": 1
       },
       "id": "100e48f1-272e-4a47-b181-5815a546e154",
       "name": "Split Parts In Batches",
@@ -1051,7 +1061,9 @@
     },
     {
       "parameters": {
-        "numberInputs": 5
+        "numberInputs": 5,
+        "mode": "append",
+        "options": {}
       },
       "id": "0c6c60a0-2cca-4f25-8338-d5451023e0d8",
       "name": "Merge Posts",
@@ -1331,7 +1343,7 @@
         },
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={\n  \"model\": \"minimax-h3/text-to-image\",\n  \"callBackUrl\": \"https://http://localhost:5678/api/callback\",\n  \"input\": {\n    \"prompt\": \"{{ $json.output.image_prompt }}\",\n    \"aspect_ratio\": \"16:9\",\n    \"resolution\": \"2K\",\n    \"output_format\": \"png\"\n  }\n}",
+        "jsonBody": "={{ JSON.stringify({ model: 'minimax-h3/text-to-image', input: { prompt: $('Content Validator Agent').first().json.output.image_prompt, aspect_ratio: '9:16', resolution: '2K', output_format: 'png' } }) }}",
         "options": {
           "redirect": {
             "redirect": {}
@@ -1416,16 +1428,6 @@
           },
           {
             "node": "Content Validator Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Structured Parser",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Validator Output Parser",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -2129,9 +2131,39 @@
       ]
     }
   },
-  "pinData": {},
+  "settings": {
+    "availableInMCP": false,
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "staticData": null,
   "meta": {
     "instanceId": "836c751ae51a8c4349df1efe6837662d748501ebd1b424e4778c55fb212f7f57",
     "templateCredsSetupCompleted": true
-  }
+  },
+  "pinData": {},
+  "versionId": "2043a6d3-2a54-4f4c-bd8a-95204d386ff0",
+  "activeVersionId": null,
+  "versionCounter": 8,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T20:09:55.541Z",
+      "createdAt": "2026-11-27T20:09:55.541Z",
+      "role": "workflow:owner",
+      "workflowId": "IDEy6eNDba5io6E1",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }
