@@ -363,6 +363,59 @@ class MediaCommandTests(unittest.TestCase):
             self.assertIn("-frames:v", calls[0])
             self.assertEqual(calls[0][calls[0].index("-frames:v") + 1], "11616")
 
+    def test_accepted_clip_binding_cannot_be_overwritten_by_local_bytes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            (run / "clips").mkdir()
+            clip = run / "clips" / "clip_01.mp4"
+            clip.write_bytes(b"replacement footage")
+            key = lp.op_key(approval, "kie", 1)
+            ledger = {"entries": [{
+                "key": key, "stage": "kie", "ordinal": 1, "attempt": 1,
+                "state": "committed", "usd": 0.36, "provider_id": "task-1",
+            }]}
+            lp._write_json(run / "ledger.json", ledger)
+            lp._write_json(run / "long-run.json", {"providers": {"kie": {"01": {
+                "task_id": "task-1", "shot_id": "s01",
+                "sha256": lp._sha256_bytes(b"original accepted clip"),
+            }}}})
+            with self.assertRaises(SystemExit):
+                lp.reconcile_accepted_clip(run, SERIES, 1, approval, ledger,
+                                           run / "ledger.json", "k")
+            stored = json.loads((run / "long-run.json").read_text(encoding="utf8"))
+            self.assertNotEqual(stored["providers"]["kie"]["01"]["sha256"],
+                                lp._sha256_file(clip))
+
+    def test_recovery_settles_provider_charge_not_the_reservation(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            (run / "clips").mkdir()
+            clip = run / "clips" / "clip_01.mp4"
+            clip.write_bytes(b"valid clip")
+            key = lp.op_key(approval, "kie", 1)
+            ledger = {"entries": [{
+                "key": key, "stage": "kie", "ordinal": 1, "attempt": 1,
+                "state": "intent", "usd": 0.36, "provider_id": "task-60",
+            }]}
+            lp._write_json(run / "ledger.json", ledger)
+            seen = {}
+
+            def fake_finish(run_dir, series, ordinal, task_id, kie_key, ledger,
+                            ledger_path, entry_key, fallback_usd):
+                seen["state"] = [e["state"] for e in ledger["entries"]]
+                lp.commit(ledger, entry_key, lp._kie_actual({"creditsConsumed": 60},
+                                                            fallback_usd))
+                lp._write_json(ledger_path, ledger)
+
+            with mock.patch.object(lp, "_finish_kie_clip", side_effect=fake_finish):
+                lp.reconcile_accepted_clip(run, SERIES, 1, approval, ledger,
+                                           run / "ledger.json", "k")
+            self.assertEqual(seen["state"], ["intent"])
+            settled = json.loads((run / "ledger.json").read_text(encoding="utf8"))
+            self.assertAlmostEqual(settled["entries"][0]["usd"], 0.30)
+
     def test_card_colour_rejects_lavf_injection(self):
         for bad in ("#000000:x=1", "0x000000", "#GGGGGG", "#00000\n"):
             with self.assertRaises(ValueError):

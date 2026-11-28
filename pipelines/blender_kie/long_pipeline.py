@@ -1110,8 +1110,8 @@ def _kie_payload(run_dir, series, segment, ordinal, uploads, approval, kie_key):
     return pipeline.kie_payload(derived, url)
 
 
-def _finish_kie_clip(run_dir, series, ordinal, task_id, record, kie_key,
-                     ledger, ledger_path, key, fallback_usd):
+def _finish_kie_clip(run_dir, series, ordinal, task_id, kie_key, ledger,
+                     ledger_path, key, fallback_usd):
     result_url, record = pipeline.poll_task(task_id, kie_key)
     raw = Path(run_dir) / "clips" / f"raw_{ordinal:02d}.mp4"
     pipeline.download(result_url, raw)
@@ -1132,36 +1132,71 @@ def _terminal(error):
 
 def _record_clip(run_dir, series, ordinal, task_id, credits):
     clip = _clip_path(run_dir, ordinal)
+    record = _read_json(Path(run_dir) / "long-run.json", {}) or {}
+    existing = (record.get("providers") or {}).get("kie", {}).get(f"{ordinal:02d}")
+    sha = _sha256_file(clip)
+    if existing:
+        if existing.get("sha256") != sha:
+            raise SystemExit(
+                f"clip {ordinal:02d} bytes differ from the accepted artifact; refusing to "
+                "rewrite its provenance"
+            )
+        return
     record_provider(run_dir, "kie", ordinal, {
         "task_id": task_id,
         "shot_id": series["segments"][ordinal - 1]["shot_id"],
-        "sha256": _sha256_file(clip),
+        "sha256": sha,
         "credits": credits,
     })
 
 
-def reconcile_accepted_clip(run_dir, series, ordinal, approval, ledger, ledger_path):
-    """Clips are skipped only after their accepted-artifact record exists."""
+def reconcile_accepted_clip(run_dir, series, ordinal, approval, ledger, ledger_path,
+                            kie_key):
+    """Clips are skipped only after their accepted-artifact record is verified.
+
+    A local file that differs from the recorded artifact is a substitution, not a clip.
+    If the record is missing, the artifact is rebuilt from the persisted provider task.
+    """
     keys = [op_key(approval, "kie", ordinal),
             op_key(approval, "kie", ordinal, attempt=2)]
     entries = [find_entry(ledger, key) for key in keys]
     for entry in entries:
         if entry and entry["state"] == "unknown":
             raise SystemExit(f"shot {ordinal:02d} has an unknown paid submission")
-        if entry and entry["state"] == "intent":
-            if not entry.get("provider_id"):
-                raise SystemExit(
-                    f"shot {ordinal:02d} has an open submission without a task ID"
-                )
-            commit(ledger, entry["key"], entry.get("usd"))
-            _write_json(ledger_path, ledger)
-    seen = [entry for entry in entries if entry and entry["state"] == "committed"]
-    if not seen:
+        if entry and entry["state"] == "intent" and not entry.get("provider_id"):
+            raise SystemExit(
+                f"shot {ordinal:02d} has an open submission without a task ID"
+            )
+    known = [entry for entry in entries
+             if entry and entry.get("provider_id")
+             and entry["state"] in ("intent", "committed")]
+    if not known:
         raise SystemExit(
             f"clip {ordinal:02d} exists without a matching provider record"
         )
-    task_id = seen[-1].get("provider_id")
-    _record_clip(run_dir, series, ordinal, task_id, None)
+    record = _read_json(Path(run_dir) / "long-run.json", {}) or {}
+    binding = (record.get("providers") or {}).get("kie", {}).get(f"{ordinal:02d}")
+    clip = _clip_path(run_dir, ordinal)
+    if binding:
+        if binding.get("shot_id") != series["segments"][ordinal - 1]["shot_id"]:
+            raise SystemExit(f"clip {ordinal:02d} binding belongs to another shot")
+        if binding.get("sha256") != _sha256_file(clip):
+            raise SystemExit(
+                f"clip {ordinal:02d} bytes differ from the accepted artifact"
+            )
+        # Verified artifact: settle any still-open attempt with the charge the
+        # provider reported when the artifact was accepted.
+        for entry in known:
+            if entry["state"] == "intent" and entry["provider_id"] == binding.get("task_id"):
+                credits = binding.get("credits")
+                actual = (float(credits) * USD_PER_CREDIT
+                          if credits is not None else entry.get("usd", 0.0))
+                commit(ledger, entry["key"], actual)
+                _write_json(ledger_path, ledger)
+        return
+    task_id = known[-1]["provider_id"]
+    _finish_kie_clip(run_dir, series, ordinal, task_id, kie_key, ledger,
+                     ledger_path, known[-1]["key"], known[-1].get("usd", 0.0))
 
 
 def stage_clips(run_dir, series, approval, ledger_path, kie_key):
@@ -1188,13 +1223,13 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
         _write_json(ledger_path, ledger)
         return task_id
 
-    def finish(ordinal, task_id, record, key):
-        _finish_kie_clip(run_dir, series, ordinal, task_id, record, kie_key,
+    def finish(ordinal, task_id, key):
+        _finish_kie_clip(run_dir, series, ordinal, task_id, kie_key,
                          ledger, ledger_path, key, usd)
 
     for ordinal, segment in enumerate(series["segments"], start=1):
         if clip_ok(_clip_path(run_dir, ordinal)):
-            reconcile_accepted_clip(run_dir, series, ordinal, approval, ledger, ledger_path)
+            reconcile_accepted_clip(run_dir, series, ordinal, approval, ledger, ledger_path, kie_key)
             continue
         if not previz_ok(_previz_path(run_dir, ordinal)):
             raise SystemExit(f"previz {ordinal:02d} missing or invalid")
@@ -1221,19 +1256,19 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
                         f"KIE retry task {e2['provider_id']} for shot {ordinal:02d} is "
                         f"not finished ({error}); resume to poll it again"
                     )
-                finish(ordinal, e2["provider_id"], record, key2)
+                finish(ordinal, e2["provider_id"], key2)
                 continue
             if not e2.get("provider_id"):
                 raise SystemExit(f"shot {ordinal:02d} retry has no task ID")
             _, record = pipeline.poll_task(e2["provider_id"], kie_key)
-            finish(ordinal, e2["provider_id"], record, key2)
+            finish(ordinal, e2["provider_id"], key2)
             continue
 
         if e1 and e1["state"] == "committed":
             if not e1.get("provider_id"):
                 raise SystemExit(f"shot {ordinal:02d} has a committed task without an ID")
             _, record = pipeline.poll_task(e1["provider_id"], kie_key)
-            finish(ordinal, e1["provider_id"], record, key1)
+            finish(ordinal, e1["provider_id"], key1)
             continue
 
         if e1 and e1["state"] == "intent":
@@ -1259,10 +1294,10 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
                         f"KIE retry task {task_id} for shot {ordinal:02d} did not finish "
                         f"({retry_error}); resume to poll it again"
                     )
-                finish(ordinal, task_id, record, key2)
+                finish(ordinal, task_id, key2)
                 time.sleep(2)
                 continue
-            finish(ordinal, e1["provider_id"], record, key1)
+            finish(ordinal, e1["provider_id"], key1)
             continue
 
         task_id = submit(ordinal, segment, key1, 1)
@@ -1286,10 +1321,10 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
                     f"KIE retry task {task_id} for shot {ordinal:02d} did not finish "
                     f"({retry_error}); resume to poll it again"
                 )
-            finish(ordinal, task_id, record, key2)
+            finish(ordinal, task_id, key2)
             time.sleep(2)
             continue
-        finish(ordinal, task_id, record, key1)
+        finish(ordinal, task_id, key1)
         time.sleep(2)
 
 
