@@ -5,9 +5,9 @@ Date: 2026-11-28
 ## Verdict
 
 MAGI 2 is materially cheaper than Seedance 2.5 and it accepts a reference video, so it can
-replace the KIE step in principle. It is not available on KIE. It requires a Higgsfield API
-credential (`KEY_ID:KEY_SECRET`), and none is configured on this machine. No live test was
-run.
+replace the KIE step in principle. KIE lists Sand AI as a provider but the live KIE API does
+not expose a MAGI-2 model to this account. The working route is the Higgsfield API
+(`KEY_ID:KEY_SECRET`), and none is configured on this machine. No live test was run.
 
 ## What MAGI 2 is
 
@@ -50,6 +50,19 @@ JANCTION; KIE 1080p about $228 KIE-only, $238 with JANCTION.
 - 1080p output is better than the current 720p KIE test and cheaper than KIE 720p.
 - KIE file upload returns a public HTTPS URL (`tempfile.redpandaai.co`) that MAGI can fetch,
   so the existing upload step can be reused without a new file host.
+
+## KIE availability
+
+KIE's market lists **Sand AI** as a provider, and search results include a cached KIE MAGI-2
+page. The live API disagrees:
+
+- `GET /api/v1/models` returns 262 models and none is MAGI/Sand.
+- `GET /api/v1/models/magi-2/schema` returns `code: 404, "model name ... is not supported"`.
+- `https://kie.ai/magi-2` and `/market/magi-2` return 404.
+
+So MAGI-2 is not currently callable through KIE's public API from this account. It may be a
+staged or region-limited listing. If the KIE dashboard shows it, use that model slug; no
+Higgsfield key is needed then. Until the slug resolves, the live route is the Higgsfield API.
 
 ## What blocks the switch
 
