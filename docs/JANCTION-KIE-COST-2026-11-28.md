@@ -51,14 +51,19 @@ refused with 403 before credit is reserved.
 Key economics:
 
 - New key: 100 JPY welcome credit = 1,000 GPU-seconds, valid 14 days, no card.
+- This is not an auto-renewing trial. There is no subscription and no card on file, so
+  nothing can be charged when the 14 days end. The credit simply expires.
+- If a card is saved to claim the extra 400 JPY, the card is not charged at that point.
+  Top-ups are separate Stripe Checkout payments. Skip the card to keep the test at zero
+  payment.
+- After the welcome credit expires, previews stay free up to 2 GPU-minutes per day and
+  finals require prepaid credit. Unused welcome credit is lost.
+- A key without a monthly plan is deleted 24 hours after last use, or 7 days after last
+  use once the key has paid 500 JPY or more in total.
 - One full welcome credit per network every 30 days. Extra keys on the same network share
   what is left.
-- Saving a card that is not charged adds 400 JPY, once per card.
 - First top-up inside the 14-day welcome period is 1.5x, bonus capped at 500 JPY.
-- After credit: finals cost 0.1 JPY per GPU-second (6 JPY per GPU-minute). Previews stay
-  free up to 2 GPU-minutes per key per day.
-- Keys without a plan are deleted 24 hours after last use, or 7 days after last use once
-  the key has paid 500 JPY or more in total.
+- Paid finals cost 0.1 JPY per GPU-second (6 JPY per GPU-minute).
 
 KIE key: <https://kie.ai/api-key>. Credits cost about $0.005 each; failed tasks are not
 charged. KIE top-ups and balance are on <https://kie.ai/pricing>.
