@@ -117,3 +117,27 @@ Append-only. One entry per CLI turn.
   `workflowEqual: true`, version `9c849fb4-fd5e-4524-aed6-5e2a4644dac2`.
 - Inspection budget (2 rounds) exhausted. These final edits are **unreviewed**; a fresh
   inspection is required before activation.
+
+## 2026-11-28 — Codex simplification plan, analysis only
+
+- Author / role: Codex, planner and reviewer. User requested a simpler, effective workflow,
+  findings in Markdown, decision rationale, and an explicit request for raw validation evidence.
+- Plan: [tasks/plan.md](tasks/plan.md); implementation checklist:
+  [tasks/todo.md](tasks/todo.md). These supplement the migration record; they do not replace
+  its history or close its live acceptance gaps.
+- Evidence: supplied JSON SHA-256
+  `76fae748097f779a6ac4f9e5704bfa2dbb9dd31f2cd529118237c0fd8fd50b80`;
+  53 nodes / 84 total connections, no duplicate names or dangling node references.
+  This canvas export lacks workflow settings/identity and 12 required credential bindings;
+  current live settings and credentials were not verified.
+- Confirmed by six isolated classifier fixtures: valid drafts and approval-required posts
+  route to `Log Failed Post`; published+URL succeeds; temporary GET failure keeps polling;
+  missing URL and unsettled publication become errors after deadline.
+- Proposed changes and reasons: one content chain, one source download, shared per-account
+  publishing, explicit outcome states, durable recovery identity, and measured costs. Each
+  recommendation has evidence, dependencies, and acceptance checks in the plan.
+- Public BrightBean OpenAPI checked anonymously; no workflow, remote resource, credential,
+  schedule, or activation was changed. No commit or push was made.
+- Next assistant: Claude for requirements confirmation and implementation only if requested;
+  Codex retains plan/review responsibility. Raw execution/media/cost/analytics evidence is
+  requested before making runtime or performance claims. Existing activation review remains open.
