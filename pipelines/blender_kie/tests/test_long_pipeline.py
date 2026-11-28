@@ -363,6 +363,11 @@ class MediaCommandTests(unittest.TestCase):
             self.assertIn("-frames:v", calls[0])
             self.assertEqual(calls[0][calls[0].index("-frames:v") + 1], "11616")
 
+    def test_card_colour_rejects_lavf_injection(self):
+        for bad in ("#000000:x=1", "0x000000", "#GGGGGG", "#00000\n"):
+            with self.assertRaises(ValueError):
+                lp.make_card("out.mp4", bad)
+
     def test_snapshot_tampering_blocks_a_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp)

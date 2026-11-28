@@ -620,6 +620,8 @@ def normalize_video(src, dst, frames=SEGMENT_FRAMES, short_tolerance=0.2):
 
 
 def make_card(dst, color_hex, frames=CARD_FRAMES):
+    if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(color_hex)):
+        raise ValueError("card colour must be #rrggbb")
     color = "0x" + color_hex.lstrip("#")
     _run([
         "ffmpeg", "-y", "-loglevel", "error",
