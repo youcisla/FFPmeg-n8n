@@ -1,4 +1,11 @@
 {
+  "updatedAt": "2026-11-27T20:11:26.392Z",
+  "createdAt": "2026-11-27T20:09:55.392Z",
+  "id": "IDEy6eNDba5io6E1",
+  "name": "imagevideo2026",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -370,7 +377,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const parsed = (() => {\n  try { return JSON.parse($json?.data?.resultJson); } catch (e) { return null; }\n})();\nconst raw = parsed?.resultUrls?.[0];\nif (!raw || typeof raw !== 'string' || !(raw.startsWith('http://') || raw.startsWith('https://'))) {\n  throw new Error('Invalid or missing video URL from Seedance');\n}\nconst u = new URL(raw);\nif (u.protocol !== 'https:') throw new Error('Video URL must use https: ' + u.protocol);\nconst host = u.hostname.toLowerCase();\nif (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.startsWith('[')) {\n  throw new Error('Video URL host not allowed: ' + host);\n}\nconst m = host.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\nif (m) {\n  const [a, b] = [Number(m[1]), Number(m[2])];\n  const bad = a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) ||\n    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||\n    (a === 192 && b === 168) || a >= 224;\n  if (bad) throw new Error('Video URL host not allowed: ' + host);\n}\nconst sd = $getWorkflowStaticData('global');\nif (sd.pollTimers) delete sd.pollTimers[$execution.id];\nconst imageCredits = Number($('Check Image Status').first()?.json?.data?.creditsConsumed ?? 0);\nconst videoCredits = Number($json?.data?.creditsConsumed ?? 0);\nconst runCostUsd = Math.round((imageCredits + videoCredits) * 0.005 * 10000) / 10000;\nreturn [{ json: { ...$json, videoUrl: raw, imageCredits, videoCredits, runCostUsd } }];"
+        "jsCode": "const parsed = (() => {\n  try { return JSON.parse($json?.data?.resultJson); } catch (e) { return null; }\n})();\nconst raw = parsed?.resultUrls?.[0];\nif (!raw || typeof raw !== 'string' || !(raw.startsWith('http://') || raw.startsWith('https://'))) {\n  throw new Error('Invalid or missing video URL from Seedance');\n}\nconst u = new URL(raw);\nif (u.protocol !== 'https:') throw new Error('Video URL must use https: ' + u.protocol);\nconst host = u.hostname.toLowerCase();\nif (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.startsWith('[')) {\n  throw new Error('Video URL host not allowed: ' + host);\n}\nconst m = host.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\nif (m) {\n  const [a, b] = [Number(m[1]), Number(m[2])];\n  const bad = a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) ||\n    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||\n    (a === 192 && b === 168) || a >= 224;\n  if (bad) throw new Error('Video URL host not allowed: ' + host);\n}\nconst sd = $getWorkflowStaticData('global');\nif (sd.pollTimers) delete sd.pollTimers[$execution.id];\nconst ic = $('Check Image Status').first()?.json?.data?.creditsConsumed;\nconst vc = $json?.data?.creditsConsumed;\nconst imageCredits = (ic === null || ic === undefined || !Number.isFinite(Number(ic))) ? null : Number(ic);\nconst videoCredits = (vc === null || vc === undefined || !Number.isFinite(Number(vc))) ? null : Number(vc);\nconst runCostUsd = (imageCredits !== null && videoCredits !== null)\n  ? Math.round((imageCredits + videoCredits) * 0.005 * 10000) / 10000 : null;\nconst channelCostUsd = (runCostUsd !== null) ? Math.round((runCostUsd / 5) * 10000) / 10000 : null;\nreturn [{ json: { ...$json, videoUrl: raw, imageCredits, videoCredits, runCostUsd, channelCostUsd } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -404,7 +411,7 @@
             "CameraStyle": "={{ $json.cameraStyle }}",
             "Platform": "={{ $json.platform }}",
             "Status": "={{ $json.published ? 'success' : ($json.status || 'unknown') }}",
-            "Cost": "={{ $json.costUsd || 0 }}"
+            "Cost": "={{ $json.costUsd !== null && $json.costUsd !== undefined ? $json.costUsd : 'unknown' }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -480,7 +487,7 @@
             "Platform": "={{ $json.platform || ($prevNode.name.startsWith('Post ') ? $prevNode.name.replace('Post ', '') : 'media') }}",
             "Error": "={{ $json.error?.message || $json.error || $json.status || 'unknown' }}",
             "Status": "={{ $json.status || ($prevNode.name.startsWith('Post ') ? 'failed' : 'media_failed') }}",
-            "Cost": "={{ $json.costUsd || 0 }}"
+            "Cost": "={{ $json.costUsd !== null && $json.costUsd !== undefined ? $json.costUsd : ($('Validate Video URL').first().json.channelCostUsd ?? 'unknown') }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -570,7 +577,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -650,7 +658,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -684,7 +693,8 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {},
+        "batchSize": 1
       },
       "id": "06998988-72b3-47d4-bc03-aa549ae5b3fc",
       "name": "Split Parts In Batches",
@@ -1029,7 +1039,9 @@
     },
     {
       "parameters": {
-        "numberInputs": 5
+        "numberInputs": 5,
+        "mode": "append",
+        "options": {}
       },
       "id": "1a341000-ca9e-43bd-8e4a-56e54f6a22c8",
       "name": "Merge Posts",
@@ -1042,7 +1054,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const view = $('Content Validator Agent').first().json.output;\nconst labels = {\n  'b7b8793e-8d41-447b-a188-9f12ac440460': 'Facebook Mixelc',\n  'a026961f-27b7-437d-8c81-bff69887fe76': 'Facebook Jarche',\n  '9b7923a6-8531-4895-979a-ac4d88bcfe07': 'Instagram',\n  'bb79d3e5-ecf6-4977-b133-11271819b48f': 'TikTok',\n  'f6fc4ff0-4936-48a6-987a-6bac32af2682': 'YouTube',\n};\nconst out = [];\nfor (const it of $input.all()) {\n  const post = it.json.post || it.json;\n  if (!post || !post.id) continue;\n  const ch = (post.channels || [])[0] || {};\n  out.push({ json: {\n    postId: post.id,\n    accountId: ch.accountId,\n    platform: labels[ch.accountId] || ((ch.platform || 'unknown') + ' ' + (ch.handle || '')).trim(),\n    title: view.title,\n    cameraStyle: view.camera_style || '',\n    attemptStart: Date.now(),\n    costUsd: Math.round(((($('Validate Video URL').first().json.runCostUsd || 0) / 5)) * 10000) / 10000,\n    imageCredits: $('Validate Video URL').first().json.imageCredits || 0,\n    videoCredits: $('Validate Video URL').first().json.videoCredits || 0,\n  } });\n}\nreturn out;"
+        "jsCode": "const view = $('Content Validator Agent').first().json.output;\nconst labels = {\n  'b7b8793e-8d41-447b-a188-9f12ac440460': 'Facebook Mixelc',\n  'a026961f-27b7-437d-8c81-bff69887fe76': 'Facebook Jarche',\n  '9b7923a6-8531-4895-979a-ac4d88bcfe07': 'Instagram',\n  'bb79d3e5-ecf6-4977-b133-11271819b48f': 'TikTok',\n  'f6fc4ff0-4936-48a6-987a-6bac32af2682': 'YouTube',\n};\nconst out = [];\nfor (const it of $input.all()) {\n  const raw = it.json.post || it.json;\n  const postId = (raw && raw.id) || it.json.post_id || it.json.postId;\n  if (!postId) continue;\n  const ch = (raw && raw.channels ? raw.channels[0] : null) || {};\n  out.push({ json: {\n    postId,\n    accountId: ch.accountId,\n    platform: labels[ch.accountId] || ((ch.platform || 'unknown') + ' ' + (ch.handle || '')).trim(),\n    title: view.title,\n    cameraStyle: view.camera_style || '',\n    attemptStart: Date.now(),\n    costUsd: $('Validate Video URL').first().json.channelCostUsd ?? null,\n    imageCredits: $('Validate Video URL').first().json.imageCredits || 0,\n    videoCredits: $('Validate Video URL').first().json.videoCredits || 0,\n  } });\n}\nreturn out;"
       },
       "id": "ebfd4a88-a9c2-4da5-a6ae-e22369f891cc",
       "name": "Collect Post IDs",
@@ -1102,7 +1114,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst DEADLINE = 10 * 60 * 1000;\nconst now = Date.now();\nconst out = [];\nfor (const it of $input.all()) {\n  const m = it.json;\n  const status = m.status;\n  const late = now - m.attemptStart > DEADLINE;\n  let settled = false;\n  let error = m.error || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) {\n    if (late) { settled = true; error = error || 'status check failed for 10 min'; }\n  }\n  else if (status === 'published') {\n    if (m.url) settled = true;\n    else if (late) { settled = true; finalStatus = 'published_no_url'; error = error || 'published without channel URL'; }\n  }\n  else if (terminal.has(status)) { settled = true; }\n  else if (late) { settled = true; finalStatus = 'timeout_' + status; error = error || 'publish not confirmed within 10 min'; }\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, costUsd: m.costUsd || 0, settled,\n    published: finalStatus === 'published' && !!m.url,\n    status: finalStatus, error, url: m.url || '', attemptStart: m.attemptStart,\n  } });\n}\nreturn out;"
+        "jsCode": "const terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst DEADLINE = 10 * 60 * 1000;\nconst now = Date.now();\nconst out = [];\nfor (const it of $input.all()) {\n  const m = it.json;\n  const status = m.status;\n  const late = now - m.attemptStart > DEADLINE;\n  let settled = false;\n  let error = m.error || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) {\n    if (late) { settled = true; error = error || 'status check failed for 10 min'; }\n  }\n  else if (status === 'published') {\n    if (m.url) settled = true;\n    else if (late) { settled = true; finalStatus = 'published_no_url'; error = error || 'published without channel URL'; }\n  }\n  else if (terminal.has(status)) { settled = true; }\n  else if (late) { settled = true; finalStatus = 'timeout_' + status; error = error || 'publish not confirmed within 10 min'; }\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, costUsd: (m.costUsd === undefined ? null : m.costUsd), settled,\n    published: finalStatus === 'published' && !!m.url,\n    status: finalStatus, error, url: m.url || '', attemptStart: m.attemptStart,\n  } });\n}\nreturn out;"
       },
       "id": "5deeee92-3a1d-4427-a76a-5d0e82271ecc",
       "name": "Classify Post Status",
@@ -1181,7 +1193,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const metas = $('Wait Publish').all();\nconst responses = $input.all();\nif (metas.length !== responses.length) throw new Error('status response/metadata count mismatch');\nconst out = [];\nfor (let i = 0; i < responses.length; i++) {\n  const resp = responses[i].json || {};\n  const m = metas[i].json || {};\n  const body = resp.body || resp;\n  const chans = body.channels || [];\n  const url = (chans.find(c => c.url) || {}).url || '';\n  const chErr = chans.map(c => c.error).filter(Boolean).join('; ');\n  const httpErr = resp.error ? (resp.error.message || resp.error) : '';\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, attemptStart: m.attemptStart,\n    status: body.status || null, url, error: chErr || httpErr || '',\n    httpStatus: resp.statusCode || null,\n  } });\n}\nreturn out;"
+        "jsCode": "const metas = $('Wait Publish').all().map((i) => i.json);\nconst byId = new Map(metas.filter((m) => m && m.postId).map((m) => [m.postId, m]));\nconst responses = $input.all();\nconst out = [];\nfor (let i = 0; i < responses.length; i++) {\n  const resp = responses[i].json || {};\n  const body = resp.body || resp;\n  const m = byId.get(body.id) || metas[i] || {};\n  const chans = body.channels || [];\n  const url = (chans.find((c) => c.url) || {}).url || '';\n  const chErr = chans.map((c) => c.error).filter(Boolean).join('; ');\n  const httpErr = resp.error ? (resp.error.message || resp.error) : '';\n  out.push({ json: {\n    postId: m.postId || body.id || null,\n    accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, attemptStart: m.attemptStart,\n    costUsd: (m.costUsd === undefined) ? null : m.costUsd,\n    status: body.status || null, url, error: chErr || httpErr || '',\n    httpStatus: resp.statusCode || null,\n  } });\n}\nreturn out;"
       },
       "id": "6d79ecf3-a17a-4c1d-bcab-c2c02d447638",
       "name": "Merge Status Envelope",
@@ -1258,7 +1270,7 @@
         "genericAuthType": "httpBearerAuth",
         "sendBody": true,
         "specifyBody": "json",
-        "jsonBody": "={{ JSON.stringify({ model: 'bytedance/seedance-2-5', input: { prompt: $('Content Validator Agent').first().json.output.video_motion_prompt, first_frame_url: $json.imageUrl, duration: 30, resolution: '1080p', generate_audio: true } }) }}",
+        "jsonBody": "={{ JSON.stringify({ model: 'bytedance/seedance-2-5', input: { prompt: $('Content Validator Agent').first().json.output.video_motion_prompt, first_frame_url: $json.imageUrl, duration: 30, resolution: '720p', generate_audio: true } }) }}",
         "options": {}
       },
       "id": "e6a2dd18-1ce3-43d4-9422-4d33cfa1020d",
@@ -1280,7 +1292,7 @@
     },
     {
       "parameters": {
-        "jsCode": "for (const it of $input.all()) {\n  const st = it.json && it.json.processingStatus;\n  if (st === 'failed') throw new Error('BrightBean media processing failed');\n}\nreturn $input.all();"
+        "jsCode": "for (const it of $input.all()) {\n  const st = it.json && it.json.processingStatus;\n  if (st !== 'ready') {\n    throw new Error('BrightBean media not ready: ' + (st || 'missing status'));\n  }\n}\nreturn $input.all();"
       },
       "id": "354d322d-488a-401c-b287-c9df09129b52",
       "name": "Check Media Ready",
@@ -1291,6 +1303,61 @@
         5976
       ],
       "onError": "continueErrorOutput"
+    },
+    {
+      "parameters": {
+        "assignments": {
+          "assignments": [
+            {
+              "id": "5aa8ea03-fe03-4a54-b994-55e770f2cd71",
+              "name": "allowPaidRun",
+              "value": false,
+              "type": "boolean"
+            }
+          ]
+        },
+        "includeOtherFields": true,
+        "options": {}
+      },
+      "id": "33ba077b-d3ca-4f27-8c1d-dfa9baff8d24",
+      "name": "Run Config",
+      "type": "n8n-nodes-base.set",
+      "typeVersion": 3.4,
+      "position": [
+        -10120,
+        2032
+      ]
+    },
+    {
+      "parameters": {
+        "conditions": {
+          "boolean": [
+            {
+              "value1": "={{ $json.allowPaidRun }}",
+              "value2": true
+            }
+          ]
+        }
+      },
+      "id": "3a54ab27-8459-4407-b3e3-49e36647aca2",
+      "name": "Paid Run Allowed?",
+      "type": "n8n-nodes-base.if",
+      "typeVersion": 1,
+      "position": [
+        -9940,
+        2032
+      ]
+    },
+    {
+      "parameters": {},
+      "id": "1e8a57a7-9c99-4921-a107-ecc6fb1d1652",
+      "name": "Paid Run Blocked",
+      "type": "n8n-nodes-base.noOp",
+      "typeVersion": 1,
+      "position": [
+        -9760,
+        2160
+      ]
     }
   ],
   "connections": {
@@ -1298,7 +1365,7 @@
       "main": [
         [
           {
-            "node": "Get Content History",
+            "node": "Run Config",
             "type": "main",
             "index": 0
           }
@@ -2067,11 +2134,70 @@
           }
         ]
       ]
+    },
+    "Run Config": {
+      "main": [
+        [
+          {
+            "node": "Paid Run Allowed?",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
+    },
+    "Paid Run Allowed?": {
+      "main": [
+        [
+          {
+            "node": "Get Content History",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Paid Run Blocked",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "pinData": {},
+  "settings": {
+    "availableInMCP": false,
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "staticData": null,
   "meta": {
     "instanceId": "836c751ae51a8c4349df1efe6837662d748501ebd1b424e4778c55fb212f7f57",
     "templateCredsSetupCompleted": true
-  }
+  },
+  "pinData": {},
+  "versionId": "5e30c77e-b99b-4fa8-888b-3f8590377672",
+  "activeVersionId": null,
+  "versionCounter": 13,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T20:09:55.541Z",
+      "createdAt": "2026-11-27T20:09:55.541Z",
+      "role": "workflow:owner",
+      "workflowId": "IDEy6eNDba5io6E1",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }
