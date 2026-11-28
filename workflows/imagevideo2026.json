@@ -1,4 +1,11 @@
 {
+  "updatedAt": "2026-11-27T20:11:26.392Z",
+  "createdAt": "2026-11-27T20:09:55.392Z",
+  "id": "IDEy6eNDba5io6E1",
+  "name": "imagevideo2026",
+  "description": null,
+  "active": false,
+  "isArchived": false,
   "nodes": [
     {
       "parameters": {
@@ -66,7 +73,8 @@
       "name": "Get Celebrity Trends",
       "notesInFlow": true,
       "onError": "continueRegularOutput",
-      "notes": "Rising related queries for the family/pets niche"
+      "notes": "Rising related queries for the family/pets niche",
+      "executeOnce": true
     },
     {
       "parameters": {
@@ -87,7 +95,7 @@
         "text": "=Create ONE wholesome family-friendly short-video concept from this direction:\n\n### REQUIRED CAMERA POV\nCamera: {{ $json.viralCamera.style }}\nHook: {{ $json.viralCamera.hook }}\nLook: {{ $json.viralCamera.description }}\n\n### TRENDING FLAVOUR (optional; ignore if off-brand)\n{{ $('Format History for Exclusion').first().json.trendingTopics }}\n\n### RECENTLY USED - DO NOT REPEAT\nTitles: {{ $('Format History for Exclusion').first().json.exclusionList.recentTitles }}\nCamera styles: {{ $('Format History for Exclusion').first().json.exclusionList.recentCameras }}\n\n### CREATIVE BRIEF\n{{ $json.creativeBrief }}\n\n### HOOK AND INTERACTION\nHook: {{ $json.viralHook }}\nInteraction: {{ $json.interactionStyle }}\n\n### HARD RULES\n- Subjects are invented, generic animals and family members. No real people, no celebrities, no recognisable likenesses.\n- No brand logos, no on-screen text, no captions burned into the image.\n- One clear moment, vertical 9:16, one continuous 30-second shot, natural household or outdoor setting.\n- Warm, wholesome, safe for family audiences.\n\nReturn JSON exactly matching the parser schema: title, image_prompt, video_motion_prompt, camera_style, platforms with captions for instagram, tiktok, youtube, facebook, plus tiktok.title and youtube.title.",
         "hasOutputParser": true,
         "options": {
-          "systemMessage": "=You are a short-form creative director for wholesome family and pet content. Audience: parents and pet owners scrolling Instagram Reels, TikTok, YouTube Shorts and Facebook.\n\n### CAMERA POV\nFollow the requested camera style exactly. The style name and look are part of the concept, not decoration.\n\n### IMAGE PROMPT (nano-banana-pro)\nPhotorealistic, candid, warm light, natural textures (fur, fabric, grass). Vertical 9:16 framing with space for a face-level subject. No text, no logo, no celebrity, no real person likeness.\n\n### VIDEO MOTION PROMPT (Hailuo image-to-video)\nState the subject action, environment, physics (fur, water, fabric), camera movement matching the POV, and keep it a continuous 30-second shot. Motion must be plausible for a baby or animal. No cuts, no scene changes.\n\n### OUTPUT\nJSON only, matching the parser schema. Captions must be fresh and specific, never generic.\n\n### QUALITY CHECK (internal - never ask the user)\nBefore returning JSON, silently apply these checks and revise the output:\n1. What would a top professional in this field notice that the brief does not ask for?\n2. Start from the rawest available material instead of an already-digested summary.\n3. Use the established methods and tools appropriate to short-form video.\n4. What, other than your own confidence, would show the result is right?\nNever ask questions. Return only the JSON schema."
+          "systemMessage": "=You are a short-form creative director for wholesome family and pet content. Audience: parents and pet owners scrolling Instagram Reels, TikTok, YouTube Shorts and Facebook.\n\n### CAMERA POV\nFollow the requested camera style exactly. The style name and look are part of the concept, not decoration.\n\n### IMAGE PROMPT (MiniMax H3 text-to-image)\nPhotorealistic, candid, warm light, natural textures (fur, fabric, grass). Vertical 9:16 framing with space for a face-level subject. No text, no logo, no celebrity, no real person likeness.\n\n### VIDEO MOTION PROMPT (Seedance 2.5 image-to-video)\nState the subject action, environment, physics (fur, water, fabric), camera movement matching the POV, and keep it a continuous 30-second shot. Motion must be plausible for a baby or animal. No cuts, no scene changes.\n\n### OUTPUT\nJSON only, matching the parser schema. Captions must be fresh and specific, never generic.\n\n### QUALITY CHECK (internal - never ask the user)\nBefore returning JSON, silently apply these checks and revise the output:\n1. What would a top professional in this field notice that the brief does not ask for?\n2. Start from the rawest available material instead of an already-digested summary.\n3. Use the established methods and tools appropriate to short-form video.\n4. What, other than your own confidence, would show the result is right?\nNever ask questions. Return only the JSON schema."
         }
       },
       "id": "4db4aae5-1bae-4516-9b88-97018e27ac08",
@@ -123,7 +131,7 @@
     },
     {
       "parameters": {
-        "jsonSchemaExample": "{\n  \"title\": \"Example Title\",\n  \"image_prompt\": \"Photorealistic vertical image prompt...\",\n  \"video_motion_prompt\": \"Hailuo motion prompt...\",\n  \"camera_style\": \"Golden Hour Backyard\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Caption here\"\n    },\n    \"tiktok\": {\n      \"caption\": \"Caption\",\n      \"title\": \"TikTok Title\"\n    },\n    \"youtube\": {\n      \"caption\": \"Description\",\n      \"title\": \"YouTube Title\"\n    },\n    \"facebook\": {\n      \"caption\": \"Caption\"\n    }\n  }\n}",
+        "jsonSchemaExample": "{\n  \"title\": \"Example Title\",\n  \"image_prompt\": \"Photorealistic vertical image prompt...\",\n  \"video_motion_prompt\": \"Seedance motion prompt...\",\n  \"camera_style\": \"Golden Hour Backyard\",\n  \"platforms\": {\n    \"instagram\": {\n      \"caption\": \"Caption here\"\n    },\n    \"tiktok\": {\n      \"caption\": \"Caption\",\n      \"title\": \"TikTok Title\"\n    },\n    \"youtube\": {\n      \"caption\": \"Description\",\n      \"title\": \"YouTube Title\"\n    },\n    \"facebook\": {\n      \"caption\": \"Caption\"\n    }\n  }\n}",
         "autoFix": true
       },
       "id": "002c99aa-e4ee-4d28-bde5-ad3318ab3fc0",
@@ -369,7 +377,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const parsed = (() => {\n  try { return JSON.parse($json?.data?.resultJson); } catch (e) { return null; }\n})();\nconst raw = parsed?.resultUrls?.[0];\nif (!raw || typeof raw !== 'string' || !(raw.startsWith('http://') || raw.startsWith('https://'))) {\n  throw new Error('Invalid or missing video URL from Hailuo');\n}\nconst u = new URL(raw);\nif (u.protocol !== 'https:') throw new Error('Video URL must use https: ' + u.protocol);\nconst host = u.hostname.toLowerCase();\nif (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.startsWith('[')) {\n  throw new Error('Video URL host not allowed: ' + host);\n}\nconst m = host.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\nif (m) {\n  const [a, b] = [Number(m[1]), Number(m[2])];\n  const bad = a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) ||\n    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||\n    (a === 192 && b === 168) || a >= 224;\n  if (bad) throw new Error('Video URL host not allowed: ' + host);\n}\nconst sd = $getWorkflowStaticData('global');\nif (sd.pollTimers) delete sd.pollTimers[$execution.id];\nreturn [{ json: { ...$json, videoUrl: raw } }];"
+        "jsCode": "const parsed = (() => {\n  try { return JSON.parse($json?.data?.resultJson); } catch (e) { return null; }\n})();\nconst raw = parsed?.resultUrls?.[0];\nif (!raw || typeof raw !== 'string' || !(raw.startsWith('http://') || raw.startsWith('https://'))) {\n  throw new Error('Invalid or missing video URL from Seedance');\n}\nconst u = new URL(raw);\nif (u.protocol !== 'https:') throw new Error('Video URL must use https: ' + u.protocol);\nconst host = u.hostname.toLowerCase();\nif (host === 'localhost' || host.endsWith('.localhost') || host.endsWith('.local') || host.startsWith('[')) {\n  throw new Error('Video URL host not allowed: ' + host);\n}\nconst m = host.match(/^(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})\\.(\\d{1,3})$/);\nif (m) {\n  const [a, b] = [Number(m[1]), Number(m[2])];\n  const bad = a === 0 || a === 10 || a === 127 || (a === 100 && b >= 64 && b <= 127) ||\n    (a === 169 && b === 254) || (a === 172 && b >= 16 && b <= 31) ||\n    (a === 192 && b === 168) || a >= 224;\n  if (bad) throw new Error('Video URL host not allowed: ' + host);\n}\nconst sd = $getWorkflowStaticData('global');\nif (sd.pollTimers) delete sd.pollTimers[$execution.id];\nconst imageCredits = Number($('Check Image Status').first()?.json?.data?.creditsConsumed ?? 0);\nconst videoCredits = Number($json?.data?.creditsConsumed ?? 0);\nconst runCostUsd = Math.round((imageCredits + videoCredits) * 0.005 * 10000) / 10000;\nreturn [{ json: { ...$json, videoUrl: raw, imageCredits, videoCredits, runCostUsd } }];"
       },
       "type": "n8n-nodes-base.code",
       "typeVersion": 2,
@@ -402,8 +410,8 @@
             "Title": "={{ $json.title }}",
             "CameraStyle": "={{ $json.cameraStyle }}",
             "Platform": "={{ $json.platform }}",
-            "Status": "success",
-            "Cost": 0.25
+            "Status": "={{ $json.published ? 'success' : ($json.status || 'unknown') }}",
+            "Cost": "={{ $json.costUsd || 0 }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -479,7 +487,7 @@
             "Platform": "={{ $json.platform || ($prevNode.name.startsWith('Post ') ? $prevNode.name.replace('Post ', '') : 'media') }}",
             "Error": "={{ $json.error?.message || $json.error || $json.status || 'unknown' }}",
             "Status": "={{ $json.status || ($prevNode.name.startsWith('Post ') ? 'failed' : 'media_failed') }}",
-            "Cost": 0.25
+            "Cost": "={{ $json.costUsd || 0 }}"
           },
           "matchingColumns": [],
           "schema": [
@@ -569,7 +577,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -649,7 +658,8 @@
           },
           "response": {
             "response": {
-              "responseFormat": "file"
+              "responseFormat": "file",
+              "outputPropertyName": "data"
             }
           }
         }
@@ -683,7 +693,8 @@
     },
     {
       "parameters": {
-        "options": {}
+        "options": {},
+        "batchSize": 1
       },
       "id": "ab40063a-3b78-47fa-8928-c227df40256f",
       "name": "Split Parts In Batches",
@@ -1028,7 +1039,9 @@
     },
     {
       "parameters": {
-        "numberInputs": 5
+        "numberInputs": 5,
+        "mode": "append",
+        "options": {}
       },
       "id": "7f75742e-3077-44ce-9177-b1cda403dbe5",
       "name": "Merge Posts",
@@ -1041,7 +1054,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const view = $('Content Validator Agent').first().json.output;\nconst labels = {\n  'b7b8793e-8d41-447b-a188-9f12ac440460': 'Facebook Mixelc',\n  'a026961f-27b7-437d-8c81-bff69887fe76': 'Facebook Jarche',\n  '9b7923a6-8531-4895-979a-ac4d88bcfe07': 'Instagram',\n  'bb79d3e5-ecf6-4977-b133-11271819b48f': 'TikTok',\n  'f6fc4ff0-4936-48a6-987a-6bac32af2682': 'YouTube',\n};\nconst out = [];\nfor (const it of $input.all()) {\n  const post = it.json.post || it.json;\n  if (!post || !post.id) continue;\n  const ch = (post.channels || [])[0] || {};\n  out.push({ json: {\n    postId: post.id,\n    accountId: ch.accountId,\n    platform: labels[ch.accountId] || ((ch.platform || 'unknown') + ' ' + (ch.handle || '')).trim(),\n    title: view.title,\n    cameraStyle: view.camera_style || '',\n    attemptStart: Date.now(),\n  } });\n}\nreturn out;"
+        "jsCode": "const view = $('Content Validator Agent').first().json.output;\nconst labels = {\n  'b7b8793e-8d41-447b-a188-9f12ac440460': 'Facebook Mixelc',\n  'a026961f-27b7-437d-8c81-bff69887fe76': 'Facebook Jarche',\n  '9b7923a6-8531-4895-979a-ac4d88bcfe07': 'Instagram',\n  'bb79d3e5-ecf6-4977-b133-11271819b48f': 'TikTok',\n  'f6fc4ff0-4936-48a6-987a-6bac32af2682': 'YouTube',\n};\nconst out = [];\nfor (const it of $input.all()) {\n  const post = it.json.post || it.json;\n  if (!post || !post.id) continue;\n  const ch = (post.channels || [])[0] || {};\n  out.push({ json: {\n    postId: post.id,\n    accountId: ch.accountId,\n    platform: labels[ch.accountId] || ((ch.platform || 'unknown') + ' ' + (ch.handle || '')).trim(),\n    title: view.title,\n    cameraStyle: view.camera_style || '',\n    attemptStart: Date.now(),\n    costUsd: Math.round(((($('Validate Video URL').first().json.runCostUsd || 0) / 5)) * 10000) / 10000,\n    imageCredits: $('Validate Video URL').first().json.imageCredits || 0,\n    videoCredits: $('Validate Video URL').first().json.videoCredits || 0,\n  } });\n}\nreturn out;"
       },
       "id": "11da1947-2392-4f31-aed4-ead14aa15660",
       "name": "Collect Post IDs",
@@ -1101,7 +1114,7 @@
     },
     {
       "parameters": {
-        "jsCode": "const terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst DEADLINE = 10 * 60 * 1000;\nconst now = Date.now();\nconst out = [];\nfor (const it of $input.all()) {\n  const m = it.json;\n  const status = m.status;\n  const late = now - m.attemptStart > DEADLINE;\n  let settled = false;\n  let error = m.error || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) {\n    if (late) { settled = true; error = error || 'status check failed for 10 min'; }\n  }\n  else if (status === 'published') {\n    if (m.url) settled = true;\n    else if (late) { settled = true; finalStatus = 'published_no_url'; error = error || 'published without channel URL'; }\n  }\n  else if (terminal.has(status)) { settled = true; }\n  else if (late) { settled = true; finalStatus = 'timeout_' + status; error = error || 'publish not confirmed within 10 min'; }\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, settled,\n    published: finalStatus === 'published' && !!m.url,\n    status: finalStatus, error, url: m.url || '', attemptStart: m.attemptStart,\n  } });\n}\nreturn out;"
+        "jsCode": "const terminal = new Set(['published', 'partially_published', 'failed', 'rejected', 'changes_requested', 'on_hold', 'draft', 'pending_approval']);\nconst DEADLINE = 10 * 60 * 1000;\nconst now = Date.now();\nconst out = [];\nfor (const it of $input.all()) {\n  const m = it.json;\n  const status = m.status;\n  const late = now - m.attemptStart > DEADLINE;\n  let settled = false;\n  let error = m.error || '';\n  let finalStatus = status || 'check_failed';\n  if (!status) {\n    if (late) { settled = true; error = error || 'status check failed for 10 min'; }\n  }\n  else if (status === 'published') {\n    if (m.url) settled = true;\n    else if (late) { settled = true; finalStatus = 'published_no_url'; error = error || 'published without channel URL'; }\n  }\n  else if (terminal.has(status)) { settled = true; }\n  else if (late) { settled = true; finalStatus = 'timeout_' + status; error = error || 'publish not confirmed within 10 min'; }\n  out.push({ json: {\n    postId: m.postId, accountId: m.accountId, platform: m.platform, title: m.title,\n    cameraStyle: m.cameraStyle, costUsd: m.costUsd || 0, settled,\n    published: finalStatus === 'published' && !!m.url,\n    status: finalStatus, error, url: m.url || '', attemptStart: m.attemptStart,\n  } });\n}\nreturn out;"
       },
       "id": "b1845ad6-6d9f-49c1-b818-8c6483ed2a37",
       "name": "Classify Post Status",
@@ -1137,7 +1150,7 @@
         "conditions": {
           "boolean": [
             {
-              "value1": "={{ $json.published }}",
+              "value1": "={{ $json.published || $json.status === 'draft' || $json.status === 'pending_approval' }}",
               "value2": true
             }
           ]
@@ -1276,6 +1289,20 @@
         }
       },
       "notes": "SUB-FLOW 3: VIDEO GEN"
+    },
+    {
+      "parameters": {
+        "jsCode": "for (const it of $input.all()) {\n  const st = it.json && it.json.processingStatus;\n  if (st === 'failed') throw new Error('BrightBean media processing failed');\n}\nreturn $input.all();"
+      },
+      "id": "1759520a-9f1d-4e78-9c2c-c316e35fd6e3",
+      "name": "Check Media Ready",
+      "type": "n8n-nodes-base.code",
+      "typeVersion": 2,
+      "position": [
+        -3730,
+        2352
+      ],
+      "onError": "continueErrorOutput"
     }
   ],
   "connections": {
@@ -1333,16 +1360,6 @@
           },
           {
             "node": "Content Validator Agent",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Structured Parser",
-            "type": "ai_languageModel",
-            "index": 0
-          },
-          {
-            "node": "Validator Output Parser",
             "type": "ai_languageModel",
             "index": 0
           }
@@ -1687,27 +1704,7 @@
       "main": [
         [
           {
-            "node": "Post Facebook Mixelc",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Post Facebook Jarche",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Post Instagram",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "Post YouTube",
-            "type": "main",
-            "index": 0
-          },
-          {
-            "node": "TikTok Creator Info",
+            "node": "Check Media Ready",
             "type": "main",
             "index": 0
           }
@@ -2044,11 +2041,79 @@
           }
         ]
       ]
+    },
+    "Check Media Ready": {
+      "main": [
+        [
+          {
+            "node": "Post Facebook Mixelc",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Facebook Jarche",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post Instagram",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "Post YouTube",
+            "type": "main",
+            "index": 0
+          },
+          {
+            "node": "TikTok Creator Info",
+            "type": "main",
+            "index": 0
+          }
+        ],
+        [
+          {
+            "node": "Log Failed Post",
+            "type": "main",
+            "index": 0
+          }
+        ]
+      ]
     }
   },
-  "pinData": {},
+  "settings": {
+    "availableInMCP": false,
+    "executionOrder": "v1",
+    "timezone": "Europe/Paris"
+  },
+  "staticData": null,
   "meta": {
     "instanceId": "836c751ae51a8c4349df1efe6837662d748501ebd1b424e4778c55fb212f7f57",
     "templateCredsSetupCompleted": true
-  }
+  },
+  "pinData": {},
+  "versionId": "dd0bf4de-5ebc-443e-b7a9-ffc4d97e4474",
+  "activeVersionId": null,
+  "versionCounter": 12,
+  "triggerCount": 0,
+  "tags": [],
+  "shared": [
+    {
+      "updatedAt": "2026-11-27T20:09:55.541Z",
+      "createdAt": "2026-11-27T20:09:55.541Z",
+      "role": "workflow:owner",
+      "workflowId": "IDEy6eNDba5io6E1",
+      "projectId": "VB8HsUpMbjN9XRDZ",
+      "project": {
+        "updatedAt": "2026-11-27T17:20:51.005Z",
+        "createdAt": "2026-11-27T14:38:17.543Z",
+        "id": "VB8HsUpMbjN9XRDZ",
+        "name": "youcef youcef <malikahemdi2@gmail.com>",
+        "type": "personal",
+        "icon": null,
+        "description": null,
+        "creatorId": "1c4dbd5c-db70-4b78-aa6b-c2df787358b4"
+      }
+    }
+  ]
 }
