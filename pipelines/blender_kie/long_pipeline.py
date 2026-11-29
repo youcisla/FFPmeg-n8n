@@ -160,8 +160,9 @@ def validate_series(series, dry_run=False, check_music=True):
         raise ValueError("budget_usd must be positive")
     music = series.get("music")
     if music is not None and check_music:
-        if not isinstance(music, str) or "://" in music:
-            raise ValueError("music must be a local file path, not a URL")
+        if (not isinstance(music, str) or "://" in music
+                or music.startswith("\\\\") or music.startswith("//")):
+            raise ValueError("music must be a local file path, not a URL or network share")
         if not Path(music).expanduser().is_file():
             raise ValueError("music file does not exist: " + music)
 
@@ -189,6 +190,10 @@ def validate_series(series, dry_run=False, check_music=True):
             raise ValueError(where + ".narration must be one plain-text line")
         if not 25 <= narration_words(narration) <= 42:
             raise ValueError(where + ".narration must be 25-42 words")
+        palette = segment.get("palette") or {}
+        for key in ("ground", "subject", "accent"):
+            if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(palette.get(key, ""))):
+                raise ValueError(f"{where}.palette.{key} must be a #rrggbb colour")
         build_scene.validate(derive_scene_spec(series, segment))
     return series
 
@@ -292,6 +297,7 @@ def run_lock(run_dir):
     lock = Path(run_dir) / "lock"
     handle = open(lock, "a+", encoding="utf8")
     try:
+        handle.seek(0)
         if os.name == "nt":
             import msvcrt
             msvcrt.locking(handle.fileno(), msvcrt.LK_NBLCK, 1)
@@ -408,6 +414,8 @@ def reserve(ledger, approved_usd, key, usd, stage, ordinal, attempt=1,
     ledger["entries"].append({
         "key": key, "stage": stage, "ordinal": ordinal, "attempt": attempt,
         "state": "intent", "usd": round(usd, 4),
+        "reserved_usd": round(usd, 4), "actual_usd": None,
+        "cost_status": "estimated",
         "provider_id": provider_id, "note": note,
         "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     })
@@ -436,22 +444,26 @@ def set_provider(ledger, key, provider_id):
     raise KeyError("no intent for " + key)
 
 
-def commit(ledger, key, usd=None):
+def commit(ledger, key, usd=None, cost_status="estimated"):
     for entry in reversed(ledger["entries"]):
         if entry["key"] == key and entry["state"] in ("intent", "unknown"):
             entry["state"] = "committed"
             if usd is not None:
                 entry["usd"] = round(usd, 4)
+                entry["actual_usd"] = round(usd, 4)
+            entry["cost_status"] = cost_status
             entry["committed_at"] = time.strftime("%Y-%m-%dT%H:%M:%S%z")
             return
     raise KeyError("no open intent for " + key)
 
 
-def release(ledger, key, note="failed before charge"):
+def release(ledger, key, note="terminal provider failure"):
     for entry in reversed(ledger["entries"]):
         if entry["key"] == key and entry["state"] == "intent":
-            entry["state"] = "committed"
+            entry["state"] = "failed"
             entry["usd"] = 0.0
+            entry["actual_usd"] = 0.0
+            entry["cost_status"] = "failed"
             entry["note"] = note
             return
     raise KeyError("no open intent for " + key)
@@ -524,8 +536,9 @@ def _upload_name(run_uuid, ordinal, generation, path):
 
 def _url_reachable(url):
     try:
-        response = pipeline._request().head(url, timeout=15, allow_redirects=True)
-        return response.status_code < 400
+        build_scene._validate_reference_url(url)
+        response = pipeline._request().head(url, timeout=15, allow_redirects=False)
+        return response.status_code == 200
     except Exception:
         return False
 
@@ -555,6 +568,7 @@ def ensure_reference(uploads, run_uuid, ordinal, path, key,
     slot["generation"] = int(slot.get("generation", 0)) + 1
     name = _upload_name(run_uuid, ordinal, slot["generation"], path)
     url = upload(path, key, name)
+    build_scene._validate_reference_url(url)
     slot.update({
         "url": url,
         "remote_name": name,
@@ -702,6 +716,8 @@ def mean_volume(path):
          "-f", "null", "-"],
         capture_output=True, text=True,
     )
+    if result.returncode != 0:
+        raise ValueError("volumedetect failed for " + str(path))
     match = re.search(r"mean_volume:\s*(-?[\d.]+) dB", (result.stdout or "") + (result.stderr or ""))
     if not match:
         raise ValueError("no mean_volume in ffmpeg output for " + str(path))
@@ -731,6 +747,8 @@ def integrated_loudness(path):
          "-f", "null", "-"],
         capture_output=True, text=True,
     )
+    if result.returncode != 0:
+        return None
     matches = re.findall(r"I:\s*(-?[\d.]+) LUFS", (result.stdout or "") + (result.stderr or ""))
     return float(matches[-1]) if matches else None
 
@@ -874,6 +892,43 @@ def _scene_path(run_dir, ordinal):
     return Path(run_dir) / "previz" / f"scene_{ordinal:02d}.py"
 
 
+def previz_binding(run_dir, series, ordinal):
+    """Return (state, record) for the accepted previz artifact of a shot."""
+    path = _previz_path(run_dir, ordinal)
+    record = _read_json(Path(run_dir) / "long-run.json", {}) or {}
+    entry = (record.get("providers") or {}).get("previz", {}).get(f"{ordinal:02d}")
+    if not entry:
+        return "missing", None
+    segment = series["segments"][ordinal - 1]
+    if entry.get("shot_id") != segment["shot_id"]:
+        return "mismatch", entry
+    if not path.exists() or entry.get("sha256") != _sha256_file(path):
+        return "mismatch", entry
+    return "ok", entry
+
+
+def recover_previz(run_dir, series, ordinal, job_id, ledger, ledger_path, key, entry):
+    work = Path(run_dir) / "previz" / f"job_{ordinal:02d}"
+    subprocess.run(["janction-render", "download", job_id, "--out", str(work)],
+                   check=True, capture_output=True)
+    source = pipeline.find_previz(work)
+    final = _previz_path(run_dir, ordinal)
+    normalize_video(source, final)
+    if not previz_ok(final):
+        raise RuntimeError(f"recovered previz {ordinal:02d} failed frame validation")
+    note = entry.get("note") or {}
+    record_provider(run_dir, "previz", ordinal, {
+        "job_id": job_id,
+        "shot_id": series["segments"][ordinal - 1]["shot_id"],
+        "sha256": _sha256_file(final),
+        "estimate_yen": note.get("estimate_yen"),
+        "gpu_seconds": None,
+    })
+    if entry["state"] == "intent":
+        commit(ledger, key, entry.get("usd"), cost_status="estimated")
+        _write_json(ledger_path, ledger)
+
+
 def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
     run_dir = Path(run_dir)
     (run_dir / "previz").mkdir(parents=True, exist_ok=True)
@@ -884,10 +939,23 @@ def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
         key = op_key(approval, "previz", ordinal)
         entry = find_entry(ledger, key)
         if previz_ok(final):
-            if entry and entry["state"] == "intent":
-                commit(ledger, key, entry.get("usd"))
-                _write_json(ledger_path, ledger)
-            continue
+            state, binding = previz_binding(run_dir, series, ordinal)
+            if state == "ok":
+                if entry and entry["state"] == "intent":
+                    commit(ledger, key, entry.get("usd"), cost_status="estimated")
+                    _write_json(ledger_path, ledger)
+                continue
+            if state == "mismatch":
+                raise SystemExit(
+                    f"previz {ordinal:02d} bytes differ from the accepted artifact"
+                )
+            if entry and entry.get("provider_id"):
+                recover_previz(run_dir, series, ordinal, entry["provider_id"],
+                               ledger, ledger_path, key, entry)
+                continue
+            raise SystemExit(
+                f"previz {ordinal:02d} exists without an accepted provider record"
+            )
         if entry and entry["state"] == "committed":
             raise SystemExit(
                 f"previz {ordinal:02d} was recorded as accepted but is missing or invalid"
@@ -934,10 +1002,12 @@ def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
         gpu = re.search(r"gpu_seconds[\"':\s]+([\d.]+)", output)
         actual_usd = (float(gpu.group(1)) * JANCTION_JPY_PER_GPU_SECOND * JPY_PER_USD
                       if gpu else ceiling_usd)
-        commit(ledger, key, min(actual_usd, ceiling_usd))
+        commit(ledger, key, actual_usd,
+               cost_status="provider" if gpu else "estimated")
         _write_json(ledger_path, ledger)
         record_provider(run_dir, "previz", ordinal, {
             "job_id": match.group(1) if match else None,
+            "shot_id": segment["shot_id"],
             "sha256": _sha256_file(final),
             "estimate_yen": estimate_value["yen"],
             "gpu_seconds": float(gpu.group(1)) if gpu else None,
@@ -1037,7 +1107,7 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
         tmp.write_bytes(audio)
         os.replace(tmp, voice_path)
         set_provider(ledger, key, request_id)
-        commit(ledger, key, usd)
+        commit(ledger, key, usd, cost_status="provider")
         _write_json(ledger_path, ledger)
         record_provider(run_dir, f"tts_a{attempt}", ordinal, {
             "request_id": request_id, "attempt": attempt,
@@ -1122,7 +1192,9 @@ def _finish_kie_clip(run_dir, series, ordinal, task_id, kie_key, ledger,
     _record_clip(run_dir, series, ordinal, task_id, record.get("creditsConsumed"))
     entry = find_entry(ledger, key)
     if entry and entry["state"] == "intent":
-        commit(ledger, key, _kie_actual(record, fallback_usd))
+        credits = record.get("creditsConsumed")
+        commit(ledger, key, _kie_actual(record, fallback_usd),
+               cost_status="provider" if credits is not None else "estimated")
         _write_json(ledger_path, ledger)
 
 
@@ -1191,7 +1263,8 @@ def reconcile_accepted_clip(run_dir, series, ordinal, approval, ledger, ledger_p
                 credits = binding.get("credits")
                 actual = (float(credits) * USD_PER_CREDIT
                           if credits is not None else entry.get("usd", 0.0))
-                commit(ledger, entry["key"], actual)
+                commit(ledger, entry["key"], actual,
+                       cost_status="provider" if credits is not None else "estimated")
                 _write_json(ledger_path, ledger)
         return
     task_id = known[-1]["provider_id"]
@@ -1244,6 +1317,10 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
                 )
 
         if e2:
+            if e2["state"] == "failed":
+                raise SystemExit(
+                    f"shot {ordinal:02d} exhausted its KIE retry; reconcile manually"
+                )
             if e2["state"] == "intent":
                 if not e2.get("provider_id"):
                     raise SystemExit(
@@ -1262,6 +1339,19 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
                 raise SystemExit(f"shot {ordinal:02d} retry has no task ID")
             _, record = pipeline.poll_task(e2["provider_id"], kie_key)
             finish(ordinal, e2["provider_id"], key2)
+            continue
+
+        if e1 and e1["state"] == "failed":
+            task_id = submit(ordinal, segment, key2, 2)
+            try:
+                _, record = pipeline.poll_task(task_id, kie_key)
+            except Exception as error:
+                raise SystemExit(
+                    f"KIE retry task {task_id} for shot {ordinal:02d} did not finish "
+                    f"({error}); resume to poll it again"
+                )
+            finish(ordinal, task_id, key2)
+            time.sleep(2)
             continue
 
         if e1 and e1["state"] == "committed":
@@ -1406,6 +1496,17 @@ def check_run(run_dir):
         if not clip_ok(clip):
             errors.append(f"clip {ordinal:02d} missing or outside 360 frames 480x854 24 fps")
 
+    for card in ("title", "outro"):
+        card_path = run_dir / "cards" / f"{card}.mp4"
+        if not card_path.exists():
+            errors.append(f"{card} card missing")
+        else:
+            probe = ffprobe(card_path)
+            if probe["frames"] != CARD_FRAMES:
+                errors.append(f"{card} card has {probe['frames']} frames")
+            if (probe["width"], probe["height"]) != (WIDTH, HEIGHT):
+                errors.append(f"{card} card has wrong dimensions")
+
     errors.extend(binding_errors(run_dir, series))
     errors.extend(
         f"narration {ordinal:02d} missing or unbound"
@@ -1462,11 +1563,20 @@ def _streams(path):
     return json.loads(result.stdout).get("streams") or []
 
 
-def write_report(run_dir, series, approval):
+def _safe_duration(path):
+    try:
+        return ffprobe(path)["duration"]
+    except Exception:
+        return None
+
+
+def write_report(run_dir, series, approval, status="completed", error=None):
     run_dir = Path(run_dir)
-    ledger = _read_json(run_dir / "ledger.json")
+    ledger = _read_json(run_dir / "ledger.json", {"entries": []})
     record = _read_json(run_dir / "long-run.json", {}) or {}
     record.update({
+        "status": status,
+        "error": error,
         "series_id": series["series_id"],
         "run_id": series["run_id"],
         "run_uuid": approval["run_uuid"],
@@ -1485,7 +1595,7 @@ def write_report(run_dir, series, approval):
              ),
              "voice": str(_voice_path(run_dir, i)),
              "voice_duration": (
-                 ffprobe(_voice_path(run_dir, i))["duration"]
+                 _safe_duration(_voice_path(run_dir, i))
                  if _voice_path(run_dir, i).exists() else None
              )}
             for i, s in enumerate(series["segments"], start=1)
@@ -1522,8 +1632,14 @@ def pending_work(series, run_dir):
         if not clip_ok(_clip_path(run_dir, i)):
             entries = [find_entry(ledger, f"{run_uuid}-kie-{i:02d}-a{attempt}")
                        for attempt in (1, 2)]
-            if not any(e and (e.get("provider_id") or e["state"] == "committed")
-                       for e in entries):
+            covered = any(
+                e and (
+                    e["state"] == "committed"
+                    or (e["state"] == "intent" and e.get("provider_id"))
+                )
+                for e in entries
+            )
+            if not covered:
                 kie += 1
     previz_yen = (previz * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
                   * JANCTION_JPY_PER_GPU_SECOND)
@@ -1567,10 +1683,13 @@ def _preflight(series, approval, run_dir):
         raise SystemExit(f"not enough free disk: {free} bytes")
     pending = pending_work(series, run_dir)
     required = pending["usd"] + pending["retry_reserve_usd"]
-    if required > approval["approved_budget_usd"]:
+    state = ledger_state(_read_json(run_dir / "ledger.json", {"entries": []}))
+    available = (approval["approved_budget_usd"]
+                 - state["spent_usd"] - state["reserved_usd"])
+    if required > available + 1e-9:
         raise SystemExit(
-            f"remaining work ${required} exceeds approved budget "
-            f"${approval['approved_budget_usd']}"
+            f"remaining work ${required} exceeds available authorization "
+            f"${available:.2f} (approved ${approval['approved_budget_usd']})"
         )
     if pending["kie_tasks"]:
         credits = kie_credits(os.environ["KIE_API_KEY"])
@@ -1590,16 +1709,23 @@ def _preflight(series, approval, run_dir):
 
 def _execute(out, series, approval, args):
     out = Path(out)
-    _preflight(series, approval, out)
-    ledger_path = out / "ledger.json"
-    stage_previz(out, series, approval, ledger_path, args.max_yen)
-    stage_voice(out, series, approval, ledger_path, os.environ["ELEVENLABS_API_KEY"])
-    stage_clips(out, series, approval, ledger_path, os.environ["KIE_API_KEY"])
-    stage_assemble(out, series)
-    record = write_report(out, series, approval)
-    errors = check_run(out)
-    if errors:
-        raise SystemExit("check failed: " + "; ".join(errors))
+    try:
+        _preflight(series, approval, out)
+        ledger_path = out / "ledger.json"
+        stage_previz(out, series, approval, ledger_path, args.max_yen)
+        stage_voice(out, series, approval, ledger_path, os.environ["ELEVENLABS_API_KEY"])
+        stage_clips(out, series, approval, ledger_path, os.environ["KIE_API_KEY"])
+        stage_assemble(out, series)
+        record = write_report(out, series, approval)
+        errors = check_run(out)
+        if errors:
+            raise SystemExit("check failed: " + "; ".join(errors))
+    except BaseException as error:
+        try:
+            write_report(out, series, approval, status="failed", error=str(error))
+        except Exception:
+            pass
+        raise
     print("final:", record["final"])
 
 

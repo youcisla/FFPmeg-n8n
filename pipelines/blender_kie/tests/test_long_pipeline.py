@@ -294,6 +294,109 @@ class HardeningTests(unittest.TestCase):
         self.assertTrue(any("tpad=" in str(part) for part in calls[0]))
 
 
+class ReviewHardeningTests(unittest.TestCase):
+    def test_palette_with_trailing_newline_is_rejected_before_spending(self):
+        bad = copy.deepcopy(SERIES)
+        bad["segments"][0]["palette"]["ground"] = "#112233\n"
+        with self.assertRaises(ValueError):
+            lp.validate_series(bad, dry_run=True)
+
+    def test_volume_analysis_must_succeed(self):
+        fake = SimpleNamespace(stdout="", stderr="mean_volume: -20.0 dB", returncode=1)
+        with mock.patch.object(lp.subprocess, "run", return_value=fake):
+            with self.assertRaises(ValueError):
+                lp.mean_volume("final.mp4")
+            self.assertIsNone(lp.integrated_loudness("final.mp4"))
+
+    def test_non_cdn_reference_urls_are_rejected(self):
+        self.assertFalse(lp._url_reachable("https://evil.example/x.mp4"))
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "previz_01.mp4"
+            path.write_bytes(b"video")
+            uploads = {"uploads": {}}
+            with self.assertRaises(ValueError):
+                lp.ensure_reference(
+                    uploads, "uuid", 1, path, "k",
+                    upload=lambda p, key, name: "https://evil.example/x.mp4",
+                    probe=lambda url: True, now=1000,
+                )
+
+    def test_previz_binding_detects_substitution(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            (run / "previz").mkdir()
+            previz = run / "previz" / "previz_01.mp4"
+            previz.write_bytes(b"substituted")
+            lp._write_json(run / "long-run.json", {"providers": {"previz": {"01": {
+                "job_id": "j_1", "shot_id": "s01",
+                "sha256": lp._sha256_bytes(b"original"),
+            }}}})
+            state, _ = lp.previz_binding(run, SERIES, 1)
+            self.assertEqual(state, "mismatch")
+            first = SERIES["segments"][0]["shot_id"]
+            lp._write_json(run / "long-run.json", {"providers": {"previz": {"01": {
+                "job_id": "j_1", "shot_id": first,
+                "sha256": lp._sha256_file(previz),
+            }}}})
+            self.assertEqual(lp.previz_binding(run, SERIES, 1)[0], "ok")
+
+    def test_real_finalization_commits_provider_credits(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            (run / "clips").mkdir()
+            key = lp.op_key(approval, "kie", 1)
+            ledger = {"entries": [{
+                "key": key, "stage": "kie", "ordinal": 1, "attempt": 1,
+                "state": "intent", "usd": 0.36, "reserved_usd": 0.36,
+                "actual_usd": None, "cost_status": "estimated",
+                "provider_id": "task-60",
+            }]}
+            lp._write_json(run / "ledger.json", ledger)
+            with mock.patch.object(pipeline, "poll_task",
+                                   return_value=("https://cdn/x.mp4",
+                                                 {"creditsConsumed": 60})), \
+                    mock.patch.object(pipeline, "download",
+                                      side_effect=lambda url, dest: Path(dest).write_bytes(b"clip")), \
+                    mock.patch.object(lp, "normalize_video",
+                                      side_effect=lambda src, dst: Path(dst).write_bytes(b"clip") or dst), \
+                    mock.patch.object(lp, "clip_ok", return_value=True):
+                lp._finish_kie_clip(run, SERIES, 1, "task-60", "k", ledger,
+                                    run / "ledger.json", key, 0.36)
+            self.assertAlmostEqual(ledger["entries"][0]["usd"], 0.30)
+            self.assertEqual(ledger["entries"][0]["cost_status"], "provider")
+            report = json.loads((run / "long-run.json").read_text(encoding="utf8"))
+            self.assertEqual(report["providers"]["kie"]["01"]["task_id"], "task-60")
+
+    def test_failed_attempt_is_recorded_as_failed_and_needs_a_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            key = lp.op_key(approval, "kie", 1)
+            ledger = {"entries": [{
+                "key": key, "stage": "kie", "ordinal": 1, "attempt": 1,
+                "state": "intent", "usd": 0.36, "provider_id": "task-1",
+            }]}
+            lp._write_json(run / "ledger.json", ledger)
+            lp.release(ledger, key)
+            lp._write_json(run / "ledger.json", ledger)
+            self.assertEqual(ledger["entries"][0]["state"], "failed")
+            pending = lp.pending_work(SERIES, run)
+            self.assertEqual(pending["kie_tasks"], 32)
+
+    def test_failed_run_still_writes_a_report(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            record = lp.write_report(run, SERIES, approval,
+                                     status="failed", error="provider exploded")
+            self.assertEqual(record["status"], "failed")
+            self.assertEqual(record["error"], "provider exploded")
+            stored = json.loads((run / "long-run.json").read_text(encoding="utf8"))
+            self.assertEqual(stored["status"], "failed")
+
+
 class CheckHelperTests(unittest.TestCase):
     def test_black_run_in_the_body_is_an_error_but_the_cards_are_not(self):
         self.assertEqual(lp.black_errors([]), [])
