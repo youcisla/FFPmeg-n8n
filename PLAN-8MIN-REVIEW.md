@@ -207,3 +207,16 @@ Findings and dispositions:
 
 
 
+
+
+## 2026-11-29 — Independent Codex review and documentation
+
+- Author / role: Codex, independent reviewer. This separate review was explicitly requested by the user after the previously recorded inspection budget was exhausted.
+- Reviewed `f62a408..6aa999c` on `main`; full HEAD `6aa999ca5c1f67b8d6bbbc94705743175f96ff10`.
+- Verdict: **REVISE** — 14 findings (`BCR-001` through `BCR-014`): 2 high, 10 medium, 2 low.
+- Complete findings, evidence, acceptance-criteria assessment, review-history verification, test results, script/series consistency, and limitations: [BCR-8MIN-INDEPENDENT-REVIEW-2026-11-29.md](BCR-8MIN-INDEPENDENT-REVIEW-2026-11-29.md).
+- Offline result: 58 tests passed; no failures or skips. Current plan/script approval pins and archived review-round records match. These approvals do not establish implementation acceptance.
+- Remaining findings include Windows lock offsets, previz provenance, a KIE retry crash window, resume budgeting, the disclosed JANCTION retry/accounting gaps, and failure-time reporting.
+- Review performed without edits or network/provider calls. The user's subsequent documentation request authorizes this report and log entry only; source code and tests remain unchanged.
+- No live run, render, TTS synthesis, upload, publication, spend, commit, or push was performed.
+- Next assistant: Claude for implementation only if requested; Codex for review of resulting changes. No implementation or spending is authorized by this documentation entry.
