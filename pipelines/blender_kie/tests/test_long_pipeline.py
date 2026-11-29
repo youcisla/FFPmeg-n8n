@@ -385,6 +385,94 @@ class ReviewHardeningTests(unittest.TestCase):
             pending = lp.pending_work(SERIES, run)
             self.assertEqual(pending["kie_tasks"], 32)
 
+    def test_janction_terminal_failure_uses_attempt_two(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger_path = run / "ledger.json"
+            calls = []
+
+            def fake_render(scene, work, max_yen, key, estimate_id=None):
+                calls.append(key)
+                Path(work).mkdir(parents=True, exist_ok=True)
+                Path(work, "out.mp4").write_bytes(b"previz")
+                if len(calls) == 1:
+                    raise lp.JanctionError("failed", "job j_FAIL1 failed")
+                return "job j_OK2 done gpu_seconds: 1.5"
+
+            with mock.patch.object(lp, "janction_estimate",
+                                   return_value={"yen": 10.0, "estimate_id": "e1"}), \
+                    mock.patch.object(lp, "janction_render", side_effect=fake_render), \
+                    mock.patch.object(lp, "janction_status", return_value="failed"), \
+                    mock.patch.object(lp.pipeline, "find_previz",
+                                      side_effect=lambda d: Path(d, "out.mp4")), \
+                    mock.patch.object(lp, "normalize_video",
+                                      side_effect=lambda src, dst: Path(dst).write_bytes(b"p") or dst), \
+                    mock.patch.object(lp, "previz_ok",
+                                      side_effect=lambda path: Path(path).exists()), \
+                    mock.patch.object(lp.subprocess, "run",
+                                      return_value=SimpleNamespace(stdout="", stderr="",
+                                                                   returncode=0)):
+                lp.stage_previz(run, SERIES, approval, ledger_path, 40)
+
+            ledger = json.loads(ledger_path.read_text(encoding="utf8"))
+            states = {e["attempt"]: e["state"] for e in ledger["entries"]
+                      if e["stage"] == "previz" and e["ordinal"] == 1}
+            self.assertEqual(states, {1: "failed", 2: "committed"})
+            self.assertEqual(calls[0], lp.op_key(approval, "previz", 1))
+            self.assertEqual(calls[1], lp.op_key(approval, "previz", 1, attempt=2))
+
+    def test_janction_unresolved_outcome_does_not_spend_a_retry(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger_path = run / "ledger.json"
+            with mock.patch.object(lp, "janction_estimate",
+                                   return_value={"yen": 10.0, "estimate_id": "e1"}), \
+                    mock.patch.object(lp, "janction_render",
+                                      side_effect=lp.JanctionError("timeout", "job j_X1")), \
+                    mock.patch.object(lp, "janction_status", return_value=None):
+                with self.assertRaises(SystemExit):
+                    lp.stage_previz(run, SERIES, approval, ledger_path, 40)
+            ledger = json.loads(ledger_path.read_text(encoding="utf8"))
+            self.assertEqual(ledger["entries"][0]["state"], "intent")
+            self.assertEqual(len(ledger["entries"]), 1)
+
+    def test_failed_report_does_not_overwrite_the_accepted_final_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            final = run / "final.mp4"
+            final.write_bytes(b"accepted final")
+            good = lp.write_report(run, SERIES, approval)
+            accepted = good["final_sha256"]
+            final.write_bytes(b"stale replacement")
+            failed = lp.write_report(run, SERIES, approval,
+                                     status="failed", error="preflight failed")
+            self.assertEqual(failed["final_sha256"], accepted)
+            self.assertNotEqual(failed["observed_final_sha256"], accepted)
+
+    def test_music_comes_from_the_snapshot_not_the_directory(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            (run / "music.wav").write_bytes(b"stray")
+            self.assertIsNone(lp.captured_music(run, SERIES, approval))
+
+    def test_approved_music_is_hash_checked(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp) / "run"
+            source = Path(tmp) / "track.wav"
+            source.write_bytes(b"music")
+            series = copy.deepcopy(SERIES)
+            series["music"] = str(source)
+            approval = lp.init_run(run, series, 20.0)
+            captured = lp.captured_music(run, series, approval)
+            self.assertIsNotNone(captured)
+            (run / captured.name).write_bytes(b"tampered")
+            with self.assertRaises(SystemExit):
+                lp.captured_music(run, series, approval)
+
     def test_failed_run_still_writes_a_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp)

@@ -25,7 +25,7 @@ Status: draft for independent review. No render, no voice call, no spend.
 ## Segments
 
 ### 01 - 0:02-0:17
-Narration: In 1975, a young Kodak engineer named Steven Sasson built a strange machine from spare parts, pointed it at a colleague, and recorded the first digital photograph on a cassette tape. His employer had invented the future.
+Narration: In 1975, a young Kodak engineer named Steven Sasson built a strange machine from spare parts, pointed it at a colleague, and recorded a digital image on a cassette tape. His employer had invented the future.
 Visual: cluttered lab bench, one capsule figure holding a boxy device, slow push in.
 
 ### 02 - 0:17-0:32
@@ -159,7 +159,8 @@ Outro card: 8:02-8:04.
 Claims used in narration, with confidence:
 
 - Steven Sasson built the first digital camera at Kodak in 1975; it stored images on cassette tape.
-  Well documented by Kodak and press coverage.
+  Well documented by Kodak and press coverage. The narration says the camera recorded a
+  digital image; it does not claim the first digital photograph.
 - The camera was demonstrated to Kodak management. The "why would anyone want to view photos
   on a television" line is a widely reported anecdote, not a verbatim quote in the script.
 - Kodak did not simply suppress digital work. It created a Consumer Electronics unit in 1984,

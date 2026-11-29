@@ -266,3 +266,16 @@ Disposition by finding:
 Proof after fixes: 65 tests pass; offline dry run unchanged for the Kodak series
 (32/32/32, 6,505 characters, $16.65, 11,616 frames). These changes are unreviewed by Codex
 until a new review is run.
+
+Update 2026-11-29 (after the disposition matrix):
+
+- `BCR-005` **fixed.** Previz now has a real attempt-2 path: a `JanctionError` with a job ID is
+  checked via `janction-render status`; a terminal status (`failed`/`canceled`/`expired`)
+  releases a1 as `failed` and submits a2 under a new idempotency key. Unresolved status keeps
+  a1 open and stops for a same-key resume. Two tests cover the retry and the unresolved stop.
+- `BCR-014` **resolved by script change.** Segment 01 now says the camera "recorded a digital
+  image"; the first-photograph claim is gone. New script hash `bfec7342…e235`, revised
+  `series.json`, and a fresh Codex review: REVISE with two pipeline findings, both fixed, then
+  APPROVED with zero findings.
+- Suite is now 70 tests, all pass. The two new pipeline fixes preserve the accepted final hash
+  on failed reports and gate music on the snapshot plus captured hash.

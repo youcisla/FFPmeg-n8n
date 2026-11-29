@@ -71,6 +71,15 @@ class BudgetError(RuntimeError):
     pass
 
 
+class JanctionError(RuntimeError):
+    def __init__(self, message, output=""):
+        super().__init__(message)
+        self.output = output
+
+
+JANCTION_TERMINAL_FAILURES = {"failed", "canceled", "expired"}
+
+
 # ---------------------------------------------------------------- validation
 
 
@@ -859,6 +868,17 @@ def janction_estimate(scene_path, max_yen):
             "estimate_id": body.get("estimate_id")}
 
 
+def janction_status(job_id):
+    try:
+        result = subprocess.run(["janction-render", "status", job_id],
+                                capture_output=True, text=True, timeout=60)
+        if result.returncode != 0:
+            return None
+        return json.loads(result.stdout).get("status")
+    except Exception:
+        return None
+
+
 def janction_render(scene_path, out_dir, max_yen, idem_key, estimate_id=None):
     command = pipeline.render_command(scene_path, {
         "duration_seconds": SEGMENT_SECONDS, "fps": FPS, "resolution": [WIDTH, HEIGHT],
@@ -869,7 +889,9 @@ def janction_render(scene_path, out_dir, max_yen, idem_key, estimate_id=None):
     result = subprocess.run(command, capture_output=True, text=True)
     output = (result.stdout or "") + (result.stderr or "")
     if result.returncode != 0:
-        raise RuntimeError(f"JANCTION render failed ({result.returncode}): {output[-600:]}")
+        raise JanctionError(
+            f"JANCTION render failed ({result.returncode}): {output[-600:]}", output
+        )
     return output
 
 
@@ -936,30 +958,52 @@ def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
     assert_no_unknown(ledger, "previz")
     for ordinal, segment in enumerate(series["segments"], start=1):
         final = _previz_path(run_dir, ordinal)
-        key = op_key(approval, "previz", ordinal)
-        entry = find_entry(ledger, key)
+        keys = [op_key(approval, "previz", ordinal),
+                op_key(approval, "previz", ordinal, attempt=2)]
+        entries = [find_entry(ledger, key) for key in keys]
+
         if previz_ok(final):
             state, binding = previz_binding(run_dir, series, ordinal)
             if state == "ok":
-                if entry and entry["state"] == "intent":
-                    commit(ledger, key, entry.get("usd"), cost_status="estimated")
-                    _write_json(ledger_path, ledger)
+                for entry in entries:
+                    if entry and entry["state"] == "intent":
+                        commit(ledger, entry["key"], entry.get("usd"),
+                               cost_status="estimated")
+                        _write_json(ledger_path, ledger)
                 continue
             if state == "mismatch":
                 raise SystemExit(
                     f"previz {ordinal:02d} bytes differ from the accepted artifact"
                 )
-            if entry and entry.get("provider_id"):
-                recover_previz(run_dir, series, ordinal, entry["provider_id"],
-                               ledger, ledger_path, key, entry)
+            recovered = False
+            for entry in reversed(entries):
+                if entry and entry.get("provider_id"):
+                    recover_previz(run_dir, series, ordinal, entry["provider_id"],
+                                   ledger, ledger_path, entry["key"], entry)
+                    recovered = True
+                    break
+            if recovered:
                 continue
             raise SystemExit(
                 f"previz {ordinal:02d} exists without an accepted provider record"
             )
-        if entry and entry["state"] == "committed":
-            raise SystemExit(
-                f"previz {ordinal:02d} was recorded as accepted but is missing or invalid"
-            )
+
+        for entry in entries:
+            if entry and entry["state"] == "committed":
+                raise SystemExit(
+                    f"previz {ordinal:02d} was recorded as accepted but is missing or invalid"
+                )
+
+        a1, a2 = entries
+        if a2:
+            if a2["state"] == "failed":
+                raise SystemExit(f"previz {ordinal:02d} exhausted its retry")
+            attempt = 2
+        elif a1 and a1["state"] == "failed":
+            attempt = 2
+        else:
+            attempt = 1
+
         derived = derive_scene_spec(series, segment)
         scene = _scene_path(run_dir, ordinal)
         source = build_scene.build_scene_script(derived)
@@ -968,50 +1012,81 @@ def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
         if f"WIDTH = {WIDTH}" not in source or f"HEIGHT = {HEIGHT}" not in source:
             raise RuntimeError(f"scene {ordinal:02d} has wrong dimensions")
         scene.write_text(source, encoding="utf8")
-
-        estimate_value = janction_estimate(scene, max_yen_per_job)
-        ceiling_usd = estimate_value["yen"] * JPY_PER_USD
-        if entry is None:
-            reserve(ledger, approval["approved_budget_usd"], key, ceiling_usd,
-                    "previz", ordinal, note={"estimate_yen": estimate_value["yen"],
-                                             "estimate_id": estimate_value["estimate_id"]})
-        else:
-            amend_reservation(ledger, approval["approved_budget_usd"], key, ceiling_usd)
-            entry["note"] = {"estimate_yen": estimate_value["yen"],
-                             "estimate_id": estimate_value["estimate_id"]}
-        _write_json(ledger_path, ledger)
         work = run_dir / "previz" / f"job_{ordinal:02d}"
-        try:
-            output = janction_render(scene, work, int(estimate_value["yen"]), key,
-                                     estimate_value["estimate_id"])
-        except Exception:
-            # JANCTION's idempotency key makes a same-key retry safe; keep the
-            # intent open so resume reissues it instead of losing the job.
+
+        while attempt <= 2:
+            key = op_key(approval, "previz", ordinal, attempt=attempt)
+            entry = find_entry(ledger, key)
+            if entry and entry["state"] == "committed":
+                raise SystemExit(f"previz {ordinal:02d} attempt {attempt} already settled")
+            if entry and entry["state"] == "failed":
+                if attempt == 2:
+                    raise SystemExit(f"previz {ordinal:02d} exhausted its retry")
+                attempt = 2
+                continue
+
+            estimate_value = janction_estimate(scene, max_yen_per_job)
+            ceiling_usd = estimate_value["yen"] * JPY_PER_USD
+            if entry is None:
+                reserve(ledger, approval["approved_budget_usd"], key, ceiling_usd,
+                        "previz", ordinal, attempt,
+                        note={"estimate_yen": estimate_value["yen"],
+                              "estimate_id": estimate_value["estimate_id"]})
+            else:
+                amend_reservation(ledger, approval["approved_budget_usd"], key, ceiling_usd)
+                entry["note"] = {"estimate_yen": estimate_value["yen"],
+                                 "estimate_id": estimate_value["estimate_id"]}
             _write_json(ledger_path, ledger)
-            raise
-        match = re.search(r"job (j_[A-Za-z0-9]+)", output)
-        if match:
-            set_provider(ledger, key, match.group(1))
+
+            try:
+                output = janction_render(scene, work, int(estimate_value["yen"]), key,
+                                         estimate_value["estimate_id"])
+            except JanctionError as error:
+                job = re.search(r"job (j_[A-Za-z0-9]+)", error.output)
+                job_id = job.group(1) if job else None
+                if job_id:
+                    set_provider(ledger, key, job_id)
+                    _write_json(ledger_path, ledger)
+                status = janction_status(job_id) if job_id else None
+                if status in JANCTION_TERMINAL_FAILURES:
+                    release(ledger, key, note="JANCTION terminal failure: " + status)
+                    _write_json(ledger_path, ledger)
+                    if attempt == 2:
+                        raise SystemExit(
+                            f"previz {ordinal:02d} failed twice; reconcile manually"
+                        )
+                    attempt = 2
+                    continue
+                raise SystemExit(
+                    f"previz {ordinal:02d} outcome unresolved "
+                    f"(job {job_id or 'unknown'}, status {status or 'unknown'}); "
+                    "resume reissues the same idempotency key"
+                )
+
+            match = re.search(r"job (j_[A-Za-z0-9]+)", output)
+            if match:
+                set_provider(ledger, key, match.group(1))
+                _write_json(ledger_path, ledger)
+                subprocess.run(["janction-render", "download", match.group(1),
+                                "--out", str(work)], check=False, capture_output=True)
+            source_mp4 = pipeline.find_previz(work)
+            normalize_video(source_mp4, final)
+            if not previz_ok(final):
+                raise RuntimeError(f"previz {ordinal:02d} failed frame validation")
+            gpu = re.search(r"gpu_seconds[\"':\s]+([\d.]+)", output)
+            actual_usd = (float(gpu.group(1)) * JANCTION_JPY_PER_GPU_SECOND * JPY_PER_USD
+                          if gpu else ceiling_usd)
+            commit(ledger, key, actual_usd,
+                   cost_status="provider" if gpu else "estimated")
             _write_json(ledger_path, ledger)
-            subprocess.run(["janction-render", "download", match.group(1),
-                            "--out", str(work)], check=False, capture_output=True)
-        source_mp4 = pipeline.find_previz(work)
-        normalize_video(source_mp4, final)
-        if not previz_ok(final):
-            raise RuntimeError(f"previz {ordinal:02d} failed frame validation")
-        gpu = re.search(r"gpu_seconds[\"':\s]+([\d.]+)", output)
-        actual_usd = (float(gpu.group(1)) * JANCTION_JPY_PER_GPU_SECOND * JPY_PER_USD
-                      if gpu else ceiling_usd)
-        commit(ledger, key, actual_usd,
-               cost_status="provider" if gpu else "estimated")
-        _write_json(ledger_path, ledger)
-        record_provider(run_dir, "previz", ordinal, {
-            "job_id": match.group(1) if match else None,
-            "shot_id": segment["shot_id"],
-            "sha256": _sha256_file(final),
-            "estimate_yen": estimate_value["yen"],
-            "gpu_seconds": float(gpu.group(1)) if gpu else None,
-        })
+            record_provider(run_dir, "previz", ordinal, {
+                "job_id": match.group(1) if match else None,
+                "shot_id": segment["shot_id"],
+                "sha256": _sha256_file(final),
+                "estimate_yen": estimate_value["yen"],
+                "gpu_seconds": float(gpu.group(1)) if gpu else None,
+            })
+            break
 
 
 def previz_ok(path):
@@ -1438,7 +1513,18 @@ def binding_errors(run_dir, series):
     return errors
 
 
-def stage_assemble(run_dir, series):
+def captured_music(run_dir, series, approval):
+    if not series.get("music"):
+        return None
+    captured = next(Path(run_dir).glob("music.*"), None)
+    if captured is None:
+        raise SystemExit("approved music file is missing from the run directory")
+    if approval.get("music_sha256") != _sha256_file(captured):
+        raise SystemExit("captured music hash does not match the approval")
+    return captured
+
+
+def stage_assemble(run_dir, series, approval):
     run_dir = Path(run_dir)
     errors = binding_errors(run_dir, series)
     if errors:
@@ -1468,7 +1554,7 @@ def stage_assemble(run_dir, series):
     ]
     audio = concat_files([lead] + padded + [tail], run_dir / "voice.wav")
 
-    music = next(run_dir.glob("music.*"), None)
+    music = captured_music(run_dir, series, approval)
     final = mux(silent, audio, run_dir / "final.mp4", music=music)
     probe = ffprobe(final)
     if probe["frames"] != TOTAL_FRAMES:
@@ -1484,6 +1570,9 @@ def check_run(run_dir):
     series, approval = load_run(run_dir)
     errors = []
     ledger = _read_json(run_dir / "ledger.json")
+    report = _read_json(run_dir / "long-run.json") or {}
+    if report.get("status") != "completed":
+        errors.append("run is not marked completed: " + str(report.get("status")))
     errors.extend("unknown submission: " + entry["key"]
                   for entry in blocking_entries(ledger, "tts")
                            + blocking_entries(ledger, "kie"))
@@ -1549,8 +1638,10 @@ def check_run(run_dir):
         errors.append("integrated loudness could not be measured")
     elif not -16.0 <= loudness <= -12.0:
         errors.append(f"integrated loudness {loudness} LUFS outside -16..-12")
-    recorded = (record.get("final_sha256"))
-    if recorded and recorded != _sha256_file(final):
+    recorded = record.get("final_sha256")
+    if not recorded:
+        errors.append("no accepted final hash recorded")
+    elif recorded != _sha256_file(final):
         errors.append("final.mp4 changed after it was recorded")
     return errors
 
@@ -1574,6 +1665,10 @@ def write_report(run_dir, series, approval, status="completed", error=None):
     run_dir = Path(run_dir)
     ledger = _read_json(run_dir / "ledger.json", {"entries": []})
     record = _read_json(run_dir / "long-run.json", {}) or {}
+    final_path = run_dir / "final.mp4"
+    observed_final_sha = _sha256_file(final_path) if final_path.exists() else None
+    accepted_final_sha = (observed_final_sha if status == "completed"
+                          else record.get("final_sha256"))
     record.update({
         "status": status,
         "error": error,
@@ -1601,10 +1696,8 @@ def write_report(run_dir, series, approval, status="completed", error=None):
             for i, s in enumerate(series["segments"], start=1)
         ],
         "final": str(run_dir / "final.mp4"),
-        "final_sha256": (
-            _sha256_file(run_dir / "final.mp4")
-            if (run_dir / "final.mp4").exists() else None
-        ),
+        "final_sha256": accepted_final_sha,
+        "observed_final_sha256": observed_final_sha,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     })
     _write_json(run_dir / "long-run.json", record)
@@ -1715,7 +1808,7 @@ def _execute(out, series, approval, args):
         stage_previz(out, series, approval, ledger_path, args.max_yen)
         stage_voice(out, series, approval, ledger_path, os.environ["ELEVENLABS_API_KEY"])
         stage_clips(out, series, approval, ledger_path, os.environ["KIE_API_KEY"])
-        stage_assemble(out, series)
+        stage_assemble(out, series, approval)
         record = write_report(out, series, approval)
         errors = check_run(out)
         if errors:

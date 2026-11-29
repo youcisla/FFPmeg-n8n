@@ -104,3 +104,48 @@ Round 3 will resume the successful Round 1 session with these dispositions.
 - Limitations: static review; no tests executed; generated series JSON and live production
   behavior remain unverified.
 - Approval bound to the SHA256 above. Any further script edit needs another review.
+
+## 2026-11-29 - revision after independent BCR review
+
+- Trigger: Codex BCR-014 flagged that "the first digital photograph" was stronger than the
+  supporting note. User asked to qualify the line.
+- Change: segment 01 now says the camera "recorded a digital image on a cassette tape"; the
+  fact note states the narration does not claim the first digital photograph.
+- `series.json` narration updated identically; 32 segments, all 25-42 words, 1,017 words,
+  6,492 characters.
+- New script SHA256: `bfec734297598ce17161c12be2f2f614309354c93f4e40ae5c9263fde1aee235`.
+- The prior approval was bound to `eab53947…dfd4` and no longer applies. Fresh review below.
+
+## 2026-11-29 - fresh review of revision 2
+
+- Result: REVISE, 2 findings (`KODAK-REVIEW-001`, `KODAK-REVIEW-002`). Codex CLI 0.172.0,
+  `gpt-6.1-sol`, `xhigh`.
+- Script SHA256: `bfec734297598ce17161c12be2f2f614309354c93f4e40ae5c9263fde1aee235`.
+- Runner: `C:\Users\Y6B1B~1.CHE\AppData\Local\Temp\claudex-script-r4\claudex-6vmx30ry\result.json`.
+- Script content: reviewer confirmed all 32 narrations match series.json, 26-38 words each,
+  1,017 words, 6,492 characters, and the timeline arithmetic.
+- Limitations: static review; no tests executed; no render or voice.
+
+Findings and dispositions:
+
+- `KODAK-REVIEW-001` medium - failure reporting could overwrite the accepted final-video hash
+  with a stale replacement. **Accepted.** `write_report` now keeps `final_sha256` as the
+  accepted hash and records `observed_final_sha256` separately; a completed report sets the
+  accepted hash, a failed report never replaces it. `check_run` requires status `completed`
+  and a recorded accepted hash, and rejects a changed final.
+- `KODAK-REVIEW-002` medium - assembly globbed `music.*`, so a stray file could be mixed into
+  a no-music episode. **Accepted.** `captured_music` returns None unless the snapshot specifies
+  music; when it does, assembly uses the captured file and verifies its hash against
+  `approval.music_sha256`.
+
+Proof after fixes: 70 tests pass. Script unchanged at `bfec7342…e235`; series narration matches.
+
+## 2026-11-29 - re-review after pipeline fixes
+
+- Result: **APPROVED**, zero findings. Codex CLI 0.172.0, `gpt-6.1-sol`, `xhigh`.
+- Script SHA256: `bfec734297598ce17161c12be2f2f614309354c93f4e40ae5c9263fde1aee235`.
+- Runner: `C:\Users\Y6B1B~1.CHE\AppData\Local\Temp\claudex-script-r5\claudex-8nm57kz4\result.json`.
+- Coverage: both prior findings and their fixes, report writers, music capture path, checks,
+  new regression sources, episode settings and timeline.
+- Limitations: static re-review; no tests executed; no render or provider call.
+- Approval bound to the SHA256 above. Any further script edit invalidates it.
