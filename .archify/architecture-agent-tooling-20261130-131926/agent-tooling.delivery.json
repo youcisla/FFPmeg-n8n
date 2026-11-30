@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "20135272-ee30-43d4-94ad-be02afa2be06",
+  "status": "current",
+  "command": "deliver",
+  "type": "architecture",
+  "input": "C:\\Users\\Y.CHEHBOUB\\PERSONAL__DO_NOT_TOUCH\\FFPmeg-n8n\\.archify\\architecture-agent-tooling-20261130-131926\\candidate.json",
+  "output": "C:\\Users\\Y.CHEHBOUB\\PERSONAL__DO_NOT_TOUCH\\FFPmeg-n8n\\.archify\\architecture-agent-tooling-20261130-131926\\agent-tooling.html",
+  "specification": {
+    "sha256": "46bb560f319036919a41425be597d9d2310084eff69a0c4c5161d07b826eb393",
+    "bytes": 7142
+  },
+  "artifact": {
+    "sha256": "d40caf0f92989d90f2fc3ad66a0b30b9c886df78cf71149ddc7b48ea28e06b4a",
+    "bytes": 770933
+  }
+}
