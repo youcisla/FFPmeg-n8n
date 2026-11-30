@@ -1,8 +1,0 @@
-{
-  "name": "installed-nodes",
-  "private": true,
-  "dependencies": {
-    "@blotato/n8n-nodes-blotato": "1.0.5",
-    "@elevenlabs/n8n-nodes-elevenlabs": "0.2.2"
-  }
-}

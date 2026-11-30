@@ -1,0 +1,17 @@
+{
+  "schemaVersion": 1,
+  "receiptId": "40c778ad-b4cd-4e7c-86de-5e881ee3a05e",
+  "status": "current",
+  "command": "deliver",
+  "type": "workflow",
+  "input": "C:\\Users\\Y.CHEHBOUB\\PERSONAL__DO_NOT_TOUCH\\FFPmeg-n8n\\.archify\\workflow-8min-pipeline-20261130-121402\\candidate.json",
+  "output": "C:\\Users\\Y.CHEHBOUB\\PERSONAL__DO_NOT_TOUCH\\FFPmeg-n8n\\.archify\\workflow-8min-pipeline-20261130-121402\\8min-pipeline.html",
+  "specification": {
+    "sha256": "41025dffc86f74a21c81c02094ead5d8d3b64762667e0cd88772d2fac8d9ca37",
+    "bytes": 8382
+  },
+  "artifact": {
+    "sha256": "84f4d3dee8a01381998f8371c5c5f172c3659bdddcbbce50f198a1568011c678",
+    "bytes": 766746
+  }
+}
