@@ -1,0 +1,318 @@
+{
+  "schema_version": 1,
+  "diagram_type": "architecture",
+  "meta": {
+    "title": "Agent tooling and video pipeline",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/architecture-agent-tooling-20261130-131926/agent-tooling.html",
+    "repository": {
+      "url": "https://github.com/youcisla/FFPmeg-n8n.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "afb6ffa8274b5c0a1e462a3ff46201daee5c703b"
+    }
+  },
+  "layout": {
+    "mode": "grid",
+    "cols": 5,
+    "gapX": 100,
+    "gapY": 70,
+    "cellW": 170,
+    "cellH": 80
+  },
+  "components": [
+    {
+      "id": "maintainer",
+      "type": "external",
+      "row": 0,
+      "col": 0,
+      "label": "Maintainer",
+      "sublabel": "runs Claude Code"
+    },
+    {
+      "id": "claude",
+      "type": "backend",
+      "row": 0,
+      "col": 1,
+      "label": "CLAUDE.md",
+      "sublabel": "@AGENTS.md import",
+      "sources": [
+        {
+          "path": "CLAUDE.md",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "agents",
+      "type": "backend",
+      "row": 0,
+      "col": 2,
+      "label": "AGENTS.md",
+      "sublabel": "behaviour + ticket handoff",
+      "sources": [
+        {
+          "path": "AGENTS.md",
+          "line": 1,
+          "end_line": 74
+        }
+      ]
+    },
+    {
+      "id": "global",
+      "type": "cloud",
+      "row": 0,
+      "col": 4,
+      "label": "~/.claude",
+      "sublabel": "user skills · plugins · settings",
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "settings",
+      "type": "security",
+      "row": 1,
+      "col": 1,
+      "label": ".claude/settings.json",
+      "sublabel": "permissions · hooks (target)",
+      "size": [
+        210,
+        64
+      ]
+    },
+    {
+      "id": "rules",
+      "type": "backend",
+      "row": 1,
+      "col": 2,
+      "label": ".claude/rules/",
+      "sublabel": "pipeline boundary (target)"
+    },
+    {
+      "id": "skill",
+      "type": "security",
+      "row": 1,
+      "col": 3,
+      "label": "ticket-collaboration",
+      "sublabel": "SKILL.md (target)",
+      "size": [
+        200,
+        64
+      ]
+    },
+    {
+      "id": "script",
+      "type": "external",
+      "row": 3,
+      "col": 0,
+      "label": "Episode script",
+      "sublabel": "32 narration beats",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/series/business-collapse-001/script.md",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "series",
+      "type": "database",
+      "row": 3,
+      "col": 1,
+      "label": "series.json",
+      "sublabel": "shots · prompts · palettes",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/series/business-collapse-001/series.json",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "orchestrator",
+      "type": "backend",
+      "row": 3,
+      "col": 2,
+      "label": "long_pipeline.py",
+      "sublabel": "plan · render · resume · check",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 137,
+          "end_line": 1922
+        }
+      ]
+    },
+    {
+      "id": "providers",
+      "type": "cloud",
+      "row": 3,
+      "col": 3,
+      "label": "Paid providers",
+      "sublabel": "previz · voice · clips",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 982,
+          "end_line": 1440
+        }
+      ],
+      "size": [
+        170,
+        64
+      ]
+    },
+    {
+      "id": "final",
+      "type": "backend",
+      "row": 3,
+      "col": 4,
+      "label": "final.mp4",
+      "sublabel": "484 s · 11,616 frames",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1629,
+          "end_line": 1807
+        }
+      ],
+      "size": [
+        170,
+        64
+      ]
+    }
+  ],
+  "boundaries": [
+    {
+      "kind": "region",
+      "label": "Project agent tooling (target)",
+      "wraps": [
+        "claude",
+        "agents",
+        "settings",
+        "rules",
+        "skill"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Video pipeline (unchanged at runtime)",
+      "wraps": [
+        "script",
+        "series",
+        "orchestrator",
+        "providers",
+        "final"
+      ]
+    },
+    {
+      "kind": "region",
+      "label": "Machine-level config (outside repo)",
+      "wraps": [
+        "global"
+      ]
+    }
+  ],
+  "connections": [
+    {
+      "id": "maintainer-claude",
+      "from": "maintainer",
+      "to": "claude",
+      "label": "session start"
+    },
+    {
+      "id": "claude-agents",
+      "from": "claude",
+      "to": "agents",
+      "label": "@AGENTS.md",
+      "variant": "emphasis"
+    },
+    {
+      "id": "agents-skill",
+      "from": "agents",
+      "to": "skill",
+      "label": "references",
+      "variant": "dashed"
+    },
+    {
+      "id": "settings-orchestrator",
+      "from": "settings",
+      "to": "orchestrator",
+      "label": "permission gate",
+      "variant": "security",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "rules-orchestrator",
+      "from": "rules",
+      "to": "orchestrator",
+      "label": "agent rules",
+      "variant": "dashed",
+      "fromSide": "bottom",
+      "toSide": "top"
+    },
+    {
+      "id": "global-claude",
+      "from": "global",
+      "to": "claude",
+      "label": "also loads",
+      "variant": "dashed"
+    },
+    {
+      "id": "script-series",
+      "from": "script",
+      "to": "series",
+      "label": "extract",
+      "variant": "emphasis"
+    },
+    {
+      "id": "series-orchestrator",
+      "from": "series",
+      "to": "orchestrator",
+      "label": "input"
+    },
+    {
+      "id": "orchestrator-providers",
+      "from": "orchestrator",
+      "to": "providers",
+      "label": "paid calls"
+    },
+    {
+      "id": "providers-final",
+      "from": "providers",
+      "to": "final",
+      "label": "assemble"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Two architectures",
+      "items": [
+        "Agent tooling shapes how the repo is edited; it does not run the video pipeline",
+        "The pipeline keeps its own state in runs/<series>/<run> and calls providers directly"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Current gaps",
+      "items": [
+        "No project settings, rules, skills, commands, agents, or MCP file",
+        "AGENTS.md:73 references a ticket skill that does not exist",
+        "proven-config.json is ruflo state, not a Claude Code file"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Migration rule",
+      "items": [
+        "Add only the documented files; keep global ~/.claude untouched",
+        "One commit, one revert, baseline tag before the change"
+      ]
+    }
+  ]
+}
