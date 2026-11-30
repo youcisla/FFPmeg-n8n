@@ -281,6 +281,9 @@ Post-migration fresh-session probe (`claude -p`, `--debug`, one turn) returned
 - Debug log watches project `.claude/settings.json` and `.claude/settings.local.json`.
 - Project settings applied: 4 deny rules and 2 ask rules; global `userSettings` still supplies
   17 allow and 2 ask rules, and one additional directory from `localSettings`.
+- `claude doctor` reports: `Ignoring 2 permissions.allow entries from .claude/settings.json:
+  this workspace has not been trusted.` The deny and ask rules are active; the two allow rules
+  activate after the workspace trust dialog is accepted once.
 
 Secret scan before commit: tracked files scanned for OpenAI/Anthropic keys, GitHub tokens, AWS
 and Google keys, Slack/Discord/Telegram tokens, JWTs, JANCTION `jr_` keys, private-key blocks,
