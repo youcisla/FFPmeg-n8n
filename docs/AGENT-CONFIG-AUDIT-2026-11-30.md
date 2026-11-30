@@ -377,3 +377,12 @@ Verification after this pass:
 
 Second-provider review of this documentation work remains BLOCKED on the Codex workspace
 spend cap (section 7.3); no approval is claimed.
+
+Correction, 2026-11-30 review round 1: `pipeline-inspector` does **not** have persistent memory.
+The `memory: project` field and its `agent-memory` index were removed so the inspector's
+read-only tool list is the actual boundary. Only `claude-docs-sync` keeps project memory.
+
+Correction, 2026-11-30 review completion: the Codex spend-cap block cleared. The migration
+mapping was reviewed for five rounds under `gpt-6.1-sol` / high. Round 4 returned APPROVED with
+zero findings at SHA256 `539f864a…f1a8b11b`; ACM-001 through ACM-006 were resolved. See
+`docs/AGENT-CONFIG-MIGRATION-REVIEW.md`.

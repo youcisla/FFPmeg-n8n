@@ -23,6 +23,7 @@ import sys
 import time
 import urllib.error
 import urllib.request
+from urllib.parse import urlsplit
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -37,14 +38,36 @@ LINK = re.compile(r"\[([^\]]+)\]\((https://code\.claude\.com/docs/en/[^)]+\.md)\
 HEADING = re.compile(r"^(#{2,4})\s+(.*)$")
 
 
+ALLOWED_HOSTS = {"code.claude.com", "claude.com", "www.claude.com"}
+
+
+def validate_url(url: str) -> None:
+    parsed = urlsplit(url)
+    if (parsed.scheme != "https" or parsed.hostname not in ALLOWED_HOSTS
+            or parsed.port not in (None, 443)
+            or parsed.username or parsed.password):
+        raise ValueError(f"refusing unapproved documentation URL: {url}")
+
+
+class SafeRedirect(urllib.request.HTTPRedirectHandler):
+    def redirect_request(self, req, fp, code, msg, headers, newurl):
+        validate_url(newurl)
+        return super().redirect_request(req, fp, code, msg, headers, newurl)
+
+
+OPENER = urllib.request.build_opener(SafeRedirect)
+
+
 def fetch(url: str, attempts: int = 3) -> str:
+    validate_url(url)
     last = None
     for attempt in range(attempts):
         try:
             request = urllib.request.Request(
                 url, headers={"User-Agent": "ffpmeg-docs-mirror/1.0", "Accept": "text/markdown"}
             )
-            with urllib.request.urlopen(request, timeout=45) as response:
+            with OPENER.open(request, timeout=45) as response:
+                validate_url(response.geturl())
                 return response.read().decode("utf8", errors="replace")
         except (urllib.error.URLError, TimeoutError, OSError) as error:
             last = error
@@ -133,7 +156,7 @@ def main() -> int:
 
     def get(entry):
         try:
-            text = fetch(entry["url"])
+            text = fetch(entry["url"]).replace("\r\n", "\n")
             digest = hashlib.sha256(text.encode("utf8")).hexdigest()
             return entry, text, digest, None
         except Exception as error:  # noqa: BLE001 - reported per page
@@ -151,16 +174,24 @@ def main() -> int:
         print(f"{len(failures)} page(s) failed; mirror not updated.", file=sys.stderr)
         return 1
 
-    added, changed, unchanged = [], [], []
+    added, changed, unchanged, local_drift = [], [], [], []
     manifest_pages = []
     for entry, text, digest, _ in results:
         old_entry = old.get(entry["url"])
         rel = page_path(entry["url"])
         rel_display = rel.relative_to(MIRROR).as_posix()
+        local_ok = False
+        if rel.exists():
+            local_text = rel.read_text(encoding="utf8", errors="replace")
+            local_ok = hashlib.sha256(
+                local_text.replace("\r\n", "\n").encode("utf8")
+            ).hexdigest() == digest
         if old_entry is None:
             added.append(entry["url"])
         elif old_entry.get("sha256") != digest:
             changed.append(entry["url"])
+        elif not local_ok:
+            local_drift.append(entry["url"])
         else:
             unchanged.append(entry["url"])
         manifest_pages.append({
@@ -181,13 +212,15 @@ def main() -> int:
         manifest_pages, key=lambda item: item["url"])}
 
     print(f"pages={len(entries)} added={len(added)} changed={len(changed)} "
-          f"unchanged={len(unchanged)} removed={len(removed)}")
-    for label, values in (("ADDED", added), ("CHANGED", changed), ("REMOVED", removed)):
+          f"unchanged={len(unchanged)} removed={len(removed)} "
+          f"local_drift={len(local_drift)}")
+    for label, values in (("ADDED", added), ("CHANGED", changed), ("REMOVED", removed),
+                          ("LOCAL_DRIFT", local_drift)):
         for url in values:
             print(f"{label} {url}")
 
     if args.check or args.dry_run:
-        return 1 if added or changed or removed else 0
+        return 1 if added or changed or removed or local_drift else 0
 
     MANIFEST.write_text(json.dumps(manifest, indent=2) + "\n", encoding="utf8")
     write_index(entries, manifest, fetched_at)

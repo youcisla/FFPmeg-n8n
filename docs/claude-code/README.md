@@ -23,7 +23,7 @@ python -I scripts/update-claude-docs.py --dry-run # list changes without writing
 The script reads `llms.txt`, fetches every page it lists, and:
 
 - writes changed or new pages under `pages/<official-path>.md`;
-- records SHA256 per page in `MANIFEST.json`;
+- records SHA256 of the canonical (LF-normalized) Markdown per page in `MANIFEST.json`;
 - regenerates `INDEX.md` grouped by the official section headings;
 - appends a line to `SYNC-LOG.md`;
 - exits 1 if any page fails, or if `--check` finds drift;

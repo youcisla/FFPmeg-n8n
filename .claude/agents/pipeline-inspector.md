@@ -6,7 +6,6 @@ model: inherit
 permissionMode: plan
 maxTurns: 25
 effort: high
-memory: project
 color: cyan
 ---
 

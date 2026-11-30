@@ -48,9 +48,9 @@ update this file and the affected `.claude/` file, then record the change in
 | `.claude/rules/pipeline.md` | Repo-wide agent-tooling vs video-pipeline boundary |
 | `.claude/rules/blender-kie.md` | Path-scoped to `pipelines/blender_kie/**` |
 | `.claude/skills/ticket-collaboration/SKILL.md` | Ticket record protocol referenced by `AGENTS.md` |
-| `.claude/agents/pipeline-inspector.md` | Read-only pipeline review, plan mode, project memory |
+| `.claude/agents/pipeline-inspector.md` | Read-only pipeline review, plan mode, no persistent memory |
 | `.claude/agents/claude-docs-sync.md` | Refreshes the docs mirror and reports drift |
-| `.claude/agent-memory/*/MEMORY.md` | Project memory indexes for the two subagents |
+| `.claude/agent-memory/claude-docs-sync/MEMORY.md` | Project memory only for the write-capable docs agent |
 | `.worktreeinclude` | Copies only personal instructions/settings into worktrees |
 
 ## Deliberate non-goals

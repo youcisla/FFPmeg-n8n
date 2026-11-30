@@ -1,6 +1,6 @@
 {
   "source": "https://code.claude.com/docs/llms.txt",
-  "fetched_at": "2026-11-30T16:10:56Z",
+  "fetched_at": "2026-11-30T19:16:42Z",
   "pages": [
     {
       "url": "https://code.claude.com/docs/en/accessibility.md",
@@ -551,8 +551,8 @@
       "title": "Let Claude coordinate ongoing work with Projects",
       "section": "Platforms and integrations",
       "path": "pages/claude-projects.md",
-      "sha256": "2f2febb6f0061b9354765f71f59cca59fc5d98512865285f379722e103d77737",
-      "bytes": 62655
+      "sha256": "a9df0baca362e64b8e8ed8f533f26b724b84c93f3148421fe3e90d01fd12f3c3",
+      "bytes": 62806
     },
     {
       "url": "https://code.claude.com/docs/en/claude-security.md",
@@ -791,8 +791,8 @@
       "title": "Desktop application",
       "section": "Platforms and integrations",
       "path": "pages/desktop.md",
-      "sha256": "9ce0ce1f6ce678af884121489dc216656d3239bb4f9cbbc780183b6627899aae",
-      "bytes": 245392
+      "sha256": "40ac3d9ee04adc494f30a47ce6d5c9358756450eb0b536db64bfc001552e7dc4",
+      "bytes": 248234
     },
     {
       "url": "https://code.claude.com/docs/en/devcontainer.md",
@@ -807,8 +807,8 @@
       "title": "Environment variables",
       "section": "Reference",
       "path": "pages/env-vars.md",
-      "sha256": "9099263dfb32a7400c9ec898ccd9d66d8aac603e0cb2e8b409d46459e0c25d2b",
-      "bytes": 194278
+      "sha256": "963dda087e570a8d2e6a101ff97cb6ca463cc542044a71ce4bfe01e112ddacf4",
+      "bytes": 194199
     },
     {
       "url": "https://code.claude.com/docs/en/errors.md",
@@ -1175,8 +1175,8 @@
       "title": "Plugin commands reference",
       "section": "Reference",
       "path": "pages/plugins/cli-reference.md",
-      "sha256": "0ef3cee6478f58c53309e7d4628a9cfdad0127db5d4ed68543b22952fe3b43a9",
-      "bytes": 70830
+      "sha256": "c3fc1456513e0eb9c12281ae65841fbedf252f21d20ebd368d33c0dcada6fb14",
+      "bytes": 70768
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/code-intelligence.md",
@@ -1271,80 +1271,80 @@
       "title": "Manage mods for your organization",
       "section": "Manage plugins for your organization",
       "path": "pages/plugins/mods/admin.md",
-      "sha256": "abc6e597e7e85361b9a7f64ddb28d048b79f7350c530cd77565ce4912a77bade",
-      "bytes": 46037
+      "sha256": "e8c4e4b25eb0f068e80791167e15b21eb44c05b18313878fa30b717932d096dc",
+      "bytes": 45983
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/api.md",
       "title": "Use the mods API",
       "section": "Mods",
       "path": "pages/plugins/mods/api.md",
-      "sha256": "d2dd4da75b0796f7ff2b47cba5935b726aea61bb25383dc56e85669ef1cecc43",
-      "bytes": 41180
+      "sha256": "edc250578731457892114db2e8624121b36bf7190ceb62e4220dfc45d6122bf5",
+      "bytes": 40919
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/create.md",
       "title": "Create a mod",
       "section": "Mods",
       "path": "pages/plugins/mods/create.md",
-      "sha256": "89dd52f97b5e246ce98ff5a177c8d66e0b15c5889cb8808ef4ccdcb6d13a9a41",
-      "bytes": 26291
+      "sha256": "5a1765cca5f4ba2991d922db259134f7dd0efd6ab3fa6c709d2438f2d42d2b7e",
+      "bytes": 26254
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/events.md",
       "title": "React to events with a mod",
       "section": "Mods",
       "path": "pages/plugins/mods/events.md",
-      "sha256": "0f7fe5d4a2e97720b33eca044a48d3576a029bcad25f350f4a17b8a9d48a4704",
-      "bytes": 38899
+      "sha256": "d79df26e79bc5e0476c7e308a4b16965099cde5e866d16412248f64be76e6e6b",
+      "bytes": 38622
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/gallery.md",
       "title": "Interface gallery for mods",
       "section": "Mods",
       "path": "pages/plugins/mods/gallery.md",
-      "sha256": "48ce6b6a2b4f7cc603324e710f4354a1b3c665fa3c1054915b5da3748a9b51ec",
-      "bytes": 21540
+      "sha256": "9ca689de41eb3b59ef3be7e5765a8792955ca0446ac1a1ca99c15448f4b1c759",
+      "bytes": 21528
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/interface.md",
       "title": "Draw in the interface with a mod",
       "section": "Mods",
       "path": "pages/plugins/mods/interface.md",
-      "sha256": "956583b2c37252ab8247151f4966de04755be4ce596a8cc6c7ac188b934c4cf4",
-      "bytes": 89771
+      "sha256": "a7550db9d09b10ec8600ccd55738e2d8cf3042899d1028d9620d7e4bb6a863fa",
+      "bytes": 89392
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/overview.md",
       "title": "Mods overview",
       "section": "Mods",
       "path": "pages/plugins/mods/overview.md",
-      "sha256": "f21a6c66135d091594be096e5810e4935c69c0c575e00ca0c5d422c40f0c59ad",
-      "bytes": 26036
+      "sha256": "b0343a91a97f040233e5414cebb49156297a696b2101174089644cba22f7c58f",
+      "bytes": 26114
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
       "title": "Mods reference",
       "section": "Mods",
       "path": "pages/plugins/mods/reference.md",
-      "sha256": "f2c9559eb75331db11898f1d57d18b06c354580857424f13a57056a1be2a50ec",
-      "bytes": 59005
+      "sha256": "9e6c46ca27005b77753740e33df94d578f59300fe6dbc4e8f049b748a7b74156",
+      "bytes": 24225
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/test.md",
       "title": "Test a mod",
       "section": "Mods",
       "path": "pages/plugins/mods/test.md",
-      "sha256": "fab0d9574a4c7f59651b389816de3e4c6f0a4e8f7663ce893b6bfc8678e908d2",
-      "bytes": 28302
+      "sha256": "0f99e2b6bc11147c8e646bdd25058f0aa9038fccd350db3475ffceb0c0e53dce",
+      "bytes": 28227
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/mods/troubleshoot.md",
       "title": "Troubleshoot a mod",
       "section": "Mods",
       "path": "pages/plugins/mods/troubleshoot.md",
-      "sha256": "6a78f334afcd5fe2c9cc094348e2042ff7f53e0292fe8a2ac8119f5555c5d010",
-      "bytes": 41391
+      "sha256": "6e0454a28e89e271fe8f2725f6c0ca3d88af884014ff1b215184910082b37b2b",
+      "bytes": 41452
     },
     {
       "url": "https://code.claude.com/docs/en/plugins/org.md",
@@ -1575,8 +1575,8 @@
       "title": "Configure server-managed settings",
       "section": "Setup and access",
       "path": "pages/server-managed-settings.md",
-      "sha256": "90d7d600e9c3e0554187c1bf00091ae3edca9ce6af817184083b578b41951399",
-      "bytes": 55528
+      "sha256": "f7018429f8b2793f99666b35b06056e007532bd1e30758d035e1494fc693b441",
+      "bytes": 56141
     },
     {
       "url": "https://code.claude.com/docs/en/sessions.md",
@@ -1591,8 +1591,8 @@
       "title": "Example settings files",
       "section": "Settings",
       "path": "pages/settings-example.md",
-      "sha256": "9b76b3d42abb3cb0a46232ce39a2ee2399022dfb712b4bc08be4442bc20bbdea",
-      "bytes": 15449
+      "sha256": "fd699e5daecdf8fb761bb772b9fad08fa5b9d589d14e2bcded7263f3ae251b8b",
+      "bytes": 15457
     },
     {
       "url": "https://code.claude.com/docs/en/settings-reference.md",
@@ -1647,8 +1647,8 @@
       "title": "Extend Claude with skills",
       "section": "Skills",
       "path": "pages/skills.md",
-      "sha256": "1397959cc8633f421c4ca9054848653c203c3fbcb771335ff84d865eefcc9f83",
-      "bytes": 121432
+      "sha256": "b6517de87fc9dfe8fbc0a8d43985adc2a5b6517a9f79207791da941740986643",
+      "bytes": 121436
     },
     {
       "url": "https://code.claude.com/docs/en/slack.md",
@@ -1679,8 +1679,8 @@
       "title": "Configure your terminal for Claude Code",
       "section": "Interface",
       "path": "pages/terminal-config.md",
-      "sha256": "6583cce3568612966bb50c24d39a9ee7412795cdcaf8c6cce7d47e50e8310a9a",
-      "bytes": 27731
+      "sha256": "ff6b0f2d6dc9561d9f98590ad3c06654b8440ea389a53aa7b30e80417b6e4b91",
+      "bytes": 27737
     },
     {
       "url": "https://code.claude.com/docs/en/third-party-integrations.md",
@@ -1703,8 +1703,8 @@
       "title": "Troubleshoot installation and login",
       "section": "Troubleshooting",
       "path": "pages/troubleshoot-install.md",
-      "sha256": "49e94c86f96d7ea5519a4d034327ad3967c3b561526a6e2a5ed641f8e0858787",
-      "bytes": 82304
+      "sha256": "318f1d502d3222e13fcef15ce294dbc2d8c1692a527598d803a9d534e1b38280",
+      "bytes": 82926
     },
     {
       "url": "https://code.claude.com/docs/en/troubleshooting.md",
