@@ -1,6 +1,7 @@
 ---
 name: ticket-collaboration
 description: Keep one attributed Claude/Codex record for ticket work, with fixed roles, evidence, verification and next owner. Use when work is continued between Claude Code and Codex.
+when_to_use: A ticket is handed between Claude and Codex, a plan needs independent review, or a previous task record must be resumed.
 ---
 
 # Ticket collaboration

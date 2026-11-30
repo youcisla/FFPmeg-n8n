@@ -1,0 +1,4 @@
+# Gitignored files copied into every new worktree.
+# Personal agent settings only; never copy credentials into worktrees.
+.claude/settings.local.json
+CLAUDE.local.md

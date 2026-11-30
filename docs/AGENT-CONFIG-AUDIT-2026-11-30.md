@@ -290,3 +290,54 @@ and Google keys, Slack/Discord/Telegram tokens, JWTs, JANCTION `jr_` keys, priva
 `api_key`/`secret`/`token`/`password` assignments, `Bearer` values, and `xi-api-key`. Zero real
 credentials found; only SHA256 hashes and `jr_...` documentation placeholders matched.
 No credential or API key exists in the tracked tree at this commit.
+
+## 10. Second pass against the linked documentation
+
+The first pass read the directory page only. This pass fetched and checked the linked pages:
+`memory`, `skills`, `sub-agents`, `workflows`, `output-styles`, `hooks`, `permissions`,
+`settings`, `settings-reference`, `mcp`, `worktrees`, `debug-your-config`, `permission-modes`,
+and `plugins` (Markdown versions, 2026-11-30). Changes made from those contracts:
+
+- **Settings schema**: added `"$schema": "https://json.schemastore.org/claude-code-settings.json"`
+  as shown in the settings doc. The file now validates in editors.
+- **Deeper secret deny paths**: `Read(./**/.env)`, `Read(./**/.env.*)`, plus a deny on
+  `.claude/settings.local.json`. The earlier root-only patterns missed nested env files.
+- **Path-scoped rule**: `.claude/rules/blender-kie.md` uses `paths: ["pipelines/blender_kie/**"]`
+  and loads only when a matching file is read or edited. The repo-wide boundary stays in
+  `.claude/rules/pipeline.md`.
+- **Project subagent**: `.claude/agents/pipeline-inspector.md` with `name`, `description`,
+  `tools: Read, Grep, Glob`, `memory: project`. It inspects money safety, resume, media
+  contract, and security; it cannot edit or call providers.
+- **Agent memory**: `.claude/agent-memory/pipeline-inspector/MEMORY.md` initial index for the
+  subagent.
+- **Worktrees**: `.worktreeinclude` copies `CLAUDE.local.md` and
+  `.claude/settings.local.json` into new worktrees; credentials are deliberately excluded.
+- **Local instruction files**: `.gitignore` now excludes `CLAUDE.local.md` and
+  `AGENTS.local.md`.
+- **Skill frontmatter**: added `when_to_use` to the ticket skill, matching the skills
+  frontmatter reference.
+
+Deliberately absent, with reasons:
+
+| File | Reason |
+|---|---|
+| `.claude/commands/` | Documented as legacy single-file prompts; new commands belong in skills, and one skill already exists |
+| `.claude/output-styles/` | No custom response style requested; built-in styles are available |
+| `.claude/workflows/` | No dynamic multi-agent workflow has been authored or saved |
+| `.mcp.json` | No team-shared project MCP server; the 20 loaded servers are personal scope |
+| `~/.claude.json` | Global app state, outside the repository |
+| Managed settings | Organization-level, outside the repository |
+| Plugins | Global `~/.claude/plugins`, not project content |
+
+Post-second-pass probe (`claude -p`, one turn, `CONFIG-PROBE-3-OK`): 892 skills loaded
+(`ticket-collaboration` present), 242 agents loaded (`pipeline-inspector` present), project
+settings applied 5 deny + 2 ask rules. `claude doctor` reports no ignored or invalid project
+entries.
+
+Path-scoped rule check: a fresh session asked to read `pipelines/blender_kie/README.md`
+returned the exact unittest command from `.claude/rules/blender-kie.md:9`. Limitation: the
+model could have read that file directly, so this shows the rule content, not proof that the
+harness auto-activated it; no debug log line exposes conditional rule activation.
+
+Second-provider review remains BLOCKED by the Codex workspace spend cap (section 7.3). This
+second pass is therefore not independently reviewed.
