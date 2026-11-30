@@ -318,3 +318,33 @@ Dispositions, all accepted:
 
 Proof after fixes: 78 tests pass; dry run unchanged (32/32/32, 6,492 characters, $16.65,
 11,616 frames), no run directory created. These fixes are unreviewed until the next inspection.
+
+## 2026-11-30 - second fresh inspection (inspection budget exhausted)
+
+- Result: REVISE, 6 findings (`8MIN-REINSPECT-001`..`006`). Same settings: Codex CLI 0.172.0,
+  `gpt-6.1-sol`, effort `high`, fast tier inherited.
+- Runner: `C:\Users\Y6B1B~1.CHE\AppData\Local\Temp\claudex-final-inspect2\claudex-uthjwyio\result.json`.
+- This was the second fresh inspection of this cycle; the skill's `MAX_INSPECTION_ROUNDS` is 2.
+  No further independent inspection is available without the user starting a new cycle.
+- Limitations: static inspection; no tests or providers executed.
+
+Dispositions:
+
+- `001` high - charged failed attempts were stored but excluded from `ledger_state` spend.
+  **Fixed.** `failed` entries now count as spent; regression covers aggregate spend and a
+  refused follow-up request. This fix is **unreviewed** (budget exhausted).
+- `002` medium - assembly compared absolute stored paths with relative check paths. **Fixed.**
+  Both sides resolve before comparison; a run-relative manifest regression passes.
+  **Unreviewed.**
+- `003` medium - an overlong TTS response recorded before commit cannot resume because
+  `voice_binding_ok` applies duration acceptance before settlement. **Open.**
+- `004` medium - pending TTS still charges two attempts per invalid chunk regardless of the
+  recorded attempt history. **Open.**
+- `005` medium - an extra unsupported palette key could fail scene build after earlier paid
+  jobs. **Fixed.** Palette must contain exactly the three supported keys; regression added.
+  **Unreviewed.**
+- `006` medium - recovered previz jobs record `gpu_seconds: None` permanently instead of a
+  provisional state. **Open.**
+
+Proof after partial fixes: 81 tests pass; dry run unchanged. Open findings 003, 004, 006 and
+the three unreviewed fixes are recorded for the user's decision.

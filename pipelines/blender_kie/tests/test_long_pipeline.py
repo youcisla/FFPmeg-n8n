@@ -599,6 +599,43 @@ class ReviewHardeningTests(unittest.TestCase):
             lp._write_json(run / "assembly.json", {"segments": entries})
             self.assertTrue(lp.assembly_errors(run, SERIES))
 
+    def test_charged_failure_counts_against_the_budget(self):
+        ledger = {"entries": [{
+            "key": "k1", "stage": "previz", "ordinal": 1, "attempt": 1,
+            "state": "failed", "usd": 0.2, "actual_usd": 0.2,
+            "cost_status": "provider",
+        }]}
+        self.assertAlmostEqual(lp.ledger_state(ledger)["spent_usd"], 0.2)
+        with self.assertRaises(lp.BudgetError):
+            lp.reserve(ledger, 0.3, "k2", 0.2, "kie", 1)
+
+    def test_palette_with_extra_keys_is_rejected(self):
+        bad = copy.deepcopy(SERIES)
+        bad["segments"][-1]["palette"]["unused"] = "not-a-colour"
+        with self.assertRaises(ValueError):
+            lp.validate_series(bad, dry_run=True)
+
+    def test_assembly_manifest_accepts_run_relative_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "clips").mkdir()
+            (run / "voice").mkdir()
+            entries = []
+            for i in range(1, 33):
+                clip = run / "clips" / f"clip_{i:02d}.mp4"
+                clip.write_bytes(b"c%d" % i)
+                voice = run / "voice" / f"voice_{i:02d}.mp3"
+                voice.write_bytes(b"v%d" % i)
+                entries.append({
+                    "ordinal": i, "shot_id": SERIES["segments"][i - 1]["shot_id"],
+                    "clip": f"clips/clip_{i:02d}.mp4",
+                    "clip_sha256": lp._sha256_file(clip),
+                    "voice": f"voice/voice_{i:02d}.mp3",
+                    "voice_sha256": lp._sha256_file(voice),
+                })
+            lp._write_json(run / "assembly.json", {"segments": entries})
+            self.assertEqual(lp.assembly_errors(run, SERIES), [])
+
     def test_failed_run_still_writes_a_report(self):
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp)

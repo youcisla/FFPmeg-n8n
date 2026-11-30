@@ -200,6 +200,8 @@ def validate_series(series, dry_run=False, check_music=True):
         if not 25 <= narration_words(narration) <= 42:
             raise ValueError(where + ".narration must be 25-42 words")
         palette = segment.get("palette") or {}
+        if set(palette) != {"ground", "subject", "accent"}:
+            raise ValueError(where + ".palette must contain exactly ground, subject, accent")
         for key in ("ground", "subject", "accent"):
             if not re.fullmatch(r"#[0-9a-fA-F]{6}", str(palette.get(key, ""))):
                 raise ValueError(f"{where}.palette.{key} must be a #rrggbb colour")
@@ -400,7 +402,7 @@ def ledger_state(ledger):
     reserved = 0.0
     unknown = []
     for entry in ledger["entries"]:
-        if entry["state"] == "committed":
+        if entry["state"] in ("committed", "failed"):
             spent += entry.get("usd", 0.0)
         elif entry["state"] in ("intent", "unknown"):
             reserved += entry.get("usd", 0.0)
@@ -1619,12 +1621,18 @@ def assembly_errors(run_dir, series):
         if entry.get("ordinal") != i or entry.get("shot_id") != segment["shot_id"]:
             errors.append(f"assembly entry {i} is out of order")
         clip = _clip_path(run_dir, i)
-        if entry.get("clip") != str(clip):
+        stored_clip = Path(str(entry.get("clip") or ""))
+        if not stored_clip.is_absolute():
+            stored_clip = Path(run_dir) / stored_clip
+        if stored_clip.resolve() != clip.resolve():
             errors.append(f"assembly entry {i} points at another clip")
         elif entry.get("clip_sha256") != _sha256_file(clip):
             errors.append(f"assembly entry {i} clip hash mismatch")
         voice = _voice_path(run_dir, i)
-        if entry.get("voice") != str(voice):
+        stored_voice = Path(str(entry.get("voice") or ""))
+        if not stored_voice.is_absolute():
+            stored_voice = Path(run_dir) / stored_voice
+        if stored_voice.resolve() != voice.resolve():
             errors.append(f"assembly entry {i} points at another voice")
         elif entry.get("voice_sha256") != _sha256_file(voice):
             errors.append(f"assembly entry {i} voice hash mismatch")
