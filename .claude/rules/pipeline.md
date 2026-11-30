@@ -9,16 +9,14 @@ This repository has two separate architectures. Do not mix them.
 
 Rules for working here:
 
-1. Run offline proof before paid work:
-   `cd pipelines/blender_kie && python -I -m unittest discover -s tests`
-2. `long_pipeline.py plan --dry-run` must stay network-free and spend-free.
-3. Never call `render`, JANCTION, KIE, ElevenLabs, or any paid provider without explicit user
+1. Never call `render`, JANCTION, KIE, ElevenLabs, or any paid provider without explicit user
    approval for that run and a stated budget.
-4. Keys come from environment variables only. Never write a key, token, cookie, or password
+2. Keys come from environment variables only. Never write a key, token, cookie, or password
    into a tracked file; use a placeholder such as `REPLACE_ME`.
-5. Do not edit a workflow or episode in place when the repository convention says duplicate
+3. Do not edit a workflow or episode in place when the repository convention says duplicate
    first. See `docs/CONVENTIONS.md`.
-6. Ticket work follows `.claude/skills/ticket-collaboration/SKILL.md` and keeps one attributed
+4. Ticket work follows `.claude/skills/ticket-collaboration/SKILL.md` and keeps one attributed
    record under `tasks/<TICKET-KEY>/claude-codex.md`.
 
-`AGENTS.md` holds the behavioural rules; this file only records the repo boundary and commands.
+Pipeline-specific commands and checks load only under `pipelines/blender_kie/` from
+`.claude/rules/blender-kie.md`. `AGENTS.md` holds the behavioural rules.
