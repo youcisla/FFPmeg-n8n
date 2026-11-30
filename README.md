@@ -8,6 +8,8 @@ n8n workflows for an AI short-form video pipeline.
 - ffmpeg assembles the clips and audio
 - Blotato and YouTube publish the result
 
+**Pipeline diagram:** [vercel-pipeline-workflow.vercel.app](https://vercel-pipeline-workflow.vercel.app) (Vercel login required) · [PNG](docs/pipeline-workflow.png) · [stage table](docs/PIPELINE-WORKFLOW.md)
+
 ## Start here
 
 - [docs/PIPELINE-WORKFLOW.md](docs/PIPELINE-WORKFLOW.md) — full 8-minute pipeline map: script → previz → voice → clips → final.mp4
