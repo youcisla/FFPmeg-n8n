@@ -115,3 +115,6 @@ Direction and credentials:
   in place. Files in the older clipboard format (`nodes`/`connections`/`pinData`
   only, no `name`) create a duplicate on every import — avoid that format.
 - Keep `.claude-flow/` ignored; it is Ruflo runtime state, not project content.
+- `.claude/proven-config.json` and `.claude/.proven-config-version` are Ruflo state, not
+  Claude Code configuration. They are kept in place so Ruflo keeps working; don't treat them
+  as settings or edit them as part of agent-tooling changes.

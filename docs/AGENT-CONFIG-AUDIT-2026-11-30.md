@@ -258,3 +258,32 @@ below.
 ## 8. Review record
 
 Pending.
+
+## 9. Migration applied (2026-11-30)
+
+The plan in section 5 was applied after this audit. Baseline tag:
+`agent-config-baseline-2026-11-30` at `9c42204`.
+
+Added:
+
+- `.claude/settings.json` — 4 deny rules (`.env`, `.env.*`, `*.pem`, `credentials*.json`),
+  2 ask rules (`git push`, `gh pr create`), 2 offline allow rules.
+- `.claude/settings.local.json` — empty personal layer, now gitignored (`.gitignore:63`).
+- `.claude/rules/pipeline.md` — runtime-versus-tooling boundary and command rules.
+- `.claude/skills/ticket-collaboration/SKILL.md` — fixes the dead reference at `AGENTS.md:73`.
+- `docs/CONVENTIONS.md` — notes that the two `proven-config` files are Ruflo state.
+
+Post-migration fresh-session probe (`claude -p`, `--debug`, one turn) returned
+`CONFIG-PROBE-2-OK`:
+
+- `Loaded 371 unique skills (... user: 356, project: 1 ...)` and `ticket-collaboration` is in
+  the init skill list.
+- Debug log watches project `.claude/settings.json` and `.claude/settings.local.json`.
+- Project settings applied: 4 deny rules and 2 ask rules; global `userSettings` still supplies
+  17 allow and 2 ask rules, and one additional directory from `localSettings`.
+
+Secret scan before commit: tracked files scanned for OpenAI/Anthropic keys, GitHub tokens, AWS
+and Google keys, Slack/Discord/Telegram tokens, JWTs, JANCTION `jr_` keys, private-key blocks,
+`api_key`/`secret`/`token`/`password` assignments, `Bearer` values, and `xi-api-key`. Zero real
+credentials found; only SHA256 hashes and `jr_...` documentation placeholders matched.
+No credential or API key exists in the tracked tree at this commit.
