@@ -67,7 +67,11 @@ def parse_index(text: str):
 
 def page_path(url: str) -> Path:
     slug = url.split("/docs/en/", 1)[1]
-    return PAGES / slug
+    pages_root = PAGES.resolve()
+    target = (PAGES / slug).resolve()
+    if target == pages_root or not target.is_relative_to(pages_root):
+        raise ValueError(f"unsafe documentation path: {slug}")
+    return target
 
 
 def title_of(text: str, fallback: str) -> str:
