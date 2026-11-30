@@ -1,0 +1,1774 @@
+{
+  "source": "https://code.claude.com/docs/llms.txt",
+  "fetched_at": "2026-11-30T16:10:56Z",
+  "pages": [
+    {
+      "url": "https://code.claude.com/docs/en/accessibility.md",
+      "title": "Use Claude Code with a screen reader",
+      "section": "Interface",
+      "path": "pages/accessibility.md",
+      "sha256": "84d0c0758a8cee726c0a5fcd33544b1bd13003c9257f0be8011422d3f8ca125e",
+      "bytes": 13668
+    },
+    {
+      "url": "https://code.claude.com/docs/en/admin-setup.md",
+      "title": "Set up Claude Code for your organization",
+      "section": "Setup and access",
+      "path": "pages/admin-setup.md",
+      "sha256": "7edfa2c3218f37426beb3a98208246bc808089df800ec2c41b853fa63c5cb8ce",
+      "bytes": 34060
+    },
+    {
+      "url": "https://code.claude.com/docs/en/advisor.md",
+      "title": "Escalate hard decisions with the advisor tool",
+      "section": "Model and responses",
+      "path": "pages/advisor.md",
+      "sha256": "3dabbf3a2f501bd6bedd90f23db51104dabe28a5c3376f784a10ea7b328399e6",
+      "bytes": 18121
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/agent-loop.md",
+      "title": "How the agent loop works",
+      "section": "Core concepts",
+      "path": "pages/agent-sdk/agent-loop.md",
+      "sha256": "55a463c38057a4f24a8c6ffe8eb4984a5285d0e3eda21f982a81cc193bb4ad5b",
+      "bytes": 41144
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/claude-code-features.md",
+      "title": "Use Claude Code features in the SDK",
+      "section": "Core concepts",
+      "path": "pages/agent-sdk/claude-code-features.md",
+      "sha256": "2f5d81d0cabbd23c405e8ee296ae4bb38b769ebb44754e9d37a2da083a186c1b",
+      "bytes": 20939
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/configuration.md",
+      "title": "Configure your agent",
+      "section": "Build agents",
+      "path": "pages/agent-sdk/configuration.md",
+      "sha256": "0a751ffef2d3b5ee68a0f5c018a2a3320e09ba05153d4433300baf18f40cadd0",
+      "bytes": 19116
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/cost-tracking.md",
+      "title": "Track cost and usage",
+      "section": "Control and observability",
+      "path": "pages/agent-sdk/cost-tracking.md",
+      "sha256": "33162fd50e80cef6285d81742eaf4629de96a5a4354ab5f2e147dfb8a83af0d7",
+      "bytes": 26965
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/custom-tools.md",
+      "title": "Give Claude custom tools",
+      "section": "Extend with tools",
+      "path": "pages/agent-sdk/custom-tools.md",
+      "sha256": "b07693fa054e2dfa05152f984f16332c405b2cba4c21f6318b5de68348eeb640",
+      "bytes": 40756
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/examples.md",
+      "title": "Examples",
+      "section": "Build agents",
+      "path": "pages/agent-sdk/examples.md",
+      "sha256": "59fd222b1ed054bab4164c16bf796ce8a12361f088eeaf455f851b07aaae34ef",
+      "bytes": 2203
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/file-checkpointing.md",
+      "title": "Rewind file changes with checkpointing",
+      "section": "Control and observability",
+      "path": "pages/agent-sdk/file-checkpointing.md",
+      "sha256": "004c69ad606b2e96872840ecf1a1bb63068e55c29a488d351ba2d38fba3ca760",
+      "bytes": 28133
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/hooks.md",
+      "title": "Intercept and control agent behavior with hooks",
+      "section": "Control and observability",
+      "path": "pages/agent-sdk/hooks.md",
+      "sha256": "3bb9e043eee8ceabc27331e3f45b0f23ed556fe1f9ec87671e5955660d2824bd",
+      "bytes": 50019
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/hosting.md",
+      "title": "Hosting the Agent SDK",
+      "section": "Deployment",
+      "path": "pages/agent-sdk/hosting.md",
+      "sha256": "5e298625f8918366ec9d8bdc650da6a8692d297afc7fa43bb4426bbe6103f21d",
+      "bytes": 24619
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/mcp.md",
+      "title": "Connect to external tools with MCP",
+      "section": "Extend with tools",
+      "path": "pages/agent-sdk/mcp.md",
+      "sha256": "458574239098f76cfc90e9cd3c609b29a68e3c1fd8e2be071f6abb1eaa266e0a",
+      "bytes": 40223
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/migration-guide.md",
+      "title": "Migrate to Claude Agent SDK",
+      "section": "Agent SDK",
+      "path": "pages/agent-sdk/migration-guide.md",
+      "sha256": "68ba58d76121042cb53262a27c8ed7e6f8a1f7713474806742c23b2e85a8da27",
+      "bytes": 7093
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/modifying-system-prompts.md",
+      "title": "Modifying system prompts",
+      "section": "Customize behavior",
+      "path": "pages/agent-sdk/modifying-system-prompts.md",
+      "sha256": "34d99ce0a9340cdc69bb3a7447e8cd359719eb03d1419675c49c388772fa8f2c",
+      "bytes": 36168
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/observability.md",
+      "title": "Observability with OpenTelemetry",
+      "section": "Control and observability",
+      "path": "pages/agent-sdk/observability.md",
+      "sha256": "dce6e11b0875415e0bc849146a45f28f2ef2d0fcf538c69ddf3432b2ec6edfab",
+      "bytes": 18268
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/overview.md",
+      "title": "Agent SDK overview",
+      "section": "Agent SDK",
+      "path": "pages/agent-sdk/overview.md",
+      "sha256": "6bf994e5897cbf228f19e17b177036fe23cdbd02b790944f72a090f07e80258d",
+      "bytes": 7382
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/permissions.md",
+      "title": "Configure permissions",
+      "section": "Control and observability",
+      "path": "pages/agent-sdk/permissions.md",
+      "sha256": "71a1150baab20a9356435f97bb11ff724e3216a955dd586527a03ea91b3f38ff",
+      "bytes": 35390
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/plugins.md",
+      "title": "Plugins in the SDK",
+      "section": "Customize behavior",
+      "path": "pages/agent-sdk/plugins.md",
+      "sha256": "337f70944e0f4f32c075058f45a37acdc6584bb3fd2bb26ecfd2f26380e755cb",
+      "bytes": 13624
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/python.md",
+      "title": "Agent SDK reference - Python",
+      "section": "SDK references",
+      "path": "pages/agent-sdk/python.md",
+      "sha256": "058faca5ef496ca63a41213e85b7dc9b3ee71bf110b758bea65557d9ee0ec241",
+      "bytes": 165764
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/quickstart.md",
+      "title": "Quickstart",
+      "section": "Agent SDK",
+      "path": "pages/agent-sdk/quickstart.md",
+      "sha256": "21749cf4c7bf98376902e28573ea9b220a780af8fa03ed97dd181e57c323e438",
+      "bytes": 15608
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/secure-deployment.md",
+      "title": "Securely deploying AI agents",
+      "section": "Deployment",
+      "path": "pages/agent-sdk/secure-deployment.md",
+      "sha256": "1d1ad468499aa0fe108ba85c10f0be7697958d9287cb77d67d439f2ca880fa02",
+      "bytes": 21658
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/session-storage.md",
+      "title": "Persist sessions to external storage",
+      "section": "Core concepts",
+      "path": "pages/agent-sdk/session-storage.md",
+      "sha256": "8b31b0ba594a87f84c19820d965ecc62cc3e86ead618d0f9fe0da1ca8dcc15b3",
+      "bytes": 24674
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/sessions.md",
+      "title": "Work with sessions",
+      "section": "Core concepts",
+      "path": "pages/agent-sdk/sessions.md",
+      "sha256": "456f033eff0db40bef3d41724e8ee7260cd156256727d73859c4ee108c7e35d8",
+      "bytes": 22703
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/skills.md",
+      "title": "Extend agents with skills",
+      "section": "Customize behavior",
+      "path": "pages/agent-sdk/skills.md",
+      "sha256": "2f354b9ef0092b59ee87feb47048d185030bfbc566e323d84643dc68dc061cbe",
+      "bytes": 28350
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/streaming-output.md",
+      "title": "Stream responses in real-time",
+      "section": "Input and output",
+      "path": "pages/agent-sdk/streaming-output.md",
+      "sha256": "355c4b90fa6b286dd1ed7f94e08cfbcfc750e8616a7615d0e119a63e10a66309",
+      "bytes": 15074
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/streaming-vs-single-mode.md",
+      "title": "Send messages to a running agent",
+      "section": "Input and output",
+      "path": "pages/agent-sdk/streaming-vs-single-mode.md",
+      "sha256": "73778bdf1d0dd00fdf5df56a89daa9313eebe9c0fe03675a91d93aba652b35d2",
+      "bytes": 14942
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/structured-outputs.md",
+      "title": "Get structured output from agents",
+      "section": "Input and output",
+      "path": "pages/agent-sdk/structured-outputs.md",
+      "sha256": "e9e1254217642a03b1b5dc046b43102443b7c7cfcfc3c0590efb9468f8b5ae75",
+      "bytes": 22004
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/subagents.md",
+      "title": "Subagents in the SDK",
+      "section": "Extend with tools",
+      "path": "pages/agent-sdk/subagents.md",
+      "sha256": "39e8862dc192aa0a70a5153f84efe78010ae959a3f6f12a1f7b2c5982f0aaaed",
+      "bytes": 42600
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/todo-tracking.md",
+      "title": "Track todos",
+      "section": "Control and observability",
+      "path": "pages/agent-sdk/todo-tracking.md",
+      "sha256": "b4f595ba02232c17c2383d44be552c911bfb4b0c08334c8e3a6180eb45c8ef85",
+      "bytes": 19082
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/tool-search.md",
+      "title": "Scale to many tools with tool search",
+      "section": "Extend with tools",
+      "path": "pages/agent-sdk/tool-search.md",
+      "sha256": "53192262923b7b10fe3d4ebcd036e818b6389d51f1e5e491e6febaf5ee31f153",
+      "bytes": 11578
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/troubleshooting.md",
+      "title": "Troubleshoot the Agent SDK",
+      "section": "Agent SDK",
+      "path": "pages/agent-sdk/troubleshooting.md",
+      "sha256": "87387d45f467090976d887979c695a99b94f99ac49d1a082e492e6f9bd24d6f7",
+      "bytes": 18462
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/typescript-v2-preview.md",
+      "title": "TypeScript SDK V2 session API (removed)",
+      "section": "SDK references",
+      "path": "pages/agent-sdk/typescript-v2-preview.md",
+      "sha256": "85c0e2f72d5e22d75c0d5e93e66f1262306de4b835fdaaab6ea6f667d9b15d82",
+      "bytes": 12462
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/typescript.md",
+      "title": "Agent SDK reference - TypeScript",
+      "section": "SDK references",
+      "path": "pages/agent-sdk/typescript.md",
+      "sha256": "5593e358deeff1ed9256c164129fc309ddf84767979f552a73d4ab219f29dba0",
+      "bytes": 340001
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-sdk/user-input.md",
+      "title": "Handle approvals and user input",
+      "section": "Input and output",
+      "path": "pages/agent-sdk/user-input.md",
+      "sha256": "2511caac61389af0855eea952f93a361592db16b052cebfbd878299ded3fa04a",
+      "bytes": 34808
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-teams.md",
+      "title": "Orchestrate teams of Claude Code sessions",
+      "section": "Agents and parallel work",
+      "path": "pages/agent-teams.md",
+      "sha256": "742a5e15697d90b09c48f85b83c61a1acf1d5fe88680c1bf36cd69ad9d5b5c9a",
+      "bytes": 44265
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agent-view.md",
+      "title": "Manage multiple agents with agent view",
+      "section": "Agents and parallel work",
+      "path": "pages/agent-view.md",
+      "sha256": "ef1fc6207f6c12adef34fca94e33e04a0dded410b3ed82d22910268ae3b6e6e6",
+      "bytes": 146678
+    },
+    {
+      "url": "https://code.claude.com/docs/en/agents.md",
+      "title": "Run agents in parallel",
+      "section": "Agents and parallel work",
+      "path": "pages/agents.md",
+      "sha256": "de72ed10bf4598b409997457f9c8d3c8402751488eb1d5c897339ef0d51c1ea4",
+      "bytes": 9383
+    },
+    {
+      "url": "https://code.claude.com/docs/en/amazon-bedrock.md",
+      "title": "Claude Code on Amazon Bedrock",
+      "section": "Deployment",
+      "path": "pages/amazon-bedrock.md",
+      "sha256": "1665fcdbbe133f46a4735cd6948b7acfa6df1ef34225e54114df897b354c50a4",
+      "bytes": 48628
+    },
+    {
+      "url": "https://code.claude.com/docs/en/analytics.md",
+      "title": "Track team usage with analytics",
+      "section": "Usage and costs",
+      "path": "pages/analytics.md",
+      "sha256": "beb656a396774f58fb6e535af9402b3b8992fe08935957c28fadc08ab7cabd72",
+      "bytes": 11569
+    },
+    {
+      "url": "https://code.claude.com/docs/en/approvals-classifiers.md",
+      "title": "Claude Approvals classifiers",
+      "section": "Code review and pull requests",
+      "path": "pages/approvals-classifiers.md",
+      "sha256": "336fd9eabb414168ace1bc359a7be69f2ba43fe09f94c8a068e57a41a5e5b38c",
+      "bytes": 22148
+    },
+    {
+      "url": "https://code.claude.com/docs/en/approvals-github-rules.md",
+      "title": "Claude Approvals and your GitHub rules",
+      "section": "Code review and pull requests",
+      "path": "pages/approvals-github-rules.md",
+      "sha256": "3d51b4fa174c47b7acc411598172ac410d3e8724489a9f6dfb0028a38ca62809",
+      "bytes": 9942
+    },
+    {
+      "url": "https://code.claude.com/docs/en/approvals-policy.md",
+      "title": "Claude Approvals policy file reference",
+      "section": "Code review and pull requests",
+      "path": "pages/approvals-policy.md",
+      "sha256": "956aefd187e4739ad878016047929d8323a2bb94bc1921b0501d24552756e81d",
+      "bytes": 32805
+    },
+    {
+      "url": "https://code.claude.com/docs/en/approvals-pull-requests.md",
+      "title": "Work with Claude Approvals on a pull request",
+      "section": "Code review and pull requests",
+      "path": "pages/approvals-pull-requests.md",
+      "sha256": "c540d2970cd9f6142f231b83b18895c1700a4567c05195cc7afc9963057f23e9",
+      "bytes": 13412
+    },
+    {
+      "url": "https://code.claude.com/docs/en/approvals-setup.md",
+      "title": "Set up Claude Approvals",
+      "section": "Code review and pull requests",
+      "path": "pages/approvals-setup.md",
+      "sha256": "f56b666a558b50c22eea17c554a2141a94b1b03ce2e8f318b54de6ff28010422",
+      "bytes": 15838
+    },
+    {
+      "url": "https://code.claude.com/docs/en/approvals-troubleshooting.md",
+      "title": "Troubleshoot Claude Approvals",
+      "section": "Code review and pull requests",
+      "path": "pages/approvals-troubleshooting.md",
+      "sha256": "9a284a13f3ee2faedbf410b31fa87ff9b974a8c13ae919ce79d47ba56bf963a5",
+      "bytes": 9285
+    },
+    {
+      "url": "https://code.claude.com/docs/en/approvals.md",
+      "title": "Claude Approvals",
+      "section": "Code review and pull requests",
+      "path": "pages/approvals.md",
+      "sha256": "23b412702e3c92ac5eb9aa94a8be59bb16006a8d6686500f63ca3c860a9c489a",
+      "bytes": 9047
+    },
+    {
+      "url": "https://code.claude.com/docs/en/artifacts.md",
+      "title": "Share session output as artifacts",
+      "section": "Artifacts",
+      "path": "pages/artifacts.md",
+      "sha256": "7554f9d0378ae65ba884ea4f58905eaf3de374991d197a3d865ca111e957d7d8",
+      "bytes": 47315
+    },
+    {
+      "url": "https://code.claude.com/docs/en/authentication.md",
+      "title": "Authentication",
+      "section": "Setup and access",
+      "path": "pages/authentication.md",
+      "sha256": "2630c4209a96d9db0610a668ff822af22aa2c58b63c19bfd74fbce0f672079d2",
+      "bytes": 37941
+    },
+    {
+      "url": "https://code.claude.com/docs/en/auto-mode-classifier-billing.md",
+      "title": "Auto mode classifier request charges",
+      "section": "Permissions and sandboxing",
+      "path": "pages/auto-mode-classifier-billing.md",
+      "sha256": "6dddedb1e4300067620afba330e652d9066c471fe2803828d433190faffd10b0",
+      "bytes": 7423
+    },
+    {
+      "url": "https://code.claude.com/docs/en/auto-mode-config.md",
+      "title": "Configure auto mode",
+      "section": "Setup and access",
+      "path": "pages/auto-mode-config.md",
+      "sha256": "49c78ccd2522b1f2cf2c39939502bbf05f2fe7888550a324ecab1ce528977a05",
+      "bytes": 35045
+    },
+    {
+      "url": "https://code.claude.com/docs/en/best-practices.md",
+      "title": "Best practices for Claude Code",
+      "section": "Use Claude Code",
+      "path": "pages/best-practices.md",
+      "sha256": "75d3f1ba978742e7899e4601592d0da6f7807333f2d771ae99b758a1e6c4dbdd",
+      "bytes": 52345
+    },
+    {
+      "url": "https://code.claude.com/docs/en/champion-kit.md",
+      "title": "Champion kit",
+      "section": "Adoption",
+      "path": "pages/champion-kit.md",
+      "sha256": "8ebc927881e15bc476c13b2fabc188cfa7b6146ffec176189d49c1b3eaf7185e",
+      "bytes": 16487
+    },
+    {
+      "url": "https://code.claude.com/docs/en/changelog.md",
+      "title": "Claude Code changelog",
+      "section": "Getting started",
+      "path": "pages/changelog.md",
+      "sha256": "beacac96daa7b0f701390f350acd6153012185b4f2ed6bd58369aaff9f0ac8a0",
+      "bytes": 1445423
+    },
+    {
+      "url": "https://code.claude.com/docs/en/channels-reference.md",
+      "title": "Channels reference",
+      "section": "Reference",
+      "path": "pages/channels-reference.md",
+      "sha256": "bc6734e1f4028bb0cfcc8b1f731398209cfc01a1b00a97191e3963938157d8f3",
+      "bytes": 45255
+    },
+    {
+      "url": "https://code.claude.com/docs/en/channels.md",
+      "title": "Push events into a running session with channels",
+      "section": "Automation",
+      "path": "pages/channels.md",
+      "sha256": "2b3fba96b91e0004cd9694db24fb725349f2c19b5a58100419590d64eef04c04",
+      "bytes": 23356
+    },
+    {
+      "url": "https://code.claude.com/docs/en/checkpointing.md",
+      "title": "Checkpointing",
+      "section": "Reference",
+      "path": "pages/checkpointing.md",
+      "sha256": "fc88bec6117f43e2db3dba83cba2decfca15c926a254e63b9baefd23616d8af5",
+      "bytes": 9237
+    },
+    {
+      "url": "https://code.claude.com/docs/en/chrome.md",
+      "title": "Use Claude Code with Chrome",
+      "section": "Platforms and integrations",
+      "path": "pages/chrome.md",
+      "sha256": "7f8f2538d799ff9de78c2219888ba846b0858eb697c7e2494f535d4a7ebbea57",
+      "bytes": 24488
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-config.md",
+      "title": "Claude apps gateway configuration",
+      "section": "Gateways",
+      "path": "pages/claude-apps-gateway-config.md",
+      "sha256": "cf08fecba9a79c23cff3079e4644f5c7f00b30090b44613eb6b9e1b8d9956a66",
+      "bytes": 162163
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-deploy.md",
+      "title": "Claude apps gateway deployment and operations",
+      "section": "Gateways",
+      "path": "pages/claude-apps-gateway-deploy.md",
+      "sha256": "01e2fc497598556eedcc1c851214e3d01af7ab7270ea13dc2119061e02294a84",
+      "bytes": 81197
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-on-aws.md",
+      "title": "Deploy Claude apps gateway on AWS",
+      "section": "Gateways",
+      "path": "pages/claude-apps-gateway-on-aws.md",
+      "sha256": "9e3af8eeb5f39a42feafa28ab1a6fb02e851e6a68a75c98d2a6a74d51449d45e",
+      "bytes": 52220
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-on-gcp.md",
+      "title": "Deploy Claude apps gateway on Google Cloud",
+      "section": "Gateways",
+      "path": "pages/claude-apps-gateway-on-gcp.md",
+      "sha256": "01e508fb97defedbd83dce3763d92c20b14dfa473abf64bfda6ed6172624c994",
+      "bytes": 22868
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway-spend-limits.md",
+      "title": "Claude apps gateway spend limits",
+      "section": "Gateways",
+      "path": "pages/claude-apps-gateway-spend-limits.md",
+      "sha256": "0cd60cadc3fda9d8f2882dbeb78616eb5e17597f4a26a75d0e184044a1eeb165",
+      "bytes": 17565
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-apps-gateway.md",
+      "title": "Claude apps gateway for Amazon Bedrock, Claude Platform on AWS, Google Cloud, and Microsoft Foundry",
+      "section": "Gateways",
+      "path": "pages/claude-apps-gateway.md",
+      "sha256": "8f2a93e12ba713fe500e9f111fc10bf76fc5e29f38d283491a6686679831b82c",
+      "bytes": 62364
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-code-on-the-web.md",
+      "title": "Use Claude Code in the cloud",
+      "section": "Platforms and integrations",
+      "path": "pages/claude-code-on-the-web.md",
+      "sha256": "8222fb9d031f3d6b829fab702884ffd0a6ee3f6f5f33202390ca3aa9e08c3cac",
+      "bytes": 47891
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-directory.md",
+      "title": "Explore the .claude directory",
+      "section": "Core concepts",
+      "path": "pages/claude-directory.md",
+      "sha256": "8302bad7d41c2a7cab0693b221c8eee7dd3ec8c136cca193469198948652bf8a",
+      "bytes": 45991
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-models-on-google-cloud-anthropic-managed.md",
+      "title": "Claude Code with Claude Models on Google Cloud (Anthropic managed)",
+      "section": "Deployment",
+      "path": "pages/claude-models-on-google-cloud-anthropic-managed.md",
+      "sha256": "93d2f97537090dd788a4367d30787605dce0259560516e835b7354492435308c",
+      "bytes": 11431
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-platform-on-aws.md",
+      "title": "Claude Code on Claude Platform on AWS",
+      "section": "Deployment",
+      "path": "pages/claude-platform-on-aws.md",
+      "sha256": "09d97383f9105bd27df852dfbae412b21c657171449f186c47a12403c2441e9d",
+      "bytes": 12322
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-projects.md",
+      "title": "Let Claude coordinate ongoing work with Projects",
+      "section": "Platforms and integrations",
+      "path": "pages/claude-projects.md",
+      "sha256": "2f2febb6f0061b9354765f71f59cca59fc5d98512865285f379722e103d77737",
+      "bytes": 62655
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-security.md",
+      "title": "Scan your codebase for vulnerabilities",
+      "section": "Code review and pull requests",
+      "path": "pages/claude-security.md",
+      "sha256": "8cc2ed048d551f7f3e3e12e8b13e0c17562ff43b6e20da6d8d8c92023d03cbce",
+      "bytes": 30125
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-ship.md",
+      "title": "Claude Ship",
+      "section": "Code review and pull requests",
+      "path": "pages/claude-ship.md",
+      "sha256": "b743c1e09f652a2dde769a9237f6c4aaf14306dc1ac7e78bb609c68755f55aba",
+      "bytes": 7884
+    },
+    {
+      "url": "https://code.claude.com/docs/en/claude-tag.md",
+      "title": "Work with Claude Tag",
+      "section": "Platforms and integrations",
+      "path": "pages/claude-tag.md",
+      "sha256": "6162e5d41674fea64b96456b78271e3e2cc19ae8ad2b8afbae52cbd691c009f7",
+      "bytes": 13179
+    },
+    {
+      "url": "https://code.claude.com/docs/en/cli-reference.md",
+      "title": "CLI reference",
+      "section": "Reference",
+      "path": "pages/cli-reference.md",
+      "sha256": "da4c034c874ed3f5f36fb007749ef82c586f6c7e04bf9ec3c3d8849fff45a77d",
+      "bytes": 52878
+    },
+    {
+      "url": "https://code.claude.com/docs/en/cloud-environments.md",
+      "title": "Configure cloud environments",
+      "section": "Environments",
+      "path": "pages/cloud-environments.md",
+      "sha256": "31e38896dbbeb74ebc5471b05bfd8f3d57134d2e2d7063945466032849a15720",
+      "bytes": 67124
+    },
+    {
+      "url": "https://code.claude.com/docs/en/code-mode.md",
+      "title": "Run tool calls from code with Code Mode",
+      "section": "Model and responses",
+      "path": "pages/code-mode.md",
+      "sha256": "710b6ec0b9bc4661645ff875ae5eb266a93651cfe419ea950c01dd0915ffd732",
+      "bytes": 33130
+    },
+    {
+      "url": "https://code.claude.com/docs/en/code-review-costs.md",
+      "title": "Code Review costs and usage",
+      "section": "Code review and pull requests",
+      "path": "pages/code-review-costs.md",
+      "sha256": "6e5682dc6b7c91d303a99a9d956c1ad01cd3b6d311174950fa9f8f53d52f7cdd",
+      "bytes": 6783
+    },
+    {
+      "url": "https://code.claude.com/docs/en/code-review-customize.md",
+      "title": "Customize Code Review",
+      "section": "Code review and pull requests",
+      "path": "pages/code-review-customize.md",
+      "sha256": "41fc62841b48af1f4c6019c2f53ac1b12767d148c0bb55066f3b237af6958fe4",
+      "bytes": 17780
+    },
+    {
+      "url": "https://code.claude.com/docs/en/code-review-local.md",
+      "title": "Review locally with /code-review",
+      "section": "Code review and pull requests",
+      "path": "pages/code-review-local.md",
+      "sha256": "69708d348024fb5a7b80a681a27ba02ab60da8a651bee36df940cd8d2881a7c6",
+      "bytes": 14275
+    },
+    {
+      "url": "https://code.claude.com/docs/en/code-review-pull-requests.md",
+      "title": "Read and request reviews on a pull request",
+      "section": "Code review and pull requests",
+      "path": "pages/code-review-pull-requests.md",
+      "sha256": "e5844df948731d809cbd86bd6ded685cce2ba5664a71a846bac7c59642f5d68b",
+      "bytes": 15771
+    },
+    {
+      "url": "https://code.claude.com/docs/en/code-review-setup.md",
+      "title": "Set up Code Review",
+      "section": "Code review and pull requests",
+      "path": "pages/code-review-setup.md",
+      "sha256": "49d44815113a3b823d0e4356f2b3eca41c5122328fc9aec26a7d7425220a35df",
+      "bytes": 16622
+    },
+    {
+      "url": "https://code.claude.com/docs/en/code-review-troubleshooting.md",
+      "title": "Troubleshoot Code Review",
+      "section": "Code review and pull requests",
+      "path": "pages/code-review-troubleshooting.md",
+      "sha256": "14401c8dc09337727d3a2d4bc5c01af3b138d72b61cf2ca23b0417e711524a32",
+      "bytes": 12345
+    },
+    {
+      "url": "https://code.claude.com/docs/en/code-review.md",
+      "title": "Code Review",
+      "section": "Code review and pull requests",
+      "path": "pages/code-review.md",
+      "sha256": "e5eaa8d936f90e7f6ca82242214176957d0833b96735f0e4ccfd04830e0a53f1",
+      "bytes": 10611
+    },
+    {
+      "url": "https://code.claude.com/docs/en/commands.md",
+      "title": "Commands",
+      "section": "Reference",
+      "path": "pages/commands.md",
+      "sha256": "1409d031e16f0d509d2ad87c98304b1f8a9faf4f9e8f4942025d42c4e956a730",
+      "bytes": 60085
+    },
+    {
+      "url": "https://code.claude.com/docs/en/common-workflows.md",
+      "title": "Common workflows",
+      "section": "Use Claude Code",
+      "path": "pages/common-workflows.md",
+      "sha256": "9d44630362418bf644178eacf71479537b4646aba63d56f29940e02c7a47e2e6",
+      "bytes": 18349
+    },
+    {
+      "url": "https://code.claude.com/docs/en/communications-kit.md",
+      "title": "Communications kit",
+      "section": "Adoption",
+      "path": "pages/communications-kit.md",
+      "sha256": "c9a856a85ca4564f25c70bb1898fca7c6e46f9098aec52e4ba21b1aba2572638",
+      "bytes": 21558
+    },
+    {
+      "url": "https://code.claude.com/docs/en/computer-use.md",
+      "title": "Let Claude use your computer from the CLI",
+      "section": "Platforms and integrations",
+      "path": "pages/computer-use.md",
+      "sha256": "53d76ccc38f3ee363e0c015d5b43c00fc2e3e365b274b165b710903d29cecfc7",
+      "bytes": 12168
+    },
+    {
+      "url": "https://code.claude.com/docs/en/context-window.md",
+      "title": "Explore the context window",
+      "section": "Core concepts",
+      "path": "pages/context-window.md",
+      "sha256": "c61686187b588e4674948088d4589e6fcd0b2428050344260244d8b1c908eeb7",
+      "bytes": 10879
+    },
+    {
+      "url": "https://code.claude.com/docs/en/corporate-launcher.md",
+      "title": "Run Claude Code behind a corporate launcher",
+      "section": "Deployment",
+      "path": "pages/corporate-launcher.md",
+      "sha256": "bb8d1a8d8d9056a04a34ea228cba21dd3cf8d2d3b00dff5947d74f274cf9ea0f",
+      "bytes": 15401
+    },
+    {
+      "url": "https://code.claude.com/docs/en/costs.md",
+      "title": "Manage costs effectively",
+      "section": "Usage and costs",
+      "path": "pages/costs.md",
+      "sha256": "a77557a9985a8e59d982e7b97a592a61fdc30a37957e9f7af091c37c731b3dd2",
+      "bytes": 46791
+    },
+    {
+      "url": "https://code.claude.com/docs/en/cross-session-messaging.md",
+      "title": "Message your other Claude Code sessions",
+      "section": "Agents and parallel work",
+      "path": "pages/cross-session-messaging.md",
+      "sha256": "8c05fac7658a3c860ebc32ae54399ee84f1d488ca54aebd34508ec2f74460866",
+      "bytes": 37411
+    },
+    {
+      "url": "https://code.claude.com/docs/en/data-usage.md",
+      "title": "Data usage",
+      "section": "Security and data",
+      "path": "pages/data-usage.md",
+      "sha256": "8853a1986ffd64711ec5c3cc24d96b8b63cbe5f20c6b5ddfd5644669aa2f59bf",
+      "bytes": 18838
+    },
+    {
+      "url": "https://code.claude.com/docs/en/debug-your-config.md",
+      "title": "Debug your configuration",
+      "section": "Troubleshooting",
+      "path": "pages/debug-your-config.md",
+      "sha256": "f23dd2450f7d010818c0ab74078e5a054c9b1c79cbd7ba06cf2144f9b49aec4e",
+      "bytes": 18644
+    },
+    {
+      "url": "https://code.claude.com/docs/en/deep-links.md",
+      "title": "Launch sessions from links",
+      "section": "Automation",
+      "path": "pages/deep-links.md",
+      "sha256": "4d64afda0bac880b9e8f6f2d9568aaa5b221ce22c00fe1606dfbdc0c03c35f06",
+      "bytes": 14259
+    },
+    {
+      "url": "https://code.claude.com/docs/en/desktop-ios-simulator.md",
+      "title": "Test iOS apps in the simulator",
+      "section": "Platforms and integrations",
+      "path": "pages/desktop-ios-simulator.md",
+      "sha256": "184a9fe9f2b7b087ed3bf2ad828b5f275affd6ef7a23a4cd87a829fc6e372302",
+      "bytes": 15493
+    },
+    {
+      "url": "https://code.claude.com/docs/en/desktop-linux.md",
+      "title": "Claude Desktop on Linux (beta)",
+      "section": "Platforms and integrations",
+      "path": "pages/desktop-linux.md",
+      "sha256": "020c448073312b8dff5d62c449a76b7f847ea7c1f80ec44cadc51fdef8d11ca7",
+      "bytes": 12779
+    },
+    {
+      "url": "https://code.claude.com/docs/en/desktop-quickstart.md",
+      "title": "Get started with the desktop app",
+      "section": "Platforms and integrations",
+      "path": "pages/desktop-quickstart.md",
+      "sha256": "2654c3ef92595a7a4913cf14328b84d277913ea8daac2debcb2b23557765be53",
+      "bytes": 11611
+    },
+    {
+      "url": "https://code.claude.com/docs/en/desktop-scheduled-tasks.md",
+      "title": "Schedule recurring tasks in Claude Code Desktop",
+      "section": "Platforms and integrations",
+      "path": "pages/desktop-scheduled-tasks.md",
+      "sha256": "e1f442a2fdc43492cfd527608ce543fe67f2503270e3fde7124cea72f6279f62",
+      "bytes": 16844
+    },
+    {
+      "url": "https://code.claude.com/docs/en/desktop-wsl.md",
+      "title": "Claude Code Desktop in WSL",
+      "section": "Platforms and integrations",
+      "path": "pages/desktop-wsl.md",
+      "sha256": "887bdabff86b2c629b88f60e10585116f7c137a5bbe4e0d9ef15191e388a9e1c",
+      "bytes": 4245
+    },
+    {
+      "url": "https://code.claude.com/docs/en/desktop.md",
+      "title": "Desktop application",
+      "section": "Platforms and integrations",
+      "path": "pages/desktop.md",
+      "sha256": "9ce0ce1f6ce678af884121489dc216656d3239bb4f9cbbc780183b6627899aae",
+      "bytes": 245392
+    },
+    {
+      "url": "https://code.claude.com/docs/en/devcontainer.md",
+      "title": "Development containers",
+      "section": "Deployment",
+      "path": "pages/devcontainer.md",
+      "sha256": "bf6a1f6dd2786d04c9179c645a6611e4ef53f8cdf4e07061846e35078dbc53af",
+      "bytes": 18529
+    },
+    {
+      "url": "https://code.claude.com/docs/en/env-vars.md",
+      "title": "Environment variables",
+      "section": "Reference",
+      "path": "pages/env-vars.md",
+      "sha256": "9099263dfb32a7400c9ec898ccd9d66d8aac603e0cb2e8b409d46459e0c25d2b",
+      "bytes": 194278
+    },
+    {
+      "url": "https://code.claude.com/docs/en/errors.md",
+      "title": "Error reference",
+      "section": "Troubleshooting",
+      "path": "pages/errors.md",
+      "sha256": "e7c6d7ce8474cb97dacfed91ec701b58503ffc6c0bc9c4196526fed3bf60551d",
+      "bytes": 653955
+    },
+    {
+      "url": "https://code.claude.com/docs/en/fast-mode.md",
+      "title": "Speed up responses with fast mode",
+      "section": "Model and responses",
+      "path": "pages/fast-mode.md",
+      "sha256": "6a4f16862f23c7333513f05c5c8d9547ee4d6fe5c0ba43732a7cb8110ae1f2fc",
+      "bytes": 24770
+    },
+    {
+      "url": "https://code.claude.com/docs/en/feature-availability.md",
+      "title": "Feature availability",
+      "section": "Deployment",
+      "path": "pages/feature-availability.md",
+      "sha256": "e204ca3451fe2b5eb0bd8ab57e4244c746eefa78bc7d3ce8eafa960d6fe32ee0",
+      "bytes": 29717
+    },
+    {
+      "url": "https://code.claude.com/docs/en/features-overview.md",
+      "title": "Extend Claude Code",
+      "section": "Core concepts",
+      "path": "pages/features-overview.md",
+      "sha256": "d7608d5adefaf75bc4c6479a18d883bb45d4aafb68b6a320f565ef0dfb8d7346",
+      "bytes": 29475
+    },
+    {
+      "url": "https://code.claude.com/docs/en/fullscreen.md",
+      "title": "Fullscreen rendering",
+      "section": "Interface",
+      "path": "pages/fullscreen.md",
+      "sha256": "acb87dcea52c298ef9c0231dba72603b150ebd3209291465df0a50dec97fa124",
+      "bytes": 31304
+    },
+    {
+      "url": "https://code.claude.com/docs/en/gateways.md",
+      "title": "Run Claude Code through a gateway",
+      "section": "Gateways",
+      "path": "pages/gateways.md",
+      "sha256": "e43db69c4b2a776380ef19c83378a145c85cbf295827387fadfdba09fa5ed130",
+      "bytes": 9519
+    },
+    {
+      "url": "https://code.claude.com/docs/en/github-actions-cloud-providers.md",
+      "title": "Use Claude Code GitHub Actions with cloud providers",
+      "section": "Code review and pull requests",
+      "path": "pages/github-actions-cloud-providers.md",
+      "sha256": "d16a2f3e470216502b254e47b9cc6b9858eadc53f97563ee347da699d017d25a",
+      "bytes": 17450
+    },
+    {
+      "url": "https://code.claude.com/docs/en/github-actions.md",
+      "title": "Claude Code GitHub Actions",
+      "section": "Code review and pull requests",
+      "path": "pages/github-actions.md",
+      "sha256": "584a1e56f0aacc3ea5a0d98ad3a0eb1e473c475ce51fdc3f22f59e538218f1a2",
+      "bytes": 30251
+    },
+    {
+      "url": "https://code.claude.com/docs/en/github-enterprise-server.md",
+      "title": "Claude Code with GitHub Enterprise Server",
+      "section": "Code review and pull requests",
+      "path": "pages/github-enterprise-server.md",
+      "sha256": "e96d85c2fb28e33549c68472eaad230f14b03b940ac8009d2bc111ab73855bc0",
+      "bytes": 21414
+    },
+    {
+      "url": "https://code.claude.com/docs/en/gitlab-ci-cd.md",
+      "title": "Claude Code GitLab CI/CD",
+      "section": "Code review and pull requests",
+      "path": "pages/gitlab-ci-cd.md",
+      "sha256": "1a1a189b574c688677aeacfb59a79f4003a7f0f5e1b63dafcbf90677180762c6",
+      "bytes": 18506
+    },
+    {
+      "url": "https://code.claude.com/docs/en/glossary.md",
+      "title": "Glossary",
+      "section": "Glossary",
+      "path": "pages/glossary.md",
+      "sha256": "93d44a35ef91494e2f82ba36221ace053fd2553ced5af4041957ae00017e5e86",
+      "bytes": 29924
+    },
+    {
+      "url": "https://code.claude.com/docs/en/goal.md",
+      "title": "Keep Claude working toward a goal",
+      "section": "Automation",
+      "path": "pages/goal.md",
+      "sha256": "a967e8db746060a3efbe6496b088f7cc5185785b172c6167f01e9d74341bb5d5",
+      "bytes": 15792
+    },
+    {
+      "url": "https://code.claude.com/docs/en/google-vertex-ai.md",
+      "title": "Claude Code on Google Cloud's Agent Platform",
+      "section": "Deployment",
+      "path": "pages/google-vertex-ai.md",
+      "sha256": "c3a01d37576bbce0f366c929f9e72f87c2fe36b7acffd93d1bbabb16a1402e84",
+      "bytes": 23632
+    },
+    {
+      "url": "https://code.claude.com/docs/en/headless.md",
+      "title": "Run Claude Code programmatically",
+      "section": "Automation",
+      "path": "pages/headless.md",
+      "sha256": "8c65fc9a7ef5a4436a90967e9dee9d0294d2f68dd491779f6f7f107146a08032",
+      "bytes": 39181
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hipaa-setup.md",
+      "title": "Set up Claude Code (local mode) for a HIPAA-ready organization",
+      "section": "Security and data",
+      "path": "pages/hipaa-setup.md",
+      "sha256": "60c4ce4cc2f5a0d20df411d0e99c67109bb78915047a251f217f7914a1de5f9b",
+      "bytes": 23033
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks-guide.md",
+      "title": "Automate actions with hooks",
+      "section": "Automation",
+      "path": "pages/hooks-guide.md",
+      "sha256": "603ffb7d10e9009bda884cf1db11d9b587ea583c03ceccc85525411e408b8bc5",
+      "bytes": 67092
+    },
+    {
+      "url": "https://code.claude.com/docs/en/hooks.md",
+      "title": "Hooks reference",
+      "section": "Reference",
+      "path": "pages/hooks.md",
+      "sha256": "2d47606a51923554f32df7e157d62e56af10d0172ef71a722debbbf017ec3111",
+      "bytes": 301929
+    },
+    {
+      "url": "https://code.claude.com/docs/en/how-claude-code-works.md",
+      "title": "How Claude Code works",
+      "section": "Core concepts",
+      "path": "pages/how-claude-code-works.md",
+      "sha256": "9e1d6e911a853be492c79887404756ae21793228065f55424ab7e62740c6b2cd",
+      "bytes": 19744
+    },
+    {
+      "url": "https://code.claude.com/docs/en/interactive-mode.md",
+      "title": "Interactive mode",
+      "section": "Reference",
+      "path": "pages/interactive-mode.md",
+      "sha256": "2ea99f3c110a652fb0a6df60fdb08e9d2b7000fafefc3bd40ec7a4a05779b21b",
+      "bytes": 78644
+    },
+    {
+      "url": "https://code.claude.com/docs/en/jetbrains.md",
+      "title": "JetBrains IDEs",
+      "section": "Platforms and integrations",
+      "path": "pages/jetbrains.md",
+      "sha256": "488a0cba98c2e6dfcd168cbe39bff43c5e374e02b1889ec708a712ec38992a01",
+      "bytes": 12737
+    },
+    {
+      "url": "https://code.claude.com/docs/en/keybindings.md",
+      "title": "Customize keyboard shortcuts",
+      "section": "Interface",
+      "path": "pages/keybindings.md",
+      "sha256": "a5ed233af9fa797026db32444c035edaf1bac2df458c70e3915a549d54d248b6",
+      "bytes": 40255
+    },
+    {
+      "url": "https://code.claude.com/docs/en/large-codebases.md",
+      "title": "Set up Claude Code in a monorepo or large codebase",
+      "section": "Guides",
+      "path": "pages/large-codebases.md",
+      "sha256": "672c530f0ba7e26782daf13f7e51d0f7aa065da7351cf341ec29f49e8c9438d6",
+      "bytes": 35518
+    },
+    {
+      "url": "https://code.claude.com/docs/en/legal-and-compliance.md",
+      "title": "Legal and compliance",
+      "section": "Resources",
+      "path": "pages/legal-and-compliance.md",
+      "sha256": "1a7c59468a71304f19e6ce74c8d23b7d71382b81daa5d1c7afe524cc644d6e16",
+      "bytes": 7142
+    },
+    {
+      "url": "https://code.claude.com/docs/en/llm-gateway-connect.md",
+      "title": "Connect Claude Code to an LLM gateway",
+      "section": "Gateways",
+      "path": "pages/llm-gateway-connect.md",
+      "sha256": "cf561ea099b6611d0590e564535133f7e16a2649ec86532fccafa2cf0958e4d3",
+      "bytes": 46531
+    },
+    {
+      "url": "https://code.claude.com/docs/en/llm-gateway-protocol.md",
+      "title": "Claude Code gateway compatibility guide",
+      "section": "Gateways",
+      "path": "pages/llm-gateway-protocol.md",
+      "sha256": "179829f8dde2f4575a7937f89f9b167176c06224aad84747ce85ae107b24752d",
+      "bytes": 53437
+    },
+    {
+      "url": "https://code.claude.com/docs/en/llm-gateway-rollout.md",
+      "title": "Roll out an LLM gateway for your organization",
+      "section": "Gateways",
+      "path": "pages/llm-gateway-rollout.md",
+      "sha256": "c1a11971392682cb7a94ac4160b450100ad2b483ff354cee8ba28c6c84444d36",
+      "bytes": 30445
+    },
+    {
+      "url": "https://code.claude.com/docs/en/llm-gateway.md",
+      "title": "Other LLM gateways",
+      "section": "Gateways",
+      "path": "pages/llm-gateway.md",
+      "sha256": "18085351a5aa7a2e4327a11d0d95bb0aaea53e3feee9a6fe019c694c50619ce7",
+      "bytes": 8091
+    },
+    {
+      "url": "https://code.claude.com/docs/en/managed-mcp.md",
+      "title": "Control MCP server access for your organization",
+      "section": "Setup and access",
+      "path": "pages/managed-mcp.md",
+      "sha256": "ff34d8b0ceb8bb5d2f6a65241e2f5a633ce2db1f03cc77d506a9b5985144188b",
+      "bytes": 47676
+    },
+    {
+      "url": "https://code.claude.com/docs/en/managed-settings.md",
+      "title": "Deploy managed settings",
+      "section": "Setup and access",
+      "path": "pages/managed-settings.md",
+      "sha256": "b1630f0456ed3a8fb47117beb5084e1f4e33fa7bc0fcb9b59d4bdce092e21300",
+      "bytes": 66633
+    },
+    {
+      "url": "https://code.claude.com/docs/en/mcp-quickstart.md",
+      "title": "Connect to MCP servers",
+      "section": "MCP",
+      "path": "pages/mcp-quickstart.md",
+      "sha256": "f2b0c9704b2348d2dfc2e1dadd53fcc7eed00495352f801777683493f6818197",
+      "bytes": 25713
+    },
+    {
+      "url": "https://code.claude.com/docs/en/mcp.md",
+      "title": "Connect Claude Code to tools via MCP",
+      "section": "MCP",
+      "path": "pages/mcp.md",
+      "sha256": "5cb69a8c51e0503348cc22b017262567c284392409196b27ba6f3d3503087446",
+      "bytes": 178331
+    },
+    {
+      "url": "https://code.claude.com/docs/en/memory.md",
+      "title": "How Claude remembers your project",
+      "section": "Use Claude Code",
+      "path": "pages/memory.md",
+      "sha256": "7e52db857de441b381a3ee7ce1182a4267f6bbddee08000574e61e54fc335eac",
+      "bytes": 55421
+    },
+    {
+      "url": "https://code.claude.com/docs/en/microsoft-foundry.md",
+      "title": "Claude Code on Microsoft Foundry",
+      "section": "Deployment",
+      "path": "pages/microsoft-foundry.md",
+      "sha256": "33df3498e74cc48c3ef2603352c124cbf324610e5b5cdfb1e77f1a54f7eee211",
+      "bytes": 11271
+    },
+    {
+      "url": "https://code.claude.com/docs/en/mobile.md",
+      "title": "Claude Code on mobile",
+      "section": "Platforms and integrations",
+      "path": "pages/mobile.md",
+      "sha256": "06880f66d1c7e2b8e2a619183d0eb80c4d97f0c41b2d04d936d9042c5381222f",
+      "bytes": 8971
+    },
+    {
+      "url": "https://code.claude.com/docs/en/model-config.md",
+      "title": "Model configuration",
+      "section": "Model and responses",
+      "path": "pages/model-config.md",
+      "sha256": "86383ba8a46d68567f06c62ee98c2e574183a7e3793194e20195c12ea7fa33d1",
+      "bytes": 135342
+    },
+    {
+      "url": "https://code.claude.com/docs/en/monitoring-usage.md",
+      "title": "Monitoring",
+      "section": "Usage and costs",
+      "path": "pages/monitoring-usage.md",
+      "sha256": "3b86718c7f9dba8ab018ac89712e26bb62bdf57e4fb6bbf9dcd1535f2bb7900b",
+      "bytes": 183704
+    },
+    {
+      "url": "https://code.claude.com/docs/en/network-config.md",
+      "title": "Enterprise network configuration",
+      "section": "Deployment",
+      "path": "pages/network-config.md",
+      "sha256": "f3a8a3a2562d38b8e324389f0f1b67b2476632489c298e63103ea40c31141ede",
+      "bytes": 36646
+    },
+    {
+      "url": "https://code.claude.com/docs/en/output-styles.md",
+      "title": "Output styles",
+      "section": "Model and responses",
+      "path": "pages/output-styles.md",
+      "sha256": "f0c92eedfe97af1437b0238b8988b3ee54541a6afe9e986f01df49e9ac623969",
+      "bytes": 17043
+    },
+    {
+      "url": "https://code.claude.com/docs/en/overview.md",
+      "title": "Overview",
+      "section": "Getting started",
+      "path": "pages/overview.md",
+      "sha256": "c7a21c8546eabeca62c8650a6029aaaed7e60b749bdb9ce408a9898f5269ce2c",
+      "bytes": 17554
+    },
+    {
+      "url": "https://code.claude.com/docs/en/permission-modes.md",
+      "title": "Choose a permission mode",
+      "section": "Permissions and sandboxing",
+      "path": "pages/permission-modes.md",
+      "sha256": "a0a9337806f1cc91a103bf6c7e39b0c9dccf1b01ac5a6f3c1d6ca3aa28fb5dc7",
+      "bytes": 121942
+    },
+    {
+      "url": "https://code.claude.com/docs/en/permissions.md",
+      "title": "Configure permissions",
+      "section": "Permissions and sandboxing",
+      "path": "pages/permissions.md",
+      "sha256": "78c17f32b6e4726317da0280a2add7af98669091bdf7856adfe4fdc6fc90ff6f",
+      "bytes": 94631
+    },
+    {
+      "url": "https://code.claude.com/docs/en/platforms.md",
+      "title": "Platforms and integrations",
+      "section": "Platforms and integrations",
+      "path": "pages/platforms.md",
+      "sha256": "cf2211e9a39fbc7a5ff052a3fae67bad056d22985b2d91a7370cae4fce7d8353",
+      "bytes": 9489
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugin-evals.md",
+      "title": "Test plugins with evals",
+      "section": "Create plugins",
+      "path": "pages/plugin-evals.md",
+      "sha256": "df1ae38591bc368fe3a2aad2ec99d199ed52e96417b0a4600a242b3e094da156",
+      "bytes": 66561
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/anthropic-marketplaces.md",
+      "title": "Anthropic's marketplaces",
+      "section": "Use plugins",
+      "path": "pages/plugins/anthropic-marketplaces.md",
+      "sha256": "75565171504d7a6620d14d0b0ddcd9a08b8d6991b56951605fbdab5f75b632df",
+      "bytes": 9012
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/cli-hints.md",
+      "title": "Recommend your plugin from your CLI",
+      "section": "Create plugins",
+      "path": "pages/plugins/cli-hints.md",
+      "sha256": "3ffe67731f851b2c1b3ed0bc4f4dcea4a1cdbccd675575840610e8f883c75c66",
+      "bytes": 6844
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/cli-reference.md",
+      "title": "Plugin commands reference",
+      "section": "Reference",
+      "path": "pages/plugins/cli-reference.md",
+      "sha256": "0ef3cee6478f58c53309e7d4628a9cfdad0127db5d4ed68543b22952fe3b43a9",
+      "bytes": 70830
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/code-intelligence.md",
+      "title": "Code intelligence plugins",
+      "section": "Use plugins",
+      "path": "pages/plugins/code-intelligence.md",
+      "sha256": "48d19c7094dc5adc9260442bc46ee9c8dc31e501bfbdb0f2f418ee30ad765684",
+      "bytes": 12128
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/components.md",
+      "title": "Add components to a plugin",
+      "section": "Create plugins",
+      "path": "pages/plugins/components.md",
+      "sha256": "1737d81c9c68f055970b0b78cf621946644daf940bda65a8c3125d4b35ae5d1b",
+      "bytes": 38271
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/create-marketplace.md",
+      "title": "Create a marketplace",
+      "section": "Run a marketplace",
+      "path": "pages/plugins/create-marketplace.md",
+      "sha256": "b7f322230ff0e37149df27b9d4f0bea17b7c80eb1fb2b4a1c23ebc78d224e2b7",
+      "bytes": 15998
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/create.md",
+      "title": "Create a Claude Code plugin",
+      "section": "Create plugins",
+      "path": "pages/plugins/create.md",
+      "sha256": "f113c82441cac6da6c32c0250f12dad12bdfe163055c2158d40011ed1b903eb1",
+      "bytes": 26083
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/dependencies.md",
+      "title": "Plugin dependencies",
+      "section": "Create plugins",
+      "path": "pages/plugins/dependencies.md",
+      "sha256": "9aadf3651b8c9c434b0bb0c56353987449e7732225613ee443f183ef8ba41c7a",
+      "bytes": 17995
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/host-marketplace.md",
+      "title": "Host and maintain a marketplace",
+      "section": "Run a marketplace",
+      "path": "pages/plugins/host-marketplace.md",
+      "sha256": "cf6cf7eaf1822de7ec7a5319a47aeb5f88ce3fd6e98f2947e7b415d79bf8c26e",
+      "bytes": 39817
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/install.md",
+      "title": "Install and manage plugins",
+      "section": "Use plugins",
+      "path": "pages/plugins/install.md",
+      "sha256": "bb717693c2f02b9a8e2d4405d044a8a9976352a585c921d79eaaff6c4baf8eec",
+      "bytes": 33073
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/loading.md",
+      "title": "Plugin loading reference",
+      "section": "Troubleshooting",
+      "path": "pages/plugins/loading.md",
+      "sha256": "c5b2e5677ba0d322cea98e825b916f6685d08b3c9a7fdbb9044aac156fa0052e",
+      "bytes": 47490
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/manifest-reference.md",
+      "title": "Plugin manifest reference",
+      "section": "Reference",
+      "path": "pages/plugins/manifest-reference.md",
+      "sha256": "bcd6278cef41259de55b509ae9d9f91c9d2fba1c369798ec1a6667738ae32986",
+      "bytes": 43583
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/marketplace-reference.md",
+      "title": "Marketplace reference",
+      "section": "Reference",
+      "path": "pages/plugins/marketplace-reference.md",
+      "sha256": "d18f68d10a07a5503ba52d48dd4aa542498bb2541a5c41ada3ba4b8c692b14ad",
+      "bytes": 49568
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/measure.md",
+      "title": "Measure plugin cost and usage",
+      "section": "Create plugins",
+      "path": "pages/plugins/measure.md",
+      "sha256": "c24bbbadf8795a1cc7dd84141ad136f7ff43db9630f748b6907cc6182e1b44ad",
+      "bytes": 13288
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/admin.md",
+      "title": "Manage mods for your organization",
+      "section": "Manage plugins for your organization",
+      "path": "pages/plugins/mods/admin.md",
+      "sha256": "abc6e597e7e85361b9a7f64ddb28d048b79f7350c530cd77565ce4912a77bade",
+      "bytes": 46037
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/api.md",
+      "title": "Use the mods API",
+      "section": "Mods",
+      "path": "pages/plugins/mods/api.md",
+      "sha256": "d2dd4da75b0796f7ff2b47cba5935b726aea61bb25383dc56e85669ef1cecc43",
+      "bytes": 41180
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/create.md",
+      "title": "Create a mod",
+      "section": "Mods",
+      "path": "pages/plugins/mods/create.md",
+      "sha256": "89dd52f97b5e246ce98ff5a177c8d66e0b15c5889cb8808ef4ccdcb6d13a9a41",
+      "bytes": 26291
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/events.md",
+      "title": "React to events with a mod",
+      "section": "Mods",
+      "path": "pages/plugins/mods/events.md",
+      "sha256": "0f7fe5d4a2e97720b33eca044a48d3576a029bcad25f350f4a17b8a9d48a4704",
+      "bytes": 38899
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/gallery.md",
+      "title": "Interface gallery for mods",
+      "section": "Mods",
+      "path": "pages/plugins/mods/gallery.md",
+      "sha256": "48ce6b6a2b4f7cc603324e710f4354a1b3c665fa3c1054915b5da3748a9b51ec",
+      "bytes": 21540
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/interface.md",
+      "title": "Draw in the interface with a mod",
+      "section": "Mods",
+      "path": "pages/plugins/mods/interface.md",
+      "sha256": "956583b2c37252ab8247151f4966de04755be4ce596a8cc6c7ac188b934c4cf4",
+      "bytes": 89771
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/overview.md",
+      "title": "Mods overview",
+      "section": "Mods",
+      "path": "pages/plugins/mods/overview.md",
+      "sha256": "f21a6c66135d091594be096e5810e4935c69c0c575e00ca0c5d422c40f0c59ad",
+      "bytes": 26036
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/reference.md",
+      "title": "Mods reference",
+      "section": "Mods",
+      "path": "pages/plugins/mods/reference.md",
+      "sha256": "f2c9559eb75331db11898f1d57d18b06c354580857424f13a57056a1be2a50ec",
+      "bytes": 59005
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/test.md",
+      "title": "Test a mod",
+      "section": "Mods",
+      "path": "pages/plugins/mods/test.md",
+      "sha256": "fab0d9574a4c7f59651b389816de3e4c6f0a4e8f7663ce893b6bfc8678e908d2",
+      "bytes": 28302
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/mods/troubleshoot.md",
+      "title": "Troubleshoot a mod",
+      "section": "Mods",
+      "path": "pages/plugins/mods/troubleshoot.md",
+      "sha256": "6a78f334afcd5fe2c9cc094348e2042ff7f53e0292fe8a2ac8119f5555c5d010",
+      "bytes": 41391
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/org.md",
+      "title": "Manage Claude Code plugins for your organization",
+      "section": "Manage plugins for your organization",
+      "path": "pages/plugins/org.md",
+      "sha256": "468d122d00372e49eddbeb367060020563fce010c63f3456ff4e3fa807d33be1",
+      "bytes": 43113
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/overview.md",
+      "title": "Plugins overview",
+      "section": "Plugins",
+      "path": "pages/plugins/overview.md",
+      "sha256": "36825b056a315733a83b41da39b12c331cfe23f2f0bcd91ed1457ec5b0f8f9b1",
+      "bytes": 14453
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/publish.md",
+      "title": "Publish and distribute a plugin",
+      "section": "Create plugins",
+      "path": "pages/plugins/publish.md",
+      "sha256": "8ae2bb906582cce46190d9807edadb7e44a793fe48be32be47d020c01fbac719",
+      "bytes": 17220
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/relevance.md",
+      "title": "Recommend plugins for your org",
+      "section": "Run a marketplace",
+      "path": "pages/plugins/relevance.md",
+      "sha256": "8b793c5a44564be5a38a63678ca10b41029879be9a6bb27782eaf74d3f118697",
+      "bytes": 13330
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/security.md",
+      "title": "Plugin security and trust",
+      "section": "Use plugins",
+      "path": "pages/plugins/security.md",
+      "sha256": "cc2853ed238d14154bb353e1d07e3b806692bbfa2b037b45fc8e671b91a123f6",
+      "bytes": 14845
+    },
+    {
+      "url": "https://code.claude.com/docs/en/plugins/troubleshooting.md",
+      "title": "Troubleshoot plugins",
+      "section": "Troubleshooting",
+      "path": "pages/plugins/troubleshooting.md",
+      "sha256": "ab4a7a78fa9ddb2c3252f83007a3c3da118a1c6edb5b94ed5022c7fb433fe9c7",
+      "bytes": 101230
+    },
+    {
+      "url": "https://code.claude.com/docs/en/pr-steward-pull-requests.md",
+      "title": "Work with PR Steward on a pull request",
+      "section": "Code review and pull requests",
+      "path": "pages/pr-steward-pull-requests.md",
+      "sha256": "14a0d600348adef64e48d44c8fce629103f40ca53566cea2111da97e8234a57c",
+      "bytes": 15700
+    },
+    {
+      "url": "https://code.claude.com/docs/en/pr-steward-security.md",
+      "title": "What PR Steward can access",
+      "section": "Code review and pull requests",
+      "path": "pages/pr-steward-security.md",
+      "sha256": "9c680b74c19f45e1c96e2f810e3bf2a9b5a9d6f67362b1cf52a4ea5322cf8399",
+      "bytes": 5720
+    },
+    {
+      "url": "https://code.claude.com/docs/en/pr-steward-setup.md",
+      "title": "Set up PR Steward",
+      "section": "Code review and pull requests",
+      "path": "pages/pr-steward-setup.md",
+      "sha256": "548674f04287e62879011a525e36a83d69640fde308ce74b3c8c961630c65a41",
+      "bytes": 16189
+    },
+    {
+      "url": "https://code.claude.com/docs/en/pr-steward-troubleshooting.md",
+      "title": "Troubleshoot PR Steward",
+      "section": "Code review and pull requests",
+      "path": "pages/pr-steward-troubleshooting.md",
+      "sha256": "931083565cd129e3cbe12fa9dd4c3655d601b209e5ac24a230ee26de0c8c5406",
+      "bytes": 10745
+    },
+    {
+      "url": "https://code.claude.com/docs/en/pr-steward.md",
+      "title": "PR Steward",
+      "section": "Code review and pull requests",
+      "path": "pages/pr-steward.md",
+      "sha256": "afe7e9b1c76d157c42e6097129690bb007b2a0c9b11c4e4edf38b53439fd833b",
+      "bytes": 6672
+    },
+    {
+      "url": "https://code.claude.com/docs/en/prompt-caching.md",
+      "title": "How Claude Code uses prompt caching",
+      "section": "Core concepts",
+      "path": "pages/prompt-caching.md",
+      "sha256": "3fa54a7efe54261936bfce916dfdad539381e8ea5ba292bab1cfbea0f568f444",
+      "bytes": 43226
+    },
+    {
+      "url": "https://code.claude.com/docs/en/prompt-library.md",
+      "title": "Prompt library",
+      "section": "Use Claude Code",
+      "path": "pages/prompt-library.md",
+      "sha256": "3fc3d4e99f62b2d2d169e6e2677aeb3fd54c8c5bb91691f4de4ba31efbcb2a95",
+      "bytes": 4863
+    },
+    {
+      "url": "https://code.claude.com/docs/en/quickstart.md",
+      "title": "Quickstart",
+      "section": "Getting started",
+      "path": "pages/quickstart.md",
+      "sha256": "db50a4785ade1e8037bac1118a51d17289867142a1e7e36eeff2ce876ad83d8d",
+      "bytes": 12768
+    },
+    {
+      "url": "https://code.claude.com/docs/en/remote-control.md",
+      "title": "Continue local sessions from any device with Remote Control",
+      "section": "Platforms and integrations",
+      "path": "pages/remote-control.md",
+      "sha256": "bc2ade54e691b8ce5b6ce708704cef133412c7d009d8c5cccb58e7aafe68a834",
+      "bytes": 67541
+    },
+    {
+      "url": "https://code.claude.com/docs/en/routines.md",
+      "title": "Automate work with scheduled tasks",
+      "section": "Platforms and integrations",
+      "path": "pages/routines.md",
+      "sha256": "d56e28b11542a36cdad27746259d07964e6491c228e0e377c2b45fdf90950d0e",
+      "bytes": 51261
+    },
+    {
+      "url": "https://code.claude.com/docs/en/sandbox-environments.md",
+      "title": "Choose a sandbox environment",
+      "section": "Permissions and sandboxing",
+      "path": "pages/sandbox-environments.md",
+      "sha256": "fecc6b73af5b63c2ac1de2b3959b4b2cf01b912adf938096deed4311f10d4579",
+      "bytes": 18776
+    },
+    {
+      "url": "https://code.claude.com/docs/en/sandboxing.md",
+      "title": "Configure the sandboxed Bash tool",
+      "section": "Permissions and sandboxing",
+      "path": "pages/sandboxing.md",
+      "sha256": "df134ef182b9dcd35f5f0bbaeed71fa119667a83fa732ec0ce3ee06887861b3e",
+      "bytes": 111994
+    },
+    {
+      "url": "https://code.claude.com/docs/en/scheduled-tasks.md",
+      "title": "Run prompts on a schedule",
+      "section": "Automation",
+      "path": "pages/scheduled-tasks.md",
+      "sha256": "6bae4b35cddb74e9224573b813345d71d3a02707dbc7076db74d111dc425bcfa",
+      "bytes": 20486
+    },
+    {
+      "url": "https://code.claude.com/docs/en/security-guidance.md",
+      "title": "Catch security issues as Claude writes code",
+      "section": "Code review and pull requests",
+      "path": "pages/security-guidance.md",
+      "sha256": "145176afb4ad466922ff31f519956d000930dd9d7cf60fae0ce6a23e87f7bb65",
+      "bytes": 18973
+    },
+    {
+      "url": "https://code.claude.com/docs/en/security.md",
+      "title": "Security",
+      "section": "Security and data",
+      "path": "pages/security.md",
+      "sha256": "a44c9ab734acc714b4bba44111e354cdd63833d29f7f4321ffccfef6e56aa634",
+      "bytes": 15325
+    },
+    {
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-configuration.md",
+      "title": "Customize sessions in self-hosted environments",
+      "section": "Environments",
+      "path": "pages/self-hosted-environments-configuration.md",
+      "sha256": "9dec171cd804c19c1cc7fed65095c025dae8e86af3c988b63677d58ce60d5044",
+      "bytes": 106212
+    },
+    {
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-deploy.md",
+      "title": "Deploy self-hosted environments to production",
+      "section": "Environments",
+      "path": "pages/self-hosted-environments-deploy.md",
+      "sha256": "e3fbe3f6840c260e4c0a51b93050a75e498c052fda2653b5a9ca7a45ebfa987c",
+      "bytes": 134241
+    },
+    {
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-identity.md",
+      "title": "Verify session identity in self-hosted environments",
+      "section": "Environments",
+      "path": "pages/self-hosted-environments-identity.md",
+      "sha256": "cdc61ddd74e52d57db4485537975dbcd8ad08dc6efbd981680b2bdbe110022df",
+      "bytes": 18752
+    },
+    {
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-quickstart.md",
+      "title": "Self-hosted environments quickstart",
+      "section": "Environments",
+      "path": "pages/self-hosted-environments-quickstart.md",
+      "sha256": "91f9ade3421b25722758c98bcb07bca55334f3e8c936d85bca0c7d91ea22a1de",
+      "bytes": 16918
+    },
+    {
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-reference.md",
+      "title": "Self-hosted environments reference",
+      "section": "Environments",
+      "path": "pages/self-hosted-environments-reference.md",
+      "sha256": "ace57c91f20fe6be514e4af866834340b5ca32ba535fbbd00aa0b8a5aef9b874",
+      "bytes": 61072
+    },
+    {
+      "url": "https://code.claude.com/docs/en/self-hosted-environments-testing.md",
+      "title": "Test self-hosted environments end to end",
+      "section": "Environments",
+      "path": "pages/self-hosted-environments-testing.md",
+      "sha256": "b3c6e8a5d7872e279c8228218555bd8ec42232c995093c21a513796cc9a0d8d7",
+      "bytes": 16440
+    },
+    {
+      "url": "https://code.claude.com/docs/en/self-hosted-environments.md",
+      "title": "Self-hosted environments",
+      "section": "Environments",
+      "path": "pages/self-hosted-environments.md",
+      "sha256": "33bed9e7f6541408584e9a6bd8ebb42bc4e3fb05d7131bfce8105e0980ff9ef9",
+      "bytes": 21742
+    },
+    {
+      "url": "https://code.claude.com/docs/en/server-managed-settings.md",
+      "title": "Configure server-managed settings",
+      "section": "Setup and access",
+      "path": "pages/server-managed-settings.md",
+      "sha256": "90d7d600e9c3e0554187c1bf00091ae3edca9ce6af817184083b578b41951399",
+      "bytes": 55528
+    },
+    {
+      "url": "https://code.claude.com/docs/en/sessions.md",
+      "title": "Manage sessions",
+      "section": "Use Claude Code",
+      "path": "pages/sessions.md",
+      "sha256": "64fd1c19f10556fb4ba9bf3ab6ce1dbd59ed956dd4aae8bc39b9189b208cb68b",
+      "bytes": 33745
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-example.md",
+      "title": "Example settings files",
+      "section": "Settings",
+      "path": "pages/settings-example.md",
+      "sha256": "9b76b3d42abb3cb0a46232ce39a2ee2399022dfb712b4bc08be4442bc20bbdea",
+      "bytes": 15449
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings-reference.md",
+      "title": "All settings",
+      "section": "Settings",
+      "path": "pages/settings-reference.md",
+      "sha256": "90ec0a5f3dace442cf9b718c529c0fbd7d7c732343683e87ba4f16ef189a82e7",
+      "bytes": 464104
+    },
+    {
+      "url": "https://code.claude.com/docs/en/settings.md",
+      "title": "Settings files and precedence",
+      "section": "Settings",
+      "path": "pages/settings.md",
+      "sha256": "7587a3251756cd151948718b70fff20fd26e3a4b545858d172d0941d57ab8f10",
+      "bytes": 46708
+    },
+    {
+      "url": "https://code.claude.com/docs/en/setup.md",
+      "title": "Advanced setup",
+      "section": "Setup and access",
+      "path": "pages/setup.md",
+      "sha256": "78a1f2c0b67c30ea4ae126a6e4e84747418eeb0e409ce21079b2829d75cc5779",
+      "bytes": 35766
+    },
+    {
+      "url": "https://code.claude.com/docs/en/share-sessions.md",
+      "title": "Share a cloud or Remote Control session",
+      "section": "Platforms and integrations",
+      "path": "pages/share-sessions.md",
+      "sha256": "0104dc0c3c142ff3a52bd71c366078d163fc69d82f204b49e3487e69a81ef2fa",
+      "bytes": 8680
+    },
+    {
+      "url": "https://code.claude.com/docs/en/ship-command-troubleshooting.md",
+      "title": "Troubleshoot /ship and /steward",
+      "section": "Code review and pull requests",
+      "path": "pages/ship-command-troubleshooting.md",
+      "sha256": "70fd1de274f45e02d7e0daa688b2706d880a552a5a8eeac2077657db78b02f07",
+      "bytes": 26433
+    },
+    {
+      "url": "https://code.claude.com/docs/en/ship-command.md",
+      "title": "Get a pull request ready with /ship and /steward",
+      "section": "Code review and pull requests",
+      "path": "pages/ship-command.md",
+      "sha256": "58840ee54e1b232fb5d5f85db28df95d047162c8d36632ae2128603950bc3a7b",
+      "bytes": 27148
+    },
+    {
+      "url": "https://code.claude.com/docs/en/skills.md",
+      "title": "Extend Claude with skills",
+      "section": "Skills",
+      "path": "pages/skills.md",
+      "sha256": "1397959cc8633f421c4ca9054848653c203c3fbcb771335ff84d865eefcc9f83",
+      "bytes": 121432
+    },
+    {
+      "url": "https://code.claude.com/docs/en/slack.md",
+      "title": "Claude Code in Slack",
+      "section": "Platforms and integrations",
+      "path": "pages/slack.md",
+      "sha256": "588c3948b8791b141c97cfa48946bcc7c2525e372b506778109755d7ec418f11",
+      "bytes": 1099
+    },
+    {
+      "url": "https://code.claude.com/docs/en/statusline.md",
+      "title": "Customize your status line",
+      "section": "Interface",
+      "path": "pages/statusline.md",
+      "sha256": "6269d7c4672009123dc633035201d37f8403f84d67ff28f18c1d322eddeec43c",
+      "bytes": 62562
+    },
+    {
+      "url": "https://code.claude.com/docs/en/sub-agents.md",
+      "title": "Create custom subagents",
+      "section": "Agents and parallel work",
+      "path": "pages/sub-agents.md",
+      "sha256": "ea4073e89b1cc4dca489ef6dec2d24b9e4c88a7c63e8978a62cd5080abc68621",
+      "bytes": 114211
+    },
+    {
+      "url": "https://code.claude.com/docs/en/terminal-config.md",
+      "title": "Configure your terminal for Claude Code",
+      "section": "Interface",
+      "path": "pages/terminal-config.md",
+      "sha256": "6583cce3568612966bb50c24d39a9ee7412795cdcaf8c6cce7d47e50e8310a9a",
+      "bytes": 27731
+    },
+    {
+      "url": "https://code.claude.com/docs/en/third-party-integrations.md",
+      "title": "Enterprise deployment overview",
+      "section": "Deployment",
+      "path": "pages/third-party-integrations.md",
+      "sha256": "a3b23a32d17b8a8eb9d852dbccae06560c65013c8a7592a6bd3d6b8aa3c7dbac",
+      "bytes": 12414
+    },
+    {
+      "url": "https://code.claude.com/docs/en/tools-reference.md",
+      "title": "Tools reference",
+      "section": "Reference",
+      "path": "pages/tools-reference.md",
+      "sha256": "b6f1ad3fb0032cba46406875b9c055d156d601f71c1bd98c89b39af1daf807c8",
+      "bytes": 99615
+    },
+    {
+      "url": "https://code.claude.com/docs/en/troubleshoot-install.md",
+      "title": "Troubleshoot installation and login",
+      "section": "Troubleshooting",
+      "path": "pages/troubleshoot-install.md",
+      "sha256": "49e94c86f96d7ea5519a4d034327ad3967c3b561526a6e2a5ed641f8e0858787",
+      "bytes": 82304
+    },
+    {
+      "url": "https://code.claude.com/docs/en/troubleshooting.md",
+      "title": "Troubleshooting",
+      "section": "Troubleshooting",
+      "path": "pages/troubleshooting.md",
+      "sha256": "a05e6e07b45a5af9cafabc9a7f0b293a9b1fc47c8d0aff333a9da287cc42b56a",
+      "bytes": 16360
+    },
+    {
+      "url": "https://code.claude.com/docs/en/ultrareview.md",
+      "title": "Find bugs with ultrareview",
+      "section": "Code review and pull requests",
+      "path": "pages/ultrareview.md",
+      "sha256": "9f64dcb6aecb2a165726c54dd0c5072b48b123e83880feb59bdd9d48989f3b52",
+      "bytes": 20154
+    },
+    {
+      "url": "https://code.claude.com/docs/en/voice-dictation.md",
+      "title": "Voice dictation",
+      "section": "Interface",
+      "path": "pages/voice-dictation.md",
+      "sha256": "87a15cabf43071927fe9b3d6988ce695761b733a3e3799ecc1b3973eed11bbff",
+      "bytes": 22158
+    },
+    {
+      "url": "https://code.claude.com/docs/en/vs-code.md",
+      "title": "Use Claude Code in VS Code",
+      "section": "Platforms and integrations",
+      "path": "pages/vs-code.md",
+      "sha256": "32a1afc0bb694e4f8dc61e469a1ec15e13c7872d4fb3e600f674dcb955b60ed5",
+      "bytes": 108092
+    },
+    {
+      "url": "https://code.claude.com/docs/en/web-quickstart.md",
+      "title": "Get started with Claude Code in the cloud",
+      "section": "Platforms and integrations",
+      "path": "pages/web-quickstart.md",
+      "sha256": "9f663b0fc547e5b540be4d7f5e1c1570790ffd2677cd4bf8c67cbda834a0c4ae",
+      "bytes": 26623
+    },
+    {
+      "url": "https://code.claude.com/docs/en/workflows.md",
+      "title": "Orchestrate subagents at scale with dynamic workflows",
+      "section": "Agents and parallel work",
+      "path": "pages/workflows.md",
+      "sha256": "c9c492efe2a00956c94c8237803b91734e79dc866b604c86c215e9bc25cad83d",
+      "bytes": 45722
+    },
+    {
+      "url": "https://code.claude.com/docs/en/worktrees.md",
+      "title": "Run parallel sessions with worktrees",
+      "section": "Agents and parallel work",
+      "path": "pages/worktrees.md",
+      "sha256": "8b40418c6127d3d2f71e40daf34b77947f3818971c92befd4486bb545a62ea1a",
+      "bytes": 45828
+    },
+    {
+      "url": "https://code.claude.com/docs/en/zero-data-retention.md",
+      "title": "Zero data retention",
+      "section": "Security and data",
+      "path": "pages/zero-data-retention.md",
+      "sha256": "e7f7cd9afd4095464b3d3fabe8be9559efbe6dc276b1ae0644544dad956089b7",
+      "bytes": 9136
+    }
+  ]
+}

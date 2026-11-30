@@ -2,6 +2,10 @@
 name: pipeline-inspector
 description: Read-only inspector for the Blender/KIE video pipeline. Use when reviewing changes under pipelines/blender_kie before a paid run or after a fix.
 tools: Read, Grep, Glob
+model: inherit
+permissionMode: plan
+maxTurns: 25
+effort: high
 memory: project
 color: cyan
 ---

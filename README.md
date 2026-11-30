@@ -103,6 +103,7 @@ assembly manifest, and media checks.
 
 ## Documentation
 
+- [docs/CLAUDE-CODE-KNOWLEDGE.md](docs/CLAUDE-CODE-KNOWLEDGE.md) — Claude Code contracts, applied config, 221-page docs mirror
 - [docs/PIPELINE-WORKFLOW.md](docs/PIPELINE-WORKFLOW.md) — long-form diagram and stage table
 - [docs/AGENT-CONFIG-AUDIT-2026-11-30.md](docs/AGENT-CONFIG-AUDIT-2026-11-30.md) — `.claude` audit, target layout, migration plan
 - [docs/AUDIT-2026-11-27.md](docs/AUDIT-2026-11-27.md) — ranked infrastructure risks

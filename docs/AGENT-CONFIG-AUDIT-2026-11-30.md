@@ -341,3 +341,39 @@ harness auto-activated it; no debug log line exposes conditional rule activation
 
 Second-provider review remains BLOCKED by the Codex workspace spend cap (section 7.3). This
 second pass is therefore not independently reviewed.
+
+## 11. Documentation mirror and full subagent implementation
+
+The complete official index (`https://code.claude.com/docs/llms.txt`, 221 Markdown pages) is
+mirrored under `docs/claude-code/`:
+
+- `pages/` keeps each official page at its docs-relative path.
+- `MANIFEST.json` records source URL, local path, SHA256, bytes, and llms.txt section.
+- `INDEX.md` is generated, grouped by the official 39 sections.
+- `SYNC-LOG.md` records each refresh.
+- `scripts/update-claude-docs.py` fetches the index, updates changed pages, reports added,
+  changed, and removed pages, and exits 1 on failures or `--check` drift.
+
+Initial snapshot: 221 pages, 11,223,361 bytes, fetched 2026-11-30T16:10:56Z. Provenance and
+refresh contract are in `docs/claude-code/README.md`; the applied knowledge map is
+`docs/CLAUDE-CODE-KNOWLEDGE.md`.
+
+Subagents were completed against `sub-agents.md`:
+
+- `.claude/agents/pipeline-inspector.md` now sets `tools`, `model: inherit`,
+  `permissionMode: plan`, `maxTurns: 25`, `effort: high`, `memory: project`, `color`.
+- `.claude/agents/claude-docs-sync.md` adds a docs-refresh subagent with
+  `Read, Glob, Grep, Bash, Write, Edit`, project memory, and a bounded refresh procedure.
+- `.claude/agent-memory/<agent>/MEMORY.md` exists for both.
+- `claude plugin validate .claude/agents` passes.
+
+Verification after this pass:
+
+- `python -I scripts/update-claude-docs.py --check` → 221 pages, 0 added, 0 changed,
+  221 unchanged, 0 removed, exit 0.
+- The docs mirror is a snapshot; docs can lag the installed CLI. Refresh with the script, not
+  by editing `pages/`.
+- JEV was not used: the crawl is deterministic and scoring would not improve it.
+
+Second-provider review of this documentation work remains BLOCKED on the Codex workspace
+spend cap (section 7.3); no approval is claimed.
