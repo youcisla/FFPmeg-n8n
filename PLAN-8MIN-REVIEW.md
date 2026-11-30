@@ -348,3 +348,21 @@ Dispositions:
 
 Proof after partial fixes: 81 tests pass; dry run unchanged. Open findings 003, 004, 006 and
 the three unreviewed fixes are recorded for the user's decision.
+
+Update 2026-11-30 (further fixes after the second inspection):
+
+- `8MIN-REINSPECT-003` **fixed.** A new `voice_receipt` validates provenance (shot ID,
+  narration hash, audio hash) independently of duration and silence. TTS blocking accepts a
+  receipt; a resume settles the matching intent, then applies the existing overlong/silent
+  retry rules. Crash after receipt before commit is now recoverable.
+- `8MIN-REINSPECT-004` **fixed.** `tts_attempts_needed` classifies each chunk from ledger
+  attempts: 0 when accepted or exhausted, 1 when only a regeneration or receipt settlement
+  remains, 2 when no attempt exists. Pending USD and both quota checks use this per-chunk
+  count instead of a blanket factor.
+- `8MIN-REINSPECT-006` **fixed.** Recovered previz jobs query `janction-render status` for
+  GPU usage; a reported value settles as `provider`, otherwise the entry keeps an explicit
+  `usage_unreconciled` note and an estimated charge.
+- Proof: 84 tests pass; dry run unchanged (32/32/32, 6,492 characters, $16.65, 11,616 frames).
+
+These fixes are **unreviewed**: the inspection budget for this cycle is exhausted. Three
+regressions cover the new helpers; the crash-boundary paths are code-inspected only.

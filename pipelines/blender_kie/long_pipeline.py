@@ -882,6 +882,22 @@ def janction_status(job_id):
         return None
 
 
+def _gpu_seconds_from_job(job):
+    if not isinstance(job, dict):
+        return None
+    for container in (job, job.get("usage"), job.get("result"), job.get("metrics")):
+        if not isinstance(container, dict):
+            continue
+        for key in ("gpu_seconds", "gpuSeconds"):
+            value = container.get(key)
+            if value is not None:
+                try:
+                    return float(value)
+                except (TypeError, ValueError):
+                    return None
+    return None
+
+
 def janction_render(scene_path, out_dir, max_yen, idem_key, estimate_id=None):
     command = pipeline.render_command(scene_path, {
         "duration_seconds": SEGMENT_SECONDS, "fps": FPS, "resolution": [WIDTH, HEIGHT],
@@ -942,16 +958,25 @@ def recover_previz(run_dir, series, ordinal, job_id, ledger, ledger_path, key, e
     if not previz_ok(final):
         raise RuntimeError(f"recovered previz {ordinal:02d} failed frame validation")
     note = entry.get("note") or {}
+    gpu = _gpu_seconds_from_job(janction_status(job_id))
     record_provider(run_dir, "previz", ordinal, {
         "job_id": job_id,
         "shot_id": series["segments"][ordinal - 1]["shot_id"],
         "sha256": _sha256_file(final),
         "estimate_yen": note.get("estimate_yen"),
-        "gpu_seconds": None,
+        "gpu_seconds": gpu,
     })
+    actual_usd = (gpu * JANCTION_JPY_PER_GPU_SECOND * JPY_PER_USD
+                  if gpu is not None else entry.get("usd"))
     if entry["state"] == "intent":
-        commit(ledger, key, entry.get("usd"), cost_status="estimated")
+        commit(ledger, key, actual_usd,
+               cost_status="provider" if gpu is not None else "estimated")
         _write_json(ledger_path, ledger)
+    if gpu is None:
+        entry["note"] = {**note, "usage_unreconciled": True}
+    else:
+        entry["note"] = {**note, "usage_unreconciled": False}
+    _write_json(ledger_path, ledger)
 
 
 def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
@@ -1146,18 +1171,50 @@ def record_voice(run_dir, series, ordinal, attempt, request_id):
     _write_json(Path(run_dir) / "long-run.json", record)
 
 
-def voice_binding_ok(run_dir, series, ordinal):
-    if not voice_ok(_voice_path(run_dir, ordinal)):
-        return False
+def voice_receipt(run_dir, series, ordinal):
+    """Provenance receipt for a generated chunk, regardless of media acceptance."""
     record = _read_json(Path(run_dir) / "long-run.json", {}) or {}
     entry = (record.get("voices") or {}).get(f"{ordinal:02d}")
     segment = series["segments"][ordinal - 1]
-    return bool(
+    path = _voice_path(run_dir, ordinal)
+    if not (
         entry
+        and path.exists()
         and entry.get("shot_id") == segment["shot_id"]
         and entry.get("narration_sha256") == _narration_sha(segment["narration"])
-        and entry.get("sha256") == _sha256_file(_voice_path(run_dir, ordinal))
+        and entry.get("sha256") == _sha256_file(path)
+    ):
+        return None
+    return entry
+
+
+def voice_binding_ok(run_dir, series, ordinal):
+    return bool(voice_receipt(run_dir, series, ordinal)) and voice_ok(
+        _voice_path(run_dir, ordinal)
     )
+
+
+def tts_attempts_needed(run_dir, series, ledger, run_uuid, ordinal):
+    """Remaining paid TTS requests for one chunk, from durable attempt state."""
+    if voice_binding_ok(run_dir, series, ordinal):
+        return 0
+    keys = [f"{run_uuid}-tts-{ordinal:02d}-a1", f"{run_uuid}-tts-{ordinal:02d}-a2"]
+    a1, a2 = (find_entry(ledger, key) for key in keys)
+    if any(e and e["state"] == "unknown" for e in (a1, a2)):
+        return 0
+    if a2:
+        if a2["state"] in ("committed", "failed"):
+            return 0
+        return 1
+    if a1:
+        if a1["state"] == "committed":
+            return 1
+        if a1["state"] == "failed":
+            return 2
+        if voice_receipt(run_dir, series, ordinal):
+            return 1
+        return 0
+    return 2
 
 
 def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
@@ -1165,18 +1222,18 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
     (run_dir / "voice").mkdir(parents=True, exist_ok=True)
     ledger = _read_json(ledger_path)
     for entry in blocking_entries(ledger, "tts"):
-        if voice_binding_ok(run_dir, series, entry["ordinal"]):
+        if voice_receipt(run_dir, series, entry["ordinal"]):
             continue
         raise SystemExit(
             "unreconciled narration submission must be resolved: " + entry["key"]
         )
     pending_chars = sum(
         len(series["segments"][i - 1]["narration"])
+        * tts_attempts_needed(run_dir, series, ledger, approval["run_uuid"], i)
         for i in range(1, SEGMENTS + 1)
-        if not voice_binding_ok(run_dir, series, i)
     )
     remaining = elevenlabs_remaining(eleven_key)
-    if remaining < pending_chars * TTS_ATTEMPT_FACTOR:
+    if remaining < pending_chars:
         raise SystemExit(f"ElevenLabs quota too low: {remaining} characters left")
 
     def generate(ordinal, segment, key, attempt, speed):
@@ -1221,6 +1278,14 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
                     commit(ledger, key, entry.get("usd"), cost_status="provider")
                     _write_json(ledger_path, ledger)
             continue
+        receipt = voice_receipt(run_dir, series, ordinal)
+        if receipt:
+            for key in (retry_key, first_key):
+                entry = find_entry(ledger, key)
+                if (entry and entry["state"] == "intent"
+                        and entry.get("provider_id") == receipt.get("request_id")):
+                    commit(ledger, key, entry.get("usd"), cost_status="provider")
+                    _write_json(ledger_path, ledger)
         voice_path = _voice_path(run_dir, ordinal)
         first = find_entry(ledger, first_key)
         if find_entry(ledger, retry_key):
@@ -1809,7 +1874,10 @@ def pending_work(series, run_dir):
             if not covered and not exhausted:
                 previz += 1
         if not voice_binding_ok(run_dir, series, i):
-            voice_chars += len(series["segments"][i - 1]["narration"])
+            voice_chars += (
+                len(series["segments"][i - 1]["narration"])
+                * tts_attempts_needed(run_dir, series, ledger, run_uuid, i)
+            )
         if not clip_ok(_clip_path(run_dir, i)):
             entries = [find_entry(ledger, f"{run_uuid}-kie-{i:02d}-a{attempt}")
                        for attempt in (1, 2)]
@@ -1826,7 +1894,7 @@ def pending_work(series, run_dir):
                   * JANCTION_JPY_PER_GPU_SECOND)
     other_usd = (previz_yen * JPY_PER_USD
                  + kie * KIE_TASK_CREDITS * USD_PER_CREDIT)
-    tts_usd = voice_chars * TTS_ATTEMPT_FACTOR * TTS_USD_PER_CREDIT
+    tts_usd = voice_chars * TTS_USD_PER_CREDIT
     retry_reserve = other_usd * RETRY_RESERVE_FRACTION
     return {
         "previz_jobs": previz,
@@ -1883,7 +1951,7 @@ def _preflight(series, approval, run_dir):
             raise SystemExit(f"KIE balance too low: {credits} credits")
     if pending["voice_characters"]:
         remaining = elevenlabs_remaining(os.environ["ELEVENLABS_API_KEY"])
-        if remaining < pending["voice_characters"] * TTS_ATTEMPT_FACTOR:
+        if remaining < pending["voice_characters"]:
             raise SystemExit(f"ElevenLabs quota too low: {remaining} characters left")
     if pending["previz_jobs"]:
         balance = janction_balance_yen()

@@ -537,7 +537,7 @@ class ReviewHardeningTests(unittest.TestCase):
                     mock.patch.object(lp, "voice_binding_ok", return_value=False):
                 pending = lp.pending_work(SERIES, run)
             chars = lp.narration_characters(SERIES)
-            self.assertAlmostEqual(pending["voice_characters"], chars)
+            self.assertAlmostEqual(pending["voice_characters"], chars * 2)
             self.assertGreaterEqual(pending["usd"],
                                     chars * 2 * lp.TTS_USD_PER_CREDIT - 0.01)
 
@@ -635,6 +635,55 @@ class ReviewHardeningTests(unittest.TestCase):
                 })
             lp._write_json(run / "assembly.json", {"segments": entries})
             self.assertEqual(lp.assembly_errors(run, SERIES), [])
+
+    def test_gpu_usage_is_read_from_job_variants(self):
+        self.assertEqual(lp._gpu_seconds_from_job({"gpu_seconds": 12.5}), 12.5)
+        self.assertEqual(lp._gpu_seconds_from_job({"usage": {"gpu_seconds": 3}}), 3.0)
+        self.assertEqual(lp._gpu_seconds_from_job({"result": {"gpuSeconds": 7}}), 7.0)
+        self.assertIsNone(lp._gpu_seconds_from_job({}))
+        self.assertIsNone(lp._gpu_seconds_from_job(None))
+
+    def test_tts_attempts_use_ledger_state(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            run_uuid = approval["run_uuid"]
+            with mock.patch.object(lp, "voice_binding_ok", return_value=False):
+                self.assertEqual(
+                    lp.tts_attempts_needed(run, SERIES, {"entries": []}, run_uuid, 1), 2)
+                committed = {"entries": [{
+                    "key": f"{run_uuid}-tts-01-a1", "stage": "tts", "ordinal": 1,
+                    "attempt": 1, "state": "committed", "usd": 0.1,
+                }]}
+                self.assertEqual(lp.tts_attempts_needed(
+                    run, SERIES, committed, run_uuid, 1), 1)
+                retried = {"entries": committed["entries"] + [{
+                    "key": f"{run_uuid}-tts-01-a2", "stage": "tts", "ordinal": 1,
+                    "attempt": 2, "state": "committed", "usd": 0.1,
+                }]}
+                self.assertEqual(lp.tts_attempts_needed(
+                    run, SERIES, retried, run_uuid, 1), 0)
+
+    def test_receipt_survives_media_rejection(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            voice = run / "voice" / "voice_01.mp3"
+            voice.parent.mkdir()
+            voice.write_bytes(b"audio")
+            record = {
+                "voices": {"01": {
+                    "shot_id": "s01",
+                    "narration_sha256": lp._sha256_bytes(
+                        SERIES["segments"][0]["narration"].encode("utf8")),
+                    "sha256": lp._sha256_file(voice),
+                    "duration": 15.2, "attempt": 1, "request_id": "r1",
+                }}
+            }
+            lp._write_json(run / "long-run.json", record)
+            with mock.patch.object(lp, "voice_ok", return_value=False):
+                self.assertIsNotNone(lp.voice_receipt(run, SERIES, 1))
+                self.assertFalse(lp.voice_binding_ok(run, SERIES, 1))
 
     def test_failed_run_still_writes_a_report(self):
         with tempfile.TemporaryDirectory() as tmp:
