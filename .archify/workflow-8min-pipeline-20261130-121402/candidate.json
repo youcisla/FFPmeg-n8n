@@ -1,0 +1,344 @@
+{
+  "schema_version": 2,
+  "diagram_type": "workflow",
+  "meta": {
+    "title": "8-Minute AI Video Pipeline",
+    "locale": "en",
+    "quality_profile": "showcase",
+    "output": ".archify/workflow-8min-pipeline-20261130-121402/8min-pipeline.html",
+    "repository": {
+      "url": "https://github.com/youcisla/FFPmeg-n8n.git",
+      "provider": "github",
+      "link_mode": "web",
+      "revision": "d08cc40f785b447e8fea199220385096c0ccddb6"
+    }
+  },
+  "lanes": [
+    {
+      "id": "input",
+      "label": "Inputs & orchestrator"
+    },
+    {
+      "id": "providers",
+      "label": "Paid providers"
+    },
+    {
+      "id": "media",
+      "label": "Media assembly"
+    },
+    {
+      "id": "guards",
+      "label": "Budget & acceptance",
+      "variant": "exception"
+    },
+    {
+      "id": "output",
+      "label": "Output"
+    }
+  ],
+  "mainPath": [
+    "script",
+    "series",
+    "plan",
+    "previz",
+    "voice",
+    "kie",
+    "assemble",
+    "check",
+    "deliverable"
+  ],
+  "nodes": [
+    {
+      "id": "script",
+      "lane": "input",
+      "col": 0,
+      "type": "external",
+      "width": 145,
+      "label": "Episode script",
+      "sublabel": "32 narration beats",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/series/business-collapse-001/script.md",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "series",
+      "lane": "input",
+      "col": 1,
+      "type": "database",
+      "width": 160,
+      "label": "series.json",
+      "sublabel": "shots · prompts · palettes",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/series/business-collapse-001/series.json",
+          "line": 1
+        }
+      ]
+    },
+    {
+      "id": "plan",
+      "lane": "input",
+      "col": 2,
+      "type": "backend",
+      "width": 170,
+      "label": "Plan & preflight",
+      "sublabel": "32 × 15 s · budget · quota",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 137
+        },
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1909
+        },
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1922
+        }
+      ]
+    },
+    {
+      "id": "previz",
+      "lane": "providers",
+      "col": 3,
+      "type": "cloud",
+      "width": 170,
+      "label": "JANCTION Blender",
+      "sublabel": "32 previz · 480×854",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 982
+        },
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 901
+        }
+      ]
+    },
+    {
+      "id": "voice",
+      "lane": "providers",
+      "col": 4,
+      "type": "cloud",
+      "width": 150,
+      "label": "ElevenLabs voice",
+      "sublabel": "32 chunks · 10–14.5 s",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1220
+        },
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 795
+        }
+      ]
+    },
+    {
+      "id": "kie",
+      "lane": "providers",
+      "col": 5,
+      "type": "cloud",
+      "width": 175,
+      "label": "KIE Seedance 2 Mini",
+      "sublabel": "32 clips · 480p · 9:16",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1440
+        },
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1339
+        },
+        {
+          "path": "pipelines/blender_kie/pipeline.py",
+          "line": 163
+        }
+      ]
+    },
+    {
+      "id": "assemble",
+      "lane": "media",
+      "col": 5,
+      "type": "backend",
+      "width": 155,
+      "label": "ffmpeg assembly",
+      "sublabel": "11,616 frames · 484 s",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1629
+        }
+      ]
+    },
+    {
+      "id": "check",
+      "lane": "guards",
+      "col": 5,
+      "type": "security",
+      "width": 155,
+      "label": "Acceptance checks",
+      "sublabel": "frames · audio · hashes",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1707
+        }
+      ]
+    },
+    {
+      "id": "deliverable",
+      "lane": "output",
+      "col": 5,
+      "type": "backend",
+      "width": 170,
+      "label": "final.mp4 + report",
+      "sublabel": "vertical video · ledger record",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 1807
+        }
+      ]
+    },
+    {
+      "id": "ledger",
+      "lane": "guards",
+      "col": 2,
+      "type": "database",
+      "width": 160,
+      "label": "Budget ledger",
+      "sublabel": "reserve · settle · retry cap",
+      "sources": [
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 400
+        },
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 415
+        },
+        {
+          "path": "pipelines/blender_kie/long_pipeline.py",
+          "line": 458
+        }
+      ]
+    }
+  ],
+  "edges": [
+    {
+      "id": "script-to-series",
+      "from": "script",
+      "to": "series",
+      "label": "32 narration beats",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "series-to-plan",
+      "from": "series",
+      "to": "plan",
+      "label": "input contract",
+      "variant": "default",
+      "role": "main"
+    },
+    {
+      "id": "plan-to-previz",
+      "from": "plan",
+      "to": "previz",
+      "label": "approved budget",
+      "variant": "emphasis",
+      "role": "main"
+    },
+    {
+      "id": "plan-to-ledger",
+      "from": "plan",
+      "to": "ledger",
+      "label": "snapshot + approval",
+      "variant": "dashed",
+      "role": "branch"
+    },
+    {
+      "id": "previz-to-voice",
+      "from": "previz",
+      "to": "voice",
+      "variant": "default",
+      "role": "main"
+    },
+    {
+      "id": "voice-to-kie",
+      "from": "voice",
+      "to": "kie",
+      "variant": "default",
+      "role": "main"
+    },
+    {
+      "id": "kie-to-assemble",
+      "from": "kie",
+      "to": "assemble",
+      "label": "32 clips",
+      "variant": "default",
+      "role": "main"
+    },
+    {
+      "id": "assemble-to-check",
+      "from": "assemble",
+      "to": "check",
+      "label": "candidate",
+      "variant": "default",
+      "role": "main"
+    },
+    {
+      "id": "check-to-deliverable",
+      "from": "check",
+      "to": "deliverable",
+      "label": "pass",
+      "variant": "emphasis",
+      "role": "main"
+    }
+  ],
+  "cards": [
+    {
+      "dot": "cyan",
+      "title": "Run it",
+      "items": [
+        "plan --dry-run validates the series and prints cost without network or spend",
+        "render needs --approve-budget and JANCTION, KIE and ElevenLabs keys",
+        "resume rebuilds from the snapshot; check reports frame, audio and hash failures"
+      ]
+    },
+    {
+      "dot": "amber",
+      "title": "Cost for the Kodak episode",
+      "items": [
+        "Estimate: $3.83 previz + $11.52 KIE credits + $1.30 voice = $16.65",
+        "Every paid call is reserved in the ledger before it is sent",
+        "One retry per operation; an unknown outcome stops the batch"
+      ]
+    },
+    {
+      "dot": "emerald",
+      "title": "What comes out",
+      "items": [
+        "final.mp4: 480×854, 24 fps, 484 seconds, 11,616 frames, AAC stereo",
+        "long-run.json records provider IDs, charges, hashes and segment order",
+        "No publishing step: the file is ready for a separate upload workflow"
+      ]
+    },
+    {
+      "dot": "rose",
+      "title": "Two layers of narration",
+      "items": [
+        "Blender previz fixes camera motion; KIE restyles it into 32 clips",
+        "ElevenLabs speaks each chunk; ffmpeg pads or trims it into a 15 s slot",
+        "Black frames, silent chunks, swapped clips and wrong frame counts fail the check"
+      ]
+    }
+  ]
+}

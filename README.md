@@ -10,6 +10,7 @@ n8n workflows for an AI short-form video pipeline.
 
 ## Start here
 
+- [docs/PIPELINE-WORKFLOW.md](docs/PIPELINE-WORKFLOW.md) — full 8-minute pipeline map: script → previz → voice → clips → final.mp4
 - [docs/AUDIT-2026-11-27.md](docs/AUDIT-2026-11-27.md) — what is risky today, ranked, with evidence
 - [docs/CONVENTIONS.md](docs/CONVENTIONS.md) — how workflows are created, changed and stored
 
