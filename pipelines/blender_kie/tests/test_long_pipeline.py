@@ -403,7 +403,9 @@ class ReviewHardeningTests(unittest.TestCase):
             with mock.patch.object(lp, "janction_estimate",
                                    return_value={"yen": 10.0, "estimate_id": "e1"}), \
                     mock.patch.object(lp, "janction_render", side_effect=fake_render), \
-                    mock.patch.object(lp, "janction_status", return_value="failed"), \
+                    mock.patch.object(lp, "janction_status",
+                                      return_value={"status": "failed",
+                                                    "failure": {"charged_yen": 0}}), \
                     mock.patch.object(lp.pipeline, "find_previz",
                                       side_effect=lambda d: Path(d, "out.mp4")), \
                     mock.patch.object(lp, "normalize_video",
@@ -472,6 +474,130 @@ class ReviewHardeningTests(unittest.TestCase):
             (run / captured.name).write_bytes(b"tampered")
             with self.assertRaises(SystemExit):
                 lp.captured_music(run, series, approval)
+
+    def test_charged_terminal_failure_stays_in_spend(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger_path = run / "ledger.json"
+            calls = []
+
+            def fake_render(scene, work, max_yen, key, estimate_id=None):
+                calls.append(key)
+                Path(work).mkdir(parents=True, exist_ok=True)
+                Path(work, "out.mp4").write_bytes(b"previz")
+                if len(calls) == 1:
+                    raise lp.JanctionError("failed", "job j_FAIL1 failed")
+                return "job j_OK2 done gpu_seconds: 1.5"
+
+            with mock.patch.object(lp, "janction_estimate",
+                                   return_value={"yen": 10.0, "estimate_id": "e1"}), \
+                    mock.patch.object(lp, "janction_render", side_effect=fake_render), \
+                    mock.patch.object(lp, "janction_status",
+                                      return_value={"status": "failed",
+                                                    "failure": {"charged_yen": 10}}), \
+                    mock.patch.object(lp.pipeline, "find_previz",
+                                      side_effect=lambda d: Path(d, "out.mp4")), \
+                    mock.patch.object(lp, "normalize_video",
+                                      side_effect=lambda src, dst: Path(dst).write_bytes(b"p") or dst), \
+                    mock.patch.object(lp, "previz_ok",
+                                      side_effect=lambda path: Path(path).exists()), \
+                    mock.patch.object(lp.subprocess, "run",
+                                      return_value=SimpleNamespace(stdout="", stderr="",
+                                                                   returncode=0)):
+                lp.stage_previz(run, SERIES, approval, ledger_path, 40)
+            ledger = json.loads(ledger_path.read_text(encoding="utf8"))
+            failed = [e for e in ledger["entries"]
+                      if e["stage"] == "previz" and e["ordinal"] == 1
+                      and e["attempt"] == 1][0]
+            self.assertEqual(failed["state"], "failed")
+            self.assertGreater(failed["usd"], 0)
+            self.assertEqual(failed["cost_status"], "provider")
+
+    def test_pending_previz_counts_a_failed_attempt_that_needs_a2(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            key = lp.op_key(approval, "previz", 1)
+            lp._write_json(run / "ledger.json", {"entries": [{
+                "key": key, "stage": "previz", "ordinal": 1, "attempt": 1,
+                "state": "failed", "usd": 0.0, "provider_id": "j_1",
+            }]})
+            with mock.patch.object(lp, "previz_ok",
+                                   side_effect=lambda path: "previz_01" not in str(path)):
+                pending = lp.pending_work(SERIES, run)
+            self.assertEqual(pending["previz_jobs"], 1)
+
+    def test_tts_dollar_reserve_covers_two_attempts(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            lp.init_run(run, SERIES, 20.0)
+            with mock.patch.object(lp, "previz_ok", return_value=True), \
+                    mock.patch.object(lp, "clip_ok", return_value=True), \
+                    mock.patch.object(lp, "voice_binding_ok", return_value=False):
+                pending = lp.pending_work(SERIES, run)
+            chars = lp.narration_characters(SERIES)
+            self.assertAlmostEqual(pending["voice_characters"], chars)
+            self.assertGreaterEqual(pending["usd"],
+                                    chars * 2 * lp.TTS_USD_PER_CREDIT - 0.01)
+
+    def test_mixed_separator_network_music_is_rejected(self):
+        bad = copy.deepcopy(SERIES)
+        bad["music"] = "\\/server/share/track.mp3"
+        with self.assertRaises(ValueError):
+            lp.validate_series(bad, dry_run=True)
+
+    def test_shot_id_with_trailing_newline_is_rejected(self):
+        bad = copy.deepcopy(SERIES)
+        bad["segments"][0]["shot_id"] = "s01\n"
+        with self.assertRaises(ValueError):
+            lp.validate_series(bad, dry_run=True)
+
+    def test_checking_report_does_not_promote_the_candidate_hash(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            final = run / "final.mp4"
+            final.write_bytes(b"accepted")
+            accepted = lp.write_report(run, SERIES, approval)["final_sha256"]
+            final.write_bytes(b"candidate")
+            checking = lp.write_report(run, SERIES, approval, status="checking")
+            self.assertEqual(checking["final_sha256"], accepted)
+            self.assertNotEqual(checking["observed_final_sha256"], accepted)
+            promoted = lp.write_report(run, SERIES, approval)
+            self.assertEqual(promoted["final_sha256"], lp._sha256_file(final))
+
+    def test_music_must_have_a_decodable_audio_stream(self):
+        with mock.patch.object(lp, "_streams", return_value=[{"codec_type": "video"}]):
+            self.assertIn("no audio stream", lp.music_problem("m.mp3"))
+        with mock.patch.object(lp, "_streams", return_value=[{"codec_type": "audio"}]), \
+                mock.patch.object(lp, "ffprobe", return_value={"duration": 0.0}):
+            self.assertIn("no duration", lp.music_problem("m.mp3"))
+        with mock.patch.object(lp, "_streams", return_value=[{"codec_type": "audio"}]), \
+                mock.patch.object(lp, "ffprobe", return_value={"duration": 30.0}):
+            self.assertIsNone(lp.music_problem("m.mp3"))
+
+    def test_assembly_manifest_rejects_another_clip_for_the_slot(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            (run / "clips").mkdir()
+            (run / "voice").mkdir()
+            entries = []
+            for i in range(1, 33):
+                clip = run / "clips" / f"clip_{i:02d}.mp4"
+                clip.write_bytes(b"c%d" % i)
+                voice = run / "voice" / f"voice_{i:02d}.mp3"
+                voice.write_bytes(b"v%d" % i)
+                entries.append({
+                    "ordinal": i, "shot_id": SERIES["segments"][i - 1]["shot_id"],
+                    "clip": str(clip), "clip_sha256": lp._sha256_file(clip),
+                    "voice": str(voice), "voice_sha256": lp._sha256_file(voice),
+                })
+            lp._write_json(run / "assembly.json", {"segments": entries})
+            self.assertEqual(lp.assembly_errors(run, SERIES), [])
+            entries[1]["clip"] = str(run / "clips" / "clip_01.mp4")
+            lp._write_json(run / "assembly.json", {"segments": entries})
+            self.assertTrue(lp.assembly_errors(run, SERIES))
 
     def test_failed_run_still_writes_a_report(self):
         with tempfile.TemporaryDirectory() as tmp:

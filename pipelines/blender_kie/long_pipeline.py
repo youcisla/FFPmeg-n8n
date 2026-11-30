@@ -54,7 +54,7 @@ UPLOAD_SAFETY_SECONDS = 3600
 RETRY_RESERVE_FRACTION = 0.10
 MIN_FREE_BYTES = 2 * 1024 ** 3
 
-SHOT_ID = re.compile(r"^[A-Za-z0-9_-]{1,32}$")
+SHOT_ID = re.compile(r"[A-Za-z0-9_-]{1,32}")
 WINDOWS_RESERVED = {
     "CON", "PRN", "AUX", "NUL",
     *(f"COM{i}" for i in range(1, 10)),
@@ -101,7 +101,7 @@ def _finite_number(value, label, minimum=0.0):
 
 
 def safe_component(value, label):
-    if not isinstance(value, str) or not re.match(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$", value):
+    if not isinstance(value, str) or not re.fullmatch(r"[A-Za-z0-9][A-Za-z0-9_.-]{0,63}", value):
         raise ValueError(label + " must be a safe path component")
     stem = value.split(".")[0].rstrip(".").upper()
     if stem in WINDOWS_RESERVED or value in (".", ".."):
@@ -170,7 +170,7 @@ def validate_series(series, dry_run=False, check_music=True):
     music = series.get("music")
     if music is not None and check_music:
         if (not isinstance(music, str) or "://" in music
-                or music.startswith("\\\\") or music.startswith("//")):
+                or music[:1] in ("\\", "/")):
             raise ValueError("music must be a local file path, not a URL or network share")
         if not Path(music).expanduser().is_file():
             raise ValueError("music file does not exist: " + music)
@@ -184,7 +184,7 @@ def validate_series(series, dry_run=False, check_music=True):
         if not isinstance(segment, dict):
             raise ValueError(where + " must be an object")
         shot_id = segment.get("shot_id")
-        if not isinstance(shot_id, str) or not SHOT_ID.match(shot_id):
+        if not isinstance(shot_id, str) or not SHOT_ID.fullmatch(shot_id):
             raise ValueError(where + ".shot_id must match ^[A-Za-z0-9_-]{1,32}$")
         if shot_id.upper() in WINDOWS_RESERVED:
             raise ValueError(where + ".shot_id is a Windows reserved name")
@@ -466,13 +466,13 @@ def commit(ledger, key, usd=None, cost_status="estimated"):
     raise KeyError("no open intent for " + key)
 
 
-def release(ledger, key, note="terminal provider failure"):
+def release(ledger, key, note="terminal provider failure", charged_usd=0.0):
     for entry in reversed(ledger["entries"]):
         if entry["key"] == key and entry["state"] == "intent":
             entry["state"] = "failed"
-            entry["usd"] = 0.0
-            entry["actual_usd"] = 0.0
-            entry["cost_status"] = "failed"
+            entry["usd"] = round(charged_usd, 4)
+            entry["actual_usd"] = round(charged_usd, 4)
+            entry["cost_status"] = "provider"
             entry["note"] = note
             return
     raise KeyError("no open intent for " + key)
@@ -874,7 +874,8 @@ def janction_status(job_id):
                                 capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
             return None
-        return json.loads(result.stdout).get("status")
+        body = json.loads(result.stdout)
+        return body if isinstance(body, dict) else None
     except Exception:
         return None
 
@@ -1047,9 +1048,21 @@ def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
                 if job_id:
                     set_provider(ledger, key, job_id)
                     _write_json(ledger_path, ledger)
-                status = janction_status(job_id) if job_id else None
+                job_state = janction_status(job_id) if job_id else None
+                status = (job_state or {}).get("status")
                 if status in JANCTION_TERMINAL_FAILURES:
-                    release(ledger, key, note="JANCTION terminal failure: " + status)
+                    failure = (job_state or {}).get("failure") or {}
+                    charged = failure.get("charged_yen")
+                    if charged is None:
+                        mark_unknown(ledger, key)
+                        _write_json(ledger_path, ledger)
+                        raise SystemExit(
+                            f"previz {ordinal:02d} failed with unknown billing; "
+                            "reconcile before retrying"
+                        )
+                    charged_usd = float(charged) * JPY_PER_USD
+                    release(ledger, key, note="JANCTION terminal failure: " + status,
+                            charged_usd=charged_usd)
                     _write_json(ledger_path, ledger)
                     if attempt == 2:
                         raise SystemExit(
@@ -1149,7 +1162,12 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
     run_dir = Path(run_dir)
     (run_dir / "voice").mkdir(parents=True, exist_ok=True)
     ledger = _read_json(ledger_path)
-    assert_no_unknown(ledger, "tts")
+    for entry in blocking_entries(ledger, "tts"):
+        if voice_binding_ok(run_dir, series, entry["ordinal"]):
+            continue
+        raise SystemExit(
+            "unreconciled narration submission must be resolved: " + entry["key"]
+        )
     pending_chars = sum(
         len(series["segments"][i - 1]["narration"])
         for i in range(1, SEGMENTS + 1)
@@ -1176,27 +1194,32 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
             mark_unknown(ledger, key)
             _write_json(ledger_path, ledger)
             raise
-        voice_dir = Path(run_dir) / "voice"
         voice_path = _voice_path(run_dir, ordinal)
         tmp = voice_path.with_suffix(".mp3.tmp")
         tmp.write_bytes(audio)
         os.replace(tmp, voice_path)
+        duration = ffprobe(voice_path)["duration"]
         set_provider(ledger, key, request_id)
+        record_provider(run_dir, f"tts_a{attempt}", ordinal, {
+            "request_id": request_id, "attempt": attempt, "duration": duration,
+        })
+        # Receipt before settlement: a crash here leaves a resumable binding.
+        record_voice(run_dir, series, ordinal, attempt, request_id)
         commit(ledger, key, usd, cost_status="provider")
         _write_json(ledger_path, ledger)
-        record_provider(run_dir, f"tts_a{attempt}", ordinal, {
-            "request_id": request_id, "attempt": attempt,
-            "duration": ffprobe(voice_path)["duration"],
-        })
-        record_voice(run_dir, series, ordinal, attempt, request_id)
-        return ffprobe(voice_path)["duration"]
+        return duration
 
     for ordinal, segment in enumerate(series["segments"], start=1):
-        if voice_binding_ok(run_dir, series, ordinal):
-            continue
-        voice_path = _voice_path(run_dir, ordinal)
         first_key = op_key(approval, "tts", ordinal)
         retry_key = op_key(approval, "tts", ordinal, attempt=2)
+        if voice_binding_ok(run_dir, series, ordinal):
+            for key in (retry_key, first_key):
+                entry = find_entry(ledger, key)
+                if entry and entry["state"] == "intent":
+                    commit(ledger, key, entry.get("usd"), cost_status="provider")
+                    _write_json(ledger_path, ledger)
+            continue
+        voice_path = _voice_path(run_dir, ordinal)
         first = find_entry(ledger, first_key)
         if find_entry(ledger, retry_key):
             raise SystemExit(
@@ -1524,6 +1547,18 @@ def captured_music(run_dir, series, approval):
     return captured
 
 
+def music_problem(path):
+    try:
+        streams = _streams(path)
+        if not any(stream.get("codec_type") == "audio" for stream in streams):
+            return "music has no audio stream"
+        if ffprobe(path)["duration"] <= 0:
+            return "music has no duration"
+    except Exception as error:
+        return "music cannot be decoded: " + str(error)
+    return None
+
+
 def stage_assemble(run_dir, series, approval):
     run_dir = Path(run_dir)
     errors = binding_errors(run_dir, series)
@@ -1538,6 +1573,14 @@ def stage_assemble(run_dir, series, approval):
     missing = [str(p) for p in clips if not p.exists()]
     if missing:
         raise SystemExit("missing clips: " + ", ".join(missing))
+    manifest = {"segments": [
+        {"ordinal": i, "shot_id": series["segments"][i - 1]["shot_id"],
+         "clip": str(clip), "clip_sha256": _sha256_file(clip),
+         "voice": str(_voice_path(run_dir, i)),
+         "voice_sha256": _sha256_file(_voice_path(run_dir, i))}
+        for i, clip in enumerate(clips, start=1)
+    ]}
+    _write_json(run_dir / "assembly.json", manifest)
     silent = concat_files([title] + clips + [outro], run_dir / "video.mp4",
                           reencode_video=True, frames=TOTAL_FRAMES)
 
@@ -1565,14 +1608,39 @@ def stage_assemble(run_dir, series, approval):
 # ---------------------------------------------------------------- check
 
 
-def check_run(run_dir):
+def assembly_errors(run_dir, series):
+    manifest = _read_json(Path(run_dir) / "assembly.json") or {}
+    entries = manifest.get("segments") or []
+    errors = []
+    if len(entries) != SEGMENTS:
+        return [f"assembly manifest has {len(entries)} segments"]
+    for i, entry in enumerate(entries, start=1):
+        segment = series["segments"][i - 1]
+        if entry.get("ordinal") != i or entry.get("shot_id") != segment["shot_id"]:
+            errors.append(f"assembly entry {i} is out of order")
+        clip = _clip_path(run_dir, i)
+        if entry.get("clip") != str(clip):
+            errors.append(f"assembly entry {i} points at another clip")
+        elif entry.get("clip_sha256") != _sha256_file(clip):
+            errors.append(f"assembly entry {i} clip hash mismatch")
+        voice = _voice_path(run_dir, i)
+        if entry.get("voice") != str(voice):
+            errors.append(f"assembly entry {i} points at another voice")
+        elif entry.get("voice_sha256") != _sha256_file(voice):
+            errors.append(f"assembly entry {i} voice hash mismatch")
+    return errors
+
+
+def check_run(run_dir, allow_candidate=False):
     run_dir = Path(run_dir)
     series, approval = load_run(run_dir)
     errors = []
     ledger = _read_json(run_dir / "ledger.json")
     report = _read_json(run_dir / "long-run.json") or {}
-    if report.get("status") != "completed":
-        errors.append("run is not marked completed: " + str(report.get("status")))
+    status = report.get("status")
+    candidate = allow_candidate and status == "checking"
+    if status != "completed" and not candidate:
+        errors.append("run is not marked completed: " + str(status))
     errors.extend("unknown submission: " + entry["key"]
                   for entry in blocking_entries(ledger, "tts")
                            + blocking_entries(ledger, "kie"))
@@ -1597,6 +1665,7 @@ def check_run(run_dir):
                 errors.append(f"{card} card has wrong dimensions")
 
     errors.extend(binding_errors(run_dir, series))
+    errors.extend(assembly_errors(run_dir, series))
     errors.extend(
         f"narration {ordinal:02d} missing or unbound"
         for ordinal in range(1, SEGMENTS + 1)
@@ -1638,11 +1707,12 @@ def check_run(run_dir):
         errors.append("integrated loudness could not be measured")
     elif not -16.0 <= loudness <= -12.0:
         errors.append(f"integrated loudness {loudness} LUFS outside -16..-12")
-    recorded = record.get("final_sha256")
-    if not recorded:
-        errors.append("no accepted final hash recorded")
-    elif recorded != _sha256_file(final):
-        errors.append("final.mp4 changed after it was recorded")
+    if not candidate:
+        recorded = record.get("final_sha256")
+        if not recorded:
+            errors.append("no accepted final hash recorded")
+        elif recorded != _sha256_file(final):
+            errors.append("final.mp4 changed after it was recorded")
     return errors
 
 
@@ -1718,7 +1788,17 @@ def pending_work(series, run_dir):
     voice_chars = 0
     for i in range(1, SEGMENTS + 1):
         if not previz_ok(_previz_path(run_dir, i)):
-            if find_entry(ledger, f"{run_uuid}-previz-{i:02d}-a1") is None:
+            entries = [find_entry(ledger, f"{run_uuid}-previz-{i:02d}-a{attempt}")
+                       for attempt in (1, 2)]
+            covered = any(
+                e and (
+                    e["state"] == "committed"
+                    or (e["state"] == "intent" and e.get("provider_id"))
+                )
+                for e in entries
+            )
+            exhausted = any(e and e["state"] == "failed" for e in entries[1:])
+            if not covered and not exhausted:
                 previz += 1
         if not voice_binding_ok(run_dir, series, i):
             voice_chars += len(series["segments"][i - 1]["narration"])
@@ -1736,16 +1816,17 @@ def pending_work(series, run_dir):
                 kie += 1
     previz_yen = (previz * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
                   * JANCTION_JPY_PER_GPU_SECOND)
-    usd = (previz_yen * JPY_PER_USD
-           + kie * KIE_TASK_CREDITS * USD_PER_CREDIT
-           + voice_chars * TTS_USD_PER_CREDIT)
+    other_usd = (previz_yen * JPY_PER_USD
+                 + kie * KIE_TASK_CREDITS * USD_PER_CREDIT)
+    tts_usd = voice_chars * TTS_ATTEMPT_FACTOR * TTS_USD_PER_CREDIT
+    retry_reserve = other_usd * RETRY_RESERVE_FRACTION
     return {
         "previz_jobs": previz,
         "voice_characters": voice_chars,
         "kie_tasks": kie,
         "previz_yen": previz_yen,
-        "usd": round(usd, 2),
-        "retry_reserve_usd": round(usd * RETRY_RESERVE_FRACTION, 2),
+        "usd": round(other_usd + tts_usd + retry_reserve, 2),
+        "retry_reserve_usd": round(retry_reserve, 2),
     }
 
 
@@ -1774,8 +1855,12 @@ def _preflight(series, approval, run_dir):
     free = shutil.disk_usage(run_dir).free
     if free < MIN_FREE_BYTES:
         raise SystemExit(f"not enough free disk: {free} bytes")
+    if series.get("music"):
+        problem = music_problem(captured_music(run_dir, series, approval))
+        if problem:
+            raise SystemExit(problem)
     pending = pending_work(series, run_dir)
-    required = pending["usd"] + pending["retry_reserve_usd"]
+    required = pending["usd"]
     state = ledger_state(_read_json(run_dir / "ledger.json", {"entries": []}))
     available = (approval["approved_budget_usd"]
                  - state["spent_usd"] - state["reserved_usd"])
@@ -1809,6 +1894,10 @@ def _execute(out, series, approval, args):
         stage_voice(out, series, approval, ledger_path, os.environ["ELEVENLABS_API_KEY"])
         stage_clips(out, series, approval, ledger_path, os.environ["KIE_API_KEY"])
         stage_assemble(out, series, approval)
+        write_report(out, series, approval, status="checking")
+        errors = check_run(out, allow_candidate=True)
+        if errors:
+            raise SystemExit("check failed: " + "; ".join(errors))
         record = write_report(out, series, approval)
         errors = check_run(out)
         if errors:

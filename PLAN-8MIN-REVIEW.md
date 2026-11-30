@@ -279,3 +279,42 @@ Update 2026-11-29 (after the disposition matrix):
   APPROVED with zero findings.
 - Suite is now 70 tests, all pass. The two new pipeline fixes preserve the accepted final hash
   on failed reports and gate music on the snapshot plus captured hash.
+
+## 2026-11-30 - fresh inspection (latest model, high effort, fast tier)
+
+- Result: REVISE, 9 findings (`8MIN-REREVIEW-001`..`009`). Codex CLI 0.172.0, requested
+  `gpt-6.1-sol`, effort `high`; fast tier from Codex config (`service_tier = "priority"`,
+  inherited by the runner). Base `f62a408`, reviewed HEAD `cf25f7b`.
+- Runner: `C:\Users\Y6B1B~1.CHE\AppData\Local\Temp\claudex-final-inspect\claudex-ilvzjxo2\result.json`.
+- Limitations: static inspection; no tests or providers executed.
+
+Dispositions, all accepted:
+
+- `8MIN-REREVIEW-001` high - a terminal JANCTION failure discarded `failure.charged_yen`, so a
+  charged failed attempt vanished from spend. **Fixed.** `janction_status` returns the full job;
+  a terminal failure with `charged_yen` is released as `failed` with that actual charge counted.
+  Unknown billing marks the attempt unknown and blocks the retry.
+- `002` medium - pending previz omitted an eligible a2 after a persisted a1 failure. **Fixed.**
+  Pending work classifies a1/a2: committed or known-intent covered, failed a1 with no a2 counts
+  as a new submission, a failed a2 is exhausted.
+- `003` medium - TTS dollar allowance covered one synthesis, quota covered two. **Fixed.**
+  Pending USD includes `TTS_ATTEMPT_FACTOR` characters; the 10% reserve applies only to
+  JANCTION/KIE work.
+- `004` medium - TTS receipt was written after commit, so a crash stranded a valid MP3.
+  **Fixed.** The binding is recorded before the ledger commit; a resume with a matching binding
+  settles the open intent instead of stopping.
+- `005` medium - `_execute` promoted the final hash before `check_run`. **Fixed.** A `checking`
+  report validates the candidate, then a `completed` report promotes the hash, then the final
+  check runs. Failed reports keep the previously accepted hash.
+- `006` medium - mapping check used only shot IDs. **Fixed.** `stage_assemble` writes
+  `assembly.json` with ordinal, path, and hash for every clip and voice; `check_run` rejects
+  reordered, duplicated, or substituted entries.
+- `007` medium - mixed `\`/`/` UNC prefixes bypassed music validation. **Fixed.** Any leading
+  slash or backslash is rejected before filesystem access.
+- `008` medium - malformed music failed only after paid stages. **Fixed.** Preflight requires a
+  decodable audio stream with positive duration on the captured file.
+- `009` low - `$` regex anchors accepted a trailing newline in shot IDs and path components.
+  **Fixed.** `fullmatch` for both.
+
+Proof after fixes: 78 tests pass; dry run unchanged (32/32/32, 6,492 characters, $16.65,
+11,616 frames), no run directory created. These fixes are unreviewed until the next inspection.
