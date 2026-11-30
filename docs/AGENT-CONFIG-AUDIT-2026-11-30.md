@@ -266,8 +266,9 @@ The plan in section 5 was applied after this audit. Baseline tag:
 
 Added:
 
-- `.claude/settings.json` — 4 deny rules (`.env`, `.env.*`, `*.pem`, `credentials*.json`),
-  2 ask rules (`git push`, `gh pr create`), 2 offline allow rules.
+- `.claude/settings.json` — 4 deny rules (`.env`, `.env.*`, `*.pem`, `credentials*.json`)
+  and 2 ask rules (`git push`, `gh pr create`). No prefix-wildcard allow rules: an automated
+  security review flagged them as a separator-bypass surface, so they were removed.
 - `.claude/settings.local.json` — empty personal layer, now gitignored (`.gitignore:63`).
 - `.claude/rules/pipeline.md` — runtime-versus-tooling boundary and command rules.
 - `.claude/skills/ticket-collaboration/SKILL.md` — fixes the dead reference at `AGENTS.md:73`.
@@ -281,9 +282,8 @@ Post-migration fresh-session probe (`claude -p`, `--debug`, one turn) returned
 - Debug log watches project `.claude/settings.json` and `.claude/settings.local.json`.
 - Project settings applied: 4 deny rules and 2 ask rules; global `userSettings` still supplies
   17 allow and 2 ask rules, and one additional directory from `localSettings`.
-- `claude doctor` reports: `Ignoring 2 permissions.allow entries from .claude/settings.json:
-  this workspace has not been trusted.` The deny and ask rules are active; the two allow rules
-  activate after the workspace trust dialog is accepted once.
+- After removing the allow rules, `claude doctor` no longer reports ignored project allow
+  entries.
 
 Secret scan before commit: tracked files scanned for OpenAI/Anthropic keys, GitHub tokens, AWS
 and Google keys, Slack/Discord/Telegram tokens, JWTs, JANCTION `jr_` keys, private-key blocks,

@@ -9,10 +9,6 @@
     "ask": [
       "Bash(git push *)",
       "Bash(gh pr create *)"
-    ],
-    "allow": [
-      "Bash(python -I -m unittest discover -s pipelines/blender_kie/tests:*)",
-      "Bash(python long_pipeline.py plan:*)"
     ]
   }
 }
