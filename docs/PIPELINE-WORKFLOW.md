@@ -4,6 +4,9 @@ One page for the `pipelines/blender_kie` long-form pipeline: script to `final.mp
 No code reading required. Interactive version: [pipeline-workflow.html](pipeline-workflow.html)
 (download and open in a browser).
 
+Live on Vercel: <https://vercel-pipeline-workflow.vercel.app> — Vercel Authentication is
+enabled, so visitors must sign in with an authorised Vercel account.
+
 ![8-minute pipeline workflow](pipeline-workflow.png)
 
 ## What it does
