@@ -14,5 +14,6 @@ Every research session gets a dated document in `docs/` and a line here.
 | 2026-11-28 | [MAGI2-VS-SEEDANCE-2026-11-28.md](MAGI2-VS-SEEDANCE-2026-11-28.md) | MAGI 2 API, 1080p reference-to-video, cost vs Seedance 2.5 |
 | 2026-11-28 | [SCALE-10X60S-2026-11-28.md](SCALE-10X60S-2026-11-28.md) | Cost, time, and pipeline gaps for ten 60-90 s videos |
 | 2026-11-28 | [YOUTUBE-NICHE-RANKING-2026-11-28.md](YOUTUBE-NICHE-RANKING-2026-11-28.md) | Faceless YouTube niches ranked by RPM, competition, fit, policy, demand |
+| 2026-12-01 | [IT-AGENT-ROLES-2026-12-01.md](IT-AGENT-ROLES-2026-12-01.md) | IT/software roles as Claude Code subagents: responsibilities, tools, handoffs, coordination cost |
 
 Raw last30days outputs live in `~/Documents/Last30Days/` and are linked from each document.
