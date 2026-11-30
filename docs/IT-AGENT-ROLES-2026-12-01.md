@@ -117,7 +117,7 @@ and keeps one convergence owner.
 |---|---|---|---|---|
 | `pipeline-inspector` (existing) | Pipeline code reviewer | Read, Grep, Glob | plan | Main session asks for a review of a pipeline diff; returns file:line findings. |
 | `claude-docs-sync` (existing) | Documentation mirror maintainer | Read, Glob, Grep, Bash, Write | default | Main session asks for a docs refresh; it updates the mirror and summarizes changes. |
-| `verification-runner` (new) | Tester / QA evaluator | Read, Grep, Glob, Bash | plan | Main session asks for offline proof after a change; returns commands, exit codes, failures, and checks not run. |
+| `verification-runner` (new) | Tester / QA evaluator | Read, Grep, Glob, Bash | default | Main session asks for offline proof after a change; returns commands, exit codes, failures, and checks not run. |
 | `security-reviewer` (new) | Security and secrets reviewer | Read, Grep, Glob, Bash | plan | Main session asks for a pre-commit or pre-push scan; returns file:line findings with severity and redacted evidence. |
 | `n8n-workflow-reviewer` (new, conditional) | Workflow structural reviewer | Read, Grep, Glob, Bash | plan | Main session asks for a review of workflow JSON changes; returns graph, credential-reference, and convention findings. |
 
@@ -132,7 +132,7 @@ name: verification-runner
 description: Run offline proof checks for this repository and report evidence. Use after a code or pipeline change, before a paid run or commit.
 tools: Read, Grep, Glob, Bash
 model: inherit
-permissionMode: plan
+permissionMode: default
 maxTurns: 25
 effort: high
 color: green
@@ -230,6 +230,11 @@ Operating contract:
    a script or hook; an agent is for judgment that a script cannot supply. The prior attempt to
    install a persistent secret-guard hook was denied, so keep such checks as user-run scripts
    until a hook is explicitly approved.
+
+## Status
+
+`verification-runner` and `security-reviewer` were drafted on 2026-12-01 and validated with
+`claude plugin validate .claude/agents` (passed). `n8n-workflow-reviewer` is not created.
 
 ## Implementation sequence, after user selection
 
