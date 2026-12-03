@@ -824,6 +824,22 @@ class MediaCommandTests(unittest.TestCase):
             with self.assertRaises(ValueError):
                 lp.make_card("out.mp4", bad)
 
+    def test_fframes_card_binary_is_used_when_configured(self):
+        calls = []
+
+        def fake_run(command, **kwargs):
+            calls.append(command)
+            return mock.Mock()
+
+        with mock.patch.dict(lp.os.environ, {"FFRAMES_CARD_BIN": "title-card.exe"}), \
+                mock.patch.object(lp, "_run", side_effect=fake_run), \
+                mock.patch.object(lp, "ffprobe", return_value={"frames": lp.CARD_FRAMES}):
+            lp.make_card("out.mp4", "#d9c7a3", text="Series", accent="#e05a3f")
+        self.assertEqual(calls, [[
+            "title-card.exe", "render", "--output", "out.mp4", "--title", "Series",
+            "--ground", "#d9c7a3", "--accent", "#e05a3f",
+        ]])
+
     def test_snapshot_tampering_blocks_a_resume(self):
         with tempfile.TemporaryDirectory() as tmp:
             run = Path(tmp)

@@ -107,6 +107,13 @@ Cost model: 32 x 360 frames at 0.525 GPU-s/frame and 0.1 JPY/GPU-s, 32 KIE Mini 
 72 credits each, and ElevenLabs at one credit per character. The fixture (~7,200 characters)
 estimates $16.78 per video.
 
+## Title cards
+
+`cards/title.mp4` and `cards/outro.mp4` are solid ffmpeg colour cards by default. An opt-in
+fframes card can draw the series title: set `FFRAMES_CARD_BIN` to the built `title_card`
+binary before `assemble`/`resume` (title card only; the outro stays solid). Build, Windows
+toolchain notes and the 48-frame 480x854 contract: `docs/FFRAMES-TITLE-CARDS-2026-12-03.md`.
+
 ## Spec
 
 `scene_spec.example.json` is the whole input:

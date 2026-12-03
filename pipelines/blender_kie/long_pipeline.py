@@ -644,17 +644,26 @@ def normalize_video(src, dst, frames=SEGMENT_FRAMES, short_tolerance=0.2):
     return dst
 
 
-def make_card(dst, color_hex, frames=CARD_FRAMES):
+def make_card(dst, color_hex, frames=CARD_FRAMES, text=None, accent=None):
     if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(color_hex)):
         raise ValueError("card colour must be #rrggbb")
-    color = "0x" + color_hex.lstrip("#")
-    _run([
-        "ffmpeg", "-y", "-loglevel", "error",
-        "-f", "lavfi", "-i",
-        f"color=c={color}:s={WIDTH}x{HEIGHT}:r={FPS}:d={frames / FPS}",
-        "-frames:v", str(frames), "-c:v", "libx264", "-pix_fmt", "yuv420p",
-        "-r", str(FPS), str(dst),
-    ])
+    binary = os.environ.get("FFRAMES_CARD_BIN")
+    if binary and text:
+        if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(accent)):
+            accent = color_hex
+        _run([
+            binary, "render", "--output", str(dst), "--title", text,
+            "--ground", color_hex, "--accent", accent,
+        ])
+    else:
+        color = "0x" + color_hex.lstrip("#")
+        _run([
+            "ffmpeg", "-y", "-loglevel", "error",
+            "-f", "lavfi", "-i",
+            f"color=c={color}:s={WIDTH}x{HEIGHT}:r={FPS}:d={frames / FPS}",
+            "-frames:v", str(frames), "-c:v", "libx264", "-pix_fmt", "yuv420p",
+            "-r", str(FPS), str(dst),
+        ])
     probe = ffprobe(dst)
     if probe["frames"] != frames:
         raise ValueError(f"{dst}: card has {probe['frames']} frames, expected {frames}")
@@ -1633,7 +1642,9 @@ def stage_assemble(run_dir, series, approval):
         raise SystemExit("cannot assemble: " + "; ".join(errors))
     cards = run_dir / "cards"
     cards.mkdir(parents=True, exist_ok=True)
-    title = make_card(cards / "title.mp4", series["segments"][0]["palette"]["ground"])
+    first = series["segments"][0]["palette"]
+    title = make_card(cards / "title.mp4", first["ground"],
+                      text=series["title"], accent=first.get("accent"))
     outro = make_card(cards / "outro.mp4", series["segments"][-1]["palette"]["ground"])
 
     clips = [_clip_path(run_dir, i) for i in range(1, SEGMENTS + 1)]

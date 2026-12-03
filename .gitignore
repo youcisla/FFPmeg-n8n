@@ -67,6 +67,7 @@ AGENTS.local.md
 # Blender/KIE pipeline runs
 pipelines/blender_kie/runs/
 pipelines/blender_kie/.venv/
+pipelines/blender_kie/title_card/target/
 
 # Python bytecode
 __pycache__/
