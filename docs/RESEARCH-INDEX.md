@@ -15,5 +15,8 @@ Every research session gets a dated document in `docs/` and a line here.
 | 2026-11-28 | [SCALE-10X60S-2026-11-28.md](SCALE-10X60S-2026-11-28.md) | Cost, time, and pipeline gaps for ten 60-90 s videos |
 | 2026-11-28 | [YOUTUBE-NICHE-RANKING-2026-11-28.md](YOUTUBE-NICHE-RANKING-2026-11-28.md) | Faceless YouTube niches ranked by RPM, competition, fit, policy, demand |
 | 2026-12-01 | [IT-AGENT-ROLES-2026-12-01.md](IT-AGENT-ROLES-2026-12-01.md) | IT/software roles as Claude Code subagents: responsibilities, tools, handoffs, coordination cost |
+| 2026-12-04 | [FORMA-MAGI2-H3-RESEARCH-2026-12-04.md](FORMA-MAGI2-H3-RESEARCH-2026-12-04.md) | Forma fit for the pipeline, free MAGI-2 routes, MiniMax-H3 laptop compatibility |
+| 2026-12-04 | [JEV-VIDEO-MODEL-SCORE-2026-12-04.md](JEV-VIDEO-MODEL-SCORE-2026-12-04.md) | Jev scoring of 14 video models by 15 s clip cost with a video-reference gate |
+| 2026-12-04 | [FOZISCRIBE-CLIPS-YOUTUBE-2026-12-04.md](FOZISCRIBE-CLIPS-YOUTUBE-2026-12-04.md) | Claude Code 3D-animation plugin tutorial: claims, relevance, verdict |
 
 Raw last30days outputs live in `~/Documents/Last30Days/` and are linked from each document.

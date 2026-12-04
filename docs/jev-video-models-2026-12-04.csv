@@ -1,0 +1,15 @@
+_id,name,clip_15s_usd,_rules,ref_video,cost_level,cost_level_conf,_sure,_cost,_latency_s
+0,"Seedance 2 Mini (KIE, current)",0.36,[],0.93,3,0.98,True,2.4906e-05,0.772
+1,Seedance 2.0 Mini (KIE),0.57,[],0.88,3,1,True,2.4402e-05,0.669
+2,Seedance 2.0 Fast (KIE),1.77,[],0.9,1.01,1,True,2.4024e-05,0.665
+3,Seedance 2.5 with video input (KIE),2.55,[],0.96,1.02,0.98,True,2.4402e-05,0.684
+4,Kling 4 reference-to-video (KIE),2.14,[],0.96,1.01,1,True,2.4612e-05,0.706
+5,Wan 2.2 Animate,0.45,[],0.96,3,1,True,2.3604e-05,0.699
+6,Wan 3.0 (480p),0.6,[],0.19,3,1,True,2.4192e-05,0.666
+7,Hailuo H3 reference-to-video,1.5,[],0.96,1.7,0.75,True,2.3898e-05,0.663
+8,Hailuo 02 Standard,0.15,[],0.04,4,1,True,2.3814e-05,0.239
+9,LTX-2.5,1.35,[],0.06,2,1,True,2.3562e-05,0.219
+10,MAGI-2 hosted API,1.2,[],0.93,2,1,True,2.4108e-05,0.216
+11,Veo 3.1 Lite,0.45,[],0.08,3,1,True,2.3604e-05,0.234
+12,Seedance v1 Lite,0.15,[],0.06,4,1,True,2.3268e-05,0.228
+13,Kling 3.0 Standard,1.05,[],0.18,2,1,True,2.4066e-05,0.241
