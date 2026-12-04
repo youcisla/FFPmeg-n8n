@@ -5,7 +5,13 @@
       "Read(./**/.env)",
       "Read(./**/.env.*)",
       "Read(./**/*.pem)",
+      "Read(./**/*.key)",
+      "Read(./**/*.sqlite)",
+      "Read(./**/*.sqlite3)",
+      "Read(./**/*.token)",
+      "Read(./**/*.secret)",
       "Read(./**/credentials*.json)",
+      "Read(./n8n_data/**)",
       "Read(./.claude/settings.local.json)"
     ],
     "ask": [
