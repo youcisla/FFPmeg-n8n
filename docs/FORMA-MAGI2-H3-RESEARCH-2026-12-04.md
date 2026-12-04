@@ -120,6 +120,42 @@ one checkpoint family, but cannot run it.
 Practical alternatives: hosted H3 API, or rent 4xH100 for a test at roughly
 $8-12/hour. Neither belongs in the current per-clip pipeline.
 
+## Prototype: plan-stage Forma preview gate
+
+Added 2026-12-04, offline and spend-free.
+
+- `pipelines/blender_kie/forma_preview.py` translates the `build_scene.py`
+  blockout into Forma-Pipe: 6 m ground pad, capsule subject (sphere 0.45 plus
+  cylinder 0.22 x 1.1), companion cube 1.2 at (-1.8, 0, 0.6), palette colours.
+  It runs `forma-3d eval --strict --scene --out proxy.glb --render proxy.png`
+  and writes `preview.json` with the spec hash, render size, camera move and
+  resolution.
+- `pipelines/blender_kie/tests/test_forma_preview.py` covers pipe translation,
+  palette conversion, validation and the render path with a fake executable.
+- Usage:
+
+  ```bash
+  cd pipelines/blender_kie
+  python forma_preview.py --spec scene_spec.example.json --out runs/forma-preview/demo
+  ```
+
+  `FORMA_BIN` points at a forma executable; otherwise `npx -y forma-3d` is used.
+
+Verified run on `scene_spec.example.json`: exit 0, 512x512 four-view PNG,
+about 2.5-4.6 s wall including npx startup, ground, subject and companion
+visible in all four views. Full offline suite: 89 tests OK.
+
+Limits:
+
+- The render is a static auto-framed four-view, not the spec's camera path.
+  It checks proportions and placement before JANCTION, not motion.
+- Geometry is a proxy: the 30 m bpy ground becomes a 6 m pad so the framing
+  stays readable; no lights, materials or animation beyond flat colours.
+- `npx` needs network on first run or a warm npm cache. Set `FORMA_BIN` for a
+  fully offline run.
+- It is a manual gate, not wired into `plan` or `render`; the paid path is
+  unchanged.
+
 ## Recommendations for this repository
 
 1. Do not swap Blender/JANCTION or KIE. Nothing researched changes the current
