@@ -8,7 +8,9 @@ Plan: PLAN-8MIN.md (approved revision 4). One command produces a 484 s vertical 
   5. normalize, concat, mux voice, check frame counts
 
 Nothing here spends money unless `render` is called with `--approve-budget`.
-No network call happens in `plan`. Keys come from the environment.
+No network call happens in `plan` except that an opt-in `--forma-preview`
+render may fetch the forma-3d npm package on first use. Keys come from the
+environment.
 """
 
 import argparse
@@ -26,6 +28,7 @@ from contextlib import contextmanager
 from pathlib import Path
 
 import build_scene
+import forma_preview
 import pipeline
 
 SEGMENTS = 32
@@ -1922,6 +1925,18 @@ def command_plan(args):
     if args.out:
         validate_run_path(args.out, series)
     summary = plan_summary(series)
+    if args.forma_preview:
+        if not args.out:
+            raise SystemExit("--forma-preview requires --out")
+        preview = Path(args.out) / "forma-preview"
+        preview.mkdir(parents=True, exist_ok=True)
+        spec_path = preview / "scene_spec.json"
+        # shortcut: shot 1 only; forma_preview.py --spec covers the other shots
+        _write_json(spec_path, derive_scene_spec(series, series["segments"][0]))
+        try:
+            summary["forma_preview"] = forma_preview.render_preview(spec_path, preview)
+        except RuntimeError as error:
+            raise SystemExit("forma preview failed: " + str(error))
     estimated = summary["total_usd"]
     if args.dry_run:
         summary["dry_run"] = True
@@ -2037,6 +2052,8 @@ def main(argv=None):
     plan.add_argument("--series", required=True)
     plan.add_argument("--out", help="run directory the plan would use")
     plan.add_argument("--dry-run", action="store_true", help="offline; no keys, no network")
+    plan.add_argument("--forma-preview", action="store_true",
+                      help="render the offline 4-view Forma proxy for shot 1 into --out/forma-preview")
     plan.set_defaults(fn=command_plan)
 
     render = sub.add_parser("render", help="run the full pipeline; spends money")

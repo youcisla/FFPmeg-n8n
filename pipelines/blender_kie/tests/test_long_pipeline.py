@@ -91,14 +91,42 @@ class ValidationTests(unittest.TestCase):
 
     def test_plan_command_needs_no_network(self):
         args = SimpleNamespace(series=str(ROOT / "tests" / "fixtures" / "series_8min.json"),
-                               out=None, dry_run=True)
+                               out=None, dry_run=True, forma_preview=False)
         with mock.patch.object(lp, "_requests", side_effect=AssertionError("network")), \
                 mock.patch.object(pipeline, "_request", side_effect=AssertionError("network")), \
+                mock.patch.object(lp.forma_preview, "render_preview",
+                                  side_effect=AssertionError("forma")), \
                 redirect_stdout(io.StringIO()) as out:
             self.assertEqual(lp.command_plan(args), 0)
         body = json.loads(out.getvalue())
         self.assertEqual(body["segments"], 32)
         self.assertTrue(body["dry_run"])
+
+
+class PlanFormaPreviewTests(unittest.TestCase):
+    def test_plan_forma_preview_writes_the_spec_and_embeds_the_manifest(self):
+        manifest = {"render": "proxy.png", "width": 512, "height": 512}
+        with tempfile.TemporaryDirectory() as tmp:
+            out = str(Path(tmp) / "runs" / SERIES["series_id"] / SERIES["run_id"])
+            args = SimpleNamespace(series=str(ROOT / "tests" / "fixtures" / "series_8min.json"),
+                                   out=out, dry_run=True, forma_preview=True)
+            with mock.patch.object(lp, "validate_run_path"), \
+                    mock.patch.object(lp.forma_preview, "render_preview",
+                                      return_value=manifest) as render, \
+                    redirect_stdout(io.StringIO()) as printed:
+                self.assertEqual(lp.command_plan(args), 0)
+            spec = json.loads((Path(out) / "forma-preview" / "scene_spec.json")
+                              .read_text(encoding="utf8"))
+            self.assertEqual(spec["shot_id"], SERIES["segments"][0]["shot_id"])
+            self.assertEqual(spec["duration_seconds"], SERIES["segment_seconds"])
+            render.assert_called_once()
+            self.assertEqual(json.loads(printed.getvalue())["forma_preview"], manifest)
+
+    def test_plan_forma_preview_requires_out(self):
+        args = SimpleNamespace(series=str(ROOT / "tests" / "fixtures" / "series_8min.json"),
+                               out=None, dry_run=True, forma_preview=True)
+        with self.assertRaises(SystemExit):
+            lp.command_plan(args)
 
 
 class UploadTests(unittest.TestCase):
