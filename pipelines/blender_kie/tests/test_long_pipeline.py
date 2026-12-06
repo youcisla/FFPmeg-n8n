@@ -129,6 +129,47 @@ class PlanFormaPreviewTests(unittest.TestCase):
             lp.command_plan(args)
 
 
+class CredentialRedactionTests(unittest.TestCase):
+    def test_key_is_removed_from_error_text(self):
+        with mock.patch.dict(lp.os.environ, {"ELEVENLABS_API_KEY": "bad-secret"}):
+            text = lp._redact_credentials("InvalidHeader: bad-secret")
+        self.assertNotIn("bad-secret", text)
+        self.assertIn("REDACTED", text)
+
+    def test_escaped_newline_variant_is_removed(self):
+        with mock.patch.dict(lp.os.environ, {"KIE_API_KEY": "line\nbreak"}):
+            text = lp._redact_credentials(r"InvalidHeader: line\nbreak")
+        self.assertNotIn(r"line\nbreak", text)
+        self.assertIn("REDACTED", text)
+
+
+class EnvFileTests(unittest.TestCase):
+    def test_env_file_sets_missing_variables_without_overriding(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / ".env"
+            path.write_text("# comment\nA_KEY='quoted'\nB_KEY=plain\nSET_KEY=file\n",
+                            encoding="utf8")
+            environ = {"SET_KEY": "process"}
+            lp.load_env_file(path, environ)
+            self.assertEqual(environ["A_KEY"], "quoted")
+            self.assertEqual(environ["B_KEY"], "plain")
+            self.assertEqual(environ["SET_KEY"], "process")
+
+    def test_missing_env_file_is_ignored(self):
+        environ = {}
+        lp.load_env_file(Path(tempfile.gettempdir()) / "absent-ffpmeg-env", environ)
+        self.assertEqual(environ, {})
+
+
+class JanctionBinTests(unittest.TestCase):
+    def test_render_command_uses_the_resolved_binary(self):
+        spec = {"duration_seconds": 15, "fps": 24, "resolution": [480, 854]}
+        with mock.patch.object(pipeline.shutil, "which",
+                               return_value=r"C:\bin\janction-render.CMD"):
+            command = pipeline.render_command("scene.py", spec, "out", 40)
+        self.assertEqual(command[0], r"C:\bin\janction-render.CMD")
+
+
 class UploadTests(unittest.TestCase):
     def test_remote_names_are_unique_per_run_and_never_use_shot_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -762,6 +803,21 @@ class CheckHelperTests(unittest.TestCase):
 
 
 class MediaCommandTests(unittest.TestCase):
+    def test_tts_error_does_not_echo_the_voice_id_url(self):
+        response = mock.Mock(status_code=402, reason="Payment Required")
+        response.raise_for_status.side_effect = RuntimeError(
+            "402 Client Error for url: https://api.elevenlabs.io/v1/text-to-speech/secret-voice-id")
+        client = mock.Mock()
+        client.post.return_value = response
+        series = copy.deepcopy(SERIES)
+        series["voice"]["voice_id"] = "secret-voice-id"
+        with mock.patch.object(lp, "_requests", return_value=client):
+            with self.assertRaises(RuntimeError) as caught:
+                lp.elevenlabs_tts(series, "narration", "key")
+        message = str(caught.exception)
+        self.assertIn("402", message)
+        self.assertNotIn("secret-voice-id", message)
+
     def test_voice_padding_uses_apad_atrim_and_48k(self):
         calls = []
 

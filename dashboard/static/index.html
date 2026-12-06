@@ -1,0 +1,672 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Pipeline Cockpit</title>
+<link rel="icon" href="data:,">
+<style>
+:root{
+  --bg:#0e1116; --panel:#161b22; --line:#2a3240; --text:#e6edf3; --muted:#8b97a8;
+  --accent:#4a90a4; --warn:#d29922; --bad:#e5534b; --good:#3fb950; --mono:ui-monospace,Consolas,monospace;
+}
+*{box-sizing:border-box}
+body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,sans-serif}
+header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
+h1{font-size:17px;margin:0;letter-spacing:.2px}
+h2{font-size:14px;margin:0 0 10px;color:var(--text);text-transform:uppercase;letter-spacing:.08em}
+main{max-width:1180px;margin:0 auto;padding:16px 20px 60px}
+.badge{font-size:11px;padding:2px 8px;border:1px solid var(--line);border-radius:999px;color:var(--muted)}
+.badge.local{color:var(--good);border-color:#24512d}
+.badge.warn{color:var(--warn);border-color:#554411}
+.badge.bad{color:var(--bad);border-color:#5c2b28}
+.card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
+.row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
+label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+input,select,textarea,button{font:inherit;color:var(--text);background:#0b0f14;border:1px solid var(--line);border-radius:7px;padding:7px 9px}
+textarea{width:100%;resize:vertical}
+button{cursor:pointer;background:#1b2430}
+button:hover{border-color:var(--accent)}
+button.primary{background:#1d3a44;border-color:var(--accent)}
+button.danger{background:#3a1d1c;border-color:#7a3a35}
+button:disabled{opacity:.45;cursor:not-allowed}
+table{width:100%;border-collapse:collapse;font-size:13px}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
+pre{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:420px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-word}
+.mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
+.seg{border:1px solid var(--line);border-radius:8px;padding:10px;margin:8px 0;background:#0f1419}
+.seg .seg-head{display:flex;gap:8px;align-items:center;margin-bottom:6px;flex-wrap:wrap}
+.seg .seg-head input{width:90px}
+.seg .pal{display:flex;gap:8px}
+.seg .pal input[type=color]{padding:0;width:44px;height:30px}
+small.muted{color:var(--muted)}
+.warnlist li{color:var(--warn)}
+.badlist li{color:var(--bad)}
+.oklist li{color:var(--good)}
+.hidden{display:none}
+.count{font-size:11px}
+.count.bad{color:var(--bad)}
+.count.ok{color:var(--muted)}
+</style>
+</head>
+<body>
+<header>
+  <div class="row"><h1>Pipeline Cockpit</h1><span class="badge local">127.0.0.1 only</span><span id="root" class="mono"></span></div>
+  <div class="row"><span id="status-line" class="badge">loading</span></div>
+</header>
+<main>
+  <section class="card">
+    <h2>Pipeline map</h2>
+    <div id="pipeline" class="grid"></div>
+    <p class="mono" id="duration-table"></p>
+  </section>
+
+  <section class="card">
+    <h2>Series and scripts</h2>
+    <div class="row">
+      <div><label for="series-select">Series</label><select id="series-select"></select></div>
+      <div><label>Script SHA256</label><span id="script-sha" class="mono">-</span></div>
+      <div><label>Segments / duration</label><span id="series-meta" class="mono">-</span></div>
+    </div>
+    <div class="grid" style="margin-top:10px">
+      <div><h2>Script</h2><pre id="script-view">select a series</pre></div>
+      <div><h2>Review log</h2><pre id="review-view">-</pre></div>
+    </div>
+  </section>
+
+  <section class="card">
+    <h2>Series editor</h2>
+    <div class="row">
+      <div style="flex:1 1 260px"><label for="title">Title</label><input id="title" style="width:100%"></div>
+      <div><label for="budget">Series budget (USD)</label><input id="budget" type="number" min="0.01" step="0.01"></div>
+      <div><label for="segments-count">Segments (1-32)</label><input id="segments-count" type="number" min="1" max="32" step="1"></div>
+      <div><label for="run-id">Run ID (new runs)</label><input id="run-id"></div>
+      <div><label>Draft duration</label><span id="draft-duration" class="mono">-</span></div>
+      <div><label>Voice</label><span id="voice-state" class="mono">configured</span></div>
+    </div>
+    <p class="mono">Voice IDs and keys are never editable here. Saving validates through the Python core (1-32 segments).</p>
+    <div id="segments"></div>
+    <div class="row" style="margin-top:8px">
+      <button id="add-shot">Add shot</button>
+      <button id="validate" class="primary" disabled>Validate</button>
+      <button id="save" class="primary" disabled>Save series.json</button>
+      <span id="editor-status" class="badge">unchanged</span>
+    </div>
+    <pre id="validation-out" class="hidden"></pre>
+  </section>
+
+  <section class="card">
+    <h2>Cost model, prices, feasibility</h2>
+    <div class="row"><button id="preflight" class="primary">Fetch live balances</button><span id="preflight-at" class="mono">not fetched</span></div>
+    <div class="grid" style="margin-top:10px">
+      <div>
+        <h2>Prices (fallback constants = CLI)</h2>
+        <table><thead><tr><th>Provider</th><th>Item</th><th>Formula</th><th>Unit</th><th>Source</th></tr></thead><tbody id="prices"></tbody></table>
+      </div>
+      <div>
+        <h2>Live preflight</h2>
+        <div id="preflight-keys" class="row"></div>
+        <table style="margin-top:8px"><tbody id="balances"></tbody></table>
+        <ul id="preflight-errors" class="badlist"></ul>
+      </div>
+    </div>
+    <h2 style="margin-top:14px">Feasibility (plan vs live balances)</h2>
+    <ul id="feasibility" class="warnlist"><li class="muted">Run a dry-run plan and fetch balances to see blockers.</li></ul>
+    <p class="mono">Comparison only. The CLI preflight remains authoritative and refuses a run before any paid call.</p>
+  </section>
+
+  <section class="card">
+    <h2>Plan (dry run)</h2>
+    <div class="row">
+      <button id="plan" class="primary">Plan this series</button>
+      <span id="plan-status" class="badge">not planned</span>
+      <span id="plan-budget" class="badge">-</span>
+    </div>
+    <table style="margin-top:10px"><tbody id="plan-table"></tbody></table>
+    <details><summary class="mono">raw CLI output</summary><pre id="plan-raw">-</pre></details>
+  </section>
+
+  <section class="card">
+    <h2>Approve and run</h2>
+    <div class="row">
+      <div><label for="run-budget">Typed budget (USD)</label><input id="run-budget" type="number" min="0.01" step="0.01" placeholder="e.g. 4"></div>
+      <div><label for="target-run">Resume/check run ID</label><input id="target-run" placeholder="defaults to series run_id"></div>
+      <button id="run-render" class="danger">Render (spends money)</button>
+      <button id="run-resume">Resume</button>
+      <button id="run-check">Check</button>
+      <span id="job-status" class="badge">idle</span>
+    </div>
+    <p class="mono">The render button forwards to <code>short_pipeline.py render --approve-budget</code>. The ledger, idempotency, and the unknown-outcome stop are unchanged.</p>
+    <pre id="job-log" class="hidden">-</pre>
+    <h2 style="margin-top:14px">Run state</h2>
+    <div class="row"><button id="load-run">Load run state</button><span id="run-state-status" class="mono">-</span></div>
+    <table style="margin-top:8px"><tbody id="run-state"></tbody></table>
+  </section>
+
+  <section class="card">
+    <h2>Plan documents and proposals</h2>
+    <div class="row" id="docs"></div>
+    <pre id="doc-view">select a document</pre>
+  </section>
+</main>
+<script>
+'use strict';
+const S = { state:null, current:null, model:null, dirty:false, plan:null, preflight:null, job:null, offset:0, revision:0, jobToken:0, pollTimer:null, loadToken:0, saving:false, runToken:0, planToken:0, pendingSeries:null };
+const CAMERA_DEFAULTS = { push: 'slow push in', pan: 'slow pan', orbit: 'slow orbit', static: 'static wide shot' };
+const $ = (id) => document.getElementById(id);
+
+function el(tag, props = {}, ...children) {
+  const node = document.createElement(tag);
+  for (const [key, value] of Object.entries(props)) {
+    if (key === 'text') node.textContent = value;
+    else if (key === 'class') node.className = value;
+    else if (key === 'dataset') Object.assign(node.dataset, value);
+    else node[key] = value;
+  }
+  for (const child of children) if (child != null) node.append(child);
+  return node;
+}
+function fmt(seconds) {
+  const total = Math.round(seconds);
+  return Math.floor(total / 60) + ':' + String(total % 60).padStart(2, '0');
+}
+function badge(text, kind) { return el('span', { class: 'badge ' + (kind || ''), text: String(text) }); }
+async function api(path) {
+  const response = await fetch(path);
+  const text = await response.text();
+  let data; try { data = JSON.parse(text); } catch { data = { error: text }; }
+  if (!response.ok) throw new Error(data.error || text || response.status);
+  return data;
+}
+async function post(path, body) {
+  const response = await fetch(path, {
+    method: 'POST',
+    headers: { 'Content-Type': 'application/json', 'X-Cockpit': '1' },
+    body: JSON.stringify(body),
+  });
+  const text = await response.text();
+  let data; try { data = JSON.parse(text); } catch { data = { error: text }; }
+  if (!response.ok) throw new Error(typeof data === 'string' ? data : (data.error || text));
+  return data;
+}
+function setStatus(text, kind) {
+  const node = $('status-line'); node.textContent = text; node.className = 'badge ' + (kind || '');
+}
+
+async function boot() {
+  try {
+    S.state = await api('/api/state');
+    $('root').textContent = S.state.root;
+    renderPipeline();
+    renderDocs();
+    const select = $('series-select');
+    for (const item of S.state.series) {
+      select.append(el('option', { value: item.id, text: item.id + (item.title ? ' — ' + item.title : '') }));
+    }
+    select.addEventListener('change', () => loadSeries(select.value));
+    renderPrices();
+    if (S.state.series.length) { await loadSeries(S.state.series[0].id); setStatus('ready', 'local'); }
+    else setStatus('no series found', 'bad');
+  } catch (error) { setStatus('boot failed: ' + error.message, 'bad'); }
+}
+
+function renderPipeline() {
+  const wrap = $('pipeline'); wrap.textContent = '';
+  for (const stage of S.state.pipeline) {
+    wrap.append(el('div', {}, el('strong', { text: stage.stage }), el('div', { class: 'mono', text: stage.detail })));
+  }
+  $('duration-table').textContent = 'duration table: ' + S.state.duration_table.map(
+    (row) => row.segments + ' shots = ' + fmt(row.seconds) + ' (' + row.seconds + ' s)').join(' · ');
+}
+
+async function loadSeries(id) {
+  if (S.saving) {
+    alert('A save is in progress; wait for it to finish before switching series.');
+    $('series-select').value = S.current || '';
+    return;
+  }
+  if (S.dirty && !confirm('Discard unsaved edits?')) { $('series-select').value = S.current; return; }
+  const token = ++S.loadToken;
+  const revision = S.revision;
+  S.pendingSeries = id;
+  let data;
+  try {
+    data = await api('/api/series?id=' + encodeURIComponent(id));
+  } catch (error) {
+    if (S.pendingSeries === id) S.pendingSeries = null;
+    if (token !== S.loadToken) return;
+    $('series-select').value = S.current || '';
+    setStatus('load failed: ' + error.message, 'bad');
+    $('editor-status').textContent = 'load failed — still showing the previous series';
+    $('editor-status').className = 'badge bad';
+    return;
+  }
+  if (S.pendingSeries === id) S.pendingSeries = null;
+  if (token !== S.loadToken) return;
+  if (revision !== S.revision) {
+    $('series-select').value = S.current || '';
+    $('editor-status').textContent = 'selection changed during load — edits kept';
+    $('editor-status').className = 'badge warn';
+    return;
+  }
+  S.current = id; S.model = data.series; S.dirty = false; S.plan = null;
+  S.revision += 1;
+  $('validate').disabled = false;
+  $('save').disabled = false;
+  $('series-select').value = id;
+  $('script-view').textContent = data.script || '(no script.md)';
+  $('review-view').textContent = data.review || '(no REVIEW.md)';
+  $('script-sha').textContent = data.script_sha256 || '-';
+  renderEditor();
+  $('target-run').value = S.model.run_id || '';
+  clearPlan();
+  $('run-budget').value = '';
+  $('run-state').textContent = '';
+  $('run-state-status').textContent = '-';
+  updateFeasibility();
+}
+
+function renderEditor() {
+  const model = S.model;
+  $('title').value = model.title || '';
+  $('budget').value = model.budget_usd != null ? model.budget_usd : '';
+  const voice = ((model.voice || {}).voice_id) || '';
+  $('voice-state').textContent = voice === 'REPLACE_ME' || !voice ? 'PLACEHOLDER — set at run time' : 'configured (not shown)';
+  const wrap = $('segments'); wrap.textContent = '';
+  (model.segments || []).forEach((segment, index) => wrap.append(segmentCard(segment, index)));
+  $('segments-count').value = (model.segments || []).length;
+  $('run-id').value = model.run_id || '';
+  $('add-shot').disabled = (model.segments || []).length >= 32;
+  $('series-meta').textContent = (model.segments || []).length + ' shots · ' + fmt(4 + 15 * (model.segments || []).length) + ' · ' + (96 + 360 * (model.segments || []).length) + ' frames';
+  updateDraftDuration();
+}
+
+function segmentCard(segment, index) {
+  const head = el('div', { class: 'seg-head' },
+    el('strong', { text: String(index + 1).padStart(2, '0') }),
+    el('label', { text: 'shot_id', style: 'margin:0' }));
+  const shot = el('input', { value: segment.shot_id || '' });
+  shot.addEventListener('input', () => { segment.shot_id = shot.value; markDirty(); });
+  const camera = el('select');
+  for (const move of ['push', 'pan', 'orbit', 'static']) {
+    camera.append(el('option', { value: move, text: move }));
+  }
+  camera.value = segment.camera_move || 'static';
+  camera.addEventListener('change', () => {
+    segment.camera_move = camera.value;
+    segment.camera_detail = CAMERA_DEFAULTS[camera.value];
+    markDirty(); renderEditor();
+  });
+  const remove = el('button', { text: 'Remove' });
+  remove.addEventListener('click', () => {
+    if (S.model.segments.length <= 1) return;
+    S.model.segments.splice(index, 1); markDirty(); renderEditor();
+  });
+  head.append(shot, el('label', { text: 'camera', style: 'margin:0' }), camera, el('span', { style: 'flex:1' }), remove);
+
+  const prompt = el('input', { value: segment.prompt || '', style: 'width:100%' });
+  prompt.addEventListener('input', () => { segment.prompt = prompt.value; markDirty(); });
+  const detail = el('input', { value: segment.camera_detail || '', style: 'width:100%' });
+  detail.addEventListener('input', () => { segment.camera_detail = detail.value; markDirty(); });
+  const narration = el('textarea', { rows: 3, value: segment.narration || '' });
+  const count = el('span', { class: 'count' });
+  const updateCount = () => {
+    const words = (narration.value.trim().match(/\S+/g) || []).length;
+    count.textContent = words + ' words';
+    count.className = 'count ' + (words >= 25 && words <= 42 ? 'ok' : 'bad');
+  };
+  updateCount();
+  narration.addEventListener('input', () => {
+    segment.narration = narration.value; updateCount(); markDirty();
+  });
+  const pal = el('div', { class: 'pal' });
+  for (const key of ['ground', 'subject', 'accent']) {
+    const input = el('input', { type: 'color', value: (segment.palette || {})[key] || '#000000' });
+    input.addEventListener('input', () => {
+      segment.palette = segment.palette || {}; segment.palette[key] = input.value; markDirty();
+    });
+    pal.append(el('span', {}, el('label', { text: key }), input));
+  }
+  return el('div', { class: 'seg' }, head,
+    el('label', { text: 'prompt' }), prompt,
+    el('label', { text: 'camera detail', style: 'margin-top:6px' }), detail,
+    el('div', { class: 'row', style: 'margin-top:6px' },
+      el('div', { style: 'flex:1 1 420px' }, el('label', {}, 'narration ', count), narration),
+      el('div', {}, el('label', { text: 'palette' }), pal)));
+}
+
+function markDirty() {
+  S.revision += 1;
+  S.dirty = true;
+  $('editor-status').textContent = 'unsaved';
+  $('editor-status').className = 'badge warn';
+  updateDraftDuration();
+}
+function updateDraftDuration() {
+  const count = ((S.model && S.model.segments) || []).length;
+  $('draft-duration').textContent = fmt(4 + 15 * count) + ' · ' + (96 + 360 * count) + ' frames';
+}
+function syncModel() {
+  S.model.title = $('title').value;
+  S.model.budget_usd = Number($('budget').value);
+  S.model.run_id = $('run-id').value;
+}
+function currentSeries() { return S.state.series.find((item) => item.id === S.current); }
+
+async function validate() {
+  if (!S.model) { $('editor-status').textContent = 'load a series first'; return; }
+  syncModel();
+  const id = S.current;
+  const revision = S.revision;
+  $('validation-out').classList.remove('hidden');
+  try {
+    const result = await post('/api/validate', { series: S.model });
+    if (id !== S.current || revision !== S.revision) return;
+    $('validation-out').textContent = JSON.stringify(result, null, 2);
+    $('editor-status').textContent = result.ok ? 'valid' : 'invalid';
+    $('editor-status').className = 'badge ' + (result.ok ? 'local' : 'bad');
+  } catch (error) { $('validation-out').textContent = 'error: ' + error.message; }
+}
+
+async function save() {
+  if (!S.model) { $('editor-status').textContent = 'load a series first'; return; }
+  if (S.saving) { $('editor-status').textContent = 'a save is already running'; $('editor-status').className = 'badge warn'; return; }
+  S.saving = true;
+  S.loadToken += 1;
+  $('series-select').value = S.current || '';
+  $('save').disabled = true;
+  $('series-select').disabled = true;
+  try {
+    syncModel();
+    const id = S.current;
+    const revision = S.revision;
+    const submitted = JSON.parse(JSON.stringify(S.model));
+    const result = await post('/api/save', { id, series: submitted });
+    $('validation-out').classList.remove('hidden');
+    $('validation-out').textContent = JSON.stringify(result, null, 2);
+    if (!result.ok) {
+      $('editor-status').textContent = 'invalid — not saved'; $('editor-status').className = 'badge bad'; return;
+    }
+    clearPlan();
+    $('plan-status').textContent = 'saved — replan required';
+    if (id !== S.current || revision !== S.revision) {
+      $('editor-status').textContent = 'saved earlier version — save again for newer edits';
+      $('editor-status').className = 'badge warn';
+      return;
+    }
+    S.dirty = false;
+    S.revision += 1;
+    $('editor-status').textContent = 'saved'; $('editor-status').className = 'badge local';
+    S.state = await api('/api/state'); renderPipeline();
+  } catch (error) { $('editor-status').textContent = 'save failed: ' + error.message; $('editor-status').className = 'badge bad'; }
+  finally { S.saving = false; $('save').disabled = false; $('series-select').disabled = false; }
+}
+
+function addShot() {
+  if (!S.model) return;
+  resizeSegments(((S.model.segments || []).length) + 1);
+}
+
+function resizeSegments(target) {
+  const segments = S.model.segments || (S.model.segments = []);
+  target = Math.min(32, Math.max(1, target));
+  while (segments.length > target) segments.pop();
+  while (segments.length < target) {
+    const last = segments[segments.length - 1] || {};
+    let n = segments.length + 1;
+    const used = new Set(segments.map((segment) => (segment.shot_id || '').toLowerCase()));
+    while (used.has('s' + String(n).padStart(2, '0'))) n += 1;
+    segments.push({
+      shot_id: 's' + String(n).padStart(2, '0'),
+      prompt: '', camera_move: 'static', camera_detail: 'static wide shot',
+      palette: Object.assign({}, last.palette || { ground: '#20242c', subject: '#d8b48a', accent: '#4a90a4' }),
+      narration: '',
+    });
+  }
+  markDirty(); renderEditor();
+}
+
+async function renderPrices() {
+  const prices = await api('/api/prices');
+  const body = $('prices'); body.textContent = '';
+  for (const item of prices.items) {
+    body.append(el('tr', {},
+      el('td', { text: item.provider }), el('td', { text: item.item }),
+      el('td', { class: 'mono', text: item.formula }), el('td', { text: item.unit }),
+      el('td', {}, el('a', { href: item.source, target: '_blank', rel: 'noreferrer', text: 'source', style: 'color:#4a90a4' }),
+        el('div', { class: 'mono', text: 'verified ' + prices.verified_at + ' · fallback: ' + item.fallback }))));
+  }
+}
+
+async function preflight() {
+  $('preflight').disabled = true;
+  try {
+    S.preflight = await api('/api/preflight');
+    $('preflight-at').textContent = 'fetched ' + (S.preflight.fetched_at || 'now');
+    const keys = $('preflight-keys'); keys.textContent = '';
+    for (const [name, present] of Object.entries(S.preflight.keys || {})) {
+      keys.append(badge(name.replace('_API_KEY', '') + (present ? ' present' : ' MISSING'), present ? 'local' : 'bad'));
+    }
+    const balances = $('balances'); balances.textContent = '';
+    const map = [['KIE credits', 'kie_credits'], ['ElevenLabs chars', 'elevenlabs_remaining'], ['JANCTION JPY', 'janction_yen']];
+    for (const [label, key] of map) {
+      const value = (S.preflight.balances || {})[key];
+      balances.append(el('tr', {}, el('td', { text: label }), el('td', { class: 'mono', text: value == null ? 'unavailable' : String(value) })));
+    }
+    balances.append(el('tr', {}, el('td', { text: 'disk free' }),
+      el('td', { class: 'mono', text: (S.preflight.disk_free_bytes / 1073741824).toFixed(1) + ' GiB' })));
+    for (const [name, present] of Object.entries(S.preflight.binaries || {})) {
+      balances.append(el('tr', {}, el('td', { text: name }), el('td', { class: 'mono', text: present ? 'found' : 'MISSING' })));
+    }
+    const errors = $('preflight-errors'); errors.textContent = '';
+    for (const [name, message] of Object.entries(S.preflight.errors || {})) {
+      errors.append(el('li', { text: name + ': ' + message }));
+    }
+    updateFeasibility();
+  } catch (error) {
+    S.preflight = null;
+    $('preflight-at').textContent = 'failed: ' + error.message;
+    $('preflight-keys').textContent = '';
+    $('balances').textContent = '';
+    $('preflight-errors').textContent = '';
+    updateFeasibility();
+  }
+  finally { $('preflight').disabled = false; }
+}
+
+function updateFeasibility() {
+  const list = $('feasibility'); list.textContent = '';
+  if (!S.plan || !S.preflight) {
+    list.className = 'warnlist';
+    list.append(el('li', { class: 'muted', text: 'Run a dry-run plan and fetch balances to see blockers.' }));
+    return;
+  }
+  const plan = S.plan;
+  const keys = S.preflight.keys || {};
+  const bal = S.preflight.balances || {};
+  const warnings = [];
+  for (const [name, present] of Object.entries(keys)) {
+    if (!present) warnings.push(name + ' is missing in the pipeline environment.');
+  }
+  for (const [name, message] of Object.entries(S.preflight.errors || {})) {
+    warnings.push('provider check failed — ' + name + ': ' + message);
+  }
+  for (const [name, present] of Object.entries(S.preflight.binaries || {})) {
+    if (!present) warnings.push('binary missing: ' + name);
+  }
+  if (S.preflight.disk_free_bytes != null && S.preflight.disk_free_bytes < 2 * 1073741824) {
+    warnings.push('Less than 2 GiB free disk.');
+  }
+  const needs = [
+    ['kie_credits', 'KIE_API_KEY', 'KIE', plan.kie_credits * 1.1, 'credits needed (+10% retry reserve)'],
+    ['elevenlabs_remaining', 'ELEVENLABS_API_KEY', 'ElevenLabs', plan.tts_characters * 2, 'chars needed for two attempts'],
+    ['janction_yen', 'JANCTION_RENDER_API_KEY', 'JANCTION', plan.janction_yen * 1.1, 'JPY needed (+10% retry reserve)'],
+  ];
+  for (const [key, env, label, need, suffix] of needs) {
+    const value = bal[key];
+    if (value == null) {
+      if (keys[env] !== false) warnings.push(label + ' balance unavailable — feasibility cannot be verified.');
+      continue;
+    }
+    if (value < need) warnings.push(label + ': ' + value + ' available, ' + Math.round(need * 100) / 100 + ' ' + suffix + '.');
+  }
+  if (!warnings.length) { list.className = 'oklist'; list.append(el('li', { text: 'No blockers detected against the live balances. CLI preflight is still authoritative.' })); }
+  else { list.className = 'badlist'; for (const warning of warnings) list.append(el('li', { text: warning })); }
+}
+
+function clearPlan() {
+  S.planToken += 1;
+  S.plan = null;
+  $('plan-table').textContent = ''; $('plan-raw').textContent = '-';
+  $('plan-status').textContent = 'not planned'; $('plan-status').className = 'badge';
+  $('plan-budget').textContent = '-'; $('plan-budget').className = 'badge';
+  updateFeasibility();
+}
+
+async function plan() {
+  if (S.dirty && !confirm('Plan uses the saved series.json. Continue without saving?')) return;
+  clearPlan();
+  const id = S.current;
+  const revision = S.revision;
+  const planToken = ++S.planToken;
+  $('plan').disabled = true; $('plan-status').textContent = 'planning…';
+  try {
+    const result = await api('/api/plan?id=' + encodeURIComponent(id));
+    if (planToken !== S.planToken || id !== S.current || revision !== S.revision) {
+      $('plan-status').textContent = 'plan superseded — replan';
+      $('plan-status').className = 'badge warn';
+      return;
+    }
+    S.plan = result.plan;
+    $('plan-raw').textContent = (result.stdout || JSON.stringify(result.plan, null, 2) || '') + (result.stderr ? '\n' + result.stderr : '');
+    const table = $('plan-table'); table.textContent = '';
+    if (!result.plan) {
+      const diagnostics = $('plan-raw').textContent;
+      clearPlan();
+      $('plan-raw').textContent = diagnostics || '-';
+      $('plan-status').textContent = 'plan failed (exit ' + result.exit_code + ')';
+      $('plan-status').className = 'badge bad';
+      return;
+    }
+    const rows = [
+      ['Shots', result.plan.segments], ['Frames', result.plan.total_frames],
+      ['Duration', fmt(result.plan.total_seconds) + ' (' + result.plan.total_seconds + ' s)'],
+      ['JANCTION', result.plan.janction_jobs + ' jobs · ' + result.plan.janction_yen + ' JPY · $' + result.plan.janction_usd],
+      ['KIE', result.plan.kie_tasks + ' tasks · ' + result.plan.kie_credits + ' credits · $' + result.plan.kie_usd],
+      ['ElevenLabs', result.plan.tts_requests + ' requests · ' + result.plan.tts_characters + ' chars · $' + result.plan.tts_usd],
+      ['Total', '$' + result.plan.total_usd + ' (retry reserve is added by preflight, not this plan)'],
+    ];
+    for (const [label, value] of rows) table.append(el('tr', {}, el('td', { text: label }), el('td', { class: 'mono', text: String(value) })));
+    $('plan-status').textContent = 'dry run · exit ' + result.exit_code;
+    $('plan-status').className = 'badge ' + (result.exit_code === 0 ? 'local' : 'bad');
+    const over = result.plan.within_budget === false;
+    $('plan-budget').textContent = over ? 'OVER BUDGET' : 'within budget';
+    $('plan-budget').className = 'badge ' + (over ? 'bad' : 'local');
+    updateFeasibility();
+  } catch (error) {
+    if (planToken !== S.planToken || id !== S.current || revision !== S.revision) return;
+    clearPlan();
+    $('plan-status').textContent = 'error: ' + error.message;
+    $('plan-status').className = 'badge bad';
+  } finally { $('plan').disabled = false; }
+}
+
+async function startRun(mode) {
+  if (S.pendingSeries || ($('series-select').value && S.current && $('series-select').value !== S.current)) {
+    alert('Wait for the selected series to finish loading before running an action.');
+    return;
+  }
+  const budget = Number($('run-budget').value);
+  if (mode === 'render') {
+    if (S.dirty) { alert('Save the series before rendering: a render uses the saved series.json, not the editor draft.'); return; }
+    if (!(budget > 0)) { alert('Type a positive budget before rendering.'); return; }
+    if (!confirm('Render ' + S.current + ' spends real money with an approved budget of $' + budget + '. Continue?')) return;
+  }
+  const run = $('target-run').value.trim();
+  try {
+    const result = await post('/api/run', { id: S.current, mode, budget, run: run || undefined });
+    if (S.pollTimer) { clearTimeout(S.pollTimer); S.pollTimer = null; }
+    S.jobToken += 1;
+    S.job = result.job; S.offset = 0;
+    $('job-log').classList.remove('hidden'); $('job-log').textContent = '';
+    $('job-status').textContent = mode + ' running'; $('job-status').className = 'badge warn';
+    pollJob();
+  } catch (error) { $('job-status').textContent = 'refused: ' + error.message; $('job-status').className = 'badge bad'; }
+}
+
+async function pollJob() {
+  if (!S.job) return;
+  const token = S.jobToken;
+  const job = S.job;
+  try {
+    const data = await api('/api/job?id=' + encodeURIComponent(job) + '&offset=' + S.offset);
+    if (token !== S.jobToken || job !== S.job) return;
+    if (data.log) $('job-log').textContent += data.log;
+    $('job-log').scrollTop = $('job-log').scrollHeight;
+    S.offset = data.next;
+    if (data.status !== 'running') {
+      $('job-status').textContent = data.status + (data.exit_code != null ? ' (exit ' + data.exit_code + ')' : '');
+      $('job-status').className = 'badge ' + (data.status === 'succeeded' ? 'local' : 'bad');
+      return;
+    }
+    S.pollTimer = setTimeout(pollJob, 1200);
+  } catch (error) { if (token === S.jobToken) $('job-status').textContent = 'log error: ' + error.message; }
+}
+
+async function loadRun() {
+  const runId = $('target-run').value.trim() || (S.model && S.model.run_id) || (currentSeries() && currentSeries().run_id);
+  if (!runId) { $('run-state-status').textContent = 'no run_id in series'; return; }
+  const seriesId = S.current;
+  const token = ++S.runToken;
+  try {
+    const data = await api('/api/run-state?id=' + encodeURIComponent(seriesId) + '&run=' + encodeURIComponent(runId));
+    if (token !== S.runToken || seriesId !== S.current) return;
+    $('run-state-status').textContent = 'run ' + runId;
+    const body = $('run-state'); body.textContent = '';
+    const record = data.record || {};
+    const rows = [
+      ['Approved', data.approval ? 'yes ($' + data.approval.approved_budget_usd + ', ' + data.approval.created_at + ')' : 'no approval.json'],
+      ['Status', record.status || (data.approval ? 'approved, not started' : '-')],
+      ['Stages', data.stages ? JSON.stringify(data.stages) : '-'],
+      ['Ledger counts', data.ledger_counts ? JSON.stringify(data.ledger_counts) : 'empty'],
+      ['Ledger state', (data.ledger_state || record.ledger_state) ? JSON.stringify(data.ledger_state || record.ledger_state) : 'not available'],
+      ['Ledger entries', data.ledger_entries != null ? String(data.ledger_entries) : String((data.ledger && data.ledger.entries || []).length)],
+      ['Final', data.final + (data.final_exists ? ' (present)' : ' (missing)')],
+    ];
+    for (const [label, value] of rows) body.append(el('tr', {}, el('td', { text: label }), el('td', { class: 'mono', text: String(value) })));
+    body.append(el('tr', {}, el('td', { text: 'long-run.json' }), el('td', {}, el('pre', { text: JSON.stringify(record, null, 2).slice(0, 4000) }))));
+  } catch (error) { $('run-state-status').textContent = 'error: ' + error.message; }
+}
+
+function renderDocs() {
+  const wrap = $('docs'); wrap.textContent = '';
+  for (const name of S.state.plans || []) {
+    const button = el('button', { text: name });
+    button.addEventListener('click', async () => {
+      $('doc-view').textContent = 'loading ' + name + '…';
+      try { const data = await api('/api/plan-doc?name=' + encodeURIComponent(name)); $('doc-view').textContent = data.text; }
+      catch (error) { $('doc-view').textContent = 'error: ' + error.message; }
+    });
+    wrap.append(button);
+  }
+}
+
+$('validate').addEventListener('click', validate);
+$('save').addEventListener('click', save);
+$('add-shot').addEventListener('click', addShot);
+$('preflight').addEventListener('click', preflight);
+$('plan').addEventListener('click', plan);
+$('run-render').addEventListener('click', () => startRun('render'));
+$('run-resume').addEventListener('click', () => startRun('resume'));
+$('run-check').addEventListener('click', () => startRun('check'));
+$('load-run').addEventListener('click', loadRun);
+$('title').addEventListener('input', () => { if (S.model) S.model.title = $('title').value; markDirty(); });
+$('budget').addEventListener('input', () => { if (S.model) S.model.budget_usd = Number($('budget').value); markDirty(); });
+$('segments-count').addEventListener('change', () => resizeSegments(Math.round(Number($('segments-count').value) || 1)));
+$('run-id').addEventListener('input', () => { if (S.model) S.model.run_id = $('run-id').value; markDirty(); });
+boot();
+</script>
+</body>
+</html>

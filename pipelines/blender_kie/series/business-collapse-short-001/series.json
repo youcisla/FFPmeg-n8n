@@ -1,0 +1,72 @@
+{
+  "series_id": "business-collapse-short-001",
+  "run_id": "2026-12-06-a",
+  "title": "The collapse of Blockbuster",
+  "fps": 24,
+  "resolution": [480, 854],
+  "segment_seconds": 15,
+  "kie": {
+    "model": "bytedance/seedance-2-mini",
+    "resolution": "480p",
+    "aspect_ratio": "9:16",
+    "generate_audio": false
+  },
+  "voice": {
+    "provider": "elevenlabs",
+    "voice_id": "wBXNqKUATyqu0RtYt25i",
+    "model_id": "eleven_multilingual_v2",
+    "stability": 0.5,
+    "similarity_boost": 0.75
+  },
+  "budget_usd": 20,
+  "segments": [
+    {
+      "shot_id": "b01",
+      "prompt": "video store shelves, one capsule figure placing a tape on a wall of cases, slow pan",
+      "camera_move": "pan",
+      "camera_detail": "slow pan across a wall of tape cases",
+      "palette": {"ground": "#1b2430", "subject": "#d8b48a", "accent": "#4a90a4"},
+      "narration": "In 1985, David Cook opened the first Blockbuster video rental store in Dallas. It was a new kind of video shop: larger, brighter, and family friendly, a contrast to the small video stores of the time."
+    },
+    {
+      "shot_id": "b02",
+      "prompt": "long row of store shelves with a small counter figure counting coins, slow push in",
+      "camera_move": "push",
+      "camera_detail": "slow push toward a small counter",
+      "palette": {"ground": "#211f24", "subject": "#c9a06a", "accent": "#b5533c"},
+      "narration": "The chain grew to thousands of stores and, by the early 2000s, was collecting large sums in late fees. Customers who returned tapes late paid extra, and that income added up."
+    },
+    {
+      "shot_id": "b03",
+      "prompt": "two capsule figures across a plain table, a small envelope between them, static camera",
+      "camera_move": "static",
+      "camera_detail": "static wide shot of a plain table",
+      "palette": {"ground": "#20242c", "subject": "#dcbfa0", "accent": "#5f8f7a"},
+      "narration": "In 2000, Netflix, then a small mail-order company, reportedly offered to sell itself to Blockbuster for fifty million dollars. Blockbuster declined. With thousands of stores and a trusted brand, the offer reportedly looked unnecessary at the time."
+    },
+    {
+      "shot_id": "b04",
+      "prompt": "living room block, one capsule figure on a sofa holding a glowing rectangle, storefront blocks receding behind, slow orbit",
+      "camera_move": "orbit",
+      "camera_detail": "slow orbit around a sofa and a glowing screen",
+      "palette": {"ground": "#16202a", "subject": "#d6b08e", "accent": "#3f7f9f"},
+      "narration": "Then broadband arrived. Watching moved from a drive to the store to a click at home. Blockbuster still paid rent on thousands of storefronts, while Netflix carried no stores at all."
+    },
+    {
+      "shot_id": "b05",
+      "prompt": "tilted store blocks, empty shelves, one figure carrying a box out, slow pan",
+      "camera_move": "pan",
+      "camera_detail": "slow pan across tilted empty shelves",
+      "palette": {"ground": "#1c1a20", "subject": "#c8a37f", "accent": "#8d4a3f"},
+      "narration": "Subscriptions and streaming reset what a rental was worth. Blockbuster launched its own online service, but late, and stores stayed expensive. By 2010 the company could no longer carry its debts and filed for bankruptcy."
+    },
+    {
+      "shot_id": "b06",
+      "prompt": "rows of blank shelves fading into dark, one capsule figure at the far end, slow push in",
+      "camera_move": "push",
+      "camera_detail": "slow push down an aisle of blank shelves",
+      "palette": {"ground": "#12161c", "subject": "#cbb094", "accent": "#4a90a4"},
+      "narration": "Dish Network bought the remains in 2011 for about three hundred and twenty million dollars. The network kept shrinking. Blockbuster saw the shift coming and tried to respond, but thousands of stores were too heavy to turn."
+    }
+  ]
+}

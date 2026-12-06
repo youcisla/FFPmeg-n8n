@@ -1,0 +1,44 @@
+Parity evidence - 2026-12-06
+============================
+
+8-minute pipeline (must not change):
+  baseline sha256 : 0666430b152dd855ae1dd3baf6c13687b003367018babb15e14d2997a68ca741
+  after    sha256 : 0666430b152dd855ae1dd3baf6c13687b003367018babb15e14d2997a68ca741
+  diff            : empty
+  command         : python long_pipeline.py plan --series series/business-collapse-001/series.json
+                    --dry-run --out runs/business-collapse-001/2026-11-28-a
+
+Dashboard plan vs CLI plan (business-collapse-short-001):
+  result          : FIELD_PARITY OK (deep JSON equality, 0 differing fields)
+  dashboard       : GET http://127.0.0.1:8791/api/plan?id=business-collapse-short-001
+  CLI             : python short_pipeline.py plan --series series/business-collapse-short-001/series.json
+                    --out runs/business-collapse-short-001/2026-12-06-a --dry-run
+
+Key figures from the shared plan object:
+  segments        : 6
+  total_frames    : 2256
+  total_seconds   : 94.0
+  janction_yen    : 113.4  (6 jobs)
+  kie_credits     : 432.0  (6 tasks)
+  tts_characters  : 1325
+  total_usd       : 3.14
+  within_budget   : true
+
+Live preflight at evidence time:
+  ELEVENLABS_API_KEY present, JANCTION_RENDER_API_KEY present, KIE_API_KEY present
+  KIE 1402.5 credits, ElevenLabs 10000 chars, JANCTION 100.0 JPY
+  => 6-shot feasibility: only JANCTION is short (100 < 124.74 JPY incl. 10% reserve)
+
+Final-state re-check - 2026-12-07 (after episode content revision 2, Codex content APPROVED)
+============================================================================================
+  Dashboard GET /api/plan?id=business-collapse-short-001 vs CLI short_pipeline.py plan --dry-run
+  result         : FIELD_PARITY True (deep JSON equality), exit 0
+  segments       : 6
+  total_frames   : 2256
+  total_seconds  : 94.0
+  janction_yen   : 113.4
+  kie_credits    : 432.0
+  tts_characters : 1244
+  total_usd      : 3.13
+  within_budget  : true
+  Episode script sha256: 7d049766eab090e3897d8a0a51697df8e44a1c94314d2fb85d2bde3495e77fd9

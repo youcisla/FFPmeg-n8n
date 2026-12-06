@@ -1,0 +1,228 @@
+// Interaction regressions for the editor state machines, run with: node dashboard/tests/interaction.test.mjs
+// Loads the real inline script from static/index.html in a VM with a minimal DOM stub.
+import fs from 'node:fs';
+import vm from 'node:vm';
+import assert from 'node:assert/strict';
+
+const html = fs.readFileSync(new URL('../static/index.html', import.meta.url), 'utf8');
+const script = html
+  .match(/<script>([\s\S]*)<\/script>/)[1]
+  .replace(/\nboot\(\);?\s*$/, '\n');
+
+function makeNode() {
+  return {
+    value: '', textContent: '', className: '', disabled: false, innerText: '', dataset: {},
+    rows: [], classList: { add() {}, remove() {}, contains() { return false; } },
+    append() {}, addEventListener() {}, querySelectorAll() { return []; },
+  };
+}
+const nodes = new Map();
+const document = {
+  getElementById(id) { if (!nodes.has(id)) nodes.set(id, makeNode()); return nodes.get(id); },
+  createElement() { return makeNode(); },
+  querySelector() { return null; },
+  querySelectorAll() { return []; },
+  body: { innerText: '' },
+};
+const pending = [];
+const calls = [];
+const alerts = [];
+const fetch = (url) => {
+  calls.push(String(url));
+  return new Promise((resolve) => pending.push({ url: String(url), resolve }));
+};
+const context = vm.createContext({
+  document, fetch,
+  alert: (message) => alerts.push(message),
+  confirm: () => true,
+  window: { alert: (message) => alerts.push(message) },
+  console, setTimeout, clearTimeout, JSON, Number, Object, Set, Math, String,
+  encodeURIComponent, Promise, Array,
+});
+vm.runInContext(script, context);
+const run = (code) => vm.runInContext(code, context);
+const tick = () => new Promise((resolve) => setTimeout(resolve, 0));
+const respond = (index, body) =>
+  pending[index].resolve({ ok: true, text: async () => JSON.stringify(body) });
+
+// 1. Switching series is refused while a save is in flight (round-5 P1).
+run("S.current='A'; S.model={segments:[{shot_id:'s01'}],title:'A'}; S.dirty=false; S.saving=true; loadSeries('B');");
+await tick();
+assert.equal(calls.length, 0, 'no series fetch while saving');
+assert.equal(document.getElementById('series-select').value, 'A');
+assert.match(alerts.join(' '), /save is in progress/);
+
+// 2. A pending load must not overwrite edits made after it started (round-5 P2).
+run("S.saving=false; S.current='A'; S.model={segments:[],title:'A',run_id:'ra'}; S.revision=10; S.plan={}; loadSeries('B');");
+await tick();
+assert.equal(pending.length, 1, 'load request issued');
+run('S.revision += 1');
+respond(0, { series: { segments: [], title: 'B', run_id: 'rb' }, script: '', review: '', script_sha256: 'x' });
+await tick();
+await tick();
+assert.equal(run('S.current'), 'A');
+assert.equal(run('S.model.title'), 'A');
+assert.equal(document.getElementById('series-select').value, 'A');
+assert.match(document.getElementById('editor-status').textContent, /edits kept/);
+
+// 3. A clean pending load applies normally.
+run("S.current='A'; S.model={segments:[],title:'A'}; S.revision=20; S.plan={}; loadSeries('B');");
+await tick();
+respond(1, { series: { segments: [], title: 'B', run_id: 'rb' }, script: '', review: '', script_sha256: 'y' });
+await tick();
+await tick();
+assert.equal(run('S.current'), 'B');
+assert.equal(run('S.model.title'), 'B');
+
+// 4. A load that started before Save must not apply during the save (round-6 P1).
+run("S.saving=false; S.current='A'; S.model={segments:[],title:'A',run_id:'ra',budget_usd:20}; S.dirty=true; S.revision=30; loadSeries('B');");
+await tick();
+const loadIndex = pending.length - 1;
+const savePromise = run('save()');
+await tick();
+const saveIndex = pending.length - 1;
+respond(loadIndex, { series: { segments: [], title: 'OLD A', run_id: 'ra' }, script: '', review: '', script_sha256: 'z' });
+await tick();
+respond(saveIndex, { ok: true, path: 'x', validation: { ok: true } });
+await tick();
+respond(pending.length - 1, { series: [], pipeline: [], plans: [], duration_table: [] });
+await savePromise;
+await tick();
+assert.notEqual(run('S.model.title'), 'OLD A', 'save must not be overwritten by a pre-save load');
+assert.equal(run('S.current'), 'A');
+
+// 5. Save before the first load cannot wedge the editor (round-7 P2).
+const callsBefore = calls.length;
+run("S.model=null; S.saving=false; S.current=null; document.getElementById('series-select').disabled=false; save();");
+await tick();
+assert.equal(run('S.saving'), false);
+assert.equal(document.getElementById('series-select').disabled, false);
+assert.equal(calls.length, callsBefore, 'no request without a model');
+
+// 6. A successful save with newer edits still invalidates the cached plan (round-7 P2).
+run("S.model={segments:[],title:'A',run_id:'ra',budget_usd:20}; S.current='A'; S.saving=false; S.dirty=true; S.revision=40; S.plan={segments:6}; save();");
+await tick();
+const mismatchSave = pending.length - 1;
+run('S.revision += 1');
+respond(mismatchSave, { ok: true, path: 'x', validation: { ok: true } });
+await tick();
+await tick();
+assert.equal(run('S.plan'), null, 'plan cache invalidated on write');
+assert.match(document.getElementById('plan-status').textContent, /replan/);
+assert.match(document.getElementById('editor-status').textContent, /saved earlier version/);
+assert.equal(run('S.dirty'), true);
+
+// 7. The resume/check target survives editor redraws (round-8 P2).
+run("S.current='B'; S.model={segments:[],run_id:'new-run',title:'B'}; document.getElementById('target-run').value='old-run'; renderEditor();");
+assert.equal(document.getElementById('target-run').value, 'old-run');
+
+// 8. A successful write invalidates a plan already in flight (round-8 P2).
+run("S.current='C'; S.model={segments:[],run_id:'rc',title:'C',budget_usd:20}; S.dirty=false; S.plan=null; S.planToken=0; plan();");
+await tick();
+const planIndex = pending.length - 1;
+run('clearPlan()');
+respond(planIndex, { exit_code: 0, plan: { segments: 6, total_usd: 3.14, within_budget: true }, stdout: null, stderr: '' });
+await tick();
+await tick();
+assert.equal(run('S.plan'), null, 'stale plan response discarded');
+
+// 9. Validation results are bound to the submitted revision (round-8 P2).
+run("S.current='C'; S.model={segments:[],budget_usd:20}; S.revision=50; document.getElementById('editor-status').textContent='unchanged'; validate();");
+await tick();
+const validateIndex = pending.length - 1;
+run('S.revision += 1');
+respond(validateIndex, { ok: true, segments: 0, errors: [] });
+await tick();
+await tick();
+assert.equal(document.getElementById('editor-status').textContent, 'unchanged');
+
+// 10. A failed balance refresh clears the stale green feasibility (round-12 P2).
+run("S.preflight={keys:{KIE_API_KEY:true,ELEVENLABS_API_KEY:true,JANCTION_RENDER_API_KEY:true},balances:{kie_credits:9999,elevenlabs_remaining:9999,janction_yen:9999},binaries:{ffmpeg:true,ffprobe:true,'janction-render':true},disk_free_bytes:99999999999,errors:{}}; S.plan={kie_credits:432,tts_characters:1325,janction_yen:113.4}; updateFeasibility();");
+assert.equal(document.getElementById('feasibility').className, 'oklist');
+run('preflight()');
+await tick();
+const preflightIndex = pending.length - 1;
+pending[preflightIndex].resolve({ ok: false, text: async () => '{"error":"probe timed out"}' });
+await tick();
+await tick();
+assert.equal(run('S.preflight'), null);
+assert.notEqual(document.getElementById('feasibility').className, 'oklist');
+
+// 11. A failed re-plan clears the cached plan and green feasibility (round-13 P2).
+run("S.current='C'; S.model={segments:[],run_id:'rc',title:'C',budget_usd:20}; S.dirty=false; S.plan={segments:6,kie_credits:432,tts_characters:1325,janction_yen:113.4}; S.preflight={keys:{KIE_API_KEY:true,ELEVENLABS_API_KEY:true,JANCTION_RENDER_API_KEY:true},balances:{kie_credits:9999,elevenlabs_remaining:9999,janction_yen:9999},binaries:{ffmpeg:true,ffprobe:true,'janction-render':true},disk_free_bytes:99999999999,errors:{}}; updateFeasibility(); plan();");
+assert.equal(document.getElementById('feasibility').className, 'warnlist');
+await tick();
+const failedPlan = pending.length - 1;
+pending[failedPlan].resolve({ ok: false, text: async () => '{"error":"plan timeout"}' });
+await tick();
+await tick();
+assert.equal(run('S.plan'), null);
+assert.notEqual(document.getElementById('feasibility').className, 'oklist');
+assert.match(document.getElementById('plan-status').textContent, /error/);
+assert.equal(document.getElementById('plan-budget').textContent, '-');
+
+// 12. A stale plan failure cannot clear another series' valid plan (round-14 P2).
+run("S.current='C'; S.model={segments:[],run_id:'rc',title:'C',budget_usd:20}; S.dirty=false; S.plan={segments:2}; S.planToken=0; plan();");
+await tick();
+const stalePlan = pending.length - 1;
+run("S.planToken += 1; S.current='D'; S.plan={segments:2};");
+pending[stalePlan].resolve({ ok: false, text: async () => '{"error":"old series failure"}' });
+await tick();
+await tick();
+assert.equal(JSON.stringify(run('S.plan')), '{"segments":2}');
+assert.doesNotMatch(document.getElementById('plan-status').textContent, /old series failure/);
+
+// 13. A CLI plan failure keeps its diagnostic output (round-14 P2).
+run("S.current='C'; S.model={segments:[],run_id:'rc',title:'C',budget_usd:20}; S.dirty=false; S.plan=null; S.planToken=0; plan();");
+await tick();
+const failedCli = pending.length - 1;
+respond(failedCli, { exit_code: 1, plan: null, stdout: '', stderr: 'segments must contain exactly 32 entries' });
+await tick();
+await tick();
+assert.equal(run('S.plan'), null);
+assert.match(document.getElementById('plan-status').textContent, /plan failed \(exit 1\)/);
+assert.match(document.getElementById('plan-raw').textContent, /segments must contain/);
+
+// 14. Save cancels a pending series load and restores the selector (round-17 P2).
+run("S.current='A'; S.model={segments:[],title:'A',run_id:'ra',budget_usd:20}; S.dirty=false; S.revision=60; loadSeries('B');");
+await tick();
+const pendingLoad = pending.length - 1;
+run('save();');
+await tick();
+run('save();'); // second save is refused while the first is in flight
+const saveRequest = pending.length - 1;
+respond(pendingLoad, { series: { segments: [], title: 'B', run_id: 'rb' }, script: '', review: '', script_sha256: 'q' });
+await tick();
+respond(saveRequest, { ok: true, path: 'x', validation: { ok: true } });
+await tick();
+respond(pending.length - 1, { series: [], pipeline: [], plans: [], duration_table: [] });
+await tick();
+await tick();
+assert.equal(run('S.current'), 'A');
+assert.equal(document.getElementById('series-select').value, 'A');
+
+// 15. A failed series load restores the active selection (round-18 P2).
+run("S.current='A'; S.model={segments:[],title:'A',run_id:'ra'}; S.dirty=false; loadSeries('B');");
+await tick();
+const failedLoad = pending.length - 1;
+pending[failedLoad].resolve({ ok: false, text: async () => '{"error":"network down"}' });
+await tick();
+await tick();
+assert.equal(run('S.current'), 'A');
+assert.equal(document.getElementById('series-select').value, 'A');
+assert.match(document.getElementById('status-line').textContent, /load failed/);
+
+// 16. Run actions are blocked while the selected series is still loading (round-19 P2).
+run("S.current='A'; S.model={segments:[],title:'A',run_id:'ra',budget_usd:20}; S.dirty=false; S.plan=null; loadSeries('B');");
+await tick();
+document.getElementById('run-budget').value = '4';
+const runCallsBefore = calls.filter((url) => url.includes('/api/run')).length;
+await run("startRun('render')");
+assert.equal(calls.filter((url) => url.includes('/api/run')).length, runCallsBefore);
+const blockedLoad = pending.length - 1;
+respond(blockedLoad, { series: { segments: [], title: 'B', run_id: 'rb' }, script: '', review: '', script_sha256: 'w' });
+await tick();
+await tick();
+assert.equal(run('S.current'), 'B');
+
+console.log('interaction tests: 16 passed');

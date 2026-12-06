@@ -40,6 +40,14 @@ LEAD_SECONDS = 2
 TAIL_SECONDS = 2
 TOTAL_FRAMES = CARD_FRAMES * 2 + SEGMENTS * SEGMENT_FRAMES  # 11616
 TOTAL_SECONDS = TOTAL_FRAMES / FPS  # 484
+
+
+def total_frames(segment_count):
+    return CARD_FRAMES * 2 + segment_count * SEGMENT_FRAMES
+
+
+def total_seconds(segment_count):
+    return total_frames(segment_count) / FPS
 WIDTH, HEIGHT = 480, 854
 SAMPLE_RATE = 48000
 
@@ -56,6 +64,7 @@ UPLOAD_TTL_SECONDS = 24 * 3600
 UPLOAD_SAFETY_SECONDS = 3600
 RETRY_RESERVE_FRACTION = 0.10
 MIN_FREE_BYTES = 2 * 1024 ** 3
+ENV_FILE = Path(__file__).resolve().parents[2] / ".env"
 
 SHOT_ID = re.compile(r"[A-Za-z0-9_-]{1,32}")
 WINDOWS_RESERVED = {
@@ -133,11 +142,29 @@ def validate_run_path(path, series):
     return resolved
 
 
+def _redact_credentials(text):
+    """Provider errors must never echo a key, including Requests' escaped forms."""
+    for name in ("JANCTION_RENDER_API_KEY", "KIE_API_KEY", "ELEVENLABS_API_KEY"):
+        value = os.environ.get(name)
+        if not value:
+            continue
+        variants = {
+            value,
+            value.strip(),
+            value.replace("\n", "\\n").replace("\r", "\\r"),
+        }
+        for variant in variants:
+            if variant:
+                text = text.replace(variant, "REDACTED")
+    return text
+
+
 def narration_words(text):
     return len(str(text).split())
 
 
-def validate_series(series, dry_run=False, check_music=True):
+def validate_series(series, dry_run=False, check_music=True,
+                    segments_range=(SEGMENTS, SEGMENTS)):
     if not isinstance(series, dict):
         raise ValueError("series must be an object")
     for key in ("series_id", "run_id", "title"):
@@ -179,8 +206,11 @@ def validate_series(series, dry_run=False, check_music=True):
             raise ValueError("music file does not exist: " + music)
 
     segments = series.get("segments")
-    if not isinstance(segments, list) or len(segments) != SEGMENTS:
-        raise ValueError(f"segments must contain exactly {SEGMENTS} entries")
+    low, high = segments_range
+    if not isinstance(segments, list) or not low <= len(segments) <= high:
+        if low == high:
+            raise ValueError(f"segments must contain exactly {SEGMENTS} entries")
+        raise ValueError(f"segments must contain between {low} and {high} entries")
     seen = set()
     for ordinal, segment in enumerate(segments, start=1):
         where = f"segments[{ordinal - 1}]"
@@ -234,23 +264,24 @@ def narration_characters(series):
 
 
 def estimate(series):
+    count = len(series["segments"])
     previz_yen = (
-        SEGMENTS * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
+        count * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
         * JANCTION_JPY_PER_GPU_SECOND
     )
-    kie_credits = SEGMENTS * KIE_TASK_CREDITS
+    kie_credits = count * KIE_TASK_CREDITS
     tts_credits = narration_characters(series)
     previz_usd = previz_yen * JPY_PER_USD
     kie_usd = kie_credits * USD_PER_CREDIT
     tts_usd = tts_credits * TTS_USD_PER_CREDIT
     return {
-        "janction_jobs": SEGMENTS,
+        "janction_jobs": count,
         "janction_yen": round(previz_yen, 2),
         "janction_usd": round(previz_usd, 2),
-        "kie_tasks": SEGMENTS,
+        "kie_tasks": count,
         "kie_credits": round(kie_credits, 2),
         "kie_usd": round(kie_usd, 2),
-        "tts_requests": SEGMENTS,
+        "tts_requests": count,
         "tts_characters": tts_credits,
         "tts_usd": round(tts_usd, 2),
         "total_usd": round(previz_usd + kie_usd + tts_usd, 2),
@@ -259,14 +290,15 @@ def estimate(series):
 
 def plan_summary(series):
     summary = estimate(series)
+    count = len(series["segments"])
     summary.update({
         "series_id": series["series_id"],
         "run_id": series["run_id"],
-        "segments": len(series["segments"]),
+        "segments": count,
         "frames_per_clip": SEGMENT_FRAMES,
         "card_frames": CARD_FRAMES,
-        "total_frames": TOTAL_FRAMES,
-        "total_seconds": TOTAL_SECONDS,
+        "total_frames": total_frames(count),
+        "total_seconds": total_seconds(count),
         "shots": [
             {"ordinal": i, "shot_id": s["shot_id"],
              "narration_words": narration_words(s["narration"])}
@@ -340,8 +372,10 @@ def run_lock(run_dir):
             handle.close()
 
 
-def plan_hash():
-    candidate = Path(__file__).resolve().parents[2] / "PLAN-8MIN.md"
+def plan_hash(series=None):
+    short = series is not None and len(series["segments"]) != SEGMENTS
+    candidate = Path(__file__).resolve().parents[2] / (
+        "PLAN-SHORT.md" if short else "PLAN-8MIN.md")
     if candidate.exists():
         return _sha256_file(candidate)
     return None
@@ -365,7 +399,7 @@ def init_run(run_dir, series, approved_budget):
         "run_uuid": str(uuid.uuid4()),
         "approved_budget_usd": round(_finite_number(approved_budget, "approved budget"), 2),
         "series_sha256": _sha256_file(snapshot),
-        "plan_sha256": plan_hash(),
+        "plan_sha256": plan_hash(series),
         "music_sha256": music_sha,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
@@ -375,7 +409,7 @@ def init_run(run_dir, series, approved_budget):
     return approval
 
 
-def load_run(run_dir):
+def load_run(run_dir, segments_range=(SEGMENTS, SEGMENTS)):
     run_dir = Path(run_dir)
     approval = _read_json(run_dir / "approval.json")
     if not approval:
@@ -384,7 +418,7 @@ def load_run(run_dir):
     if _sha256_file(snapshot) != approval["series_sha256"]:
         raise SystemExit("series snapshot hash mismatch; refusing to resume")
     series = _read_json(snapshot)
-    validate_series(series, check_music=False)
+    validate_series(series, check_music=False, segments_range=segments_range)
     _finite_number(approval.get("approved_budget_usd"), "approved_budget_usd")
     if approval.get("music_sha256"):
         captured = next(run_dir.glob("music.*"), None)
@@ -776,12 +810,12 @@ def integrated_loudness(path):
     return float(matches[-1]) if matches else None
 
 
-def black_errors(runs):
+def black_errors(runs, duration=TOTAL_SECONDS):
     """Reject black overlap with the story interval, ignoring card-only black."""
     errors = []
     for start, end, _duration in runs:
         overlap_start = max(start, LEAD_SECONDS)
-        overlap_end = min(end, TOTAL_SECONDS - TAIL_SECONDS)
+        overlap_end = min(end, duration - TAIL_SECONDS)
         if overlap_end - overlap_start >= 0.5:
             errors.append(
                 f"black run {overlap_start:.2f}-{overlap_end:.2f} s inside the story"
@@ -823,7 +857,13 @@ def elevenlabs_tts(series, text, key, speed=None):
                  "Content-Type": "application/json"},
         json=payload, timeout=300,
     )
-    response.raise_for_status()
+    try:
+        response.raise_for_status()
+    except Exception:
+        # The request URL carries the voice ID; never echo it into logs or reports.
+        status = getattr(response, "status_code", "?")
+        reason = getattr(response, "reason", "") or ""
+        raise RuntimeError(f"ElevenLabs TTS failed: HTTP {status} {reason}".strip()) from None
     return response.content, response.headers.get("request-id")
 
 
@@ -845,12 +885,29 @@ def kie_credits(key):
     return float(body["data"])
 
 
+def _kill_process_tree(process):
+    """Kill a shim and its descendants; a bare .kill() leaves the Node child alive."""
+    if os.name == "nt":
+        subprocess.run(["taskkill", "/PID", str(process.pid), "/T", "/F"],
+                       capture_output=True)
+    else:
+        process.kill()
+
+
 def janction_balance_yen():
-    result = subprocess.run(["janction-render", "balance"], capture_output=True, text=True)
-    if result.returncode != 0:
+    process = subprocess.Popen([pipeline.janction_bin(), "balance"],
+                               stdout=subprocess.PIPE, stderr=subprocess.PIPE,
+                               text=True)
+    try:
+        stdout, _stderr = process.communicate(timeout=60)
+    except subprocess.TimeoutExpired:
+        _kill_process_tree(process)
+        process.communicate()
+        return None
+    if process.returncode != 0:
         return None
     try:
-        body = json.loads(result.stdout)
+        body = json.loads(stdout)
     except ValueError:
         return None
     value = body.get("available_yen")
@@ -861,7 +918,7 @@ def janction_balance_yen():
 
 def janction_estimate(scene_path, max_yen):
     result = subprocess.run(
-        ["janction-render", "estimate", str(scene_path),
+        [pipeline.janction_bin(), "estimate", str(scene_path),
          "--frames", f"1-{SEGMENT_FRAMES}", "--size", f"{WIDTH}x{HEIGHT}",
          "--engine", "eevee", "--max-yen", str(max_yen)],
         capture_output=True, text=True,
@@ -884,7 +941,7 @@ def janction_estimate(scene_path, max_yen):
 
 def janction_status(job_id):
     try:
-        result = subprocess.run(["janction-render", "status", job_id],
+        result = subprocess.run([pipeline.janction_bin(), "status", job_id],
                                 capture_output=True, text=True, timeout=60)
         if result.returncode != 0:
             return None
@@ -917,6 +974,7 @@ def janction_render(scene_path, out_dir, max_yen, idem_key, estimate_id=None):
     command += ["--idempotency-key", idem_key]
     if estimate_id:
         command += ["--estimate-id", estimate_id]
+    command[0] = pipeline.janction_bin()
     result = subprocess.run(command, capture_output=True, text=True)
     output = (result.stdout or "") + (result.stderr or "")
     if result.returncode != 0:
@@ -962,7 +1020,7 @@ def previz_binding(run_dir, series, ordinal):
 
 def recover_previz(run_dir, series, ordinal, job_id, ledger, ledger_path, key, entry):
     work = Path(run_dir) / "previz" / f"job_{ordinal:02d}"
-    subprocess.run(["janction-render", "download", job_id, "--out", str(work)],
+    subprocess.run([pipeline.janction_bin(), "download", job_id, "--out", str(work)],
                    check=True, capture_output=True)
     source = pipeline.find_previz(work)
     final = _previz_path(run_dir, ordinal)
@@ -1119,7 +1177,7 @@ def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
             if match:
                 set_provider(ledger, key, match.group(1))
                 _write_json(ledger_path, ledger)
-                subprocess.run(["janction-render", "download", match.group(1),
+                subprocess.run([pipeline.janction_bin(), "download", match.group(1),
                                 "--out", str(work)], check=False, capture_output=True)
             source_mp4 = pipeline.find_previz(work)
             normalize_video(source_mp4, final)
@@ -1242,7 +1300,7 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
     pending_chars = sum(
         len(series["segments"][i - 1]["narration"])
         * tts_attempts_needed(run_dir, series, ledger, approval["run_uuid"], i)
-        for i in range(1, SEGMENTS + 1)
+        for i in range(1, len(series["segments"]) + 1)
     )
     remaining = elevenlabs_remaining(eleven_key)
     if remaining < pending_chars:
@@ -1640,6 +1698,7 @@ def music_problem(path):
 
 def stage_assemble(run_dir, series, approval):
     run_dir = Path(run_dir)
+    count = len(series["segments"])
     errors = binding_errors(run_dir, series)
     if errors:
         raise SystemExit("cannot assemble: " + "; ".join(errors))
@@ -1650,7 +1709,7 @@ def stage_assemble(run_dir, series, approval):
                       text=series["title"], accent=first.get("accent"))
     outro = make_card(cards / "outro.mp4", series["segments"][-1]["palette"]["ground"])
 
-    clips = [_clip_path(run_dir, i) for i in range(1, SEGMENTS + 1)]
+    clips = [_clip_path(run_dir, i) for i in range(1, count + 1)]
     missing = [str(p) for p in clips if not p.exists()]
     if missing:
         raise SystemExit("missing clips: " + ", ".join(missing))
@@ -1663,10 +1722,10 @@ def stage_assemble(run_dir, series, approval):
     ]}
     _write_json(run_dir / "assembly.json", manifest)
     silent = concat_files([title] + clips + [outro], run_dir / "video.mp4",
-                          reencode_video=True, frames=TOTAL_FRAMES)
+                          reencode_video=True, frames=total_frames(count))
 
     voice_dir = run_dir / "voice"
-    bad_voice = [i for i in range(1, SEGMENTS + 1)
+    bad_voice = [i for i in range(1, count + 1)
                  if not voice_binding_ok(run_dir, series, i)]
     if bad_voice:
         raise SystemExit("voice artifacts missing or unbound: " + ", ".join(map(str, bad_voice)))
@@ -1674,15 +1733,16 @@ def stage_assemble(run_dir, series, approval):
     tail = make_silence(voice_dir / "tail.wav", TAIL_SECONDS)
     padded = [
         normalize_voice(_voice_path(run_dir, i), voice_dir / f"pad_{i:02d}.wav")
-        for i in range(1, SEGMENTS + 1)
+        for i in range(1, count + 1)
     ]
     audio = concat_files([lead] + padded + [tail], run_dir / "voice.wav")
 
     music = captured_music(run_dir, series, approval)
     final = mux(silent, audio, run_dir / "final.mp4", music=music)
     probe = ffprobe(final)
-    if probe["frames"] != TOTAL_FRAMES:
-        raise SystemExit(f"final has {probe['frames']} frames, expected {TOTAL_FRAMES}")
+    if probe["frames"] != total_frames(count):
+        raise SystemExit(
+            f"final has {probe['frames']} frames, expected {total_frames(count)}")
     return final
 
 
@@ -1693,7 +1753,8 @@ def assembly_errors(run_dir, series):
     manifest = _read_json(Path(run_dir) / "assembly.json") or {}
     entries = manifest.get("segments") or []
     errors = []
-    if len(entries) != SEGMENTS:
+    count = len(series["segments"])
+    if len(entries) != count:
         return [f"assembly manifest has {len(entries)} segments"]
     for i, entry in enumerate(entries, start=1):
         segment = series["segments"][i - 1]
@@ -1718,9 +1779,10 @@ def assembly_errors(run_dir, series):
     return errors
 
 
-def check_run(run_dir, allow_candidate=False):
+def check_run(run_dir, allow_candidate=False, segments_range=(SEGMENTS, SEGMENTS)):
     run_dir = Path(run_dir)
-    series, approval = load_run(run_dir)
+    series, approval = load_run(run_dir, segments_range=segments_range)
+    count = len(series["segments"])
     errors = []
     ledger = _read_json(run_dir / "ledger.json")
     report = _read_json(run_dir / "long-run.json") or {}
@@ -1732,7 +1794,7 @@ def check_run(run_dir, allow_candidate=False):
                   for entry in blocking_entries(ledger, "tts")
                            + blocking_entries(ledger, "kie"))
 
-    for ordinal in range(1, SEGMENTS + 1):
+    for ordinal in range(1, count + 1):
         previz = _previz_path(run_dir, ordinal)
         if not previz_ok(previz):
             errors.append(f"previz {ordinal:02d} missing or outside 360 frames 480x854 24 fps")
@@ -1755,7 +1817,7 @@ def check_run(run_dir, allow_candidate=False):
     errors.extend(assembly_errors(run_dir, series))
     errors.extend(
         f"narration {ordinal:02d} missing or unbound"
-        for ordinal in range(1, SEGMENTS + 1)
+        for ordinal in range(1, count + 1)
         if not voice_binding_ok(run_dir, series, ordinal)
     )
 
@@ -1764,14 +1826,16 @@ def check_run(run_dir, allow_candidate=False):
         errors.append("final.mp4 missing")
         return errors
     probe = ffprobe(final)
-    if probe["frames"] != TOTAL_FRAMES:
-        errors.append(f"final has {probe['frames']} frames, expected {TOTAL_FRAMES}")
+    if probe["frames"] != total_frames(count):
+        errors.append(
+            f"final has {probe['frames']} frames, expected {total_frames(count)}")
     if (probe["width"], probe["height"]) != (WIDTH, HEIGHT):
         errors.append(f"final is {probe['width']}x{probe['height']}")
     if abs(probe["fps"] - FPS) > 0.01:
         errors.append(f"final is {probe['fps']} fps")
-    if abs(probe["duration"] - TOTAL_SECONDS) > 0.25:
-        errors.append(f"final lasts {probe['duration']:.2f} s, expected {TOTAL_SECONDS}")
+    if abs(probe["duration"] - total_seconds(count)) > 0.25:
+        errors.append(
+            f"final lasts {probe['duration']:.2f} s, expected {total_seconds(count)}")
     streams = _streams(final)
     video = next((s for s in streams if s.get("codec_type") == "video"), {})
     audio = next((s for s in streams if s.get("codec_type") == "audio"), {})
@@ -1783,7 +1847,7 @@ def check_run(run_dir, allow_candidate=False):
         errors.append("final audio is not stereo")
     if mean_volume(final) <= -50:
         errors.append("final audio is silent")
-    errors.extend(black_errors(black_runs(final)))
+    errors.extend(black_errors(black_runs(final), duration=total_seconds(count)))
 
     expected = [segment["shot_id"] for segment in series["segments"]]
     record = _read_json(run_dir / "long-run.json") or {}
@@ -1873,7 +1937,7 @@ def pending_work(series, run_dir):
     previz = 0
     kie = 0
     voice_chars = 0
-    for i in range(1, SEGMENTS + 1):
+    for i in range(1, len(series["segments"]) + 1):
         if not previz_ok(_previz_path(run_dir, i)):
             entries = [find_entry(ledger, f"{run_uuid}-previz-{i:02d}-a{attempt}")
                        for attempt in (1, 2)]
@@ -1920,8 +1984,9 @@ def pending_work(series, run_dir):
     }
 
 
-def command_plan(args):
-    series = validate_series(load_series(args.series), dry_run=args.dry_run)
+def command_plan(args, segments_range=(SEGMENTS, SEGMENTS)):
+    series = validate_series(load_series(args.series), dry_run=args.dry_run,
+                             segments_range=segments_range)
     if args.out:
         validate_run_path(args.out, series)
     summary = plan_summary(series)
@@ -1987,7 +2052,7 @@ def _preflight(series, approval, run_dir):
             raise SystemExit(f"JANCTION balance too low: {balance} JPY")
 
 
-def _execute(out, series, approval, args):
+def _execute(out, series, approval, args, segments_range=(SEGMENTS, SEGMENTS)):
     out = Path(out)
     try:
         _preflight(series, approval, out)
@@ -1997,54 +2062,81 @@ def _execute(out, series, approval, args):
         stage_clips(out, series, approval, ledger_path, os.environ["KIE_API_KEY"])
         stage_assemble(out, series, approval)
         write_report(out, series, approval, status="checking")
-        errors = check_run(out, allow_candidate=True)
+        errors = check_run(out, allow_candidate=True, segments_range=segments_range)
         if errors:
             raise SystemExit("check failed: " + "; ".join(errors))
         record = write_report(out, series, approval)
-        errors = check_run(out)
+        errors = check_run(out, segments_range=segments_range)
         if errors:
             raise SystemExit("check failed: " + "; ".join(errors))
     except BaseException as error:
+        message = _redact_credentials(str(error))
         try:
-            write_report(out, series, approval, status="failed", error=str(error))
+            write_report(out, series, approval, status="failed", error=message)
         except Exception:
             pass
-        raise
+        if isinstance(error, KeyboardInterrupt):
+            raise
+        if isinstance(error, SystemExit):
+            raise SystemExit(message) from None
+        raise SystemExit(message) from None
     print("final:", record["final"])
 
 
-def command_render(args):
-    series = validate_series(load_series(args.series))
+def command_render(args, segments_range=(SEGMENTS, SEGMENTS)):
+    series = validate_series(load_series(args.series), segments_range=segments_range)
     out = validate_run_path(args.out, series)
     approved = min(_finite_number(series["budget_usd"], "budget_usd"),
                    _finite_number(args.approve_budget, "approve budget", minimum=0.01))
     out.mkdir(parents=True, exist_ok=True)
     with run_lock(out):
         approval = init_run(out, series, approved)
-        _execute(out, series, approval, args)
+        _execute(out, series, approval, args, segments_range=segments_range)
     return 0
 
 
-def command_resume(args):
+def command_resume(args, segments_range=(SEGMENTS, SEGMENTS)):
     out = Path(args.run)
-    series, approval = load_run(out)
+    series, approval = load_run(out, segments_range=segments_range)
     out = validate_run_path(out, series)
     with run_lock(out):
-        _execute(out, series, approval, args)
+        _execute(out, series, approval, args, segments_range=segments_range)
     return 0
 
 
-def command_check(args):
-    errors = check_run(args.run)
+def command_check(args, segments_range=(SEGMENTS, SEGMENTS)):
+    errors = check_run(args.run, segments_range=segments_range)
     if errors:
         for error in errors:
             print("FAIL:", error)
         return 1
-    print("OK: 32 clips, 11616 frames, voice present, no black runs, mapping ordered")
+    series, _approval = load_run(args.run, segments_range=segments_range)
+    count = len(series["segments"])
+    print(f"OK: {count} clips, {total_frames(count)} frames, voice present, "
+          "no black runs, mapping ordered")
     return 0
 
 
+def load_env_file(path=ENV_FILE, environ=None):
+    """Load KEY=VALUE lines from a .env file; variables already set win."""
+    environ = os.environ if environ is None else environ
+    try:
+        lines = Path(path).read_text(encoding="utf-8").splitlines()
+    except FileNotFoundError:
+        return
+    for line in lines:
+        line = line.strip()
+        if not line or line.startswith("#") or "=" not in line:
+            continue
+        name, value = line.split("=", 1)
+        value = value.strip()
+        if len(value) >= 2 and value[0] == value[-1] and value[0] in "\"'":
+            value = value[1:-1]
+        environ.setdefault(name.strip(), value)
+
+
 def main(argv=None):
+    load_env_file()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 

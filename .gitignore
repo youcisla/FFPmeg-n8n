@@ -28,6 +28,12 @@ n8n_files/
 *.jpeg
 *.webp
 
+# Dashboard build output and browser scratch
+dashboard/target/
+dashboard/.tmp/
+.playwright-mcp/
+!dashboard/evidence/*.png
+
 # Node modules
 **/node_modules/
 

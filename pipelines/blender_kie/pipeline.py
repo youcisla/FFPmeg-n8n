@@ -91,11 +91,16 @@ def kie_payload(spec, video_url):
     return payload
 
 
+def janction_bin():
+    """Full path so Windows can run the .cmd shim; subprocess lacks PATHEXT."""
+    return shutil.which("janction-render") or "janction-render"
+
+
 def render_command(scene_path, spec, out_dir, max_yen, test=False):
     frames = spec["duration_seconds"] * spec["fps"]
     width, height = spec["resolution"]
     command = [
-        "janction-render", "render", str(scene_path),
+        janction_bin(), "render", str(scene_path),
         "--frames", f"1-{frames}",
         "--size", f"{width}x{height}",
         "--fps", str(spec["fps"]),
@@ -269,7 +274,7 @@ def main(argv=None):
                 match = re.search(r"test job (j_[A-Za-z0-9]+)", output)
                 if match:
                     subprocess.run(
-                        ["janction-render", "download", match.group(1), "--out", str(prep_dir)],
+                        [janction_bin(), "download", match.group(1), "--out", str(prep_dir)],
                         check=False,
                     )
                 print("test gate complete; inspect previz before the full render and KIE call")

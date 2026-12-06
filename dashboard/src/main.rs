@@ -1,0 +1,1258 @@
+//! Local pipeline cockpit: a thin, localhost-only view over the Python video pipeline.
+//!
+//! The Python CLI remains the source of truth. This server reads its JSON artifacts,
+//! forwards plan/run/validate calls to the same code paths, and never recomputes cost
+//! or validation. See docs/DASHBOARD-ADR.md.
+
+use axum::{
+    extract::{Query, Request, State},
+    http::{header, HeaderMap, Method, StatusCode},
+    middleware::{self, Next},
+    response::{Html, IntoResponse, Response},
+    routing::{get, post},
+    Json, Router,
+};
+use serde::Serialize;
+use serde_json::{json, Value};
+use std::{
+    collections::HashMap,
+    fs,
+    io::{BufRead, BufReader, Read},
+    path::{Component, Path, PathBuf},
+    process::{Command, Stdio},
+    sync::{Arc, Mutex},
+    time::{Duration, SystemTime, UNIX_EPOCH},
+};
+
+const INDEX: &str = include_str!("../static/index.html");
+const DOC_ALLOWLIST: &[&str] = &[
+    "PLAN-8MIN.md",
+    "PLAN-SHORT.md",
+    "docs/PIPELINE-WORKFLOW.md",
+    "docs/SHORT-PIPELINE-DASHBOARD-BRIEF.md",
+    "docs/SHORT-FORMAT-PROPOSAL.md",
+    "docs/DASHBOARD-ADR.md",
+];
+
+#[derive(Clone, Serialize)]
+struct Job {
+    status: String,
+    exit_code: Option<i64>,
+    log: String,
+}
+
+struct AppState {
+    root: PathBuf,
+    port: u16,
+    secrets: Vec<String>,
+    jobs: Arc<Mutex<HashMap<String, Job>>>,
+}
+
+type ApiResult = Result<Json<Value>, (StatusCode, String)>;
+
+fn bad(message: impl Into<String>) -> (StatusCode, String) {
+    (StatusCode::BAD_REQUEST, message.into())
+}
+
+fn server_error(message: impl std::fmt::Display) -> (StatusCode, String) {
+    (StatusCode::INTERNAL_SERVER_ERROR, message.to_string())
+}
+
+fn safe_slug(value: &str) -> bool {
+    let mut chars = value.chars();
+    matches!(chars.next(), Some(c) if c.is_ascii_alphanumeric())
+        && value.len() <= 64
+        && value
+            .chars()
+            .all(|c| c.is_ascii_alphanumeric() || c == '.' || c == '_' || c == '-')
+}
+
+/// The only accepted run path shape under the pipeline directory:
+/// runs/<series>/<run>, all normal components.
+fn safe_run_path(pipeline_root: &Path, out: &str, slug: &str) -> Result<PathBuf, String> {
+    let path = Path::new(out);
+    if path.is_absolute() {
+        return Err("run path must be relative".into());
+    }
+    let mut parts = Vec::new();
+    for component in path.components() {
+        match component {
+            Component::Normal(value) => parts.push(value.to_string_lossy().to_string()),
+            _ => return Err("run path must not contain . or ..".into()),
+        }
+    }
+    if parts.len() != 3
+        || parts[0] != "runs"
+        || parts[1] != slug
+        || !safe_slug(&parts[1])
+        || !safe_slug(&parts[2])
+    {
+        return Err(format!("run path must be runs/{slug}/<run>"));
+    }
+    Ok(pipeline_root.join(path))
+}
+
+fn duration_seconds(segments: u64) -> f64 {
+    (96 + 360 * segments) as f64 / 24.0
+}
+
+fn duration_table() -> Vec<Value> {
+    [1, 6, 12, 32]
+        .iter()
+        .map(|n| json!({"segments": n, "seconds": duration_seconds(*n)}))
+        .collect()
+}
+
+fn pipeline_dir(root: &Path) -> PathBuf {
+    root.join("pipelines").join("blender_kie")
+}
+
+fn python_command() -> Command {
+    let mut command =
+        Command::new(std::env::var("COCKPIT_PYTHON").unwrap_or_else(|_| "python".to_string()));
+    command
+        .env("PYTHONIOENCODING", "utf-8")
+        .env("PYTHONUTF8", "1");
+    command
+}
+
+fn require_cockpit(headers: &HeaderMap) -> Result<(), (StatusCode, String)> {
+    let ok = headers
+        .get("x-cockpit")
+        .and_then(|value| value.to_str().ok())
+        == Some("1");
+    if ok {
+        Ok(())
+    } else {
+        Err((
+            StatusCode::FORBIDDEN,
+            "missing X-Cockpit: 1 header".to_string(),
+        ))
+    }
+}
+
+/// Browser DNS-rebinding defence: the Host header must name this loopback server.
+fn trusted_host(host: &str, port: u16) -> bool {
+    let allowed = [
+        format!("127.0.0.1:{port}"),
+        format!("localhost:{port}"),
+        format!("[::1]:{port}"),
+    ];
+    allowed.iter().any(|value| value == host)
+        || (port == 80 && ["127.0.0.1", "localhost", "[::1]"].contains(&host))
+}
+
+/// A present Origin must be this server's http origin; absent Origin (CLI clients) is allowed.
+fn trusted_origin(origin: &str, port: u16) -> bool {
+    origin
+        .strip_prefix("http://")
+        .map(|host| trusted_host(host, port))
+        .unwrap_or(false)
+}
+
+async fn guard_requests(
+    State(state): State<Arc<AppState>>,
+    request: Request,
+    next: Next,
+) -> Response {
+    let host = request
+        .headers()
+        .get(header::HOST)
+        .and_then(|value| value.to_str().ok())
+        .map(str::to_string);
+    if !host
+        .as_deref()
+        .map(|value| trusted_host(value, state.port))
+        .unwrap_or(false)
+    {
+        return (StatusCode::FORBIDDEN, "untrusted Host header").into_response();
+    }
+    if request.method() == Method::POST {
+        let origin = request
+            .headers()
+            .get(header::ORIGIN)
+            .and_then(|value| value.to_str().ok())
+            .map(str::to_string);
+        if let Some(origin) = origin {
+            if !trusted_origin(&origin, state.port) {
+                return (StatusCode::FORBIDDEN, "untrusted Origin header").into_response();
+            }
+        }
+    }
+    next.run(request).await
+}
+
+/// Strip voice IDs from any `text-to-speech/<id>` URL that reaches a client.
+fn redact_voice_urls(text: &str) -> String {
+    const MARKER: &str = "text-to-speech/";
+    let mut out = String::new();
+    let mut rest = text;
+    while let Some(index) = rest.find(MARKER) {
+        let (head, tail) = rest.split_at(index + MARKER.len());
+        out.push_str(head);
+        let end = tail
+            .find(|c: char| !(c.is_ascii_alphanumeric() || c == '-' || c == '_'))
+            .unwrap_or(tail.len());
+        out.push_str("REDACTED");
+        rest = &tail[end..];
+    }
+    out.push_str(rest);
+    out
+}
+
+/// Read the configured credential values (never returned) so outbound text can be scrubbed.
+fn load_secrets(root: &Path) -> Vec<String> {
+    const NAMES: [&str; 3] = [
+        "JANCTION_RENDER_API_KEY",
+        "KIE_API_KEY",
+        "ELEVENLABS_API_KEY",
+    ];
+    let mut secrets = Vec::new();
+    let mut add = |value: &str| {
+        let value = value
+            .trim()
+            .trim_matches(|c| c == '"' || c == '\'')
+            .to_string();
+        if value.is_empty() {
+            return;
+        }
+        let escaped = value.replace('\n', "\\n").replace('\r', "\\r");
+        let trimmed = value.trim().to_string();
+        for variant in [value, escaped, trimmed] {
+            if !variant.is_empty() && !secrets.contains(&variant) {
+                secrets.push(variant);
+            }
+        }
+    };
+    for name in NAMES {
+        if let Ok(value) = std::env::var(name) {
+            add(&value);
+        }
+    }
+    if let Ok(text) = fs::read_to_string(root.join(".env")) {
+        for line in text.lines() {
+            let line = line.trim();
+            if line.starts_with('#') || !line.contains('=') {
+                continue;
+            }
+            let (name, value) = line.split_once('=').unwrap_or(("", ""));
+            if NAMES.contains(&name.trim()) {
+                add(value);
+            }
+        }
+    }
+    secrets
+}
+
+fn redact_text(text: &str, secrets: &[String]) -> String {
+    let mut out = redact_voice_urls(text);
+    for secret in secrets {
+        if !secret.is_empty() {
+            out = out.replace(secret, "REDACTED");
+        }
+    }
+    out
+}
+
+fn redact_value(value: &mut Value, secrets: &[String]) {
+    match value {
+        Value::String(text) => *text = redact_text(text, secrets),
+        Value::Array(items) => items
+            .iter_mut()
+            .for_each(|item| redact_value(item, secrets)),
+        Value::Object(map) => map
+            .values_mut()
+            .for_each(|item| redact_value(item, secrets)),
+        _ => {}
+    }
+}
+
+fn read_json(path: &Path) -> Option<Value> {
+    fs::read_to_string(path)
+        .ok()
+        .and_then(|text| serde_json::from_str(&text).ok())
+}
+
+/// The UI never receives a voice ID value; it stays in series.json on disk.
+fn redact_series(series: &Value) -> Value {
+    let mut copy = series.clone();
+    if let Some(voice) = copy
+        .get_mut("voice")
+        .and_then(|value| value.as_object_mut())
+    {
+        if voice.contains_key("voice_id") {
+            voice.insert("voice_id".to_string(), json!("REDACTED"));
+        }
+    }
+    copy
+}
+
+/// Saving keeps the voice binding from disk; the UI cannot change it.
+fn preserve_voice(mut incoming: Value, existing: &Value) -> Value {
+    if let Some(voice) = existing.get("voice").cloned() {
+        if let Some(object) = incoming.as_object_mut() {
+            object.insert("voice".to_string(), voice);
+        }
+    }
+    incoming
+}
+
+fn count_artifacts(dir: &Path, prefix: &str, suffix: &str) -> usize {
+    fs::read_dir(dir)
+        .map(|entries| {
+            entries
+                .flatten()
+                .filter(|entry| {
+                    let name = entry.file_name();
+                    let name = name.to_string_lossy();
+                    name.starts_with(prefix) && name.ends_with(suffix)
+                })
+                .count()
+        })
+        .unwrap_or(0)
+}
+
+fn runs_for(root: &Path, slug: &str) -> Vec<Value> {
+    let dir = root.join("pipelines/blender_kie/runs").join(slug);
+    let mut runs = Vec::new();
+    if let Ok(entries) = fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_dir() {
+                continue;
+            }
+            let Some(run_id) = path.file_name().and_then(|name| name.to_str()) else {
+                continue;
+            };
+            if !safe_slug(run_id) {
+                continue;
+            }
+            let record = read_json(&path.join("long-run.json"));
+            runs.push(json!({
+                "run_id": run_id,
+                "approved": path.join("approval.json").exists(),
+                "status": record.as_ref().and_then(|r| r.get("status")).cloned(),
+                "final": path.join("final.mp4").exists(),
+            }));
+        }
+    }
+    runs.sort_by(|a, b| a["run_id"].as_str().cmp(&b["run_id"].as_str()));
+    runs
+}
+
+fn list_series(root: &Path) -> Vec<Value> {
+    let dir = root.join("pipelines/blender_kie/series");
+    let mut list = Vec::new();
+    if let Ok(entries) = fs::read_dir(dir) {
+        for entry in entries.flatten() {
+            let path = entry.path();
+            if !path.is_dir() {
+                continue;
+            }
+            let Some(slug) = path.file_name().and_then(|name| name.to_str()) else {
+                continue;
+            };
+            if !safe_slug(slug) {
+                continue;
+            }
+            let series = read_json(&path.join("series.json"));
+            let has_review = path.join("REVIEW.md").exists();
+            list.push(json!({
+                "id": slug,
+                "has_series": series.is_some(),
+                "title": series.as_ref().and_then(|s| s.get("title")).cloned(),
+                "segments": series
+                    .as_ref()
+                    .and_then(|s| s.get("segments"))
+                    .and_then(|v| v.as_array())
+                    .map(Vec::len),
+                "run_id": series.as_ref().and_then(|s| s.get("run_id")).cloned(),
+                "has_review": has_review,
+                "runs": runs_for(root, slug),
+            }));
+        }
+    }
+    list.sort_by(|a, b| a["id"].as_str().cmp(&b["id"].as_str()));
+    list
+}
+
+async fn run_cli(
+    root: &Path,
+    args: Vec<String>,
+    timeout_secs: u64,
+) -> Result<std::process::Output, String> {
+    let dir = pipeline_dir(root);
+    let timeout = Duration::from_secs(timeout_secs);
+    tokio::task::spawn_blocking(move || run_with_timeout(dir, &args, timeout))
+        .await
+        .map_err(|error| error.to_string())?
+}
+
+/// Job object bound to the child: dropping it kills any surviving descendants on Windows.
+#[cfg(windows)]
+struct JobGuard(windows_sys::Win32::Foundation::HANDLE);
+
+#[cfg(windows)]
+impl Drop for JobGuard {
+    fn drop(&mut self) {
+        unsafe {
+            windows_sys::Win32::Foundation::CloseHandle(self.0);
+        }
+    }
+}
+
+#[cfg(windows)]
+fn create_kill_on_close_job(pid: u32) -> Option<JobGuard> {
+    use windows_sys::Win32::Foundation::{CloseHandle, HANDLE};
+    use windows_sys::Win32::System::JobObjects::{
+        AssignProcessToJobObject, CreateJobObjectW, JobObjectExtendedLimitInformation,
+        SetInformationJobObject, JOBOBJECT_EXTENDED_LIMIT_INFORMATION,
+        JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE,
+    };
+    use windows_sys::Win32::System::Threading::{
+        OpenProcess, PROCESS_SET_QUOTA, PROCESS_TERMINATE,
+    };
+    unsafe {
+        let job: HANDLE = CreateJobObjectW(std::ptr::null(), std::ptr::null());
+        if job.is_null() {
+            return None;
+        }
+        let mut info: JOBOBJECT_EXTENDED_LIMIT_INFORMATION = std::mem::zeroed();
+        info.BasicLimitInformation.LimitFlags = JOB_OBJECT_LIMIT_KILL_ON_JOB_CLOSE;
+        let configured = SetInformationJobObject(
+            job,
+            JobObjectExtendedLimitInformation,
+            &info as *const _ as *const std::ffi::c_void,
+            std::mem::size_of::<JOBOBJECT_EXTENDED_LIMIT_INFORMATION>() as u32,
+        );
+        if configured == 0 {
+            CloseHandle(job);
+            return None;
+        }
+        let process = OpenProcess(PROCESS_SET_QUOTA | PROCESS_TERMINATE, 0, pid);
+        if process.is_null() {
+            CloseHandle(job);
+            return None;
+        }
+        let assigned = AssignProcessToJobObject(job, process);
+        CloseHandle(process);
+        if assigned == 0 {
+            CloseHandle(job);
+            return None;
+        }
+        Some(JobGuard(job))
+    }
+}
+
+/// Kill a process and its descendants (Windows shims spawn Node children).
+fn kill_process_tree(pid: u32) {
+    #[cfg(windows)]
+    {
+        let _ = Command::new("taskkill")
+            .args(["/PID", &pid.to_string(), "/T", "/F"])
+            .stdout(Stdio::null())
+            .stderr(Stdio::null())
+            .status();
+    }
+    #[cfg(not(windows))]
+    {
+        let _ = Command::new("kill").args(["-9", &pid.to_string()]).status();
+    }
+}
+
+/// Join a pipe reader without letting a surviving descendant block the caller.
+fn join_reader(handle: std::thread::JoinHandle<Vec<u8>>, timeout: Duration) -> Vec<u8> {
+    let (sender, receiver) = std::sync::mpsc::channel();
+    std::thread::spawn(move || {
+        let _ = sender.send(handle.join().unwrap_or_default());
+    });
+    receiver.recv_timeout(timeout).unwrap_or_default()
+}
+
+/// Run a child with a hard deadline; on timeout the whole tree is killed and reaped.
+fn run_with_timeout(
+    dir: PathBuf,
+    args: &[String],
+    timeout: Duration,
+) -> Result<std::process::Output, String> {
+    let mut child = python_command()
+        .args(args)
+        .current_dir(&dir)
+        .stdout(Stdio::piped())
+        .stderr(Stdio::piped())
+        .spawn()
+        .map_err(|error| error.to_string())?;
+    let mut stdout = child.stdout.take().ok_or("child stdout unavailable")?;
+    let mut stderr = child.stderr.take().ok_or("child stderr unavailable")?;
+    #[cfg(windows)]
+    let job = create_kill_on_close_job(child.id());
+    let stdout_reader = std::thread::spawn(move || {
+        let mut buffer = Vec::new();
+        let _ = stdout.read_to_end(&mut buffer);
+        buffer
+    });
+    let stderr_reader = std::thread::spawn(move || {
+        let mut buffer = Vec::new();
+        let _ = stderr.read_to_end(&mut buffer);
+        buffer
+    });
+    let deadline = std::time::Instant::now() + timeout;
+    loop {
+        match child.try_wait().map_err(|error| error.to_string())? {
+            Some(status) => {
+                // A lingering descendant may still hold the pipes; bound the drain and
+                // let the job guard (Windows) kill it when this function returns.
+                let stdout = join_reader(stdout_reader, Duration::from_secs(2));
+                let stderr = join_reader(stderr_reader, Duration::from_secs(2));
+                return Ok(std::process::Output {
+                    status,
+                    stdout,
+                    stderr,
+                });
+            }
+            None if std::time::Instant::now() >= deadline => {
+                #[cfg(windows)]
+                if let Some(job) = &job {
+                    unsafe {
+                        windows_sys::Win32::System::JobObjects::TerminateJobObject(job.0, 1);
+                    }
+                }
+                kill_process_tree(child.id());
+                let _ = child.kill();
+                let _ = child.wait();
+                let _ = join_reader(stdout_reader, Duration::from_secs(2));
+                let _ = join_reader(stderr_reader, Duration::from_secs(2));
+                return Err(format!(
+                    "command timed out after {}s and its tree was killed",
+                    timeout.as_secs()
+                ));
+            }
+            None => std::thread::sleep(Duration::from_millis(25)),
+        }
+    }
+}
+
+async fn run_probe(root: &Path, mode: &str, path: Option<&Path>) -> Result<Value, String> {
+    let mut args = vec![
+        root.join("dashboard/probe.py")
+            .to_string_lossy()
+            .to_string(),
+        mode.to_string(),
+    ];
+    if let Some(path) = path {
+        args.push(path.to_string_lossy().to_string());
+    }
+    let output = run_cli(root, args, 90).await?;
+    let text = String::from_utf8_lossy(&output.stdout);
+    serde_json::from_str(&text).map_err(|error| format!("probe output was not JSON: {error}"))
+}
+
+async fn validate_series_value(root: &Path, series: &Value) -> Result<Value, String> {
+    let tmp_dir = root.join("dashboard").join(".tmp");
+    fs::create_dir_all(&tmp_dir).map_err(|error| error.to_string())?;
+    let stamp = SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|value| value.as_nanos())
+        .unwrap_or(0);
+    let path = tmp_dir.join(format!("series-{stamp}.json"));
+    fs::write(
+        &path,
+        serde_json::to_string_pretty(series).map_err(|error| error.to_string())?,
+    )
+    .map_err(|error| error.to_string())?;
+    let result = run_probe(root, "validate", Some(&path)).await;
+    let _ = fs::remove_file(&path);
+    result
+}
+
+async fn index() -> Html<&'static str> {
+    Html(INDEX)
+}
+
+async fn api_state(State(state): State<Arc<AppState>>) -> ApiResult {
+    let plans: Vec<&str> = DOC_ALLOWLIST
+        .iter()
+        .copied()
+        .filter(|name| state.root.join(name).exists())
+        .collect();
+    Ok(Json(json!({
+        "root": state.root.to_string_lossy(),
+        "series": list_series(&state.root),
+        "plans": plans,
+        "pipeline": [
+            {"stage": "inputs", "detail": "series/<slug>/series.json + script.md (reviewed, hashed)"},
+            {"stage": "plan", "detail": "validate 1-32 segments, price the run, enforce budget"},
+            {"stage": "preflight", "detail": "keys, quotas, balances, disk, binaries"},
+            {"stage": "previz", "detail": "N JANCTION Blender renders, 15 s each, 480x854"},
+            {"stage": "voice", "detail": "N ElevenLabs chunks, 10.0-14.5 s target"},
+            {"stage": "clips", "detail": "N KIE Seedance 2 Mini 480p restyles"},
+            {"stage": "assembly", "detail": "cards + concat + voice mux at -14 LUFS"},
+            {"stage": "check", "detail": "frames, black runs, silence, loudness, SHA256 bindings"}
+        ],
+        "duration_table": duration_table(),
+    })))
+}
+
+async fn api_series(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query
+        .get("id")
+        .ok_or_else(|| bad("id is required"))?
+        .clone();
+    if !safe_slug(&id) {
+        return Err(bad("invalid series id"));
+    }
+    let base = pipeline_dir(&state.root).join("series").join(&id);
+    if !base.is_dir() {
+        return Err((StatusCode::NOT_FOUND, "no such series".to_string()));
+    }
+    let read = |name: &str| fs::read_to_string(base.join(name)).ok();
+    let script = read("script.md");
+    let script_sha = match &script {
+        Some(_) => run_probe(&state.root, "hash", Some(&base.join("script.md")))
+            .await
+            .ok()
+            .and_then(|value| value.get("sha256").cloned()),
+        None => None,
+    };
+    Ok(Json(json!({
+        "id": id,
+        "series": read("series.json")
+            .and_then(|text| serde_json::from_str::<Value>(&text).ok())
+            .as_ref()
+            .map(redact_series),
+        "script": script,
+        "script_sha256": script_sha,
+        "review": read("REVIEW.md"),
+    })))
+}
+
+async fn api_plan(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query
+        .get("id")
+        .ok_or_else(|| bad("id is required"))?
+        .clone();
+    if !safe_slug(&id) {
+        return Err(bad("invalid series id"));
+    }
+    let series_path = format!("series/{id}/series.json");
+    let series = read_json(&pipeline_dir(&state.root).join(&series_path))
+        .ok_or_else(|| (StatusCode::NOT_FOUND, "series.json missing".to_string()))?;
+    let run_id = series
+        .get("run_id")
+        .and_then(|value| value.as_str())
+        .unwrap_or("plan");
+    if !safe_slug(run_id) {
+        return Err(bad("series run_id is not a safe component"));
+    }
+    let out = format!("runs/{id}/{run_id}");
+    let args = vec![
+        "short_pipeline.py".to_string(),
+        "plan".to_string(),
+        "--series".to_string(),
+        series_path,
+        "--out".to_string(),
+        out,
+        "--dry-run".to_string(),
+    ];
+    let output = run_cli(&state.root, args, 60).await.map_err(server_error)?;
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+    let plan = serde_json::from_str::<Value>(&stdout).ok();
+    Ok(Json(json!({
+        "exit_code": output.status.code(),
+        "plan": plan,
+        "stdout": if plan.is_some() { Value::Null } else { Value::String(stdout) },
+        "stderr": String::from_utf8_lossy(&output.stderr),
+    })))
+}
+
+async fn api_preflight(State(state): State<Arc<AppState>>) -> ApiResult {
+    let value = run_probe(&state.root, "preflight", None)
+        .await
+        .map_err(server_error)?;
+    Ok(Json(value))
+}
+
+async fn api_prices(State(_state): State<Arc<AppState>>) -> ApiResult {
+    Ok(Json(json!({
+        "verified_at": "2026-11-28",
+        "note": "Fallback constants are the same ones long_pipeline.py uses; the CLI dry-run is authoritative.",
+        "items": [
+            {
+                "provider": "KIE",
+                "item": "Seedance 2 Mini 480p, 15 s task",
+                "formula": "30 billed s x 2.4 credits x $0.005",
+                "unit": "72 credits per task",
+                "usd_per_task": 0.36,
+                "source": "https://kie.ai/seedance-2-mini",
+                "fallback": "KIE_TASK_CREDITS = 72, USD_PER_CREDIT = 0.005"
+            },
+            {
+                "provider": "JANCTION",
+                "item": "Blender previz, 480x854, 360 frames, EEVEE",
+                "formula": "360 frames x 0.525 GPU-s x 0.1 JPY",
+                "unit": "18.9 JPY per task (measured rate)",
+                "usd_per_task": 0.12,
+                "source": "https://render.janction.jp/benchmarks",
+                "fallback": "JANCTION_GPU_SECONDS_PER_FRAME = 0.525; 605 JPY / 32 jobs measured"
+            },
+            {
+                "provider": "ElevenLabs",
+                "item": "TTS, eleven_multilingual_v2",
+                "formula": "narration characters x $0.0002",
+                "unit": "$0.0002 per character (Starter)",
+                "usd_per_task": 0.0002,
+                "source": "https://elevenlabs.io/pricing",
+                "fallback": "TTS_USD_PER_CREDIT = 0.0002; free quota 10,000 characters"
+            }
+        ],
+        "budget_frame": {"monthly_eur": 50, "note": "PLAN-8MIN assumption; short episodes cost about $3.10 each"},
+        "balances_endpoint": "/api/preflight",
+        "duration_table": duration_table(),
+    })))
+}
+
+async fn api_plan_doc(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let name = query.get("name").ok_or_else(|| bad("name is required"))?;
+    if !DOC_ALLOWLIST.contains(&name.as_str()) {
+        return Err((StatusCode::FORBIDDEN, "document is not allowlisted".into()));
+    }
+    let text = fs::read_to_string(state.root.join(name))
+        .map_err(|_| (StatusCode::NOT_FOUND, "document missing".to_string()))?;
+    Ok(Json(json!({"name": name, "text": text})))
+}
+
+async fn api_run_state(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    let run = query.get("run").ok_or_else(|| bad("run is required"))?;
+    let dir =
+        safe_run_path(&pipeline_dir(&state.root), &format!("runs/{id}/{run}"), id).map_err(bad)?;
+    let live_ledger = run_probe(&state.root, "ledger", Some(&dir)).await.ok();
+    let ledger = read_json(&dir.join("ledger.json"));
+    let mut approval = read_json(&dir.join("approval.json"));
+    let mut record = read_json(&dir.join("long-run.json"));
+    let mut uploads = read_json(&dir.join("uploads.json"));
+    let mut assembly = read_json(&dir.join("assembly.json"));
+    let mut ledger_view = ledger.clone();
+    for value in [
+        &mut approval,
+        &mut record,
+        &mut uploads,
+        &mut assembly,
+        &mut ledger_view,
+    ]
+    .into_iter()
+    .flatten()
+    {
+        redact_value(value, &state.secrets);
+    }
+    let counts = ledger
+        .as_ref()
+        .and_then(|value| value.get("entries"))
+        .and_then(|value| value.as_array())
+        .map(|entries| {
+            let mut counts: HashMap<String, i64> = HashMap::new();
+            for entry in entries {
+                if let Some(state) = entry.get("state").and_then(|value| value.as_str()) {
+                    *counts.entry(state.to_string()).or_insert(0) += 1;
+                }
+            }
+            json!(counts)
+        });
+    Ok(Json(json!({
+        "id": id,
+        "run": run,
+        "approval": approval,
+        "ledger_counts": counts,
+        "ledger_state": live_ledger.as_ref().and_then(|value| value.get("state")).cloned(),
+        "ledger_entries": live_ledger.as_ref().and_then(|value| value.get("entries")).cloned(),
+        "ledger": ledger_view,
+        "record": record,
+        "uploads": uploads,
+        "assembly": assembly,
+        "stages": {
+            "previz": count_artifacts(&dir.join("previz"), "previz_", ".mp4"),
+            "voice": count_artifacts(&dir.join("voice"), "voice_", ".mp3"),
+            "clips": count_artifacts(&dir.join("clips"), "clip_", ".mp4"),
+            "cards": count_artifacts(&dir.join("cards"), "", ".mp4"),
+        },
+        "final": dir.join("final.mp4").to_string_lossy(),
+        "final_exists": dir.join("final.mp4").exists(),
+    })))
+}
+
+async fn api_job(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    let offset = query
+        .get("offset")
+        .and_then(|value| value.parse::<usize>().ok())
+        .unwrap_or(0);
+    let jobs = state.jobs.lock().unwrap();
+    let job = jobs
+        .get(id)
+        .ok_or_else(|| (StatusCode::NOT_FOUND, "no such job".to_string()))?;
+    let sanitized = redact_text(&job.log, &state.secrets);
+    let start = if offset <= sanitized.len() && sanitized.is_char_boundary(offset) {
+        offset
+    } else {
+        0
+    };
+    Ok(Json(json!({
+        "status": job.status,
+        "exit_code": job.exit_code,
+        "log": &sanitized[start..],
+        "next": sanitized.len(),
+    })))
+}
+
+async fn api_validate(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    require_cockpit(&headers)?;
+    let series = body
+        .get("series")
+        .ok_or_else(|| bad("series is required"))?;
+    let id = series
+        .get("series_id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| bad("series.series_id is required"))?;
+    if !safe_slug(id) {
+        return Err(bad("invalid series id"));
+    }
+    let path = pipeline_dir(&state.root)
+        .join("series")
+        .join(id)
+        .join("series.json");
+    let existing = read_json(&path)
+        .ok_or_else(|| (StatusCode::NOT_FOUND, "series.json missing".to_string()))?;
+    let merged = preserve_voice(series.clone(), &existing);
+    let result = validate_series_value(&state.root, &merged)
+        .await
+        .map_err(server_error)?;
+    Ok(Json(result))
+}
+
+async fn api_save(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    require_cockpit(&headers)?;
+    let id = body
+        .get("id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| bad("id is required"))?;
+    if !safe_slug(id) {
+        return Err(bad("invalid series id"));
+    }
+    let series = body
+        .get("series")
+        .ok_or_else(|| bad("series is required"))?;
+    if series.get("series_id").and_then(|value| value.as_str()) != Some(id) {
+        return Err(bad("series.series_id must equal the selected id"));
+    }
+    let path = pipeline_dir(&state.root)
+        .join("series")
+        .join(id)
+        .join("series.json");
+    let existing = read_json(&path)
+        .ok_or_else(|| (StatusCode::NOT_FOUND, "series.json missing".to_string()))?;
+    let merged = preserve_voice(series.clone(), &existing);
+    let check = validate_series_value(&state.root, &merged)
+        .await
+        .map_err(server_error)?;
+    if check.get("ok") != Some(&Value::Bool(true)) {
+        return Ok(Json(json!({"ok": false, "validation": check})));
+    }
+    let tmp = path.with_extension("json.tmp");
+    fs::write(
+        &tmp,
+        serde_json::to_string_pretty(&merged).map_err(server_error)?,
+    )
+    .map_err(server_error)?;
+    fs::rename(&tmp, &path).map_err(server_error)?;
+    Ok(Json(
+        json!({"ok": true, "path": path.to_string_lossy(), "validation": check}),
+    ))
+}
+
+async fn api_run(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    require_cockpit(&headers)?;
+    let id = body
+        .get("id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| bad("id is required"))?;
+    if !safe_slug(id) {
+        return Err(bad("invalid series id"));
+    }
+    let mode = body
+        .get("mode")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| bad("mode is required"))?;
+    let series_path = format!("series/{id}/series.json");
+    let series = read_json(&pipeline_dir(&state.root).join(&series_path))
+        .ok_or_else(|| (StatusCode::NOT_FOUND, "series.json missing".to_string()))?;
+    let series_run = series
+        .get("run_id")
+        .and_then(|value| value.as_str())
+        .unwrap_or("run");
+    let requested_run = body.get("run").and_then(|value| value.as_str());
+    if let Some(run) = requested_run {
+        if !safe_slug(run) {
+            return Err(bad("invalid run id"));
+        }
+    }
+    let run_id = if mode == "render" {
+        series_run
+    } else {
+        requested_run.unwrap_or(series_run)
+    };
+    let out = format!("runs/{id}/{run_id}");
+    safe_run_path(&pipeline_dir(&state.root), &out, id).map_err(bad)?;
+    let mut args = vec!["short_pipeline.py".to_string()];
+    match mode {
+        "render" => {
+            let budget = body
+                .get("budget")
+                .and_then(|value| value.as_f64())
+                .unwrap_or(0.0);
+            if !budget.is_finite() || budget <= 0.0 {
+                return Err(bad("budget must be a positive number"));
+            }
+            args.extend([
+                "render".to_string(),
+                "--series".to_string(),
+                series_path,
+                "--out".to_string(),
+                out.clone(),
+                "--approve-budget".to_string(),
+                format!("{budget}"),
+            ]);
+        }
+        "resume" => args.extend(["resume".to_string(), "--run".to_string(), out.clone()]),
+        "check" => args.extend(["check".to_string(), "--run".to_string(), out.clone()]),
+        _ => return Err(bad("mode must be render, resume, or check")),
+    }
+    let job = start_job(&state, mode, args.clone());
+    Ok(Json(
+        json!({"job": job, "mode": mode, "out": out, "command": args}),
+    ))
+}
+
+fn now_nanos() -> u128 {
+    SystemTime::now()
+        .duration_since(UNIX_EPOCH)
+        .map(|value| value.as_nanos())
+        .unwrap_or(0)
+}
+
+fn start_job(state: &Arc<AppState>, label: &str, args: Vec<String>) -> String {
+    let id = format!("{:x}-{:x}", now_nanos(), std::process::id());
+    state.jobs.lock().unwrap().insert(
+        id.clone(),
+        Job {
+            status: "running".to_string(),
+            exit_code: None,
+            log: format!("[{label}] {}\n", args.join(" ")),
+        },
+    );
+    let jobs = state.jobs.clone();
+    let root = state.root.clone();
+    let job_id = id.clone();
+    std::thread::spawn(move || {
+        let mut command = python_command();
+        let spawned = command
+            .args(&args)
+            .current_dir(pipeline_dir(&root))
+            .stdout(Stdio::piped())
+            .stderr(Stdio::piped())
+            .spawn();
+        match spawned {
+            Ok(mut child) => {
+                let mut readers = Vec::new();
+                if let Some(stdout) = child.stdout.take() {
+                    let jobs = jobs.clone();
+                    let job_id = job_id.clone();
+                    readers.push(std::thread::spawn(move || {
+                        append_lines(stdout, jobs, job_id, None)
+                    }));
+                }
+                if let Some(stderr) = child.stderr.take() {
+                    let jobs = jobs.clone();
+                    let job_id = job_id.clone();
+                    readers.push(std::thread::spawn(move || {
+                        append_lines(stderr, jobs, job_id, Some("[stderr] "))
+                    }));
+                }
+                for reader in readers {
+                    let _ = reader.join();
+                }
+                let code = child
+                    .wait()
+                    .ok()
+                    .and_then(|status| status.code())
+                    .map(i64::from);
+                let mut jobs = jobs.lock().unwrap();
+                if let Some(job) = jobs.get_mut(&job_id) {
+                    job.exit_code = code;
+                    job.status = if code == Some(0) {
+                        "succeeded"
+                    } else {
+                        "failed"
+                    }
+                    .to_string();
+                    job.log.push_str(&format!(
+                        "[exit {}]\n",
+                        code.map(|value| value.to_string())
+                            .unwrap_or_else(|| "signal".to_string())
+                    ));
+                }
+            }
+            Err(error) => {
+                let mut jobs = jobs.lock().unwrap();
+                if let Some(job) = jobs.get_mut(&job_id) {
+                    job.status = "failed".to_string();
+                    job.log.push_str(&format!("[spawn failed] {error}\n"));
+                }
+            }
+        }
+    });
+    id
+}
+
+fn append_lines(
+    stream: impl Read,
+    jobs: Arc<Mutex<HashMap<String, Job>>>,
+    job_id: String,
+    prefix: Option<&'static str>,
+) {
+    for line in BufReader::new(stream).lines() {
+        let Ok(line) = line else { break };
+        let mut jobs = jobs.lock().unwrap();
+        if let Some(job) = jobs.get_mut(&job_id) {
+            if let Some(prefix) = prefix {
+                job.log.push_str(prefix);
+            }
+            job.log.push_str(&line);
+            job.log.push('\n');
+        }
+    }
+}
+
+#[tokio::main]
+async fn main() {
+    let mut args = std::env::args().skip(1);
+    let root = match (args.next().as_deref(), args.next()) {
+        (Some("--root"), Some(path)) => PathBuf::from(path),
+        _ => PathBuf::from(env!("CARGO_MANIFEST_DIR"))
+            .parent()
+            .expect("dashboard lives in the repository")
+            .to_path_buf(),
+    };
+    let port: u16 = std::env::var("COCKPIT_PORT")
+        .ok()
+        .and_then(|value| value.parse().ok())
+        .unwrap_or(8787);
+    let root = fs::canonicalize(&root).unwrap_or(root);
+    let secrets = load_secrets(&root);
+    let state = Arc::new(AppState {
+        root,
+        port,
+        secrets,
+        jobs: Arc::new(Mutex::new(HashMap::new())),
+    });
+    let app = Router::new()
+        .route("/", get(index))
+        .route("/api/state", get(api_state))
+        .route("/api/series", get(api_series))
+        .route("/api/plan", get(api_plan))
+        .route("/api/preflight", get(api_preflight))
+        .route("/api/prices", get(api_prices))
+        .route("/api/plan-doc", get(api_plan_doc))
+        .route("/api/run-state", get(api_run_state))
+        .route("/api/job", get(api_job))
+        .route("/api/validate", post(api_validate))
+        .route("/api/save", post(api_save))
+        .route("/api/run", post(api_run))
+        .with_state(state.clone())
+        .layer(middleware::from_fn_with_state(state, guard_requests));
+    let listener = tokio::net::TcpListener::bind(("127.0.0.1", port))
+        .await
+        .expect("bind 127.0.0.1");
+    println!("pipeline cockpit on http://127.0.0.1:{port}");
+    axum::serve(listener, app).await.expect("server");
+}
+
+#[cfg(test)]
+mod tests {
+    use super::*;
+
+    #[test]
+    fn duration_table_matches_the_python_contract() {
+        let table = [(1u64, 19.0), (6, 94.0), (12, 184.0), (32, 484.0)];
+        for (segments, seconds) in table {
+            assert!((duration_seconds(segments) - seconds).abs() < 1e-9);
+        }
+    }
+
+    #[test]
+    fn slug_rejects_traversal_and_separators() {
+        assert!(safe_slug("business-collapse-short-001"));
+        for bad in ["..", "a/b", "a\\b", "", ".hidden", "a..b/"] {
+            assert!(!safe_slug(bad), "{bad} should be rejected");
+        }
+    }
+
+    #[test]
+    fn run_path_must_match_the_series_and_stay_under_runs() {
+        let root = Path::new("C:/repo");
+        assert!(safe_run_path(root, "runs/demo/2026-12-06-a", "demo").is_ok());
+        for bad in [
+            "runs/other/2026-12-06-a",
+            "C:/tmp/run",
+            "runs/demo/../escape",
+            "runs/demo",
+            "runs/demo/run/extra",
+        ] {
+            assert!(
+                safe_run_path(root, bad, "demo").is_err(),
+                "{bad} should be rejected"
+            );
+        }
+    }
+
+    #[test]
+    fn docs_are_an_allowlist() {
+        assert!(DOC_ALLOWLIST.contains(&"PLAN-SHORT.md"));
+        assert!(!DOC_ALLOWLIST.contains(&"../.env"));
+        assert!(!DOC_ALLOWLIST.contains(&"pipelines/blender_kie/series/x/series.json"));
+    }
+
+    #[test]
+    fn voice_id_is_redacted_on_read_and_preserved_on_write() {
+        let series = json!({"voice": {"voice_id": "real-id", "model_id": "m"}, "segments": []});
+        let redacted = redact_series(&series);
+        assert_eq!(redacted["voice"]["voice_id"], "REDACTED");
+        let merged = preserve_voice(redacted, &series);
+        assert_eq!(merged["voice"]["voice_id"], "real-id");
+
+        // A placeholder on disk must reappear for validation, never the sentinel.
+        let placeholder = json!({"voice": {"voice_id": "REPLACE_ME"}});
+        let merged = preserve_voice(redact_series(&placeholder), &placeholder);
+        assert_eq!(merged["voice"]["voice_id"], "REPLACE_ME");
+    }
+
+    #[test]
+    fn artifact_counting_matches_prefix_and_suffix() {
+        let dir = std::env::temp_dir().join(format!("cockpit-count-{}", now_nanos()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(dir.join("previz_01.mp4"), b"x").unwrap();
+        fs::write(dir.join("previz_02.mp4"), b"x").unwrap();
+        fs::write(dir.join("scene_01.py"), b"x").unwrap();
+        assert_eq!(count_artifacts(&dir, "previz_", ".mp4"), 2);
+        assert_eq!(count_artifacts(&dir, "voice_", ".mp3"), 0);
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn timed_out_command_kills_the_tree_and_returns() {
+        let start = std::time::Instant::now();
+        let args = vec![
+            "-c".to_string(),
+            "import subprocess, sys, time; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)']); time.sleep(30)".to_string(),
+        ];
+        let result = run_with_timeout(std::env::temp_dir(), &args, Duration::from_secs(1));
+        assert!(result.is_err());
+        assert!(start.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn parent_exit_with_lingering_descendant_is_bounded() {
+        let start = std::time::Instant::now();
+        let args = vec![
+            "-c".to_string(),
+            "import subprocess, sys; subprocess.Popen([sys.executable, '-c', 'import time; time.sleep(30)'])".to_string(),
+        ];
+        let result = run_with_timeout(std::env::temp_dir(), &args, Duration::from_secs(1));
+        assert!(result.is_ok());
+        assert!(start.elapsed() < Duration::from_secs(5));
+    }
+
+    #[test]
+    fn configured_credentials_are_loaded_and_redacted() {
+        let dir = std::env::temp_dir().join(format!("cockpit-env-{}", now_nanos()));
+        fs::create_dir_all(&dir).unwrap();
+        fs::write(
+            dir.join(".env"),
+            "KIE_API_KEY='abc123secret'\nELEVENLABS_API_KEY= spaced-secret \n",
+        )
+        .unwrap();
+        let secrets = load_secrets(&dir);
+        let text = redact_text("bad abc123secret and spaced-secret", &secrets);
+        assert!(!text.contains("abc123secret"));
+        assert!(!text.contains("spaced-secret"));
+        assert!(text.contains("REDACTED"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn inherited_credentials_are_also_scrubbed() {
+        let dir = std::env::temp_dir().join(format!("cockpit-env2-{}", now_nanos()));
+        fs::create_dir_all(&dir).unwrap();
+        std::env::set_var("KIE_API_KEY", "inherited-secret-42");
+        let secrets = load_secrets(&dir);
+        let text = redact_text("boom inherited-secret-42", &secrets);
+        std::env::remove_var("KIE_API_KEY");
+        assert!(!text.contains("inherited-secret-42"));
+        assert!(text.contains("REDACTED"));
+        let _ = fs::remove_dir_all(&dir);
+    }
+
+    #[test]
+    fn voice_ids_are_stripped_from_error_text() {
+        let text = "402 for url https://api.elevenlabs.io/v1/text-to-speech/abc123XYZ/?x=1 failed";
+        let redacted = redact_voice_urls(text);
+        assert!(!redacted.contains("abc123XYZ"));
+        assert!(redacted.contains("text-to-speech/REDACTED"));
+        assert!(redacted.contains("failed"));
+    }
+
+    #[test]
+    fn host_and_origin_checks_reject_rebinding() {
+        assert!(trusted_host("127.0.0.1:8791", 8791));
+        assert!(trusted_host("localhost:8791", 8791));
+        assert!(!trusted_host("evil.example:8791", 8791));
+        assert!(!trusted_host("127.0.0.1:9999", 8791));
+        assert!(trusted_origin("http://127.0.0.1:8791", 8791));
+        assert!(!trusted_origin("http://evil.example", 8791));
+        assert!(!trusted_origin("null", 8791));
+    }
+
+    #[test]
+    fn post_requests_require_the_cockpit_header() {
+        let mut headers = HeaderMap::new();
+        assert!(require_cockpit(&headers).is_err());
+        headers.insert("x-cockpit", "1".parse().unwrap());
+        assert!(require_cockpit(&headers).is_ok());
+    }
+}

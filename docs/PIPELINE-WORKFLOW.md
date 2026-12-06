@@ -4,6 +4,10 @@ One page for the `pipelines/blender_kie` long-form pipeline: script to `final.mp
 No code reading required. Interactive version: [pipeline-workflow.html](pipeline-workflow.html)
 (download and open in a browser).
 
+Short-form mode: the same stages run for 1-32 shots via `short_pipeline.py`, where
+`duration = 4 s + 15 s x N` (19 s to 8:04) and costs scale with N. See `PLAN-SHORT.md`.
+The local Rust dashboard (`dashboard/`) shows and controls both modes.
+
 Live on Vercel: <https://vercel-pipeline-workflow.vercel.app> — Vercel Authentication is
 enabled, so visitors must sign in with an authorised Vercel account.
 
