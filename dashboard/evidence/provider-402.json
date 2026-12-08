@@ -1,0 +1,24 @@
+{
+  "captured_at": "2026-12-07T23:24:00+0100",
+  "context": "Live 6-shot sculta-previz run, ElevenLabs TTS stage",
+  "request": "POST /v1/text-to-speech/<voice_id>, 1-character diagnostic probe, eleven_multilingual_v2",
+  "status": 402,
+  "provider_body": {
+    "detail": {
+      "type": "payment_required",
+      "code": "paid_plan_required",
+      "message": "Free users cannot use library voices via the API. Please upgrade your subscription to use this voice.",
+      "status": "payment_required"
+    }
+  },
+  "subscription": {
+    "tier": "free",
+    "character_count": 0,
+    "character_limit": 10000
+  },
+  "probes": [
+    {"voice": "configured", "status": 402, "bytes": 256},
+    {"voice": "elevenlabs_default", "status": 402, "bytes": 256}
+  ],
+  "notes": "Both voices returned the same payment_required body. No audio was returned and no characters were consumed. The run stopped before any KIE submission; all six previz clips are local sculta renders. Account upgrade to a paid plan is required before narration can be generated."
+}

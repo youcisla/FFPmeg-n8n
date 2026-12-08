@@ -607,3 +607,32 @@ Subject: `docs/SHORT-PIPELINE-DASHBOARD-BRIEF.md` (approved 2026-12-06).
   113.4 x 1.1 = 124.74 JPY and exits before spending, so the run stays blocked until the
   JANCTION balance is topped up by at least 24.74 JPY.
 - No source changes in this step; no provider called.
+
+## 2026-12-07 — Claude Code (sculta previz provider; first live run)
+
+- Per the user's direction ("use sculpta to generate our 1st video"), added a local previz
+  provider. New `pipelines/blender_kie/sculta_previz.py` renders the blockout still with
+  sculta-3d (`npx -p sculta-3d@0.4.6`, external GPL-3.0 subprocess, no vendoring) and turns it
+  into the 360-frame 480x854 24 fps previz clip with ffmpeg (push/pan/orbit/static proxies).
+  A revision-tagged record lets local previz re-render on code changes without touching paid
+  state.
+- Provider plumbing: `--previz-provider janction|sculta` on plan/render; approval.json pins the
+  provider; resume reads it; `estimate`/`plan_summary` zero the JANCTION units only in sculta
+  mode; `_preflight` requires npx instead of janction-render and skips the JANCTION key and
+  balance gate; `pending_work` ignores local previz. Default (janction) output stays
+  byte-identical: long-plan sha256 `0666430b…a741` re-verified after the change.
+- Tests: 116 offline Python tests pass (7 new sculta/402 tests). Dry run in sculta mode:
+  6 KIE tasks, 432 credits, 1,244 chars, $2.41, zero JANCTION.
+- Live run `runs/business-collapse-short-001/2026-12-06-a` with `--approve-budget 10
+  --previz-provider sculta`: all six previz clips rendered locally and recorded; the run
+  stopped in the ElevenLabs stage with a real HTTP 402. Diagnostic probes (1 char, configured
+  and default voices) both return `paid_plan_required`: "Free users cannot use library voices
+  via the API." Subscription tier is `free` with 0/10,000 characters used. Evidence:
+  `dashboard/evidence/provider-402.json`. No KIE call and no paid charge occurred.
+- Defect fixed from the live failure: a definite 4xx TTS rejection used to be marked
+  `unknown`, wedging resume. It now releases the reservation with the HTTP status as a
+  failed entry; 5xx/network errors still stop as unknown. The existing run's 402 entry was
+  reconciled to failed/$0 with the provider evidence.
+- Blocked: narration needs a paid ElevenLabs plan. After upgrade, `resume` re-renders stale
+  previz locally, generates voice, runs the six KIE tasks, assembles, and checks. KIE 1402.5
+  credits and the $10 cap are sufficient; expected spend about $2.41.

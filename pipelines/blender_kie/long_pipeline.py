@@ -30,6 +30,7 @@ from pathlib import Path
 import build_scene
 import forma_preview
 import pipeline
+import sculta_previz
 
 SEGMENTS = 32
 FPS = 24
@@ -77,6 +78,14 @@ ELEVEN_TTS = "https://api.elevenlabs.io/v1/text-to-speech/{voice_id}"
 ELEVEN_SUBSCRIPTION = "https://api.elevenlabs.io/v1/user/subscription"
 KIE_CREDIT_URL = pipeline.KIE_API + "/chat/credit"
 STYLE_SUFFIX = pipeline.STYLE_SUFFIX
+
+
+class TtsRejected(RuntimeError):
+    """The TTS provider refused the request outright; no audio was generated."""
+
+    def __init__(self, message, status):
+        super().__init__(message)
+        self.status = status
 
 
 class BudgetError(RuntimeError):
@@ -263,9 +272,10 @@ def narration_characters(series):
     return sum(len(segment["narration"]) for segment in series["segments"])
 
 
-def estimate(series):
+def estimate(series, previz_provider="janction"):
     count = len(series["segments"])
     previz_yen = (
+        0.0 if previz_provider == "sculta" else
         count * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
         * JANCTION_JPY_PER_GPU_SECOND
     )
@@ -275,7 +285,7 @@ def estimate(series):
     kie_usd = kie_credits * USD_PER_CREDIT
     tts_usd = tts_credits * TTS_USD_PER_CREDIT
     return {
-        "janction_jobs": count,
+        "janction_jobs": 0 if previz_provider == "sculta" else count,
         "janction_yen": round(previz_yen, 2),
         "janction_usd": round(previz_usd, 2),
         "kie_tasks": count,
@@ -288,8 +298,8 @@ def estimate(series):
     }
 
 
-def plan_summary(series):
-    summary = estimate(series)
+def plan_summary(series, previz_provider="janction"):
+    summary = estimate(series, previz_provider)
     count = len(series["segments"])
     summary.update({
         "series_id": series["series_id"],
@@ -305,6 +315,8 @@ def plan_summary(series):
             for i, s in enumerate(series["segments"], start=1)
         ],
     })
+    if previz_provider != "janction":
+        summary["previz_provider"] = previz_provider
     return summary
 
 
@@ -381,7 +393,9 @@ def plan_hash(series=None):
     return None
 
 
-def init_run(run_dir, series, approved_budget):
+def init_run(run_dir, series, approved_budget, previz_provider="janction"):
+    if previz_provider not in ("janction", "sculta"):
+        raise SystemExit("previz_provider must be janction or sculta")
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     existing = [p for p in run_dir.iterdir() if p.name != "lock"]
@@ -401,6 +415,7 @@ def init_run(run_dir, series, approved_budget):
         "series_sha256": _sha256_file(snapshot),
         "plan_sha256": plan_hash(series),
         "music_sha256": music_sha,
+        "previz_provider": previz_provider,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
     _write_json(run_dir / "approval.json", approval)
@@ -420,6 +435,8 @@ def load_run(run_dir, segments_range=(SEGMENTS, SEGMENTS)):
     series = _read_json(snapshot)
     validate_series(series, check_music=False, segments_range=segments_range)
     _finite_number(approval.get("approved_budget_usd"), "approved_budget_usd")
+    if approval.get("previz_provider", "janction") not in ("janction", "sculta"):
+        raise SystemExit("approval.json has an unknown previz_provider")
     if approval.get("music_sha256"):
         captured = next(run_dir.glob("music.*"), None)
         if captured is None or _sha256_file(captured) != approval["music_sha256"]:
@@ -505,9 +522,11 @@ def commit(ledger, key, usd=None, cost_status="estimated"):
     raise KeyError("no open intent for " + key)
 
 
-def release(ledger, key, note="terminal provider failure", charged_usd=0.0):
+def release(ledger, key, note="terminal provider failure", charged_usd=0.0,
+            allow_unknown=False):
+    states = ("intent", "unknown") if allow_unknown else ("intent",)
     for entry in reversed(ledger["entries"]):
-        if entry["key"] == key and entry["state"] == "intent":
+        if entry["key"] == key and entry["state"] in states:
             entry["state"] = "failed"
             entry["usd"] = round(charged_usd, 4)
             entry["actual_usd"] = round(charged_usd, 4)
@@ -863,8 +882,18 @@ def elevenlabs_tts(series, text, key, speed=None):
         # The request URL carries the voice ID; never echo it into logs or reports.
         status = getattr(response, "status_code", "?")
         reason = getattr(response, "reason", "") or ""
-        raise RuntimeError(f"ElevenLabs TTS failed: HTTP {status} {reason}".strip()) from None
+        message = f"ElevenLabs TTS failed: HTTP {status} {reason}".strip()
+        if isinstance(status, int) and 400 <= status < 500:
+            raise TtsRejected(message, status) from None
+        raise RuntimeError(message) from None
     return response.content, response.headers.get("request-id")
+
+
+def elevenlabs_tier(key):
+    requests = _requests()
+    response = requests.get(ELEVEN_SUBSCRIPTION, headers={"xi-api-key": key}, timeout=60)
+    response.raise_for_status()
+    return str(response.json().get("tier", "")).lower()
 
 
 def elevenlabs_remaining(key):
@@ -1052,6 +1081,8 @@ def recover_previz(run_dir, series, ordinal, job_id, ledger, ledger_path, key, e
 def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
     run_dir = Path(run_dir)
     (run_dir / "previz").mkdir(parents=True, exist_ok=True)
+    if approval.get("previz_provider", "janction") == "sculta":
+        return stage_previz_sculta(run_dir, series, approval)
     ledger = _read_json(ledger_path)
     assert_no_unknown(ledger, "previz")
     for ordinal, segment in enumerate(series["segments"], start=1):
@@ -1199,6 +1230,50 @@ def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
             break
 
 
+def _previz_still_path(run_dir, ordinal):
+    return Path(run_dir) / "previz" / f"still_{ordinal:02d}.png"
+
+
+def _sculta_scene_path(run_dir, ordinal):
+    return Path(run_dir) / "previz" / f"scene_{ordinal:02d}.sculta"
+
+
+def stage_previz_sculta(run_dir, series, approval):
+    """Local previz: sculta still + ffmpeg motion proxy. No provider spend."""
+    run_dir = Path(run_dir)
+    for ordinal, segment in enumerate(series["segments"], start=1):
+        final = _previz_path(run_dir, ordinal)
+        still = _previz_still_path(run_dir, ordinal)
+        record = _read_json(run_dir / "long-run.json", {}) or {}
+        entry = ((record.get("providers") or {}).get("previz") or {}).get(f"{ordinal:02d}")
+        same_revision = bool(entry and entry.get("provider") == "sculta"
+                             and entry.get("revision") == sculta_previz.REVISION)
+        if same_revision:
+            if previz_ok(final) and entry.get("sha256") == _sha256_file(final):
+                continue
+            raise SystemExit(f"previz {ordinal:02d} accepted artifact is missing or invalid")
+        if previz_ok(final) and (not entry or entry.get("provider") != "sculta"):
+            raise SystemExit(
+                f"previz {ordinal:02d} exists without an accepted sculta record"
+            )
+        # No sculta record, or a stale local revision: (re)render below.
+        script = sculta_previz.build_script(series, segment)
+        sculta_previz.render_still(script, _sculta_scene_path(run_dir, ordinal),
+                                   still, segment["camera_move"])
+        sculta_previz.make_motion_video(still, final, segment["camera_move"],
+                                        SEGMENT_FRAMES, FPS, WIDTH, HEIGHT)
+        if not previz_ok(final):
+            raise RuntimeError(f"previz {ordinal:02d} failed frame validation")
+        record_provider(run_dir, "previz", ordinal, {
+            "provider": "sculta",
+            "tool": sculta_previz.SCULTA_PACKAGE,
+            "revision": sculta_previz.REVISION,
+            "shot_id": segment["shot_id"],
+            "sha256": _sha256_file(final),
+            "still_sha256": _sha256_file(still),
+        })
+
+
 def previz_ok(path):
     path = Path(path)
     if not path.exists():
@@ -1319,6 +1394,12 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
             _write_json(ledger_path, ledger)
         try:
             audio, request_id = elevenlabs_tts(series, segment["narration"], eleven_key, speed=speed)
+        except TtsRejected as error:
+            release(ledger, key,
+                    note=f"ElevenLabs rejected the request: HTTP {error.status}",
+                    charged_usd=0.0)
+            _write_json(ledger_path, ledger)
+            raise
         except Exception:
             mark_unknown(ledger, key)
             _write_json(ledger_path, ledger)
@@ -1898,6 +1979,7 @@ def write_report(run_dir, series, approval, status="completed", error=None):
         "run_uuid": approval["run_uuid"],
         "series_sha256": approval["series_sha256"],
         "plan_sha256": approval.get("plan_sha256"),
+        "previz_provider": approval.get("previz_provider", "janction"),
         "approved_budget_usd": approval["approved_budget_usd"],
         "ledger_state": ledger_state(ledger),
         "ledger": ledger,
@@ -1934,11 +2016,12 @@ def pending_work(series, run_dir):
     ledger = _read_json(run_dir / "ledger.json", {"entries": []})
     approval = _read_json(run_dir / "approval.json", {})
     run_uuid = approval.get("run_uuid", "")
+    local_previz = approval.get("previz_provider", "janction") == "sculta"
     previz = 0
     kie = 0
     voice_chars = 0
     for i in range(1, len(series["segments"]) + 1):
-        if not previz_ok(_previz_path(run_dir, i)):
+        if not local_previz and not previz_ok(_previz_path(run_dir, i)):
             entries = [find_entry(ledger, f"{run_uuid}-previz-{i:02d}-a{attempt}")
                        for attempt in (1, 2)]
             covered = any(
@@ -1968,7 +2051,8 @@ def pending_work(series, run_dir):
             )
             if not covered:
                 kie += 1
-    previz_yen = (previz * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
+    previz_yen = (0.0 if local_previz else
+                  previz * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
                   * JANCTION_JPY_PER_GPU_SECOND)
     other_usd = (previz_yen * JPY_PER_USD
                  + kie * KIE_TASK_CREDITS * USD_PER_CREDIT)
@@ -1989,7 +2073,7 @@ def command_plan(args, segments_range=(SEGMENTS, SEGMENTS)):
                              segments_range=segments_range)
     if args.out:
         validate_run_path(args.out, series)
-    summary = plan_summary(series)
+    summary = plan_summary(series, getattr(args, "previz_provider", "janction"))
     if args.forma_preview:
         if not args.out:
             raise SystemExit("--forma-preview requires --out")
@@ -2011,10 +2095,16 @@ def command_plan(args, segments_range=(SEGMENTS, SEGMENTS)):
 
 
 def _preflight(series, approval, run_dir):
-    for binary in ("ffmpeg", "ffprobe", "janction-render"):
+    provider = approval.get("previz_provider", "janction")
+    binaries = ["ffmpeg", "ffprobe"]
+    binaries.append("janction-render" if provider == "janction" else "npx")
+    for binary in binaries:
         if not shutil.which(binary):
             raise SystemExit(binary + " is not installed")
-    for name in ("JANCTION_RENDER_API_KEY", "KIE_API_KEY", "ELEVENLABS_API_KEY"):
+    names = ["KIE_API_KEY", "ELEVENLABS_API_KEY"]
+    if provider == "janction":
+        names.append("JANCTION_RENDER_API_KEY")
+    for name in names:
         if not os.environ.get(name):
             raise SystemExit(name + " is not set")
     run_dir = Path(run_dir)
@@ -2044,7 +2134,12 @@ def _preflight(series, approval, run_dir):
         remaining = elevenlabs_remaining(os.environ["ELEVENLABS_API_KEY"])
         if remaining < pending["voice_characters"]:
             raise SystemExit(f"ElevenLabs quota too low: {remaining} characters left")
-    if pending["previz_jobs"]:
+        tier = elevenlabs_tier(os.environ["ELEVENLABS_API_KEY"])
+        if tier == "free":
+            raise SystemExit(
+                "ElevenLabs API requires a paid plan (tier: free); "
+                "upgrade before generating narration")
+    if pending["previz_jobs"] and provider == "janction":
         balance = janction_balance_yen()
         if balance is None:
             raise SystemExit("JANCTION balance could not be read; refusing to spend")
@@ -2088,9 +2183,12 @@ def command_render(args, segments_range=(SEGMENTS, SEGMENTS)):
     out = validate_run_path(args.out, series)
     approved = min(_finite_number(series["budget_usd"], "budget_usd"),
                    _finite_number(args.approve_budget, "approve budget", minimum=0.01))
+    provider = getattr(args, "previz_provider", "janction")
+    if provider not in ("janction", "sculta"):
+        raise SystemExit("--previz-provider must be janction or sculta")
     out.mkdir(parents=True, exist_ok=True)
     with run_lock(out):
-        approval = init_run(out, series, approved)
+        approval = init_run(out, series, approved, provider)
         _execute(out, series, approval, args, segments_range=segments_range)
     return 0
 

@@ -14,6 +14,7 @@ REPO = ROOT.parents[1]
 sys.path.insert(0, str(ROOT))
 
 import long_pipeline as lp  # noqa: E402
+import sculta_previz  # noqa: E402
 import short_pipeline as sp  # noqa: E402
 
 FULL = json.loads((ROOT / "tests" / "fixtures" / "series_8min.json").read_text(encoding="utf8"))
@@ -126,6 +127,95 @@ class SafetyTests(unittest.TestCase):
                 pending = lp.pending_work(short_series(6), run)
             self.assertEqual(pending["previz_jobs"], 6)
             self.assertEqual(pending["kie_tasks"], 6)
+
+
+class ScultaPrevizTests(unittest.TestCase):
+    def test_sculta_plan_has_no_janction_units(self):
+        summary = lp.plan_summary(short_series(6), "sculta")
+        self.assertEqual(summary["janction_jobs"], 0)
+        self.assertEqual(summary["janction_yen"], 0.0)
+        self.assertEqual(summary["janction_usd"], 0.0)
+        self.assertEqual(summary["total_usd"],
+                         round(summary["kie_usd"] + summary["tts_usd"], 2))
+        self.assertEqual(summary["previz_provider"], "sculta")
+
+    def test_default_plan_output_has_no_provider_field(self):
+        summary = lp.plan_summary(short_series(6))
+        self.assertNotIn("previz_provider", summary)
+        self.assertEqual(summary["janction_jobs"], 6)
+
+    def test_sculta_script_mirrors_the_blockout_and_uses_palette(self):
+        series = short_series(6)
+        segment = series["segments"][0]
+        text = sculta_previz.build_script(series, segment)
+        self.assertIn("sphere(0.45)", text)
+        self.assertIn("cyl(0.22, 1.1)", text)
+        self.assertIn("box(1.2, 1.2, 1.2)", text)
+        hex_subject = segment["palette"]["subject"]
+        rgb = tuple(round(int(hex_subject[i:i + 2], 16) / 255, 4) for i in (1, 3, 5))
+        self.assertIn(str(rgb), text)
+
+    def test_sculta_motion_video_is_a_valid_previz_clip(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            still = Path(tmp) / "still.png"
+            lp._run(["ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi",
+                     "-i", "color=c=0xd8b48a:s=512x512:d=1",
+                     "-frames:v", "1", str(still)])
+            dst = Path(tmp) / "previz.mp4"
+            sculta_previz.make_motion_video(still, dst, "push", 360, 24, 480, 854)
+            probe = lp.ffprobe(dst)
+            self.assertEqual(probe["frames"], 360)
+            self.assertEqual((probe["width"], probe["height"]), (480, 854))
+            self.assertAlmostEqual(probe["fps"], 24.0, places=2)
+
+    def test_sculta_approval_is_pinned_for_resume(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            lp.init_run(run, short_series(6), 10.0, "sculta")
+            _series, approval = lp.load_run(run, segments_range=sp.SEGMENT_RANGE)
+            self.assertEqual(approval["previz_provider"], "sculta")
+
+    def test_pending_work_skips_paid_previz_when_sculta(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            lp.init_run(run, short_series(6), 10.0, "sculta")
+            with mock.patch.object(lp, "clip_ok", return_value=False), \
+                    mock.patch.object(lp, "voice_binding_ok", return_value=False):
+                pending = lp.pending_work(short_series(6), run)
+            self.assertEqual(pending["previz_jobs"], 0)
+            self.assertEqual(pending["previz_yen"], 0.0)
+            self.assertEqual(pending["kie_tasks"], 6)
+
+    def test_provider_402_releases_the_reservation_instead_of_unknown(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            series = short_series(6)
+            lp.init_run(run, series, 10.0)
+            _series, approval = lp.load_run(run, segments_range=sp.SEGMENT_RANGE)
+            rejected = lp.TtsRejected(
+                "ElevenLabs TTS failed: HTTP 402 Payment Required", 402)
+            with mock.patch.object(lp, "elevenlabs_remaining", return_value=10000), \
+                    mock.patch.object(lp, "elevenlabs_tts", side_effect=rejected):
+                with self.assertRaises(lp.TtsRejected):
+                    lp.stage_voice(run, series, approval, run / "ledger.json", "key")
+            ledger = json.loads((run / "ledger.json").read_text(encoding="utf8"))
+            entry = ledger["entries"][0]
+            self.assertEqual(entry["state"], "failed")
+            self.assertEqual(entry["actual_usd"], 0.0)
+            self.assertIn("HTTP 402", entry["note"])
+
+    def test_cli_plan_accepts_sculta_provider(self):
+        series = short_series(6)
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "series.json"
+            path.write_text(json.dumps(series), encoding="utf8")
+            with redirect_stdout(io.StringIO()) as out:
+                code = sp.main(["plan", "--series", str(path), "--dry-run",
+                                "--previz-provider", "sculta"])
+        body = json.loads(out.getvalue())
+        self.assertEqual(code, 0)
+        self.assertEqual(body["previz_provider"], "sculta")
+        self.assertEqual(body["janction_jobs"], 0)
 
 
 if __name__ == "__main__":

@@ -14,7 +14,7 @@ Acceptance checklist (from the brief, one box per evidence item):
 - [x] Dashboard shows pipeline map, stage status, scripts/proposals, series editor, live cost model with provenance, length selector, preflight, dry-run, approval, run/resume/check, streamed log, ledger, artifact path, plan docs
 - [x] Parity test: dashboard plan == CLI dry-run, field-level diff 0 (`FIELD_PARITY OK`, 2026-12-06)
 - [x] Python tests green (108); 8-min dry-run byte-identical (sha256 `0666430b...a741`)
-- [x] `cargo test` (13) + `cargo clippy -- -D warnings` clean; 16 Node interaction tests + 3 probe redaction tests; screenshots for normal plan, over-budget (exit 3), missing key, provider-error (401; a 402 needs a paid TTS POST and was deliberately not triggered)
+- [x] `cargo test` (13) + `cargo clippy -- -D warnings` clean; 16 Node interaction tests + 3 probe redaction tests; screenshots for normal plan, over-budget (exit 3), missing key, provider-error (401); a real provider 402 was captured on the live run, body in `dashboard/evidence/provider-402.json`
 - [ ] Live 90 s run executed only after explicit budget approval; `check` passes; ledger matches provider dashboards — APPROVED 2026-12-07: user stated a $10 budget cap for the 6-shot run. BLOCKED at preflight: JANCTION balance 100.0 JPY < 124.74 JPY required (top-up ≥ 24.74 JPY); the render gate exits before any spend. KIE 1402.5 credits and ElevenLabs 10,000 chars are sufficient.
 - [x] Independent Codex review APPROVED under the `tasks/` workflow — record: `tasks/DASHBOARD-SHORT/claude-codex.md`. APPROVED at round 20 (2026-12-06) after rounds 1–19 findings were fixed; round 12 was killed by host memory pressure before a verdict and was re-run as round 13.
 
