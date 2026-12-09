@@ -7,11 +7,14 @@
 <link rel="icon" href="data:,">
 <style>
 :root{
-  --bg:#0e1116; --panel:#161b22; --line:#2a3240; --text:#e6edf3; --muted:#8b97a8;
+  --bg:#0e1116; --panel:#161b22; --line:#465266; --text:#e6edf3; --muted:#8b97a8;
   --accent:#4a90a4; --warn:#d29922; --bad:#e5534b; --good:#3fb950; --mono:ui-monospace,Consolas,monospace;
 }
 *{box-sizing:border-box}
 body{margin:0;background:var(--bg);color:var(--text);font:14px/1.5 system-ui,Segoe UI,sans-serif}
+:focus-visible{outline:2px solid var(--accent);outline-offset:2px}
+.skip{position:absolute;left:-9999px;top:0;background:var(--panel);padding:8px;z-index:10}
+.skip:focus{left:8px}
 header{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:14px 20px;border-bottom:1px solid var(--line);position:sticky;top:0;background:var(--bg);z-index:5;flex-wrap:wrap}
 h1{font-size:17px;margin:0;letter-spacing:.2px}
 h2{font-size:14px;margin:0 0 10px;color:var(--text);text-transform:uppercase;letter-spacing:.08em}
@@ -23,7 +26,11 @@ main{max-width:1180px;margin:0 auto;padding:16px 20px 60px}
 .card{background:var(--panel);border:1px solid var(--line);border-radius:10px;padding:14px 16px;margin:0 0 14px}
 .row{display:flex;gap:12px;flex-wrap:wrap;align-items:center}
 .grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(260px,1fr));gap:12px}
-label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+label,.label{display:block;color:var(--muted);font-size:12px;margin-bottom:4px}
+.label{font-weight:500}
+td.ok{color:var(--good)}
+td.bad{color:var(--bad)}
+.unknown td{background:#2a1f14}
 input,select,textarea,button{font:inherit;color:var(--text);background:#0b0f14;border:1px solid var(--line);border-radius:7px;padding:7px 9px}
 textarea{width:100%;resize:vertical}
 button{cursor:pointer;background:#1b2430}
@@ -31,8 +38,10 @@ button:hover{border-color:var(--accent)}
 button.primary{background:#1d3a44;border-color:var(--accent)}
 button.danger{background:#3a1d1c;border-color:#7a3a35}
 button:disabled{opacity:.45;cursor:not-allowed}
-table{width:100%;border-collapse:collapse;font-size:13px}
-th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top}
+table{width:100%;max-width:100%;border-collapse:collapse;font-size:13px;table-layout:fixed}
+th,td{text-align:left;padding:6px 8px;border-bottom:1px solid var(--line);vertical-align:top;overflow-wrap:anywhere}
+.grid > *{min-width:0}
+.card{overflow-x:auto}
 th{color:var(--muted);font-weight:500;font-size:11px;text-transform:uppercase;letter-spacing:.05em}
 pre{background:#0b0f14;border:1px solid var(--line);border-radius:8px;padding:10px;overflow:auto;max-height:420px;font-family:var(--mono);font-size:12px;white-space:pre-wrap;word-break:break-word}
 .mono{font-family:var(--mono);font-size:12px;color:var(--muted)}
@@ -52,11 +61,12 @@ small.muted{color:var(--muted)}
 </style>
 </head>
 <body>
+<a class="skip" href="#main">Skip to content</a>
 <header>
   <div class="row"><h1>Pipeline Cockpit</h1><span class="badge local">127.0.0.1 only</span><span id="root" class="mono"></span></div>
-  <div class="row"><span id="status-line" class="badge">loading</span></div>
+  <div class="row"><span id="status-line" class="badge" role="status" aria-live="polite">loading</span></div>
 </header>
-<main>
+<main id="main">
   <section class="card">
     <h2>Pipeline map</h2>
     <div id="pipeline" class="grid"></div>
@@ -67,8 +77,10 @@ small.muted{color:var(--muted)}
     <h2>Series and scripts</h2>
     <div class="row">
       <div><label for="series-select">Series</label><select id="series-select"></select></div>
-      <div><label>Script SHA256</label><span id="script-sha" class="mono">-</span></div>
-      <div><label>Segments / duration</label><span id="series-meta" class="mono">-</span></div>
+      <div><span class="label">Script SHA256</span><span id="script-sha" class="mono">-</span></div>
+      <div><span class="label">Series JSON SHA256</span><span id="series-sha" class="mono">-</span></div>
+      <div><span class="label">Review</span><span id="review-state" class="badge">unknown</span></div>
+      <div><span class="label">Segments / duration</span><span id="series-meta" class="mono">-</span></div>
     </div>
     <div class="grid" style="margin-top:10px">
       <div><h2>Script</h2><pre id="script-view">select a series</pre></div>
@@ -83,8 +95,8 @@ small.muted{color:var(--muted)}
       <div><label for="budget">Series budget (USD)</label><input id="budget" type="number" min="0.01" step="0.01"></div>
       <div><label for="segments-count">Segments (1-32)</label><input id="segments-count" type="number" min="1" max="32" step="1"></div>
       <div><label for="run-id">Run ID (new runs)</label><input id="run-id"></div>
-      <div><label>Draft duration</label><span id="draft-duration" class="mono">-</span></div>
-      <div><label>Voice</label><span id="voice-state" class="mono">configured</span></div>
+      <div><span class="label">Draft duration</span><span id="draft-duration" class="mono">-</span></div>
+      <div><span class="label">Voice</span><span id="voice-state" class="mono">configured</span></div>
     </div>
     <p class="mono">Voice IDs and keys are never editable here. Saving validates through the Python core (1-32 segments).</p>
     <div id="segments"></div>
@@ -92,36 +104,40 @@ small.muted{color:var(--muted)}
       <button id="add-shot">Add shot</button>
       <button id="validate" class="primary" disabled>Validate</button>
       <button id="save" class="primary" disabled>Save series.json</button>
-      <span id="editor-status" class="badge">unchanged</span>
+      <span id="editor-status" class="badge" role="status" aria-live="polite">unchanged</span>
     </div>
     <pre id="validation-out" class="hidden"></pre>
   </section>
 
   <section class="card">
     <h2>Cost model, prices, feasibility</h2>
-    <div class="row"><button id="preflight" class="primary">Fetch live balances</button><span id="preflight-at" class="mono">not fetched</span></div>
+    <div class="row">
+      <button id="preflight" class="primary">Run preflight</button>
+      <span id="preflight-at" class="mono">not fetched</span>
+      <span id="preflight-status" class="badge" role="status" aria-live="polite">unknown</span>
+    </div>
     <div class="grid" style="margin-top:10px">
       <div>
         <h2>Prices (fallback constants = CLI)</h2>
         <table><thead><tr><th>Provider</th><th>Item</th><th>Formula</th><th>Unit</th><th>Source</th></tr></thead><tbody id="prices"></tbody></table>
       </div>
       <div>
-        <h2>Live preflight</h2>
-        <div id="preflight-keys" class="row"></div>
-        <table style="margin-top:8px"><tbody id="balances"></tbody></table>
-        <ul id="preflight-errors" class="badlist"></ul>
+        <h2>Preflight checks (from the CLI)</h2>
+        <table><thead><tr><th>Check</th><th>Required</th><th>Actual</th><th>Result</th><th>Fix</th></tr></thead><tbody id="checks"></tbody></table>
       </div>
     </div>
-    <h2 style="margin-top:14px">Feasibility (plan vs live balances)</h2>
-    <ul id="feasibility" class="warnlist"><li class="muted">Run a dry-run plan and fetch balances to see blockers.</li></ul>
-    <p class="mono">Comparison only. The CLI preflight remains authoritative and refuses a run before any paid call.</p>
+    <p class="mono">These checks come from <code>long_pipeline.preflight_report</code>; the same call refuses a render before any paid call. The dashboard computes nothing.</p>
   </section>
 
   <section class="card">
     <h2>Plan (dry run)</h2>
     <div class="row">
+      <div><label for="provider">Previz provider</label><select id="provider">
+        <option value="janction">JANCTION (cloud, paid)</option>
+        <option value="sculta">sculta (local, free)</option>
+      </select></div>
       <button id="plan" class="primary">Plan this series</button>
-      <span id="plan-status" class="badge">not planned</span>
+      <span id="plan-status" class="badge" role="status" aria-live="polite">not planned</span>
       <span id="plan-budget" class="badge">-</span>
     </div>
     <table style="margin-top:10px"><tbody id="plan-table"></tbody></table>
@@ -132,17 +148,21 @@ small.muted{color:var(--muted)}
     <h2>Approve and run</h2>
     <div class="row">
       <div><label for="run-budget">Typed budget (USD)</label><input id="run-budget" type="number" min="0.01" step="0.01" placeholder="e.g. 4"></div>
+      <div><span class="label">Effective cap</span><span id="effective-cap" class="mono">-</span></div>
       <div><label for="target-run">Resume/check run ID</label><input id="target-run" placeholder="defaults to series run_id"></div>
       <button id="run-render" class="danger">Render (spends money)</button>
       <button id="run-resume">Resume</button>
       <button id="run-check">Check</button>
-      <span id="job-status" class="badge">idle</span>
+      <button id="job-cancel" class="danger">Cancel job</button>
+      <span id="job-status" class="badge" role="status" aria-live="polite">idle</span>
     </div>
-    <p class="mono">The render button forwards to <code>short_pipeline.py render --approve-budget</code>. The ledger, idempotency, and the unknown-outcome stop are unchanged.</p>
+    <p class="mono">Render runs <code>short_pipeline.py render --approve-budget</code> with the effective cap: the smaller of the typed amount and the series budget. The ledger, idempotency, and the unknown-outcome stop are unchanged.</p>
     <pre id="job-log" class="hidden">-</pre>
     <h2 style="margin-top:14px">Run state</h2>
     <div class="row"><button id="load-run">Load run state</button><span id="run-state-status" class="mono">-</span></div>
     <table style="margin-top:8px"><tbody id="run-state"></tbody></table>
+    <h2 style="margin-top:14px">Ledger (unknown entries first)</h2>
+    <table><thead><tr><th>Key</th><th>Stage</th><th>State</th><th>USD</th><th>Reconcile</th></tr></thead><tbody id="ledger-table"></tbody></table>
   </section>
 
   <section class="card">
@@ -163,6 +183,8 @@ function el(tag, props = {}, ...children) {
     if (key === 'text') node.textContent = value;
     else if (key === 'class') node.className = value;
     else if (key === 'dataset') Object.assign(node.dataset, value);
+    else if (key === 'for') node.htmlFor = value;
+    else if (key.includes('-')) node.setAttribute(key, value);
     else node[key] = value;
   }
   for (const child of children) if (child != null) node.append(child);
@@ -259,13 +281,35 @@ async function loadSeries(id) {
   $('script-view').textContent = data.script || '(no script.md)';
   $('review-view').textContent = data.review || '(no REVIEW.md)';
   $('script-sha').textContent = data.script_sha256 || '-';
+  S.baseSha = data.series_sha256 || null;
+  $('series-sha').textContent = data.series_sha256 || '-';
+  S.review = data.review_binding || null;
+  renderReviewState();
   renderEditor();
   $('target-run').value = S.model.run_id || '';
   clearPlan();
   $('run-budget').value = '';
+  renderEffectiveCap();
   $('run-state').textContent = '';
   $('run-state-status').textContent = '-';
-  updateFeasibility();
+  renderChecks();
+}
+
+function renderReviewState() {
+  const node = $('review-state');
+  const binding = S.review;
+  if (!binding) { node.textContent = 'no review record'; node.className = 'badge warn'; return; }
+  if (binding.verdict !== 'APPROVED') {
+    node.textContent = 'verdict ' + (binding.verdict || 'missing');
+    node.className = 'badge bad';
+    return;
+  }
+  const scriptNow = $('script-sha').textContent;
+  const seriesNow = $('series-sha').textContent;
+  const stale = (binding.script_sha256 && scriptNow !== binding.script_sha256)
+    || (binding.series_sha256 && seriesNow !== binding.series_sha256);
+  node.textContent = stale ? 'APPROVED — bytes changed, re-review' : 'APPROVED';
+  node.className = 'badge ' + (stale ? 'bad' : 'local');
 }
 
 function renderEditor() {
@@ -284,38 +328,50 @@ function renderEditor() {
 }
 
 function segmentCard(segment, index) {
-  const head = el('div', { class: 'seg-head' },
-    el('strong', { text: String(index + 1).padStart(2, '0') }),
-    el('label', { text: 'shot_id', style: 'margin:0' }));
-  const shot = el('input', { value: segment.shot_id || '' });
+  const uid = 'seg-' + index;
+  const shot = el('input', { id: uid + '-shot', value: segment.shot_id || '' });
   shot.addEventListener('input', () => { segment.shot_id = shot.value; markDirty(); });
-  const camera = el('select');
+  const camera = el('select', { id: uid + '-camera' });
   for (const move of ['push', 'pan', 'orbit', 'static']) {
     camera.append(el('option', { value: move, text: move }));
   }
-  camera.value = segment.camera_move || 'static';
+  let lastMove = segment.camera_move || 'static';
+  camera.value = lastMove;
   camera.addEventListener('change', () => {
     segment.camera_move = camera.value;
-    segment.camera_detail = CAMERA_DEFAULTS[camera.value];
+    // Keep a hand-written detail unless it was still the previous default.
+    const current = segment.camera_detail || '';
+    if (!current || current === CAMERA_DEFAULTS[lastMove]) {
+      segment.camera_detail = CAMERA_DEFAULTS[camera.value];
+    }
+    lastMove = camera.value;
     markDirty(); renderEditor();
   });
-  const remove = el('button', { text: 'Remove' });
+  const remove = el('button', { text: 'Remove ' + (index + 1), 'aria-label': 'Remove shot ' + (index + 1) });
   remove.addEventListener('click', () => {
     if (S.model.segments.length <= 1) return;
     S.model.segments.splice(index, 1); markDirty(); renderEditor();
   });
-  head.append(shot, el('label', { text: 'camera', style: 'margin:0' }), camera, el('span', { style: 'flex:1' }), remove);
+  const head = el('div', { class: 'seg-head' },
+    el('strong', { text: String(index + 1).padStart(2, '0') }),
+    el('label', { text: 'shot_id', for: uid + '-shot', style: 'margin:0' }),
+    shot,
+    el('label', { text: 'camera', for: uid + '-camera', style: 'margin:0' }),
+    camera,
+    el('span', { style: 'flex:1' }),
+    remove);
 
-  const prompt = el('input', { value: segment.prompt || '', style: 'width:100%' });
+  const prompt = el('input', { id: uid + '-prompt', value: segment.prompt || '', style: 'width:100%' });
   prompt.addEventListener('input', () => { segment.prompt = prompt.value; markDirty(); });
-  const detail = el('input', { value: segment.camera_detail || '', style: 'width:100%' });
+  const detail = el('input', { id: uid + '-detail', value: segment.camera_detail || '', style: 'width:100%' });
   detail.addEventListener('input', () => { segment.camera_detail = detail.value; markDirty(); });
-  const narration = el('textarea', { rows: 3, value: segment.narration || '' });
-  const count = el('span', { class: 'count' });
+  const narration = el('textarea', { id: uid + '-narration', rows: 3, value: segment.narration || '' });
+  const count = el('span', { class: 'count', id: uid + '-count', role: 'status', 'aria-live': 'polite' });
   const updateCount = () => {
     const words = (narration.value.trim().match(/\S+/g) || []).length;
-    count.textContent = words + ' words';
-    count.className = 'count ' + (words >= 25 && words <= 42 ? 'ok' : 'bad');
+    const ok = words >= 25 && words <= 42;
+    count.textContent = words + ' words' + (ok ? '' : ' — out of the 25-42 range');
+    count.className = 'count ' + (ok ? 'ok' : 'bad');
   };
   updateCount();
   narration.addEventListener('input', () => {
@@ -323,18 +379,19 @@ function segmentCard(segment, index) {
   });
   const pal = el('div', { class: 'pal' });
   for (const key of ['ground', 'subject', 'accent']) {
-    const input = el('input', { type: 'color', value: (segment.palette || {})[key] || '#000000' });
+    const id = uid + '-palette-' + key;
+    const input = el('input', { id, type: 'color', value: (segment.palette || {})[key] || '#000000' });
     input.addEventListener('input', () => {
       segment.palette = segment.palette || {}; segment.palette[key] = input.value; markDirty();
     });
-    pal.append(el('span', {}, el('label', { text: key }), input));
+    pal.append(el('span', {}, el('label', { text: key, for: id }), input));
   }
   return el('div', { class: 'seg' }, head,
-    el('label', { text: 'prompt' }), prompt,
-    el('label', { text: 'camera detail', style: 'margin-top:6px' }), detail,
+    el('label', { text: 'prompt', for: uid + '-prompt' }), prompt,
+    el('label', { text: 'camera detail', for: uid + '-detail', style: 'margin-top:6px' }), detail,
     el('div', { class: 'row', style: 'margin-top:6px' },
-      el('div', { style: 'flex:1 1 420px' }, el('label', {}, 'narration ', count), narration),
-      el('div', {}, el('label', { text: 'palette' }), pal)));
+      el('div', { style: 'flex:1 1 420px' }, el('label', { for: uid + '-narration' }, 'narration '), count, narration),
+      el('div', {}, el('span', { class: 'label' }, 'palette'), pal)));
 }
 
 function markDirty() {
@@ -383,7 +440,9 @@ async function save() {
     const id = S.current;
     const revision = S.revision;
     const submitted = JSON.parse(JSON.stringify(S.model));
-    const result = await post('/api/save', { id, series: submitted });
+    const result = await post('/api/save', {
+      id, series: submitted, base_sha256: S.baseSha || undefined,
+    });
     $('validation-out').classList.remove('hidden');
     $('validation-out').textContent = JSON.stringify(result, null, 2);
     if (!result.ok) {
@@ -398,6 +457,11 @@ async function save() {
     }
     S.dirty = false;
     S.revision += 1;
+    if (result.series_sha256) {
+      S.baseSha = result.series_sha256;
+      $('series-sha').textContent = result.series_sha256;
+    }
+    renderReviewState();
     $('editor-status').textContent = 'saved'; $('editor-status').className = 'badge local';
     S.state = await api('/api/state'); renderPipeline();
   } catch (error) { $('editor-status').textContent = 'save failed: ' + error.message; $('editor-status').className = 'badge bad'; }
@@ -429,91 +493,53 @@ function resizeSegments(target) {
 }
 
 async function renderPrices() {
-  const prices = await api('/api/prices');
   const body = $('prices'); body.textContent = '';
-  for (const item of prices.items) {
-    body.append(el('tr', {},
-      el('td', { text: item.provider }), el('td', { text: item.item }),
-      el('td', { class: 'mono', text: item.formula }), el('td', { text: item.unit }),
-      el('td', {}, el('a', { href: item.source, target: '_blank', rel: 'noreferrer', text: 'source', style: 'color:#4a90a4' }),
-        el('div', { class: 'mono', text: 'verified ' + prices.verified_at + ' · fallback: ' + item.fallback }))));
+  try {
+    const prices = await api('/api/prices');
+    for (const item of prices.items) {
+      body.append(el('tr', {},
+        el('td', { text: item.provider }), el('td', { text: item.item }),
+        el('td', { class: 'mono', text: item.formula }), el('td', { text: item.unit }),
+        el('td', {}, el('a', { href: item.source, target: '_blank', rel: 'noreferrer', text: 'source', style: 'color:#4a90a4' }),
+          el('div', { class: 'mono', text: 'verified ' + prices.verified_at + ' · fallback: ' + item.fallback }))));
+    }
+  } catch (error) {
+    body.append(el('tr', {}, el('td', { colspan: 5, class: 'bad', text: 'prices unavailable: ' + error.message })));
   }
 }
 
+function provider() { return $('provider').value === 'sculta' ? 'sculta' : 'janction'; }
+
 async function preflight() {
+  if (!S.current) { setStatus('select a series first', 'warn'); return; }
   $('preflight').disabled = true;
   try {
-    S.preflight = await api('/api/preflight');
-    $('preflight-at').textContent = 'fetched ' + (S.preflight.fetched_at || 'now');
-    const keys = $('preflight-keys'); keys.textContent = '';
-    for (const [name, present] of Object.entries(S.preflight.keys || {})) {
-      keys.append(badge(name.replace('_API_KEY', '') + (present ? ' present' : ' MISSING'), present ? 'local' : 'bad'));
-    }
-    const balances = $('balances'); balances.textContent = '';
-    const map = [['KIE credits', 'kie_credits'], ['ElevenLabs chars', 'elevenlabs_remaining'], ['JANCTION JPY', 'janction_yen']];
-    for (const [label, key] of map) {
-      const value = (S.preflight.balances || {})[key];
-      balances.append(el('tr', {}, el('td', { text: label }), el('td', { class: 'mono', text: value == null ? 'unavailable' : String(value) })));
-    }
-    balances.append(el('tr', {}, el('td', { text: 'disk free' }),
-      el('td', { class: 'mono', text: (S.preflight.disk_free_bytes / 1073741824).toFixed(1) + ' GiB' })));
-    for (const [name, present] of Object.entries(S.preflight.binaries || {})) {
-      balances.append(el('tr', {}, el('td', { text: name }), el('td', { class: 'mono', text: present ? 'found' : 'MISSING' })));
-    }
-    const errors = $('preflight-errors'); errors.textContent = '';
-    for (const [name, message] of Object.entries(S.preflight.errors || {})) {
-      errors.append(el('li', { text: name + ': ' + message }));
-    }
-    updateFeasibility();
+    S.preflight = await api('/api/preflight?id=' + encodeURIComponent(S.current)
+      + '&provider=' + provider());
+    $('preflight-at').textContent = 'checked ' + (S.preflight.checked_at || 'now');
+    renderChecks();
   } catch (error) {
     S.preflight = null;
     $('preflight-at').textContent = 'failed: ' + error.message;
-    $('preflight-keys').textContent = '';
-    $('balances').textContent = '';
-    $('preflight-errors').textContent = '';
-    updateFeasibility();
-  }
-  finally { $('preflight').disabled = false; }
+    renderChecks();
+  } finally { $('preflight').disabled = false; }
 }
 
-function updateFeasibility() {
-  const list = $('feasibility'); list.textContent = '';
-  if (!S.plan || !S.preflight) {
-    list.className = 'warnlist';
-    list.append(el('li', { class: 'muted', text: 'Run a dry-run plan and fetch balances to see blockers.' }));
-    return;
+function renderChecks() {
+  const body = $('checks'); body.textContent = '';
+  const status = $('preflight-status');
+  if (!S.preflight) { status.textContent = 'not checked'; status.className = 'badge'; return; }
+  for (const check of S.preflight.checks || []) {
+    body.append(el('tr', {},
+      el('td', { class: 'mono', text: check.id }),
+      el('td', { class: 'mono', text: String(check.required) }),
+      el('td', { class: 'mono', text: String(check.actual) }),
+      el('td', { class: check.ok ? 'ok' : 'bad', text: check.ok ? 'OK' : 'BLOCKED' }),
+      el('td', { class: 'mono', text: check.fix || '' })));
   }
-  const plan = S.plan;
-  const keys = S.preflight.keys || {};
-  const bal = S.preflight.balances || {};
-  const warnings = [];
-  for (const [name, present] of Object.entries(keys)) {
-    if (!present) warnings.push(name + ' is missing in the pipeline environment.');
-  }
-  for (const [name, message] of Object.entries(S.preflight.errors || {})) {
-    warnings.push('provider check failed — ' + name + ': ' + message);
-  }
-  for (const [name, present] of Object.entries(S.preflight.binaries || {})) {
-    if (!present) warnings.push('binary missing: ' + name);
-  }
-  if (S.preflight.disk_free_bytes != null && S.preflight.disk_free_bytes < 2 * 1073741824) {
-    warnings.push('Less than 2 GiB free disk.');
-  }
-  const needs = [
-    ['kie_credits', 'KIE_API_KEY', 'KIE', plan.kie_credits * 1.1, 'credits needed (+10% retry reserve)'],
-    ['elevenlabs_remaining', 'ELEVENLABS_API_KEY', 'ElevenLabs', plan.tts_characters * 2, 'chars needed for two attempts'],
-    ['janction_yen', 'JANCTION_RENDER_API_KEY', 'JANCTION', plan.janction_yen * 1.1, 'JPY needed (+10% retry reserve)'],
-  ];
-  for (const [key, env, label, need, suffix] of needs) {
-    const value = bal[key];
-    if (value == null) {
-      if (keys[env] !== false) warnings.push(label + ' balance unavailable — feasibility cannot be verified.');
-      continue;
-    }
-    if (value < need) warnings.push(label + ': ' + value + ' available, ' + Math.round(need * 100) / 100 + ' ' + suffix + '.');
-  }
-  if (!warnings.length) { list.className = 'oklist'; list.append(el('li', { text: 'No blockers detected against the live balances. CLI preflight is still authoritative.' })); }
-  else { list.className = 'badlist'; for (const warning of warnings) list.append(el('li', { text: warning })); }
+  const failed = (S.preflight.failed || []).length;
+  status.textContent = failed ? failed + ' blocker' + (failed === 1 ? '' : 's') : 'all checks OK';
+  status.className = 'badge ' + (failed ? 'bad' : 'local');
 }
 
 function clearPlan() {
@@ -522,7 +548,6 @@ function clearPlan() {
   $('plan-table').textContent = ''; $('plan-raw').textContent = '-';
   $('plan-status').textContent = 'not planned'; $('plan-status').className = 'badge';
   $('plan-budget').textContent = '-'; $('plan-budget').className = 'badge';
-  updateFeasibility();
 }
 
 async function plan() {
@@ -531,9 +556,11 @@ async function plan() {
   const id = S.current;
   const revision = S.revision;
   const planToken = ++S.planToken;
+  const chosen = provider();
   $('plan').disabled = true; $('plan-status').textContent = 'planning…';
   try {
-    const result = await api('/api/plan?id=' + encodeURIComponent(id));
+    const result = await api('/api/plan?id=' + encodeURIComponent(id)
+      + '&provider=' + chosen);
     if (planToken !== S.planToken || id !== S.current || revision !== S.revision) {
       $('plan-status').textContent = 'plan superseded — replan';
       $('plan-status').className = 'badge warn';
@@ -550,10 +577,14 @@ async function plan() {
       $('plan-status').className = 'badge bad';
       return;
     }
+    S.planProvider = chosen;
+    const previz = chosen === 'sculta'
+      ? 'local (sculta) · $0.00'
+      : result.plan.janction_jobs + ' jobs · ' + result.plan.janction_yen + ' JPY · $' + result.plan.janction_usd;
     const rows = [
       ['Shots', result.plan.segments], ['Frames', result.plan.total_frames],
       ['Duration', fmt(result.plan.total_seconds) + ' (' + result.plan.total_seconds + ' s)'],
-      ['JANCTION', result.plan.janction_jobs + ' jobs · ' + result.plan.janction_yen + ' JPY · $' + result.plan.janction_usd],
+      ['Previz (' + chosen + ')', previz],
       ['KIE', result.plan.kie_tasks + ' tasks · ' + result.plan.kie_credits + ' credits · $' + result.plan.kie_usd],
       ['ElevenLabs', result.plan.tts_requests + ' requests · ' + result.plan.tts_characters + ' chars · $' + result.plan.tts_usd],
       ['Total', '$' + result.plan.total_usd + ' (retry reserve is added by preflight, not this plan)'],
@@ -564,7 +595,6 @@ async function plan() {
     const over = result.plan.within_budget === false;
     $('plan-budget').textContent = over ? 'OVER BUDGET' : 'within budget';
     $('plan-budget').className = 'badge ' + (over ? 'bad' : 'local');
-    updateFeasibility();
   } catch (error) {
     if (planToken !== S.planToken || id !== S.current || revision !== S.revision) return;
     clearPlan();
@@ -573,25 +603,54 @@ async function plan() {
   } finally { $('plan').disabled = false; }
 }
 
+function effectiveCap() {
+  const typed = Number($('run-budget').value);
+  const seriesBudget = Number((S.model || {}).budget_usd);
+  if (!(typed > 0)) return NaN;
+  return Number.isFinite(seriesBudget) && seriesBudget > 0 ? Math.min(typed, seriesBudget) : typed;
+}
+
+function renderEffectiveCap() {
+  const cap = effectiveCap();
+  const node = $('effective-cap');
+  node.textContent = Number.isFinite(cap)
+    ? '$' + cap.toFixed(2) + ' = min(typed, series budget)'
+    : '-';
+}
+
 async function startRun(mode) {
   if (S.pendingSeries || ($('series-select').value && S.current && $('series-select').value !== S.current)) {
     alert('Wait for the selected series to finish loading before running an action.');
     return;
   }
-  const budget = Number($('run-budget').value);
+  const budget = effectiveCap();
   if (mode === 'render') {
     if (S.dirty) { alert('Save the series before rendering: a render uses the saved series.json, not the editor draft.'); return; }
-    if (!(budget > 0)) { alert('Type a positive budget before rendering.'); return; }
-    if (!confirm('Render ' + S.current + ' spends real money with an approved budget of $' + budget + '. Continue?')) return;
+    if (!Number.isFinite(budget)) { alert('Type a positive budget before rendering.'); return; }
+    if (!S.plan || S.planProvider !== provider()) {
+      alert('Run a dry-run plan for the selected provider first: the approved budget must match a plan you have seen.');
+      return;
+    }
+    if (S.plan.within_budget === false) { alert('The dry run is over the series budget. Lower the budget or trim the series.'); return; }
+    if (!confirm('Render ' + S.current + ' with ' + provider() + ' previz.\n'
+      + 'Approved cap: $' + budget.toFixed(2) + '. This spends real money. Continue?')) return;
+  }
+  if (mode === 'resume') {
+    if (!confirm('Resume run ' + ($('target-run').value.trim() || S.current)
+      + '? It continues from the ledger and may make new paid calls for pending work.')) return;
   }
   const run = $('target-run').value.trim();
   try {
-    const result = await post('/api/run', { id: S.current, mode, budget, run: run || undefined });
+    const result = await post('/api/run', {
+      id: S.current, mode, budget, run: run || undefined, provider: provider(),
+    });
     if (S.pollTimer) { clearTimeout(S.pollTimer); S.pollTimer = null; }
     S.jobToken += 1;
     S.job = result.job; S.offset = 0;
     $('job-log').classList.remove('hidden'); $('job-log').textContent = '';
-    $('job-status').textContent = mode + ' running'; $('job-status').className = 'badge warn';
+    $('job-status').textContent = mode + ' running'
+      + (result.effective_budget != null ? ' · cap $' + result.effective_budget.toFixed(2) : '');
+    $('job-status').className = 'badge warn';
     pollJob();
   } catch (error) { $('job-status').textContent = 'refused: ' + error.message; $('job-status').className = 'badge bad'; }
 }
@@ -637,7 +696,31 @@ async function loadRun() {
     ];
     for (const [label, value] of rows) body.append(el('tr', {}, el('td', { text: label }), el('td', { class: 'mono', text: String(value) })));
     body.append(el('tr', {}, el('td', { text: 'long-run.json' }), el('td', {}, el('pre', { text: JSON.stringify(record, null, 2).slice(0, 4000) }))));
+    renderLedger(data.ledger, runId);
   } catch (error) { $('run-state-status').textContent = 'error: ' + error.message; }
+}
+
+function renderLedger(ledger, runId) {
+  const body = $('ledger-table'); body.textContent = '';
+  const entries = ((ledger || {}).entries || []).slice();
+  const rank = { unknown: 0, intent: 1, failed: 2, committed: 3 };
+  entries.sort((a, b) => (rank[a.state] ?? 9) - (rank[b.state] ?? 9));
+  if (!entries.length) {
+    body.append(el('tr', {}, el('td', { colspan: 5, class: 'mono', text: 'no ledger entries' })));
+    return;
+  }
+  for (const entry of entries) {
+    const command = entry.state === 'unknown'
+      ? 'short_pipeline.py reconcile --run runs/' + (S.current || '') + '/' + runId
+        + ' --key ' + entry.key + ' --outcome <committed|failed> --usd <actual> --evidence <receipt>'
+      : '';
+    body.append(el('tr', { class: entry.state === 'unknown' ? 'unknown' : '' },
+      el('td', { class: 'mono', text: entry.key }),
+      el('td', { text: entry.stage || '' }),
+      el('td', { class: 'mono', text: entry.state || '' }),
+      el('td', { class: 'mono', text: entry.usd != null ? '$' + Number(entry.usd).toFixed(4) : '-' }),
+      el('td', { class: 'mono', text: command })));
+  }
 }
 
 function renderDocs() {
@@ -662,10 +745,20 @@ $('run-render').addEventListener('click', () => startRun('render'));
 $('run-resume').addEventListener('click', () => startRun('resume'));
 $('run-check').addEventListener('click', () => startRun('check'));
 $('load-run').addEventListener('click', loadRun);
+$('job-cancel').addEventListener('click', async () => {
+  if (!S.job) { $('job-status').textContent = 'no job running'; return; }
+  if (!confirm('Cancel the running job? The pipeline may be mid-stage; its ledger stops at the last reservation.')) return;
+  try {
+    await post('/api/job/cancel', { id: S.job });
+    $('job-status').textContent = 'cancelled'; $('job-status').className = 'badge bad';
+  } catch (error) { $('job-status').textContent = 'cancel refused: ' + error.message; $('job-status').className = 'badge bad'; }
+});
 $('title').addEventListener('input', () => { if (S.model) S.model.title = $('title').value; markDirty(); });
 $('budget').addEventListener('input', () => { if (S.model) S.model.budget_usd = Number($('budget').value); markDirty(); });
 $('segments-count').addEventListener('change', () => resizeSegments(Math.round(Number($('segments-count').value) || 1)));
 $('run-id').addEventListener('input', () => { if (S.model) S.model.run_id = $('run-id').value; markDirty(); });
+$('run-budget').addEventListener('input', renderEffectiveCap);
+$('provider').addEventListener('change', () => { clearPlan(); renderChecks(); });
 boot();
 </script>
 </body>

@@ -50,6 +50,17 @@ def main(argv=None):
     check.add_argument("--run", required=True)
     check.set_defaults(fn=partial(core.command_check, segments_range=SEGMENT_RANGE))
 
+    reconcile = sub.add_parser(
+        "reconcile", help="record the real outcome of an intent or unknown entry")
+    reconcile.add_argument("--run", required=True)
+    reconcile.add_argument("--key", required=True, help="ledger operation key")
+    reconcile.add_argument("--outcome", required=True, choices=("committed", "failed"))
+    reconcile.add_argument("--usd", required=True, type=float,
+                           help="amount the provider actually charged")
+    reconcile.add_argument("--evidence", default="",
+                           help="provider receipt id, statement line, or URL")
+    reconcile.set_defaults(fn=partial(core.command_reconcile, segments_range=SEGMENT_RANGE))
+
     args = parser.parse_args(argv)
     return args.fn(args)
 

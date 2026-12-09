@@ -12,8 +12,10 @@ const script = html
 function makeNode() {
   return {
     value: '', textContent: '', className: '', disabled: false, innerText: '', dataset: {},
-    rows: [], classList: { add() {}, remove() {}, contains() { return false; } },
-    append() {}, addEventListener() {}, querySelectorAll() { return []; },
+    rows: [], _appended: [],
+    classList: { add() {}, remove() {}, contains() { return false; } },
+    append(...children) { this._appended.push(...children.filter(Boolean)); },
+    addEventListener() {}, querySelectorAll() { return []; },
   };
 }
 const nodes = new Map();
@@ -136,28 +138,31 @@ await tick();
 await tick();
 assert.equal(document.getElementById('editor-status').textContent, 'unchanged');
 
-// 10. A failed balance refresh clears the stale green feasibility (round-12 P2).
-run("S.preflight={keys:{KIE_API_KEY:true,ELEVENLABS_API_KEY:true,JANCTION_RENDER_API_KEY:true},balances:{kie_credits:9999,elevenlabs_remaining:9999,janction_yen:9999},binaries:{ffmpeg:true,ffprobe:true,'janction-render':true},disk_free_bytes:99999999999,errors:{}}; S.plan={kie_credits:432,tts_characters:1325,janction_yen:113.4}; updateFeasibility();");
-assert.equal(document.getElementById('feasibility').className, 'oklist');
-run('preflight()');
+// 10. A failed preflight clears the stale green result (round-12 P2).
+run("S.preflight={ok:true,failed:[],checks:[{id:'disk',ok:true,required:'>= 2 GiB',actual:99,message:'',fix:''}]}; renderChecks();");
+assert.equal(document.getElementById('preflight-status').className, 'badge local');
+run("S.current='C'; preflight()");
 await tick();
 const preflightIndex = pending.length - 1;
 pending[preflightIndex].resolve({ ok: false, text: async () => '{"error":"probe timed out"}' });
 await tick();
 await tick();
 assert.equal(run('S.preflight'), null);
-assert.notEqual(document.getElementById('feasibility').className, 'oklist');
+assert.notEqual(document.getElementById('preflight-status').className, 'badge local');
 
-// 11. A failed re-plan clears the cached plan and green feasibility (round-13 P2).
-run("S.current='C'; S.model={segments:[],run_id:'rc',title:'C',budget_usd:20}; S.dirty=false; S.plan={segments:6,kie_credits:432,tts_characters:1325,janction_yen:113.4}; S.preflight={keys:{KIE_API_KEY:true,ELEVENLABS_API_KEY:true,JANCTION_RENDER_API_KEY:true},balances:{kie_credits:9999,elevenlabs_remaining:9999,janction_yen:9999},binaries:{ffmpeg:true,ffprobe:true,'janction-render':true},disk_free_bytes:99999999999,errors:{}}; updateFeasibility(); plan();");
-assert.equal(document.getElementById('feasibility').className, 'warnlist');
+// 10b. The checks table shows the CLI's own verdicts, not re-derived math.
+run("S.preflight={ok:false,failed:['elevenlabs:tier'],checks:[{id:'elevenlabs:tier',ok:false,required:'a paid plan',actual:'free',message:'upgrade',fix:'upgrade ElevenLabs'}]}; renderChecks();");
+assert.equal(document.getElementById('preflight-status').textContent, '1 blocker');
+assert.equal(document.getElementById('preflight-status').className, 'badge bad');
+
+// 11. A failed re-plan clears the cached plan (round-13 P2).
+run("S.current='C'; S.model={segments:[],run_id:'rc',title:'C',budget_usd:20}; S.dirty=false; S.plan={segments:6}; plan();");
 await tick();
 const failedPlan = pending.length - 1;
 pending[failedPlan].resolve({ ok: false, text: async () => '{"error":"plan timeout"}' });
 await tick();
 await tick();
 assert.equal(run('S.plan'), null);
-assert.notEqual(document.getElementById('feasibility').className, 'oklist');
 assert.match(document.getElementById('plan-status').textContent, /error/);
 assert.equal(document.getElementById('plan-budget').textContent, '-');
 
@@ -225,4 +230,26 @@ await tick();
 await tick();
 assert.equal(run('S.current'), 'B');
 
-console.log('interaction tests: 16 passed');
+// 17. Render is refused without a dry-run plan for the selected provider (F5).
+run("S.pendingSeries=null; S.current='C'; S.model={segments:[],run_id:'rc',title:'C',budget_usd:20}; S.dirty=false; S.plan=null; S.planProvider=null; document.getElementById('series-select').value='C'; document.getElementById('run-budget').value='4';");
+const runCalls = calls.filter((url) => url.includes('/api/run')).length;
+await run("startRun('render')");
+assert.equal(calls.filter((url) => url.includes('/api/run')).length, runCalls);
+assert.match(alerts.join(' '), /dry-run plan/);
+
+// 18. The effective cap shown is min(typed, series budget) (F5).
+run("S.model={segments:[],budget_usd:2}; document.getElementById('run-budget').value='5'; renderEffectiveCap();");
+assert.match(document.getElementById('effective-cap').textContent, /\$2\.00/);
+run("document.getElementById('run-budget').value=''; renderEffectiveCap();");
+assert.equal(document.getElementById('effective-cap').textContent, '-');
+
+// 19. The ledger renders unknown entries first with their reconcile command (F8/F16).
+run("S.current='C'; renderLedger({entries:[{key:'k-ok',stage:'kie',state:'committed',usd:0.36},{key:'k-unk',stage:'tts',state:'unknown',usd:0.2}]}, 'run-1');");
+const ledgerRows = document.getElementById('ledger-table')._appended;
+assert.equal(ledgerRows.length, 2);
+assert.equal(ledgerRows[0].className, 'unknown', 'unknown entries sort first');
+const cells = ledgerRows[0]._appended.map((cell) => cell.textContent);
+assert.equal(cells[0], 'k-unk');
+assert.match(cells[4], /reconcile --run runs\/C\/run-1 --key k-unk/);
+
+console.log('interaction tests: 19 passed');

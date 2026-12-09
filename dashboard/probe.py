@@ -1,15 +1,17 @@
 """Read-only probes for the dashboard. Prints JSON; never prints key values.
 
 Called by dashboard/src/main.rs. Modes:
-  preflight         key presence (booleans), provider balances, disk, binaries
+  preflight [series.json] [janction|sculta]
+                    the CLI's own preflight report (checks, not booleans)
   validate <path>   run the shared series validator (1-32 segment range)
-  hash <path>       sha256 of a file
+  hash <path>       LF-canonical sha256 of a file
+  review <series.json>
+                    review verdict and the hashes it approved
+  ledger <run dir>  spent/reserved/unknown summary
 """
 
 import hashlib
 import json
-import os
-import shutil
 import sys
 import time
 from pathlib import Path
@@ -21,58 +23,32 @@ import long_pipeline as lp  # noqa: E402
 import short_pipeline as sp  # noqa: E402
 
 
-def _error_text(error, *secrets):
-    """Provider errors must never echo a credential (Requests includes bad headers)."""
-    text = type(error).__name__ + ": " + str(error)
-    for secret in secrets:
-        if not secret:
-            continue
-        for variant in (secret, secret.strip(),
-                        secret.replace("\n", "\\n").replace("\r", "\\r")):
-            if variant:
-                text = text.replace(variant, "REDACTED")
-    return text[:200]
-
-
-def preflight():
+def preflight(series_path=None, provider="janction"):
+    """The CLI's own feasibility report; the dashboard only renders it."""
     lp.load_env_file()
-    names = ("JANCTION_RENDER_API_KEY", "KIE_API_KEY", "ELEVENLABS_API_KEY")
-    keys = {name: bool(os.environ.get(name)) for name in names}
-    result = {
-        "keys": keys,
-        "balances": {},
-        "errors": {},
-        "binaries": {b: bool(shutil.which(b)) for b in ("ffmpeg", "ffprobe", "janction-render")},
-        "disk_free_bytes": shutil.disk_usage(PIPELINE).free,
-        "fetched_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
-    }
-    if keys["KIE_API_KEY"]:
+    series = None
+    if series_path:
         try:
-            result["balances"]["kie_credits"] = lp.kie_credits(os.environ["KIE_API_KEY"])
-        except Exception as error:  # noqa: BLE001 - surfaced to the operator as text
-            result["errors"]["kie"] = _error_text(error, os.environ["KIE_API_KEY"])
-    if keys["ELEVENLABS_API_KEY"]:
-        try:
-            result["balances"]["elevenlabs_remaining"] = lp.elevenlabs_remaining(
-                os.environ["ELEVENLABS_API_KEY"])
-        except Exception as error:  # noqa: BLE001
-            result["errors"]["elevenlabs"] = _error_text(
-                error, os.environ["ELEVENLABS_API_KEY"])
-    if keys["JANCTION_RENDER_API_KEY"]:
-        try:
-            result["balances"]["janction_yen"] = lp.janction_balance_yen()
-        except Exception as error:  # noqa: BLE001
-            result["errors"]["janction"] = _error_text(
-                error, os.environ["JANCTION_RENDER_API_KEY"])
-    return result
+            series = lp.load_series(series_path)
+        except (ValueError, OSError) as error:
+            return {"ok": False, "checks": [{
+                "id": "series", "ok": False, "required": "a valid series.json",
+                "actual": str(error), "message": str(error), "fix": "fix series.json",
+            }], "failed": ["series"], "provider": provider,
+                "checked_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
+    return lp.preflight_report(series, run_dir=PIPELINE, provider=provider)
 
 
 def validate(path):
     try:
         series = lp.load_series(path)
-        lp.validate_series(series, segments_range=sp.SEGMENT_RANGE)
+        # Structure only: the voice placeholder is resolved from the environment
+        # at run time, so saving a series must not depend on the env holding it.
+        lp.validate_series(series, dry_run=True, segments_range=sp.SEGMENT_RANGE)
     except (ValueError, OSError) as error:
         return {"ok": False, "errors": [str(error)]}
+    except Exception as error:  # noqa: BLE001 - a hand-edited file must not 500 the UI
+        return {"ok": False, "errors": [type(error).__name__ + ": " + str(error)]}
     return {
         "ok": True,
         "errors": [],
@@ -95,13 +71,20 @@ def ledger(run_dir):
 def main(argv):
     mode = argv[1] if len(argv) > 1 else ""
     if mode == "preflight":
-        print(json.dumps(preflight()))
+        series_path = argv[2] if len(argv) > 2 else None
+        provider = argv[3] if len(argv) > 3 else "janction"
+        print(json.dumps(preflight(series_path, provider)))
         return 0
     if mode == "validate" and len(argv) == 3:
         print(json.dumps(validate(argv[2])))
         return 0
     if mode == "hash" and len(argv) == 3:
-        print(json.dumps({"sha256": hashlib.sha256(Path(argv[2]).read_bytes()).hexdigest()}))
+        data = Path(argv[2]).read_bytes().replace(b"\r\n", b"\n")
+        print(json.dumps({"sha256": hashlib.sha256(data).hexdigest(),
+                          "canonical": "lf"}))
+        return 0
+    if mode == "review" and len(argv) == 3:
+        print(json.dumps({"review": lp.review_binding(argv[2])}))
         return 0
     if mode == "ledger" and len(argv) == 3:
         print(json.dumps(ledger(argv[2])))

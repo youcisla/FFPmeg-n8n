@@ -2,11 +2,14 @@ import copy
 import hashlib
 import io
 import json
+import os
+import shutil
 import sys
 import tempfile
 import unittest
 from contextlib import redirect_stdout
 from pathlib import Path
+from types import SimpleNamespace
 from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
@@ -155,6 +158,8 @@ class ScultaPrevizTests(unittest.TestCase):
         rgb = tuple(round(int(hex_subject[i:i + 2], 16) / 255, 4) for i in (1, 3, 5))
         self.assertIn(str(rgb), text)
 
+    @unittest.skipUnless(shutil.which("ffmpeg") and shutil.which("ffprobe"),
+                         "ffmpeg/ffprobe not installed")
     def test_sculta_motion_video_is_a_valid_previz_clip(self):
         with tempfile.TemporaryDirectory() as tmp:
             still = Path(tmp) / "still.png"
@@ -203,6 +208,214 @@ class ScultaPrevizTests(unittest.TestCase):
             self.assertEqual(entry["state"], "failed")
             self.assertEqual(entry["actual_usd"], 0.0)
             self.assertIn("HTTP 402", entry["note"])
+
+    def test_resume_after_402_reserves_the_retry_before_it_spends(self):
+        """F1: a failed attempt 1 must not reach ElevenLabs unreserved again."""
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            series = short_series(1)
+            lp.init_run(run, series, 10.0)
+            _series, approval = lp.load_run(run, segments_range=sp.SEGMENT_RANGE)
+            run_uuid = approval["run_uuid"]
+            rejected = lp.TtsRejected(
+                "ElevenLabs TTS failed: HTTP 402 Payment Required", 402)
+            ledger_path = run / "ledger.json"
+            with mock.patch.object(lp, "elevenlabs_remaining", return_value=100000), \
+                    mock.patch.object(lp, "elevenlabs_tts", side_effect=rejected):
+                with self.assertRaises(lp.TtsRejected):
+                    lp.stage_voice(run, series, approval, ledger_path, "key")
+            first = json.loads(ledger_path.read_text(encoding="utf8"))
+            self.assertEqual([e["state"] for e in first["entries"]], ["failed"])
+
+            open_at_call = []
+
+            def fake_tts(series, text, key, speed=None):
+                on_disk = json.loads(ledger_path.read_text(encoding="utf8"))
+                open_at_call.append(
+                    [e["key"] for e in on_disk["entries"] if e["state"] == "intent"])
+                return b"audio", "req-retry"
+
+            with mock.patch.object(lp, "elevenlabs_remaining", return_value=100000), \
+                    mock.patch.object(lp, "elevenlabs_tts", side_effect=fake_tts), \
+                    mock.patch.object(lp, "ffprobe", return_value={"duration": 10.0}), \
+                    mock.patch.object(lp, "mean_volume", return_value=-20.0):
+                lp.stage_voice(run, series, approval, ledger_path, "key")
+
+            retry_key = f"{run_uuid}-tts-01-a2"
+            self.assertEqual(open_at_call, [[retry_key]])
+            ledger = json.loads(ledger_path.read_text(encoding="utf8"))
+            states = {e["key"]: e["state"] for e in ledger["entries"]}
+            self.assertEqual(states[f"{run_uuid}-tts-01-a1"], "failed")
+            self.assertEqual(states[retry_key], "committed")
+            usd = len(series["segments"][0]["narration"]) * lp.TTS_USD_PER_CREDIT
+            self.assertAlmostEqual(lp.ledger_state(ledger)["spent_usd"], round(usd, 4))
+            self.assertEqual(lp.ledger_state(ledger)["reserved_usd"], 0.0)
+
+    def test_review_binding_is_none_without_a_review(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            path = Path(tmp) / "series.json"
+            path.write_text("{}", encoding="utf8")
+            self.assertIsNone(lp.review_binding(path))
+
+    def test_review_binding_reads_verdict_and_recorded_hashes(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "series.json").write_text("{}\n", encoding="utf8")
+            (base / "script.md").write_text("# s\r\n", encoding="utf8")
+            lf_script = hashlib.sha256(b"# s\n").hexdigest()
+            (base / "REVIEW.md").write_text(
+                "- Verdict: **APPROVED**\n"
+                f"- Current raw-byte script SHA256:\n  `{lf_script}`.\n"
+                f"- Current raw-byte series JSON SHA256:\n  `{'a' * 64}`.\n",
+                encoding="utf8")
+            binding = lp.review_binding(base / "series.json")
+            self.assertEqual(binding["verdict"], "APPROVED")
+            self.assertTrue(binding["recorded"])
+            self.assertEqual(binding["script_sha256"], lf_script)
+
+    def test_review_binding_uses_the_newest_round(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "series.json").write_text("{}\n", encoding="utf8")
+            blocks = []
+            for round_number, digest in ((1, "a" * 64), (2, "b" * 64)):
+                blocks.append(
+                    f"## Round {round_number}\n"
+                    f"- Verdict: {'REVISE' if round_number == 1 else 'APPROVED'}\n"
+                    f"- Current raw-byte script SHA256:\n  `{digest}`.\n")
+            (base / "REVIEW.md").write_text("\n".join(blocks), encoding="utf8")
+            binding = lp.review_binding(base / "series.json")
+            self.assertEqual(binding["verdict"], "APPROVED")
+            self.assertEqual(binding["script_sha256"], "b" * 64)
+
+    def test_render_refuses_a_series_edited_after_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "series" / "fixture-short"
+            base.mkdir(parents=True)
+            (base / "series.json").write_text(
+                json.dumps(short_series(1), indent=2) + "\n", encoding="utf8")
+            (base / "script.md").write_text("# script\n", encoding="utf8")
+            (base / "REVIEW.md").write_text(
+                "- Verdict: **APPROVED**\n"
+                f"- Current raw-byte script SHA256:\n  `{'0' * 64}`.\n"
+                f"- Current raw-byte series JSON SHA256:\n  `{'0' * 64}`.\n",
+                encoding="utf8")
+            args = SimpleNamespace(
+                series=str(base / "series.json"), out="runs/fixture-short/2026-12-06-a",
+                approve_budget=10.0, previz_provider="janction", max_yen=40)
+            old = os.getcwd()
+            os.chdir(tmp)
+            try:
+                with self.assertRaises(SystemExit) as caught:
+                    lp.command_render(args, segments_range=sp.SEGMENT_RANGE)
+            finally:
+                os.chdir(old)
+            self.assertIn("changed since the APPROVED review", str(caught.exception))
+            self.assertFalse((Path(tmp) / "runs" / "fixture-short" / "2026-12-06-a").exists())
+
+    def test_render_refuses_a_revise_verdict(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "series" / "fixture-short"
+            base.mkdir(parents=True)
+            (base / "series.json").write_text(
+                json.dumps(short_series(1), indent=2) + "\n", encoding="utf8")
+            (base / "REVIEW.md").write_text(
+                "- Verdict: **REVISE**\n", encoding="utf8")
+            args = SimpleNamespace(
+                series=str(base / "series.json"), out="runs/fixture-short/2026-12-06-a",
+                approve_budget=10.0, previz_provider="janction", max_yen=40)
+            old = os.getcwd()
+            os.chdir(tmp)
+            try:
+                with self.assertRaises(SystemExit) as caught:
+                    lp.command_render(args, segments_range=sp.SEGMENT_RANGE)
+            finally:
+                os.chdir(old)
+            self.assertIn("not APPROVED", str(caught.exception))
+
+    def test_preflight_report_flags_the_free_tier(self):
+        series = short_series(1)
+        with tempfile.TemporaryDirectory() as tmp:
+            with mock.patch.dict(os.environ, {"KIE_API_KEY": "k",
+                                              "ELEVENLABS_API_KEY": "e"}), \
+                    mock.patch.object(lp, "kie_credits", return_value=10000), \
+                    mock.patch.object(lp, "elevenlabs_account",
+                                      return_value=(50000, "free")):
+                report = lp.preflight_report(series, run_dir=tmp, provider="sculta")
+        failed = set(report["failed"])
+        self.assertFalse(report["ok"])
+        self.assertIn("elevenlabs:tier", failed)
+        self.assertNotIn("elevenlabs:quota", failed)
+        self.assertNotIn("env:JANCTION_RENDER_API_KEY", failed)
+
+    def test_render_preflight_failure_leaves_no_approval(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp) / "series" / "fixture-short"
+            base.mkdir(parents=True)
+            (base / "series.json").write_text(
+                json.dumps(short_series(1), indent=2) + "\n", encoding="utf8")
+            args = SimpleNamespace(
+                series=str(base / "series.json"),
+                out="runs/fixture-short/2026-12-06-a",
+                approve_budget=10.0, previz_provider="janction", max_yen=40)
+            old = os.getcwd()
+            os.chdir(tmp)
+            try:
+                with mock.patch.dict(os.environ, {"KIE_API_KEY": "",
+                                                  "ELEVENLABS_API_KEY": "",
+                                                  "JANCTION_RENDER_API_KEY": ""}):
+                    with self.assertRaises(SystemExit):
+                        lp.command_render(args, segments_range=sp.SEGMENT_RANGE)
+            finally:
+                os.chdir(old)
+            run = Path(tmp) / "runs" / "fixture-short" / "2026-12-06-a"
+            self.assertFalse((run / "approval.json").exists())
+
+    def test_reconcile_records_the_real_charge(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            series = short_series(1)
+            approval = lp.init_run(run, series, 10.0)
+            key = f"{approval['run_uuid']}-kie-01-a1"
+            ledger = json.loads((run / "ledger.json").read_text(encoding="utf8"))
+            lp.reserve(ledger, 10.0, key, 0.36, "kie", 1)
+            lp.mark_unknown(ledger, key)
+            lp._write_json(run / "ledger.json", ledger)
+            args = SimpleNamespace(run=str(run), key=key, outcome="committed",
+                                   usd=0.36, evidence="kie task 123")
+            with redirect_stdout(io.StringIO()):
+                self.assertEqual(lp.command_reconcile(args), 0)
+            ledger = json.loads((run / "ledger.json").read_text(encoding="utf8"))
+            entry = lp.find_entry(ledger, key)
+            self.assertEqual(entry["state"], "committed")
+            self.assertEqual(entry["reconciled"]["evidence"], "kie task 123")
+            self.assertAlmostEqual(lp.ledger_state(ledger)["spent_usd"], 0.36)
+            with self.assertRaises(SystemExit):
+                lp.command_reconcile(args)
+
+    def test_dashboard_constants_match_the_core(self):
+        """Parity: the cockpit must not re-derive prices or duration its own way."""
+        import re as _re
+        main = (REPO / "dashboard" / "src" / "main.rs").read_text(encoding="utf8")
+        formula = _re.search(
+            r"fn duration_seconds\(segments: u64\) -> f64 \{\s*\((\d+) \+ (\d+) \* segments\) as f64 / (\d+)\.0",
+            main)
+        self.assertIsNotNone(formula, "duration_seconds formula not found")
+        base, per, fps = (int(value) for value in formula.groups())
+        self.assertEqual(fps, lp.FPS)
+        for count in (1, 6, 12, 32):
+            self.assertAlmostEqual((base + per * count) / fps, lp.total_seconds(count))
+        self.assertEqual(base + per, lp.total_frames(1))
+        self.assertEqual(per, lp.SEGMENT_FRAMES)
+
+        kie = _re.search(r'"usd_per_task": ([0-9.]+),\s*\n\s*"source": "https://kie\.ai', main)
+        self.assertIsNotNone(kie, "KIE price not found")
+        self.assertAlmostEqual(float(kie.group(1)),
+                               lp.KIE_TASK_CREDITS * lp.USD_PER_CREDIT, places=4)
+        tts = _re.search(r'"usd_per_task": ([0-9.]+),\s*\n\s*"source": "https://elevenlabs\.io', main)
+        self.assertIsNotNone(tts, "ElevenLabs price not found")
+        self.assertAlmostEqual(float(tts.group(1)), lp.TTS_USD_PER_CREDIT, places=4)
+        self.assertIn('"verified_at"', main)
 
     def test_cli_plan_accepts_sculta_provider(self):
         series = short_series(6)

@@ -186,6 +186,8 @@ def validate_series(series, dry_run=False, check_music=True,
     if series.get("segment_seconds") != SEGMENT_SECONDS:
         raise ValueError(f"segment_seconds must be {SEGMENT_SECONDS}")
     kie = series.get("kie") or {}
+    if not isinstance(kie, dict):
+        raise ValueError("kie must be an object")
     if kie.get("model") != "bytedance/seedance-2-mini":
         raise ValueError("kie.model must be bytedance/seedance-2-mini")
     if kie.get("resolution") != "480p":
@@ -195,12 +197,17 @@ def validate_series(series, dry_run=False, check_music=True,
     if kie.get("generate_audio") is not False:
         raise ValueError("kie.generate_audio must be false; narration is separate")
     voice = series.get("voice") or {}
+    if not isinstance(voice, dict):
+        raise ValueError("voice must be an object")
     if voice.get("provider") != "elevenlabs":
         raise ValueError("voice.provider must be elevenlabs")
     if not str(voice.get("voice_id", "")).strip():
         raise ValueError("voice.voice_id is required")
     if not dry_run and voice.get("voice_id") == "REPLACE_ME":
-        raise ValueError("voice.voice_id still holds the placeholder")
+        if not os.environ.get("ELEVENLABS_VOICE_ID"):
+            raise ValueError(
+                "voice.voice_id still holds the placeholder and "
+                "ELEVENLABS_VOICE_ID is not set")
     safe_component(series["series_id"], "series_id")
     safe_component(series["run_id"], "run_id")
     budget = _finite_number(series.get("budget_usd"), "budget_usd")
@@ -242,6 +249,8 @@ def validate_series(series, dry_run=False, check_music=True,
         if not 25 <= narration_words(narration) <= 42:
             raise ValueError(where + ".narration must be 25-42 words")
         palette = segment.get("palette") or {}
+        if not isinstance(palette, dict):
+            raise ValueError(where + ".palette must be an object")
         if set(palette) != {"ground", "subject", "accent"}:
             raise ValueError(where + ".palette must contain exactly ground, subject, accent")
         for key in ("ground", "subject", "accent"):
@@ -349,6 +358,47 @@ def _sha256_bytes(data):
     return hashlib.sha256(data).hexdigest()
 
 
+def _sha256_lf(path):
+    """LF-canonical hash: a CRLF checkout must not change a reviewed digest."""
+    return _sha256_bytes(Path(path).read_bytes().replace(b"\r\n", b"\n"))
+
+
+def review_binding(series_path):
+    """Content release gate: the verdict and the bytes it approved.
+
+    Returns None when there is no REVIEW.md beside the series. Hashes come from
+    the "Current raw-byte ... SHA256" section written by a review round; when a
+    review has a verdict but no hashes, the current files are bound instead.
+    """
+    series_path = Path(series_path)
+    series_dir = series_path.parent
+    review = series_dir / "REVIEW.md"
+    if not review.exists():
+        return None
+    text = review.read_text(encoding="utf8")
+    verdict = None
+    for match in re.finditer(r"(?:Verdict|Result):\s*\*{0,2}([A-Z]+)\*{0,2}", text):
+        verdict = match.group(1)
+    recorded = {}
+    for label, key in (("script SHA256", "script_sha256"),
+                       ("series JSON SHA256", "series_sha256")):
+        # Each review round appends its own block; the newest round wins.
+        matches = list(re.finditer(
+            r"Current raw-byte " + label + r":\s*`?([0-9a-f]{64})`?", text))
+        if matches:
+            recorded[key] = matches[-1].group(1)
+    script = series_dir / "script.md"
+    binding = {
+        "review": str(review.name),
+        "verdict": verdict,
+        "script_sha256": recorded.get("script_sha256")
+        or (_sha256_lf(script) if script.exists() else None),
+        "series_sha256": recorded.get("series_sha256") or _sha256_lf(series_path),
+        "recorded": sorted(recorded) == ["script_sha256", "series_sha256"],
+    }
+    return binding
+
+
 @contextmanager
 def run_lock(run_dir):
     """OS-held exclusive lock; released by the kernel if the process dies."""
@@ -393,7 +443,7 @@ def plan_hash(series=None):
     return None
 
 
-def init_run(run_dir, series, approved_budget, previz_provider="janction"):
+def init_run(run_dir, series, approved_budget, previz_provider="janction", review=None):
     if previz_provider not in ("janction", "sculta"):
         raise SystemExit("previz_provider must be janction or sculta")
     run_dir = Path(run_dir)
@@ -416,6 +466,7 @@ def init_run(run_dir, series, approved_budget, previz_provider="janction"):
         "plan_sha256": plan_hash(series),
         "music_sha256": music_sha,
         "previz_provider": previz_provider,
+        "review": review,
         "created_at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
     }
     _write_json(run_dir / "approval.json", approval)
@@ -650,7 +701,9 @@ def ensure_reference(uploads, run_uuid, ordinal, path, key,
 
 
 def _run(command, **kwargs):
-    return subprocess.run(command, capture_output=True, text=True, check=True, **kwargs)
+    # ffmpeg echoes paths and filter text; the console code page cannot decode all of it.
+    return subprocess.run(command, capture_output=True, text=True, check=True,
+                          encoding="utf-8", errors="replace", **kwargs)
 
 
 def ffprobe(path):
@@ -871,7 +924,7 @@ def elevenlabs_tts(series, text, key, speed=None):
     if speed:
         payload["voice_settings"]["speed"] = speed
     response = requests.post(
-        ELEVEN_TTS.format(voice_id=voice["voice_id"]),
+        ELEVEN_TTS.format(voice_id=resolved_voice_id(series)),
         headers={"xi-api-key": key, "Accept": "audio/mpeg",
                  "Content-Type": "application/json"},
         json=payload, timeout=300,
@@ -889,19 +942,34 @@ def elevenlabs_tts(series, text, key, speed=None):
     return response.content, response.headers.get("request-id")
 
 
+def resolved_voice_id(series):
+    """The voice ID never lives in tracked series.json; the env holds it."""
+    voice_id = ((series.get("voice") or {}).get("voice_id") or "").strip()
+    if voice_id and voice_id != "REPLACE_ME":
+        return voice_id
+    voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
+    if not voice_id:
+        raise SystemExit(
+            "voice.voice_id is REPLACE_ME and ELEVENLABS_VOICE_ID is not set")
+    return voice_id
+
+
 def elevenlabs_tier(key):
-    requests = _requests()
-    response = requests.get(ELEVEN_SUBSCRIPTION, headers={"xi-api-key": key}, timeout=60)
-    response.raise_for_status()
-    return str(response.json().get("tier", "")).lower()
+    return elevenlabs_account(key)[1]
 
 
 def elevenlabs_remaining(key):
+    return elevenlabs_account(key)[0]
+
+
+def elevenlabs_account(key):
+    """Remaining characters and plan tier from a single subscription call."""
     requests = _requests()
     response = requests.get(ELEVEN_SUBSCRIPTION, headers={"xi-api-key": key}, timeout=60)
     response.raise_for_status()
     body = response.json()
-    return int(body.get("character_limit", 0)) - int(body.get("character_count", 0))
+    remaining = int(body.get("character_limit", 0)) - int(body.get("character_count", 0))
+    return remaining, str(body.get("tier", "")).lower()
 
 
 def kie_credits(key):
@@ -1355,7 +1423,8 @@ def tts_attempts_needed(run_dir, series, ledger, run_uuid, ordinal):
         if a1["state"] == "committed":
             return 1
         if a1["state"] == "failed":
-            return 2
+            # Attempt 1 is spent; only the retry slot can still be paid for.
+            return 1
         if voice_receipt(run_dir, series, ordinal):
             return 1
         return 0
@@ -1383,10 +1452,11 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
 
     def generate(ordinal, segment, key, attempt, speed):
         existing = find_entry(ledger, key)
-        if existing and existing["state"] == "committed":
+        # Only a fresh key or an open reservation may reach the paid call.
+        if existing and existing["state"] != "intent":
             raise SystemExit(
-                f"narration {ordinal:02d} attempt {attempt} was already committed; "
-                "reconcile manually"
+                f"narration {ordinal:02d} attempt {attempt} is already "
+                f"{existing['state']}; reconcile manually"
             )
         usd = len(segment["narration"]) * TTS_USD_PER_CREDIT
         if existing is None:
@@ -1444,7 +1514,11 @@ def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
                 f"narration {ordinal:02d} already used its retry and is still invalid; "
                 "reconcile manually"
             )
-        if first and first["state"] == "committed":
+        if first and first["state"] == "failed":
+            # Attempt 1 was charged at $0 (provider rejection); the paid retry
+            # gets its own key and therefore its own reservation, like KIE.
+            key, attempt, speed = retry_key, 2, 1.05
+        elif first and first["state"] == "committed":
             if not voice_path.exists():
                 raise SystemExit(
                     f"narration {ordinal:02d} was paid for but its MP3 is missing; "
@@ -2010,13 +2084,14 @@ def write_report(run_dir, series, approval, status="completed", error=None):
 # ---------------------------------------------------------------- commands
 
 
-def pending_work(series, run_dir):
+def pending_work(series, run_dir, provider=None):
     """Work that still needs a NEW paid submission, not polling or finalizing."""
     run_dir = Path(run_dir)
     ledger = _read_json(run_dir / "ledger.json", {"entries": []})
     approval = _read_json(run_dir / "approval.json", {})
     run_uuid = approval.get("run_uuid", "")
-    local_previz = approval.get("previz_provider", "janction") == "sculta"
+    provider = provider or approval.get("previz_provider", "janction")
+    local_previz = provider == "sculta"
     previz = 0
     kie = 0
     voice_chars = 0
@@ -2094,63 +2169,118 @@ def command_plan(args, segments_range=(SEGMENTS, SEGMENTS)):
     return 0 if estimated <= series["budget_usd"] else 3
 
 
-def _preflight(series, approval, run_dir):
-    provider = approval.get("previz_provider", "janction")
-    binaries = ["ffmpeg", "ffprobe"]
-    binaries.append("janction-render" if provider == "janction" else "npx")
+def preflight_report(series, approval=None, run_dir=None, provider=None):
+    """Every feasibility gate in one place.
+
+    The CLI raises on this report (_preflight); the dashboard only displays it,
+    so the two can never disagree about whether a run may start.
+    """
+    approval = approval or {}
+    provider = provider or approval.get("previz_provider", "janction")
+    run_dir = Path(run_dir) if run_dir else Path(__file__).resolve().parent
+    checks = []
+
+    def add(cid, ok, required, actual, message, fix=""):
+        checks.append({"id": cid, "ok": bool(ok), "required": required,
+                       "actual": actual, "message": message, "fix": fix})
+
+    binaries = ["ffmpeg", "ffprobe",
+                "janction-render" if provider == "janction" else "npx"]
     for binary in binaries:
-        if not shutil.which(binary):
-            raise SystemExit(binary + " is not installed")
+        found = shutil.which(binary)
+        add("binary:" + binary, bool(found), "on PATH",
+            "found" if found else "missing",
+            binary + " is not installed", "install " + binary)
     names = ["KIE_API_KEY", "ELEVENLABS_API_KEY"]
     if provider == "janction":
         names.append("JANCTION_RENDER_API_KEY")
     for name in names:
-        if not os.environ.get(name):
-            raise SystemExit(name + " is not set")
-    run_dir = Path(run_dir)
+        present = bool(os.environ.get(name))
+        add("env:" + name, present, "set", "set" if present else "missing",
+            name + " is not set", "export " + name)
     run_dir.mkdir(parents=True, exist_ok=True)
     free = shutil.disk_usage(run_dir).free
-    if free < MIN_FREE_BYTES:
-        raise SystemExit(f"not enough free disk: {free} bytes")
-    if series.get("music"):
-        problem = music_problem(captured_music(run_dir, series, approval))
-        if problem:
-            raise SystemExit(problem)
-    pending = pending_work(series, run_dir)
-    required = pending["usd"]
-    state = ledger_state(_read_json(run_dir / "ledger.json", {"entries": []}))
-    available = (approval["approved_budget_usd"]
-                 - state["spent_usd"] - state["reserved_usd"])
-    if required > available + 1e-9:
-        raise SystemExit(
-            f"remaining work ${required} exceeds available authorization "
-            f"${available:.2f} (approved ${approval['approved_budget_usd']})"
-        )
-    if pending["kie_tasks"]:
-        credits = kie_credits(os.environ["KIE_API_KEY"])
-        if credits < pending["kie_tasks"] * KIE_TASK_CREDITS * (1 + RETRY_RESERVE_FRACTION):
-            raise SystemExit(f"KIE balance too low: {credits} credits")
-    if pending["voice_characters"]:
-        remaining = elevenlabs_remaining(os.environ["ELEVENLABS_API_KEY"])
-        if remaining < pending["voice_characters"]:
-            raise SystemExit(f"ElevenLabs quota too low: {remaining} characters left")
-        tier = elevenlabs_tier(os.environ["ELEVENLABS_API_KEY"])
-        if tier == "free":
-            raise SystemExit(
+    add("disk", free >= MIN_FREE_BYTES, f">= {MIN_FREE_BYTES} bytes", free,
+        f"not enough free disk: {free} bytes", "free disk space")
+    if series and series.get("music"):
+        source = Path(series["music"]).expanduser()
+        captured = next(run_dir.glob("music.*"), None)
+        target = captured or source
+        if target.exists():
+            problem = music_problem(target)
+        else:
+            problem = f"music file not found: {target}"
+        add("music", problem is None, "one audio stream with duration",
+            problem or "ok", problem or "", "fix or remove the music path")
+    pending = pending_work(series, run_dir, provider) if series else None
+    if pending and approval.get("approved_budget_usd") is not None:
+        state = ledger_state(_read_json(run_dir / "ledger.json", {"entries": []}))
+        available = (approval["approved_budget_usd"]
+                     - state["spent_usd"] - state["reserved_usd"])
+        add("budget", pending["usd"] <= available + 1e-9,
+            f"<= ${available:.2f}", f"${pending['usd']}",
+            f"remaining work ${pending['usd']} exceeds available authorization "
+            f"${available:.2f} (approved ${approval['approved_budget_usd']})",
+            "raise the approved budget or trim the series")
+    if pending and pending["kie_tasks"] and os.environ.get("KIE_API_KEY"):
+        need = pending["kie_tasks"] * KIE_TASK_CREDITS * (1 + RETRY_RESERVE_FRACTION)
+        try:
+            credits = kie_credits(os.environ["KIE_API_KEY"])
+            add("kie", credits >= need, f">= {need:.0f} credits", credits,
+                f"KIE balance too low: {credits} credits", "top up KIE")
+        except Exception as error:  # noqa: BLE001 - shown to the operator
+            add("kie", False, f">= {need:.0f} credits", "unreadable",
+                "KIE balance unavailable: " + _redact_credentials(str(error)),
+                "check KIE_API_KEY")
+    if pending and pending["voice_characters"] and os.environ.get("ELEVENLABS_API_KEY"):
+        need = pending["voice_characters"]
+        try:
+            remaining, tier = elevenlabs_account(os.environ["ELEVENLABS_API_KEY"])
+            add("elevenlabs:quota", remaining >= need, f">= {need} characters",
+                remaining, f"ElevenLabs quota too low: {remaining} characters left",
+                "top up ElevenLabs")
+            add("elevenlabs:tier", tier != "free",
+                "a paid plan", tier or "unknown",
                 "ElevenLabs API requires a paid plan (tier: free); "
-                "upgrade before generating narration")
-    if pending["previz_jobs"] and provider == "janction":
-        balance = janction_balance_yen()
-        if balance is None:
-            raise SystemExit("JANCTION balance could not be read; refusing to spend")
-        if balance < pending["previz_yen"] * (1 + RETRY_RESERVE_FRACTION):
-            raise SystemExit(f"JANCTION balance too low: {balance} JPY")
+                "upgrade before generating narration", "upgrade ElevenLabs")
+        except Exception as error:  # noqa: BLE001
+            add("elevenlabs:quota", False, f">= {need} characters", "unreadable",
+                "ElevenLabs account unavailable: " + _redact_credentials(str(error)),
+                "check ELEVENLABS_API_KEY")
+    if pending and pending["previz_jobs"] and provider == "janction":
+        need = pending["previz_yen"] * (1 + RETRY_RESERVE_FRACTION)
+        try:
+            balance = janction_balance_yen()
+            if balance is None:
+                add("janction", False, f">= {need:.0f} JPY", "unreadable",
+                    "JANCTION balance could not be read; refusing to spend",
+                    "check janction-render login")
+            else:
+                add("janction", balance >= need, f">= {need:.0f} JPY", balance,
+                    f"JANCTION balance too low: {balance} JPY", "top up JANCTION")
+        except Exception as error:  # noqa: BLE001
+            add("janction", False, f">= {need:.0f} JPY", "unreadable",
+                "JANCTION balance unavailable: " + _redact_credentials(str(error)),
+                "check janction-render login")
+    failed = [check["id"] for check in checks if not check["ok"]]
+    return {"ok": not failed, "checks": checks, "failed": failed,
+            "provider": provider,
+            "checked_at": time.strftime("%Y-%m-%dT%H:%M:%S%z")}
 
 
-def _execute(out, series, approval, args, segments_range=(SEGMENTS, SEGMENTS)):
+def _preflight(series, approval, run_dir):
+    report = preflight_report(series, approval, run_dir)
+    for check in report["checks"]:
+        if not check["ok"]:
+            raise SystemExit(check["message"])
+
+
+def _execute(out, series, approval, args, segments_range=(SEGMENTS, SEGMENTS),
+             gate=True):
     out = Path(out)
     try:
-        _preflight(series, approval, out)
+        if gate:
+            _preflight(series, approval, out)
         ledger_path = out / "ledger.json"
         stage_previz(out, series, approval, ledger_path, args.max_yen)
         stage_voice(out, series, approval, ledger_path, os.environ["ELEVENLABS_API_KEY"])
@@ -2179,17 +2309,35 @@ def _execute(out, series, approval, args, segments_range=(SEGMENTS, SEGMENTS)):
 
 
 def command_render(args, segments_range=(SEGMENTS, SEGMENTS)):
-    series = validate_series(load_series(args.series), segments_range=segments_range)
+    series_path = Path(args.series)
+    series = validate_series(load_series(series_path), segments_range=segments_range)
     out = validate_run_path(args.out, series)
     approved = min(_finite_number(series["budget_usd"], "budget_usd"),
                    _finite_number(args.approve_budget, "approve budget", minimum=0.01))
     provider = getattr(args, "previz_provider", "janction")
     if provider not in ("janction", "sculta"):
         raise SystemExit("--previz-provider must be janction or sculta")
+    review = review_binding(series_path)
+    if review:
+        if review["verdict"] != "APPROVED":
+            raise SystemExit(
+                f"content review verdict is {review['verdict'] or 'missing'}, "
+                "not APPROVED; refusing to render")
+        for field, path in (("script_sha256", series_path.parent / "script.md"),
+                            ("series_sha256", series_path)):
+            if path.exists() and _sha256_lf(path) != review[field]:
+                raise SystemExit(
+                    f"{path.name} changed since the APPROVED review "
+                    f"({_sha256_lf(path)[:8]} != {str(review[field])[:8]}); "
+                    "re-review before rendering")
     out.mkdir(parents=True, exist_ok=True)
     with run_lock(out):
-        approval = init_run(out, series, approved, provider)
-        _execute(out, series, approval, args, segments_range=segments_range)
+        # Gate first: a blocked render must not leave an "approved" run behind.
+        _preflight(series, {"approved_budget_usd": approved,
+                            "previz_provider": provider}, out)
+        approval = init_run(out, series, approved, provider, review)
+        _execute(out, series, approval, args, segments_range=segments_range,
+                 gate=False)
     return 0
 
 
@@ -2212,6 +2360,41 @@ def command_check(args, segments_range=(SEGMENTS, SEGMENTS)):
     count = len(series["segments"])
     print(f"OK: {count} clips, {total_frames(count)} frames, voice present, "
           "no black runs, mapping ordered")
+    return 0
+
+
+def command_reconcile(args, segments_range=(SEGMENTS, SEGMENTS)):
+    """Record the real outcome of an intent/unknown entry; never guesses."""
+    out = Path(args.run)
+    ledger_path = out / "ledger.json"
+    if not ledger_path.exists():
+        raise SystemExit("no ledger.json in " + str(out))
+    if args.outcome not in ("committed", "failed"):
+        raise SystemExit("--outcome must be committed or failed")
+    usd = _finite_number(args.usd, "usd", minimum=0.0)
+    with run_lock(out):
+        ledger = _read_json(ledger_path)
+        entry = find_entry(ledger, args.key)
+        if entry is None:
+            raise SystemExit("no ledger entry for " + args.key)
+        if entry["state"] not in ("intent", "unknown"):
+            raise SystemExit(f"entry {args.key} is already {entry['state']}")
+        if args.outcome == "committed":
+            commit(ledger, args.key, usd, cost_status="provider")
+        else:
+            release(ledger, args.key, note=args.evidence or "reconciled manually",
+                    charged_usd=usd, allow_unknown=True)
+        find_entry(ledger, args.key)["reconciled"] = {
+            "at": time.strftime("%Y-%m-%dT%H:%M:%S%z"),
+            "outcome": args.outcome,
+            "evidence": args.evidence or "",
+        }
+        _write_json(ledger_path, ledger)
+    state = ledger_state(ledger)
+    print(json.dumps({"key": args.key, "state": args.outcome,
+                      "spent_usd": state["spent_usd"],
+                      "reserved_usd": state["reserved_usd"],
+                      "unknown": state["unknown"]}, indent=2))
     return 0
 
 
@@ -2261,6 +2444,17 @@ def main(argv=None):
     check = sub.add_parser("check", help="verify artifacts without spending")
     check.add_argument("--run", required=True)
     check.set_defaults(fn=command_check)
+
+    reconcile = sub.add_parser(
+        "reconcile", help="record the real outcome of an intent or unknown entry")
+    reconcile.add_argument("--run", required=True)
+    reconcile.add_argument("--key", required=True, help="ledger operation key")
+    reconcile.add_argument("--outcome", required=True, choices=("committed", "failed"))
+    reconcile.add_argument("--usd", required=True, type=float,
+                           help="amount the provider actually charged")
+    reconcile.add_argument("--evidence", default="",
+                           help="provider receipt id, statement line, or URL")
+    reconcile.set_defaults(fn=command_reconcile)
 
     args = parser.parse_args(argv)
     return args.fn(args)

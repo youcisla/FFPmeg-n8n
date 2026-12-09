@@ -39,6 +39,7 @@ struct Job {
     status: String,
     exit_code: Option<i64>,
     log: String,
+    pid: Option<u32>,
 }
 
 struct AppState {
@@ -59,8 +60,14 @@ fn server_error(message: impl std::fmt::Display) -> (StatusCode, String) {
 }
 
 fn safe_slug(value: &str) -> bool {
+    const RESERVED: [&str; 22] = [
+        "CON", "PRN", "AUX", "NUL", "COM1", "COM2", "COM3", "COM4", "COM5", "COM6", "COM7", "COM8",
+        "COM9", "LPT1", "LPT2", "LPT3", "LPT4", "LPT5", "LPT6", "LPT7", "LPT8", "LPT9",
+    ];
     let mut chars = value.chars();
-    matches!(chars.next(), Some(c) if c.is_ascii_alphanumeric())
+    let stem = value.split('.').next().unwrap_or("").to_ascii_uppercase();
+    !RESERVED.contains(&stem.as_str())
+        && matches!(chars.next(), Some(c) if c.is_ascii_alphanumeric())
         && value.len() <= 64
         && value
             .chars()
@@ -167,6 +174,17 @@ async fn guard_requests(
     {
         return (StatusCode::FORBIDDEN, "untrusted Host header").into_response();
     }
+    // A cross-site page can trigger GET side effects (preflight calls providers),
+    // so refuse any browser-flagged cross-site request, whatever the method.
+    if let Some(site) = request
+        .headers()
+        .get("sec-fetch-site")
+        .and_then(|value| value.to_str().ok())
+    {
+        if site != "same-origin" && site != "none" {
+            return (StatusCode::FORBIDDEN, "cross-site request refused").into_response();
+        }
+    }
     if request.method() == Method::POST {
         let origin = request
             .headers()
@@ -202,10 +220,11 @@ fn redact_voice_urls(text: &str) -> String {
 
 /// Read the configured credential values (never returned) so outbound text can be scrubbed.
 fn load_secrets(root: &Path) -> Vec<String> {
-    const NAMES: [&str; 3] = [
+    const NAMES: [&str; 4] = [
         "JANCTION_RENDER_API_KEY",
         "KIE_API_KEY",
         "ELEVENLABS_API_KEY",
+        "ELEVENLABS_VOICE_ID",
     ];
     let mut secrets = Vec::new();
     let mut add = |value: &str| {
@@ -533,6 +552,15 @@ fn run_with_timeout(
 }
 
 async fn run_probe(root: &Path, mode: &str, path: Option<&Path>) -> Result<Value, String> {
+    run_probe_with(root, mode, path, &[]).await
+}
+
+async fn run_probe_with(
+    root: &Path,
+    mode: &str,
+    path: Option<&Path>,
+    extra: &[String],
+) -> Result<Value, String> {
     let mut args = vec![
         root.join("dashboard/probe.py")
             .to_string_lossy()
@@ -542,6 +570,7 @@ async fn run_probe(root: &Path, mode: &str, path: Option<&Path>) -> Result<Value
     if let Some(path) = path {
         args.push(path.to_string_lossy().to_string());
     }
+    args.extend(extra.iter().cloned());
     let output = run_cli(root, args, 90).await?;
     let text = String::from_utf8_lossy(&output.stdout);
     serde_json::from_str(&text).map_err(|error| format!("probe output was not JSON: {error}"))
@@ -583,7 +612,7 @@ async fn api_state(State(state): State<Arc<AppState>>) -> ApiResult {
             {"stage": "inputs", "detail": "series/<slug>/series.json + script.md (reviewed, hashed)"},
             {"stage": "plan", "detail": "validate 1-32 segments, price the run, enforce budget"},
             {"stage": "preflight", "detail": "keys, quotas, balances, disk, binaries"},
-            {"stage": "previz", "detail": "N JANCTION Blender renders, 15 s each, 480x854"},
+            {"stage": "previz", "detail": "N Blender previz clips, 15 s each, 480x854 (JANCTION cloud or local sculta)"},
             {"stage": "voice", "detail": "N ElevenLabs chunks, 10.0-14.5 s target"},
             {"stage": "clips", "detail": "N KIE Seedance 2 Mini 480p restyles"},
             {"stage": "assembly", "detail": "cards + concat + voice mux at -14 LUFS"},
@@ -617,6 +646,15 @@ async fn api_series(
             .and_then(|value| value.get("sha256").cloned()),
         None => None,
     };
+    let review_binding = run_probe(&state.root, "review", Some(&base.join("series.json")))
+        .await
+        .ok()
+        .and_then(|value| value.get("review").cloned())
+        .filter(|value| !value.is_null());
+    let series_sha = run_probe(&state.root, "hash", Some(&base.join("series.json")))
+        .await
+        .ok()
+        .and_then(|value| value.get("sha256").cloned());
     Ok(Json(json!({
         "id": id,
         "series": read("series.json")
@@ -625,6 +663,8 @@ async fn api_series(
             .map(redact_series),
         "script": script,
         "script_sha256": script_sha,
+        "series_sha256": series_sha,
+        "review_binding": review_binding,
         "review": read("REVIEW.md"),
     })))
 }
@@ -651,6 +691,11 @@ async fn api_plan(
         return Err(bad("series run_id is not a safe component"));
     }
     let out = format!("runs/{id}/{run_id}");
+    let provider = match query.get("provider").map(|value| value.as_str()) {
+        None | Some("janction") => "janction",
+        Some("sculta") => "sculta",
+        Some(_) => return Err(bad("provider must be janction or sculta")),
+    };
     let args = vec![
         "short_pipeline.py".to_string(),
         "plan".to_string(),
@@ -659,6 +704,8 @@ async fn api_plan(
         "--out".to_string(),
         out,
         "--dry-run".to_string(),
+        "--previz-provider".to_string(),
+        provider.to_string(),
     ];
     let output = run_cli(&state.root, args, 60).await.map_err(server_error)?;
     let stdout = String::from_utf8_lossy(&output.stdout).to_string();
@@ -671,10 +718,37 @@ async fn api_plan(
     })))
 }
 
-async fn api_preflight(State(state): State<Arc<AppState>>) -> ApiResult {
-    let value = run_probe(&state.root, "preflight", None)
-        .await
-        .map_err(server_error)?;
+async fn api_preflight(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let provider = match query.get("provider").map(|value| value.as_str()) {
+        None | Some("janction") => "janction",
+        Some("sculta") => "sculta",
+        Some(_) => return Err(bad("provider must be janction or sculta")),
+    };
+    let series_path = match query.get("id") {
+        None => None,
+        Some(id) => {
+            if !safe_slug(id) {
+                return Err(bad("invalid series id"));
+            }
+            Some(
+                pipeline_dir(&state.root)
+                    .join("series")
+                    .join(id)
+                    .join("series.json"),
+            )
+        }
+    };
+    let value = run_probe_with(
+        &state.root,
+        "preflight",
+        series_path.as_deref(),
+        &[provider.to_string()],
+    )
+    .await
+    .map_err(server_error)?;
     Ok(Json(value))
 }
 
@@ -797,26 +871,70 @@ async fn api_job(
     Query(query): Query<HashMap<String, String>>,
 ) -> ApiResult {
     let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    if !safe_slug(id) {
+        return Err(bad("invalid job id"));
+    }
     let offset = query
         .get("offset")
         .and_then(|value| value.parse::<usize>().ok())
         .unwrap_or(0);
-    let jobs = state.jobs.lock().unwrap();
-    let job = jobs
-        .get(id)
-        .ok_or_else(|| (StatusCode::NOT_FOUND, "no such job".to_string()))?;
-    let sanitized = redact_text(&job.log, &state.secrets);
+    let (status, exit_code, sanitized) = {
+        let jobs = state.jobs.lock().unwrap();
+        match jobs.get(id) {
+            Some(job) => (
+                job.status.clone(),
+                job.exit_code,
+                redact_text(&job.log, &state.secrets),
+            ),
+            // A restart loses the in-memory job; the redacted log on disk remains.
+            None => match fs::read_to_string(job_log_path(&state.root, id)) {
+                Ok(text) => ("detached".to_string(), None, text),
+                Err(_) => return Err((StatusCode::NOT_FOUND, "no such job".to_string())),
+            },
+        }
+    };
     let start = if offset <= sanitized.len() && sanitized.is_char_boundary(offset) {
         offset
     } else {
         0
     };
     Ok(Json(json!({
-        "status": job.status,
-        "exit_code": job.exit_code,
+        "status": status,
+        "exit_code": exit_code,
         "log": &sanitized[start..],
         "next": sanitized.len(),
     })))
+}
+
+async fn api_job_cancel(
+    State(state): State<Arc<AppState>>,
+    headers: HeaderMap,
+    Json(body): Json<Value>,
+) -> ApiResult {
+    require_cockpit(&headers)?;
+    let id = body
+        .get("id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| bad("id is required"))?;
+    if !safe_slug(id) {
+        return Err(bad("invalid job id"));
+    }
+    let pid = {
+        let mut jobs = state.jobs.lock().unwrap();
+        let job = jobs
+            .get_mut(id)
+            .ok_or_else(|| (StatusCode::NOT_FOUND, "no such job".to_string()))?;
+        if job.status != "running" {
+            return Err(bad(format!("job is already {}", job.status)));
+        }
+        job.status = "cancelled".to_string();
+        job.log.push_str("[cancelled by operator]\n");
+        job.pid
+    };
+    if let Some(pid) = pid {
+        kill_process_tree(pid);
+    }
+    Ok(Json(json!({"ok": true, "id": id, "status": "cancelled"})))
 }
 
 async fn api_validate(
@@ -873,6 +991,20 @@ async fn api_save(
         .join("series.json");
     let existing = read_json(&path)
         .ok_or_else(|| (StatusCode::NOT_FOUND, "series.json missing".to_string()))?;
+    // Optimistic concurrency: an editor that loaded a different revision must reload.
+    if let Some(base) = body.get("base_sha256").and_then(|value| value.as_str()) {
+        let current = run_probe(&state.root, "hash", Some(&path))
+            .await
+            .ok()
+            .and_then(|value| value.get("sha256").cloned())
+            .and_then(|value| value.as_str().map(str::to_string));
+        if current.as_deref() != Some(base) {
+            return Err((
+                StatusCode::CONFLICT,
+                "series.json changed on disk since it was loaded; reload before saving".to_string(),
+            ));
+        }
+    }
     let merged = preserve_voice(series.clone(), &existing);
     let check = validate_series_value(&state.root, &merged)
         .await
@@ -887,9 +1019,14 @@ async fn api_save(
     )
     .map_err(server_error)?;
     fs::rename(&tmp, &path).map_err(server_error)?;
-    Ok(Json(
-        json!({"ok": true, "path": path.to_string_lossy(), "validation": check}),
-    ))
+    let saved_sha = run_probe(&state.root, "hash", Some(&path))
+        .await
+        .ok()
+        .and_then(|value| value.get("sha256").cloned());
+    Ok(Json(json!({
+        "ok": true, "path": path.to_string_lossy(), "validation": check,
+        "series_sha256": saved_sha,
+    })))
 }
 
 async fn api_run(
@@ -929,16 +1066,29 @@ async fn api_run(
     };
     let out = format!("runs/{id}/{run_id}");
     safe_run_path(&pipeline_dir(&state.root), &out, id).map_err(bad)?;
+    let provider = match body.get("provider").and_then(|value| value.as_str()) {
+        None | Some("janction") => "janction",
+        Some("sculta") => "sculta",
+        Some(_) => return Err(bad("provider must be janction or sculta")),
+    };
     let mut args = vec!["short_pipeline.py".to_string()];
+    let mut effective_budget: Option<f64> = None;
     match mode {
         "render" => {
-            let budget = body
+            let typed = body
                 .get("budget")
                 .and_then(|value| value.as_f64())
                 .unwrap_or(0.0);
-            if !budget.is_finite() || budget <= 0.0 {
+            if !typed.is_finite() || typed <= 0.0 {
                 return Err(bad("budget must be a positive number"));
             }
+            // The CLI approves min(series budget, typed); show the same number.
+            let series_budget = series
+                .get("budget_usd")
+                .and_then(|value| value.as_f64())
+                .unwrap_or(typed);
+            let effective = typed.min(series_budget);
+            effective_budget = Some(effective);
             args.extend([
                 "render".to_string(),
                 "--series".to_string(),
@@ -946,7 +1096,9 @@ async fn api_run(
                 "--out".to_string(),
                 out.clone(),
                 "--approve-budget".to_string(),
-                format!("{budget}"),
+                format!("{effective}"),
+                "--previz-provider".to_string(),
+                provider.to_string(),
             ]);
         }
         "resume" => args.extend(["resume".to_string(), "--run".to_string(), out.clone()]),
@@ -954,9 +1106,10 @@ async fn api_run(
         _ => return Err(bad("mode must be render, resume, or check")),
     }
     let job = start_job(&state, mode, args.clone());
-    Ok(Json(
-        json!({"job": job, "mode": mode, "out": out, "command": args}),
-    ))
+    Ok(Json(json!({
+        "job": job, "mode": mode, "out": out, "command": args,
+        "effective_budget": effective_budget,
+    })))
 }
 
 fn now_nanos() -> u128 {
@@ -966,18 +1119,38 @@ fn now_nanos() -> u128 {
         .unwrap_or(0)
 }
 
+/// Render jobs may legitimately run for hours; past this they are killed.
+fn job_timeout() -> Duration {
+    std::env::var("COCKPIT_JOB_TIMEOUT_SECS")
+        .ok()
+        .and_then(|value| value.parse::<u64>().ok())
+        .map(Duration::from_secs)
+        .unwrap_or(Duration::from_secs(4 * 60 * 60))
+}
+
+fn job_log_path(root: &Path, id: &str) -> PathBuf {
+    root.join("dashboard")
+        .join(".jobs")
+        .join(format!("{id}.log"))
+}
+
 fn start_job(state: &Arc<AppState>, label: &str, args: Vec<String>) -> String {
     let id = format!("{:x}-{:x}", now_nanos(), std::process::id());
+    let log_path = job_log_path(&state.root, &id);
+    let _ = fs::create_dir_all(log_path.parent().unwrap());
+    let _ = fs::write(&log_path, format!("[{label}] {}\n", args.join(" ")));
     state.jobs.lock().unwrap().insert(
         id.clone(),
         Job {
             status: "running".to_string(),
             exit_code: None,
             log: format!("[{label}] {}\n", args.join(" ")),
+            pid: None,
         },
     );
     let jobs = state.jobs.clone();
     let root = state.root.clone();
+    let secrets = state.secrets.clone();
     let job_id = id.clone();
     std::thread::spawn(move || {
         let mut command = python_command();
@@ -989,19 +1162,59 @@ fn start_job(state: &Arc<AppState>, label: &str, args: Vec<String>) -> String {
             .spawn();
         match spawned {
             Ok(mut child) => {
+                let pid = child.id();
+                if let Some(job) = jobs.lock().unwrap().get_mut(&job_id) {
+                    job.pid = Some(pid);
+                }
+                {
+                    // Watchdog: a hung render must not hold the run lock forever.
+                    let jobs = jobs.clone();
+                    let job_id = job_id.clone();
+                    let timeout = job_timeout();
+                    std::thread::spawn(move || {
+                        let deadline = std::time::Instant::now() + timeout;
+                        loop {
+                            std::thread::sleep(Duration::from_secs(5));
+                            let running = jobs
+                                .lock()
+                                .unwrap()
+                                .get(&job_id)
+                                .map(|job| job.status == "running")
+                                .unwrap_or(false);
+                            if !running {
+                                return;
+                            }
+                            if std::time::Instant::now() >= deadline {
+                                kill_process_tree(pid);
+                                if let Some(job) = jobs.lock().unwrap().get_mut(&job_id) {
+                                    job.status = "failed".to_string();
+                                    job.log.push_str(&format!(
+                                        "[timeout] killed after {}s\n",
+                                        timeout.as_secs()
+                                    ));
+                                }
+                                return;
+                            }
+                        }
+                    });
+                }
                 let mut readers = Vec::new();
                 if let Some(stdout) = child.stdout.take() {
                     let jobs = jobs.clone();
                     let job_id = job_id.clone();
+                    let log = log_path.clone();
+                    let secrets = secrets.clone();
                     readers.push(std::thread::spawn(move || {
-                        append_lines(stdout, jobs, job_id, None)
+                        append_lines(stdout, jobs, job_id, None, log, secrets)
                     }));
                 }
                 if let Some(stderr) = child.stderr.take() {
                     let jobs = jobs.clone();
                     let job_id = job_id.clone();
+                    let log = log_path.clone();
+                    let secrets = secrets.clone();
                     readers.push(std::thread::spawn(move || {
-                        append_lines(stderr, jobs, job_id, Some("[stderr] "))
+                        append_lines(stderr, jobs, job_id, Some("[stderr] "), log, secrets)
                     }));
                 }
                 for reader in readers {
@@ -1015,12 +1228,14 @@ fn start_job(state: &Arc<AppState>, label: &str, args: Vec<String>) -> String {
                 let mut jobs = jobs.lock().unwrap();
                 if let Some(job) = jobs.get_mut(&job_id) {
                     job.exit_code = code;
-                    job.status = if code == Some(0) {
-                        "succeeded"
-                    } else {
-                        "failed"
+                    if job.status == "running" {
+                        job.status = if code == Some(0) {
+                            "succeeded"
+                        } else {
+                            "failed"
+                        }
+                        .to_string();
                     }
-                    .to_string();
                     job.log.push_str(&format!(
                         "[exit {}]\n",
                         code.map(|value| value.to_string())
@@ -1045,16 +1260,27 @@ fn append_lines(
     jobs: Arc<Mutex<HashMap<String, Job>>>,
     job_id: String,
     prefix: Option<&'static str>,
+    log_path: PathBuf,
+    secrets: Vec<String>,
 ) {
     for line in BufReader::new(stream).lines() {
         let Ok(line) = line else { break };
-        let mut jobs = jobs.lock().unwrap();
-        if let Some(job) = jobs.get_mut(&job_id) {
-            if let Some(prefix) = prefix {
-                job.log.push_str(prefix);
+        let line = format!("{}{}", prefix.unwrap_or(""), line);
+        {
+            let mut jobs = jobs.lock().unwrap();
+            if let Some(job) = jobs.get_mut(&job_id) {
+                job.log.push_str(&line);
+                job.log.push('\n');
             }
-            job.log.push_str(&line);
-            job.log.push('\n');
+        }
+        let safe = redact_text(&line, &secrets);
+        if let Ok(mut file) = fs::OpenOptions::new()
+            .create(true)
+            .append(true)
+            .open(&log_path)
+        {
+            use std::io::Write;
+            let _ = writeln!(file, "{safe}");
         }
     }
 }
@@ -1091,6 +1317,7 @@ async fn main() {
         .route("/api/plan-doc", get(api_plan_doc))
         .route("/api/run-state", get(api_run_state))
         .route("/api/job", get(api_job))
+        .route("/api/job/cancel", post(api_job_cancel))
         .route("/api/validate", post(api_validate))
         .route("/api/save", post(api_save))
         .route("/api/run", post(api_run))
@@ -1121,6 +1348,14 @@ mod tests {
         for bad in ["..", "a/b", "a\\b", "", ".hidden", "a..b/"] {
             assert!(!safe_slug(bad), "{bad} should be rejected");
         }
+    }
+
+    #[test]
+    fn slug_rejects_windows_reserved_names() {
+        for bad in ["CON", "nul", "Com1", "LPT9", "AUX.json"] {
+            assert!(!safe_slug(bad), "{bad} should be rejected");
+        }
+        assert!(safe_slug("console"));
     }
 
     #[test]

@@ -57,7 +57,8 @@ def _validate_references(references):
 def validate(spec):
     if not isinstance(spec, dict):
         raise ValueError("spec must be an object")
-    if not spec.get("prompt", "").strip():
+    prompt = spec.get("prompt", "")
+    if not isinstance(prompt, str) or not prompt.strip():
         raise ValueError("prompt is required")
     for field in TEXT_FIELDS:
         value = spec.get(field)

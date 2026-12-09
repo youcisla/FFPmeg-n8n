@@ -16,7 +16,7 @@
   },
   "voice": {
     "provider": "elevenlabs",
-    "voice_id": "wBXNqKUATyqu0RtYt25i",
+    "voice_id": "REPLACE_ME",
     "model_id": "eleven_multilingual_v2",
     "stability": 0.5,
     "similarity_boost": 0.75

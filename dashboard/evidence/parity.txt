@@ -42,3 +42,13 @@ Final-state re-check - 2026-12-07 (after episode content revision 2, Codex conte
   total_usd      : 3.13
   within_budget  : true
   Episode script sha256: 7d049766eab090e3897d8a0a51697df8e44a1c94314d2fb85d2bde3495e77fd9
+
+Re-verification - 2026-12-09 (after the Opus audit fixes)
+  8-minute dry-run sha256 : 0666430b...a741 (unchanged)
+  short dry-run           : 6 shots, 2256 frames, 94 s, $3.13 plain / $2.41 sculta
+  gates                   : python 126, cargo 14, node 19, probe 3, clippy/fmt clean
+  UI (real server)        : review badge "APPROVED - bytes changed, re-review" for the
+                            short episode (voice_id scrubbed from series.json); preflight
+                            table lists nine CLI checks incl. elevenlabs:tier; render
+                            refused without a dry-run plan; 0 console errors;
+                            360 px document in a 375 px viewport

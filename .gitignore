@@ -78,3 +78,7 @@ pipelines/blender_kie/title_card/target/
 # Python bytecode
 __pycache__/
 *.pyc
+
+# Cockpit job logs (redacted, runtime only)
+dashboard/.jobs/
+dashboard/.tmp/
