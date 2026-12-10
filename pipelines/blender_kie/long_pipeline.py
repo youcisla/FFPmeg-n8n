@@ -172,6 +172,12 @@ def narration_words(text):
     return len(str(text).split())
 
 
+def series_voice_id(series):
+    """The trimmed configured voice id; empty for any non-string or blank value."""
+    raw = (series.get("voice") or {}).get("voice_id")
+    return raw.strip() if isinstance(raw, str) else ""
+
+
 def validate_series(series, dry_run=False, check_music=True,
                     segments_range=(SEGMENTS, SEGMENTS)):
     if not isinstance(series, dict):
@@ -201,10 +207,11 @@ def validate_series(series, dry_run=False, check_music=True,
         raise ValueError("voice must be an object")
     if voice.get("provider") != "elevenlabs":
         raise ValueError("voice.provider must be elevenlabs")
-    if not str(voice.get("voice_id", "")).strip():
+    voice_id = series_voice_id(series)
+    if not voice_id:
         raise ValueError("voice.voice_id is required")
-    if not dry_run and voice.get("voice_id") == "REPLACE_ME":
-        if not os.environ.get("ELEVENLABS_VOICE_ID"):
+    if not dry_run and voice_id == "REPLACE_ME":
+        if not _voice_env_id():
             raise ValueError(
                 "voice.voice_id still holds the placeholder and "
                 "ELEVENLABS_VOICE_ID is not set")
@@ -384,7 +391,7 @@ def review_binding(series_path):
                        ("series JSON SHA256", "series_sha256")):
         # Each review round appends its own block; the newest round wins.
         matches = list(re.finditer(
-            r"Current raw-byte " + label + r":\s*`?([0-9a-f]{64})`?", text))
+            r"Current raw-byte[^\n]{0,40}?" + label + r":\s*`?([0-9a-f]{64})`?", text))
         if matches:
             recorded[key] = matches[-1].group(1)
     script = series_dir / "script.md"
@@ -942,16 +949,28 @@ def elevenlabs_tts(series, text, key, speed=None):
     return response.content, response.headers.get("request-id")
 
 
+def _voice_env_id():
+    """ELEVENLABS_VOICE_ID, treating the placeholder as unset."""
+    value = os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
+    return "" if value == "REPLACE_ME" else value
+
+
 def resolved_voice_id(series):
-    """The voice ID never lives in tracked series.json; the env holds it."""
-    voice_id = ((series.get("voice") or {}).get("voice_id") or "").strip()
+    """Configured id, or the env id that replaces the placeholder — never a guess.
+
+    The env fallback applies to the placeholder only; a blank or non-string
+    configured value is an error even when ELEVENLABS_VOICE_ID is set.
+    """
+    voice_id = series_voice_id(series)
     if voice_id and voice_id != "REPLACE_ME":
         return voice_id
-    voice_id = os.environ.get("ELEVENLABS_VOICE_ID", "").strip()
-    if not voice_id:
+    if voice_id == "REPLACE_ME":
+        env_id = _voice_env_id()
+        if env_id:
+            return env_id
         raise SystemExit(
             "voice.voice_id is REPLACE_ME and ELEVENLABS_VOICE_ID is not set")
-    return voice_id
+    raise SystemExit("voice.voice_id is empty; validation must reject this series")
 
 
 def elevenlabs_tier(key):

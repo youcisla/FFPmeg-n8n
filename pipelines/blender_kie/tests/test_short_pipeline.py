@@ -251,6 +251,43 @@ class ScultaPrevizTests(unittest.TestCase):
             self.assertAlmostEqual(lp.ledger_state(ledger)["spent_usd"], round(usd, 4))
             self.assertEqual(lp.ledger_state(ledger)["reserved_usd"], 0.0)
 
+    def test_whitespace_voice_id_env_is_rejected_before_spend(self):
+        series = short_series(1)
+        series["voice"]["voice_id"] = "REPLACE_ME"
+        for placeholder in ("   ", "REPLACE_ME", " REPLACE_ME "):
+            with mock.patch.dict(os.environ, {"ELEVENLABS_VOICE_ID": placeholder}):
+                with self.assertRaises(ValueError):
+                    lp.validate_series(series, dry_run=False,
+                                       segments_range=sp.SEGMENT_RANGE)
+        # A padded placeholder in series.json counts too.
+        series["voice"]["voice_id"] = "  REPLACE_ME  "
+        with mock.patch.dict(os.environ, {"ELEVENLABS_VOICE_ID": ""}):
+            with self.assertRaises(ValueError):
+                lp.validate_series(series, dry_run=False, segments_range=sp.SEGMENT_RANGE)
+        # Non-string values must not stringify into a non-empty id.
+        for bogus in (None, 123, ["id"], {"id": 1}):
+            series["voice"]["voice_id"] = bogus
+            with mock.patch.dict(os.environ, {"ELEVENLABS_VOICE_ID": ""}):
+                with self.assertRaises(ValueError):
+                    lp.validate_series(series, dry_run=False,
+                                       segments_range=sp.SEGMENT_RANGE)
+        series["voice"]["voice_id"] = "REPLACE_ME"
+        with mock.patch.dict(os.environ, {"ELEVENLABS_VOICE_ID": "voice-123"}):
+            self.assertIs(
+                lp.validate_series(series, dry_run=False, segments_range=sp.SEGMENT_RANGE),
+                series)
+            self.assertEqual(lp.resolved_voice_id(series), "voice-123")
+
+    def test_resolved_voice_id_never_falls_back_for_a_blank_id(self):
+        series = short_series(1)
+        series["voice"]["voice_id"] = "  "
+        with mock.patch.dict(os.environ, {"ELEVENLABS_VOICE_ID": "voice-123"}):
+            with self.assertRaises(SystemExit):
+                lp.resolved_voice_id(series)
+        series["voice"]["voice_id"] = " voice-456 "
+        with mock.patch.dict(os.environ, {}):
+            self.assertEqual(lp.resolved_voice_id(series), "voice-456")
+
     def test_review_binding_is_none_without_a_review(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "series.json"
@@ -272,6 +309,19 @@ class ScultaPrevizTests(unittest.TestCase):
             self.assertEqual(binding["verdict"], "APPROVED")
             self.assertTrue(binding["recorded"])
             self.assertEqual(binding["script_sha256"], lf_script)
+
+    def test_review_binding_accepts_a_parenthetical_label(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            base = Path(tmp)
+            (base / "series.json").write_text("{}\n", encoding="utf8")
+            digest = hashlib.sha256(b"{}\n").hexdigest()
+            (base / "REVIEW.md").write_text(
+                "- Verdict: **APPROVED**\n"
+                "- Current raw-byte (LF-canonical) series JSON SHA256:\n"
+                f"  `{digest}`.\n", encoding="utf8")
+            binding = lp.review_binding(base / "series.json")
+            self.assertEqual(binding["series_sha256"], digest)
+            self.assertEqual(binding["verdict"], "APPROVED")
 
     def test_review_binding_uses_the_newest_round(self):
         with tempfile.TemporaryDirectory() as tmp:

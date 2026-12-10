@@ -391,3 +391,53 @@ Next owner: Claude may report this content approval; any later script/JSON chang
 review against its new hash. A paid run still requires explicit user approval for that run
 and a stated budget. The configured $20 is not spend authorization. No provider calls are
 authorized by this review entry or by this APPROVED content verdict.
+
+## 2026-12-10 - independent re-review (voice id moved out of tracked JSON)
+
+- Host: Codex (codex-cli 0.174.0, service tier auto).
+- Author and role: Codex, independent reviewer; entry appended by Claude Code, quoting the verdict.
+- Objective: review the only change to the approved episode since the round-3 approval:
+  `voice.voice_id` replaced with `REPLACE_ME` in `series.json`, with the real id now resolved
+  from `ELEVENLABS_VOICE_ID` at call time.
+- Evidence inspected: `script.md`, `series.json`, all prior entries here,
+  `pipelines/blender_kie/long_pipeline.py` (`series_voice_id`, `_voice_env_id`,
+  `validate_series`, `resolved_voice_id`, `elevenlabs_tts`), and
+  `git show a36f351:series/business-collapse-short-001/series.json` versus the current file.
+- Verdict: **APPROVED**. No findings on the final round.
+
+Delta under review
+
+- Relative to `a36f351`, the episode changes exactly one line: `series.json:16`,
+  `voice.voice_id` from the concrete ElevenLabs id to `REPLACE_ME`. Narration, palette,
+  prompts, camera moves and detail, timing, KIE settings and script.md are byte-identical.
+- The sibling 32-shot episode carries the same single-value replacement.
+
+Review history for this change (four REVISE rounds, all findings fixed)
+
+1. TTS retry path could spend without a reservation after a provider rejection - fixed
+   earlier in the same audit cycle; not part of this delta.
+2. Whitespace-only `ELEVENLABS_VOICE_ID` passed validation, so paid previz could start before
+   TTS refused - fixed: `_voice_env_id()` trims and treats the placeholder as unset.
+3. `ELEVENLABS_VOICE_ID=REPLACE_ME` was returned as a voice id - fixed by the same helper.
+4. A padded `"  REPLACE_ME  "` in `series.json` skipped the untrimmed comparison - fixed:
+   the configured value is trimmed before every check.
+5. JSON `null` became `"None"` through `str()` and passed - fixed: only a `str` is accepted.
+6. `resolved_voice_id()` trimmed explicit ids and fell back to the environment for blank
+   values - fixed: one helper, `series_voice_id()`, feeds validation and resolution, and the
+   environment replaces the placeholder only.
+
+Offline verification (executed 2026-12-10)
+
+- Current raw-byte (LF-canonical) script SHA256:
+  `7d049766eab090e3897d8a0a51697df8e44a1c94314d2fb85d2bde3495e77fd9`.
+- Current raw-byte (LF-canonical) series JSON SHA256:
+  `c9e29c9bcdc831b2606b9278c07e039b004e444c0651f308828a25d3ea66f43f`.
+- Worktree files are LF and byte-identical to their committed blobs; 8-minute dry run remains
+  byte-identical (`0666430b...a741`).
+- Offline suite: 128 Python tests pass, including the voice-id regression cases.
+
+Boundaries: local file inspection and offline commands only. No provider calls, no TTS,
+KIE or JANCTION submission, no render, no spend. The 402 evidence from 2026-12-07 stands.
+
+Next owner: Claude may report this approval. The render gate now accepts these bytes. A paid
+run still requires explicit user approval for that run and a stated budget.
