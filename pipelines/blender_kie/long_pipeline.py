@@ -2382,6 +2382,30 @@ def command_check(args, segments_range=(SEGMENTS, SEGMENTS)):
     return 0
 
 
+def command_previz(args, segments_range=(SEGMENTS, SEGMENTS)):
+    """Refresh local previz only. Refuses any run not pinned to sculta."""
+    out = Path(args.run)
+    series, approval = load_run(out, segments_range=segments_range)
+    provider = approval.get("previz_provider", "janction")
+    if provider != "sculta":
+        raise SystemExit(
+            f"previz is local-only; this run is pinned to {provider}: {out}")
+    out = validate_run_path(out, series)
+    with run_lock(out):
+        stage_previz(out, series, approval, out / "ledger.json", 0)
+    record = _read_json(out / "long-run.json", {}) or {}
+    shots = (record.get("providers") or {}).get("previz") or {}
+    print(json.dumps({
+        "run": str(out),
+        "provider": "sculta",
+        "revision": sculta_previz.REVISION,
+        "shots": {k: {"shot_id": v.get("shot_id"), "sha256": v.get("sha256"),
+                      "revision": v.get("revision")}
+                  for k, v in sorted(shots.items())},
+    }, indent=2))
+    return 0
+
+
 def command_reconcile(args, segments_range=(SEGMENTS, SEGMENTS)):
     """Record the real outcome of an intent/unknown entry; never guesses."""
     out = Path(args.run)

@@ -50,6 +50,11 @@ def main(argv=None):
     check.add_argument("--run", required=True)
     check.set_defaults(fn=partial(core.command_check, segments_range=SEGMENT_RANGE))
 
+    previz = sub.add_parser(
+        "previz", help="refresh local sculta previz for an existing run; no spend")
+    previz.add_argument("--run", required=True)
+    previz.set_defaults(fn=partial(core.command_previz, segments_range=SEGMENT_RANGE))
+
     reconcile = sub.add_parser(
         "reconcile", help="record the real outcome of an intent or unknown entry")
     reconcile.add_argument("--run", required=True)
