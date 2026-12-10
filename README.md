@@ -98,11 +98,16 @@ cd pipelines/blender_kie
 python -I -m unittest discover -s tests
 ```
 
-84 tests cover validation, KIE payloads, upload expiry, budgets, retries, resume, bindings,
-assembly manifest, and media checks.
+129 tests cover validation, KIE payloads, upload expiry, budgets, retries, resume, bindings,
+assembly manifest, media checks, the Sculta previz provider, the Forma preview, and the
+short-pipeline CLI.
 
 ## Documentation
 
+- [docs/AUDIT-2026-12-10.md](docs/AUDIT-2026-12-10.md) — cinematic engine audit, findings register, gap analysis
+- [docs/MIGRATION-PLAN-2026-12-10.md](docs/MIGRATION-PLAN-2026-12-10.md) — phased migration plan and benchmark protocol
+- [docs/SCORECARD-2026-12-10.md](docs/SCORECARD-2026-12-10.md) — quality scorecard with release gates
+- [docs/RESEARCH-REGISTER-2026-12-10.md](docs/RESEARCH-REGISTER-2026-12-10.md) — provider claim verification
 - [docs/CLAUDE-CODE-KNOWLEDGE.md](docs/CLAUDE-CODE-KNOWLEDGE.md) — Claude Code contracts, applied config, 221-page docs mirror
 - [docs/AGENT-CONFIG-MIGRATION-2026-11-30.md](docs/AGENT-CONFIG-MIGRATION-2026-11-30.md) — configuration migration report and review record
 - [docs/PIPELINE-WORKFLOW.md](docs/PIPELINE-WORKFLOW.md) — long-form diagram and stage table

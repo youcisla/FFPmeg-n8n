@@ -1,0 +1,70 @@
+# Primary-Source Research Register — 2026-12-10 (rev 2)
+
+Rev 2 after Codex round 1. Changes: every verdict now states what kind of evidence it is
+(vendor claim, reproducible document, or empirical observation), what was captured, and what
+remains unresolved. Firmness of language now matches evidence quality.
+
+Method and limits: verification ran on 2026-12-10 through search-engine extracts of the primary
+pages, because direct page fetches were blocked in the verification environment. **No raw page
+or extract was preserved, and no paid API call was made.** Therefore every external row below is
+**reported**, not confirmed, until a dated extract is saved under `docs/evidence/` and linked
+here. Local code and artifacts are the only reproducible evidence in this register.
+
+Status rule: a capability that is only "reported" is **disabled in the plan** (fail closed) for
+any decision that spends money or selects a model.
+
+## A. External claims
+
+| # | Claim | Evidence type | Verdict | Source (captured 2026-12-10) | Qualification / open question |
+|---|---|---|---|---|---|
+| R-01 | HyperFrames (`heygen-com/hyperframes`, Apache-2.0) renders HTML/Three.js to MP4 with headless Chrome + FFmpeg | Reproducible document (repo metadata) | **Reported — extract not preserved** | github.com/heygen-com/hyperframes README v0.6.66; hyperframes.heygen.com/guides/skills | `engines.node` is `>=22`, not `>=22.19`; the stricter figure appears only in third-party notes |
+| R-02 | HappyWan exists on Higgsfield as an Alibaba model (formerly "Black Falcon"), 2–45 s, 480p/720p/1080p, native audio, References mode with ≤50 images / ≤10 videos / ≤10 audio | **Vendor-reported capability** | **Reported, not independently tested** | higgsfield.ai/blog/happy-wan-on-higgsfield, 2026-12-07 | Capabilities are the vendor's; no API call verified limits, audio, or reference counts |
+| R-03 | Credit tariffs: 720p 3.5 cr/s (5 s = 17.5); 1080p 6.75 cr/s (45 s = 303.75); ~$59 / 1,200 credits | **Vendor tariff** | **Reported** | same as R-02 | Tariff is linear *as published*; no invoice or receipt confirms it |
+| R-04 | HappyWan leads Seedance 2.5 on the Higgsfield Video Arena; Seedance 2.5 leads acting, V2V, 4K | **Vendor-hosted benchmark snapshot + secondary analysis** | **Direction only; numbers volatile** | higgsfield.ai arena (2026-12); kie.ai/blog/happywan-vs-seedance-2-5 (2026-12-07) | The exact 1152 ±16 figure is not reproducible; current snapshots differ (~1193–1196 vs ~1133–1143). Acting/V2V/4K are third-party claims, not the arena's own metric. Not decision-grade |
+| R-05 | Claude Opus 5.5: $4/MTok in, $20/MTok out, $0.20/MTok cache read | Reproducible document (pricing page) | **Reported — extract not preserved** | platform.claude.com/docs/en/about-claude/pricing | 5-min cache write $5/MTok, 1-hour $8/MTok, batch 50% off |
+| R-06 | KIE `bytedance/seedance-2-mini` accepts `reference_video_urls` / `reference_image_urls` with `@image1`/`@video1`; documented duration 4–15 s, ≤3 reference videos, ≤15 s total | Provider doc extract, **not preserved** | **Reported; production limit unresolved** | docs.kie.ai/cn/market/bytedance/seedance-2-mini.md | Repo validates 4–30 for every model (`pipeline.py:63-64`), so the gap is real whatever the exact upstream limit. **Do not rely on the 4–15 s figure until a dated extract is saved and one approved probe confirms it.** |
+| R-06b | `bytedance/seedance-2-5` accepts 4–30 s with the same reference fields | **Not established** | **Unverified — disabled** | no preserved source; earlier citation to a `seedance-2-fast` page does not establish the 2.5 contract | Treat 2.5 limits as unknown. The plan fails closed for any unverified model/configuration; 2.5 stays disabled until a dated extract exists |
+| R-07 | Three.js deprecations named in the package are real (`THREE.Geometry`, `outputEncoding`, `Clock`) | Reproducible document (migration guide) | **Reported — extract not preserved** | github.com/mrdoob/three.js/wiki/Migration-Guide | Geometry/Face3 removed r125–126; outputEncoding → outputColorSpace r152; Clock deprecated r183 in favour of Timer |
+| R-08 | Creator's 25 s 1080p film cost 100 credits, versus 6.75 cr/s ⇒ ~168.75 | **Conditional arithmetic on a vendor tariff** | **Discrepancy conditional, not proven** | VIP C-11; R-03 | The 168.75 figure assumes a linear 1080p tariff. If the promo/resolution differed, the comparison is void. Treat as unexplained, not as evidence of a discount scheme |
+
+Implications:
+
+1. **R-06 is the only one that changes code safety now.** It enters the Phase 1 registry as
+   *provisional*; unverified model/configuration combinations fail closed, and 2.5 stays
+   disabled until R-06b has a dated extract.
+2. **R-04 cannot select a provider.** Selection uses measured benchmark arms (P7).
+3. **R-08 must not be quoted as fact.** It shows the creator's published cost is not reproducible
+   from the published tariff; nothing more.
+4. **Before any paid use**, save the dated extract for the exact claim under `docs/evidence/`
+   and link it here. A claim without a preserved extract remains reported.
+
+## B. Repository provider contracts (read from code, reproducible)
+
+| Contract | Code | Verified behaviour |
+|---|---|---|
+| KIE upload | `pipeline.upload_to_kie` | multipart POST to `kieai.redpandaai.co`; expects `success` and `code == 200` |
+| KIE create/poll | `pipeline.create_task`, `pipeline.poll_task` | `code == 200`; states `success`/`fail`; URL from `resultUrls` or `resultJson` |
+| KIE SSRF guard | `build_scene.REFERENCE_HOSTS` | https, port 443, no credentials, three KIE CDN hosts only |
+| KIE duration check | `pipeline.kie_payload` | 4–30 s for **every** model — the model-blind gap in F-23 |
+| ElevenLabs subscription | `long_pipeline.elevenlabs_account` | `/v1/user/subscription` returns tier and remaining quota |
+| ElevenLabs TTS | `long_pipeline.elevenlabs_tts` | `/v1/text-to-speech/{voice_id}`; **this endpoint returned the documented HTTP 402** ("Free users cannot use library voices via the API"), not the subscription endpoint. Evidence: `dashboard/evidence/provider-402.json` |
+| JANCTION | `pipeline.render_command`, `long_pipeline.janction_*` | CLI subprocess, `--max-yen`, estimate/status/balance |
+| Sculta | `sculta_previz` | `npx -p sculta-3d@0.4.6`; still image only |
+
+## C. Unresolved questions (must be measured, not read)
+
+1. Does Three.js + HyperFrames produce scene-specific previz at acceptable time/token cost on
+   this workflow? (Phase 2 spike, arm C.)
+2. Does richer previz improve the final clip enough to justify cost? (arm B vs A.)
+3. Does the reference workflow measurably improve character consistency? (arm D.)
+4. Is HappyWan's 45 s single pass cheaper per accepted finished second than N × 15 s
+   Seedance-mini after retries? Requires arm E and current receipts.
+5. What are KIE's enforced limits in production (R-06)? Resolve before any paid use.
+
+## D. Rules for future entries
+
+- Every decision-relevant claim records: exact source, capture date, evidence type, model id,
+  mode, plan tier, and whether it was observed or vendor-reported.
+- Provider specifications and empirical results are separate columns, never merged.
+- A number nobody reproduced is labelled "reported", never "verified".
+- Blocked claims stay blocked; they are not filled with estimates.
