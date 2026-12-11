@@ -103,10 +103,12 @@ cd pipelines/blender_kie
 python -I -m unittest discover -s tests
 ```
 
-261 tests cover validation, KIE payloads, upload expiry, budgets, retries, resume, bindings,
+275 tests cover validation, KIE payloads, upload expiry, budgets, retries, resume, bindings,
 assembly manifest, media checks, the Sculta previz provider, the Forma preview, the
 short-pipeline CLI, the Cinematic IR adapter, approval v2, scene generation, provider
-capabilities, video provider adapters, and the reference asset engine.
+capabilities, video provider adapters, the reference asset engine, deterministic shot
+metrics, the review rubric and calibration gate, per-shot approval and regeneration, and
+variable-duration assembly.
 
 ## Documentation
 

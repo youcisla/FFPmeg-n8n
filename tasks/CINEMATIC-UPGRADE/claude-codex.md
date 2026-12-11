@@ -1136,3 +1136,40 @@ blocked, not passed. Payload-side identity is proven by tests only.
 
 Self-review note: no independent Codex review (user has no credits); gates are the offline
 suite and this record.
+
+## 2026-12-11 — Claude Code (P5 core, self-reviewed)
+
+- `shot_metrics.py` (P5-1): metrics derive only from the media via injected ffprobe/ffmpeg
+  helpers (frames, duration, fps, size, black seconds, mean volume, integrated loudness);
+  `compare()` reports contract mismatches with explicit tolerances. No model, no clock.
+- `shot_review.py` (P5-2): fixed five-criterion rubric; `validate()` rejects missing or
+  extra criteria, out-of-range scores/confidence, and empty rationales. `suggestion()`
+  returns only `flag` or `pass_to_human` and always sets `requires_human` — the module has
+  no approve path at all. `calibrate()` measures pass/fail agreement against human labels
+  and refuses fewer than `min_samples`; `evaluation_sha256()` binds a review to the exact
+  evaluation used.
+- `shot_state.py` (P5-3, P5-4): approval binds `candidate_sha256` and `inputs_sha256`
+  (canonical shot + model + reference hashes). Attempt records and artifacts are
+  append-only (`O_EXCL` records, immutable copies); per-shot cap refuses overspend; promotion
+  writes the final-approval invalidation marker and drops the shot approval before swapping
+  the candidate, so a crash fails closed; `recover()` completes an interrupted promotion.
+  `assert_all_approved()` is the completion gate.
+- `assembly_v2.py` (P5-5): per-shot frame counts from `duration_seconds * fps`; segments
+  normalized to their own frame count; assembly/check bind source and segment hashes;
+  reruns reuse frame-correct segments, so neighbours stay byte-identical. Only `cut` is
+  implemented; `fade`/`dissolve` are refused rather than approximated.
+- Tests (14): metric determinism and mismatch reporting; rubric shape rejection, flagging,
+  never-auto-approve, calibration gate; approval tamper/input change, unapproved gate,
+  append-only attempts and cap, neighbour identity, interrupted-promotion recovery, final
+  approval invalidation; mixed-duration (4 s + 5 s) frame-exact assembly, resume, unapproved
+  and dissolve refusal. Media tests run real ffmpeg at 480x854.
+
+Verification: **275 tests OK**.
+
+Not done / blocked: no live evaluator transport (P5-2 harness only — calling a model for
+rubric scores is a paid path and needs its own approval); v2 approval/assembly is not wired
+into the v1 run CLI; fades/dissolves await a frame-exact design. P6 dashboard/n8n and P7
+benchmark remain.
+
+Self-review note: no independent Codex review (no credits); gates are the offline suite and
+this record.
