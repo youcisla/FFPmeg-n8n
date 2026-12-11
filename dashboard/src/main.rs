@@ -99,6 +99,82 @@ fn safe_run_path(pipeline_root: &Path, out: &str, slug: &str) -> Result<PathBuf,
     Ok(pipeline_root.join(path))
 }
 
+/// Verbs the dashboard may forward to v2_cli.py; anything else is refused.
+const V2_VERBS: &[&str] = &[
+    "timeline",
+    "approve-shot",
+    "promote",
+    "assemble",
+    "check",
+    "approve-final",
+    "media-gate",
+];
+
+/// Resolve a relative artifact path inside a run directory; traversal is refused.
+fn safe_run_file(run_dir: &Path, relative: &str) -> Result<PathBuf, String> {
+    let path = Path::new(relative);
+    if path.is_absolute() {
+        return Err("artifact path must be relative".into());
+    }
+    for component in path.components() {
+        match component {
+            Component::Normal(_) => {}
+            _ => return Err("artifact path must not contain . or ..".into()),
+        }
+    }
+    Ok(run_dir.join(path))
+}
+
+fn v2_args(verb: &str, run_dir: &Path, ir: &Path, body: &Value) -> Result<Vec<String>, String> {
+    if !V2_VERBS.contains(&verb) {
+        return Err(format!("verb is not allowlisted: {verb}"));
+    }
+    let mut args = vec![
+        "v2_cli.py".to_string(),
+        verb.to_string(),
+        "--run".to_string(),
+        run_dir.to_string_lossy().to_string(),
+    ];
+    if verb != "approve-final" {
+        args.push("--ir".to_string());
+        args.push(ir.to_string_lossy().to_string());
+    }
+    let text = |key: &str| -> Result<String, String> {
+        body.get(key)
+            .and_then(|value| value.as_str())
+            .map(|value| value.to_string())
+            .ok_or_else(|| format!("{key} is required"))
+    };
+    match verb {
+        "approve-shot" => {
+            args.extend(["--shot".into(), text("shot")?]);
+            args.extend(["--reviewer".into(), text("reviewer")?]);
+            args.extend(["--verdict".into(), text("verdict")?]);
+            if let Some(note) = body.get("note").and_then(|value| value.as_str()) {
+                args.extend(["--note".into(), note.to_string()]);
+            }
+        }
+        "promote" => {
+            args.extend(["--shot".into(), text("shot")?]);
+            args.extend(["--clip".into(), text("clip")?]);
+            for key in ["usd", "cap"] {
+                let value = body
+                    .get(key)
+                    .and_then(|value| value.as_f64())
+                    .ok_or_else(|| format!("{key} is required"))?;
+                args.extend([format!("--{key}"), value.to_string()]);
+            }
+        }
+        "approve-final" => {
+            args.extend(["--file".into(), text("file")?]);
+            args.extend(["--reviewer".into(), text("reviewer")?]);
+        }
+        "media-gate" => args.extend(["--file".into(), text("file")?]),
+        _ => {}
+    }
+    Ok(args)
+}
+
 fn duration_seconds(segments: u64) -> f64 {
     (96 + 360 * segments) as f64 / 24.0
 }
@@ -791,6 +867,118 @@ async fn api_prices(State(_state): State<Arc<AppState>>) -> ApiResult {
     })))
 }
 
+fn v2_ir_path(pipeline_root: &Path, id: &str) -> Result<PathBuf, String> {
+    if !safe_slug(id) {
+        return Err("invalid series id".into());
+    }
+    Ok(pipeline_root
+        .join("series")
+        .join(id)
+        .join("cinematic.ir.json"))
+}
+
+async fn v2_call(root: &Path, args: Vec<String>, secrets: &[String]) -> ApiResult {
+    let output = run_cli(root, args, 120).await.map_err(server_error)?;
+    let stdout = String::from_utf8_lossy(&output.stdout).to_string();
+    let stderr = String::from_utf8_lossy(&output.stderr).to_string();
+    if !output.status.success() {
+        let text = if stderr.trim().is_empty() {
+            stdout
+        } else {
+            stderr
+        };
+        return Err((StatusCode::CONFLICT, redact_text(text.trim(), secrets)));
+    }
+    serde_json::from_str(&stdout).map(Json).map_err(|error| {
+        (
+            StatusCode::BAD_GATEWAY,
+            format!("CLI returned invalid JSON: {error}"),
+        )
+    })
+}
+
+fn v2_run_dirs(
+    root: &Path,
+    id: &str,
+    run: &str,
+) -> Result<(PathBuf, PathBuf), (StatusCode, String)> {
+    let pipeline_root = pipeline_dir(root);
+    let run_dir = safe_run_path(&pipeline_root, &format!("runs/{id}/{run}"), id).map_err(bad)?;
+    let ir = v2_ir_path(&pipeline_root, id).map_err(bad)?;
+    if !ir.exists() {
+        return Err((
+            StatusCode::NOT_FOUND,
+            "series has no cinematic.ir.json".into(),
+        ));
+    }
+    Ok((run_dir, ir))
+}
+
+async fn api_v2_timeline(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    let run = query.get("run").ok_or_else(|| bad("run is required"))?;
+    let (run_dir, ir) = v2_run_dirs(&state.root, id, run)?;
+    let args = v2_args("timeline", &run_dir, &ir, &json!({})).map_err(bad)?;
+    v2_call(&state.root, args, &state.secrets).await
+}
+
+async fn api_v2_action(State(state): State<Arc<AppState>>, Json(body): Json<Value>) -> ApiResult {
+    let id = body
+        .get("id")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| bad("id is required"))?;
+    let run = body
+        .get("run")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| bad("run is required"))?;
+    let verb = body
+        .get("verb")
+        .and_then(|value| value.as_str())
+        .ok_or_else(|| bad("verb is required"))?;
+    let (run_dir, ir) = v2_run_dirs(&state.root, id, run)?;
+    if let Some(clip) = body.get("clip").and_then(|value| value.as_str()) {
+        let root = fs::canonicalize(&state.root).unwrap_or_else(|_| state.root.clone());
+        let path = fs::canonicalize(clip).map_err(|_| bad("clip does not exist"))?;
+        if !path.starts_with(&root) {
+            return Err((
+                StatusCode::FORBIDDEN,
+                "clip must be inside the repository".into(),
+            ));
+        }
+    }
+    let args = v2_args(verb, &run_dir, &ir, &body).map_err(bad)?;
+    v2_call(&state.root, args, &state.secrets).await
+}
+
+async fn api_v2_media(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> Result<Response, (StatusCode, String)> {
+    let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    let run = query.get("run").ok_or_else(|| bad("run is required"))?;
+    let file = query.get("file").ok_or_else(|| bad("file is required"))?;
+    let (run_dir, ir) = v2_run_dirs(&state.root, id, run)?;
+    let path = safe_run_file(&run_dir, file).map_err(bad)?;
+    if !path.exists() {
+        return Err((StatusCode::NOT_FOUND, "artifact missing".into()));
+    }
+    let gate = json!({"file": path.to_string_lossy()});
+    let args = v2_args("media-gate", &run_dir, &ir, &gate).map_err(bad)?;
+    let output = run_cli(&state.root, args, 60).await.map_err(server_error)?;
+    if !output.status.success() {
+        let text = String::from_utf8_lossy(&output.stderr);
+        return Err((
+            StatusCode::FORBIDDEN,
+            redact_text(text.trim(), &state.secrets),
+        ));
+    }
+    let bytes = fs::read(&path).map_err(server_error)?;
+    Ok(([(header::CONTENT_TYPE, "video/mp4")], bytes).into_response())
+}
+
 async fn api_plan_doc(
     State(state): State<Arc<AppState>>,
     Query(query): Query<HashMap<String, String>>,
@@ -1316,6 +1504,9 @@ async fn main() {
         .route("/api/prices", get(api_prices))
         .route("/api/plan-doc", get(api_plan_doc))
         .route("/api/run-state", get(api_run_state))
+        .route("/api/v2/timeline", get(api_v2_timeline))
+        .route("/api/v2/action", post(api_v2_action))
+        .route("/api/v2/media", get(api_v2_media))
         .route("/api/job", get(api_job))
         .route("/api/job/cancel", post(api_job_cancel))
         .route("/api/validate", post(api_validate))
@@ -1481,6 +1672,29 @@ mod tests {
         assert!(trusted_origin("http://127.0.0.1:8791", 8791));
         assert!(!trusted_origin("http://evil.example", 8791));
         assert!(!trusted_origin("null", 8791));
+    }
+
+    #[test]
+    fn v2_verbs_are_an_allowlist_and_args_are_explicit() {
+        let run = Path::new("C:/repo/pipelines/blender_kie/runs/demo/r1");
+        let ir = Path::new("C:/repo/pipelines/blender_kie/series/demo/cinematic.ir.json");
+        assert!(v2_args("shell", run, ir, &json!({})).is_err());
+        let body = json!({"shot": "s01", "reviewer": "me", "verdict": "APPROVED"});
+        let args = v2_args("approve-shot", run, ir, &body).unwrap();
+        assert_eq!(args[0], "v2_cli.py");
+        assert!(args.contains(&"--verdict".to_string()));
+        assert!(v2_args("promote", run, ir, &json!({"shot": "s01"})).is_err());
+    }
+
+    #[test]
+    fn media_paths_must_stay_inside_the_run() {
+        let run = Path::new("C:/repo/pipelines/blender_kie/runs/demo/r1");
+        assert!(safe_run_file(run, "../escape.mp4").is_err());
+        assert!(safe_run_file(run, "C:/tmp/x.mp4").is_err());
+        assert_eq!(
+            safe_run_file(run, "shots/s01/candidate.mp4").unwrap(),
+            run.join("shots").join("s01").join("candidate.mp4")
+        );
     }
 
     #[test]

@@ -166,6 +166,28 @@ small.muted{color:var(--muted)}
   </section>
 
   <section class="card">
+    <h2>Cinematic v2 shots</h2>
+    <div class="row">
+      <button id="v2-load">Load shots</button>
+      <label for="v2-reviewer">Reviewer</label><input id="v2-reviewer" value="local-reviewer">
+      <button id="v2-assemble">Assemble sequence</button>
+      <button id="v2-check">Check run</button>
+      <span id="v2-status" class="badge" role="status" aria-live="polite">not loaded</span>
+    </div>
+    <div class="row">
+      <div style="flex:1 1 260px"><label for="v2-clip">Candidate file</label><input id="v2-clip" placeholder="path to a new clip"></div>
+      <div><label for="v2-usd">Attempt USD</label><input id="v2-usd" type="number" min="0" step="0.01" value="0.36"></div>
+      <div><label for="v2-cap">Shot cap USD</label><input id="v2-cap" type="number" min="0.01" step="0.01" value="1"></div>
+    </div>
+    <table style="margin-top:8px">
+      <thead><tr><th>#</th><th>Shot</th><th>Frames</th><th>Attempts</th><th>Approval</th><th>Actions</th></tr></thead>
+      <tbody id="v2-shots"></tbody>
+    </table>
+    <video id="v2-player" controls width="240" aria-label="Approved shot preview"></video>
+    <p class="mono">Every action calls <code>v2_cli.py</code> first. Playback is limited to approved artifacts; <code>media-gate</code> refuses an unapproved candidate.</p>
+  </section>
+
+  <section class="card">
     <h2>Plan documents and proposals</h2>
     <div class="row" id="docs"></div>
     <pre id="doc-view">select a document</pre>
@@ -217,6 +239,58 @@ function setStatus(text, kind) {
   const node = $('status-line'); node.textContent = text; node.className = 'badge ' + (kind || '');
 }
 
+function v2Run() { return $('target-run').value || (S.model && S.model.run_id) || ''; }
+function v2MediaUrl(shotId) {
+  return '/api/v2/media?id=' + encodeURIComponent(S.current || '') +
+    '&run=' + encodeURIComponent(v2Run()) +
+    '&file=' + encodeURIComponent('shots/' + shotId + '/candidate.mp4');
+}
+function playApproved(shotId) { $('v2-player').src = v2MediaUrl(shotId); }
+async function loadV2() {
+  if (!S.current || !v2Run()) { $('v2-status').textContent = 'select a series and run'; return; }
+  const data = await api('/api/v2/timeline?id=' + encodeURIComponent(S.current) +
+    '&run=' + encodeURIComponent(v2Run()));
+  S.v2 = data;
+  renderV2();
+}
+function renderV2() {
+  const tbody = $('v2-shots'); tbody.textContent = '';
+  for (const shot of (S.v2 && S.v2.shots) || []) {
+    const approve = el('button', { text: 'Approve' });
+    approve.addEventListener('click', () => v2Action('approve-shot', {
+      shot: shot.shot_id, reviewer: $('v2-reviewer').value, verdict: 'APPROVED',
+    }));
+    const play = el('button', { text: 'Play' });
+    play.addEventListener('click', () => playApproved(shot.shot_id));
+    const promote = el('button', { text: 'Promote' });
+    promote.addEventListener('click', () => v2Action('promote', {
+      shot: shot.shot_id, clip: $('v2-clip').value,
+      usd: Number($('v2-usd').value), cap: Number($('v2-cap').value),
+    }));
+    tbody.append(el('tr', {},
+      el('td', { text: String(shot.ordinal) }),
+      el('td', { text: shot.shot_id }),
+      el('td', { text: String(shot.frames) }),
+      el('td', { text: String((shot.attempts || []).length) }),
+      el('td', {}, badge(shot.approved ? 'approved' : (shot.problems || ['unapproved']).join('; '),
+        shot.approved ? 'ok' : 'warn')),
+      el('td', {}, approve, promote, play)));
+  }
+  const final = S.v2 && S.v2.final_problems;
+  $('v2-status').textContent = !S.v2 ? 'not loaded'
+    : (S.v2.all_shots_approved && (!final || !final.length) ? 'all approved' : 'review needed');
+}
+async function v2Action(verb, extra = {}) {
+  const body = Object.assign({ id: S.current, run: v2Run(), verb }, extra);
+  await post('/api/v2/action', body);
+  await loadV2();
+}
+function wireV2() {
+  $('v2-load').addEventListener('click', () => loadV2().catch((error) => { $('v2-status').textContent = error.message; }));
+  $('v2-assemble').addEventListener('click', () => v2Action('assemble').catch((error) => { $('v2-status').textContent = error.message; }));
+  $('v2-check').addEventListener('click', () => v2Action('check').catch((error) => { $('v2-status').textContent = error.message; }));
+}
+
 async function boot() {
   try {
     S.state = await api('/api/state');
@@ -228,6 +302,7 @@ async function boot() {
       select.append(el('option', { value: item.id, text: item.id + (item.title ? ' — ' + item.title : '') }));
     }
     select.addEventListener('change', () => loadSeries(select.value));
+    wireV2();
     renderPrices();
     if (S.state.series.length) { await loadSeries(S.state.series[0].id); setStatus('ready', 'local'); }
     else setStatus('no series found', 'bad');

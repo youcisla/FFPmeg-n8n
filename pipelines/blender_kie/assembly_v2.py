@@ -34,7 +34,7 @@ def plan_frames(ir):
 
 
 def _approval_pairs(ir, inputs_sha_for):
-    inputs_sha_for = inputs_sha_for or shot_state.shot_inputs_sha256
+    inputs_sha_for = inputs_sha_for or (lambda shot: shot_state.ir_shot_inputs(ir, shot))
     return [(shot["id"], inputs_sha_for(shot)) for shot in ir["shots"]]
 
 

@@ -28,9 +28,11 @@ const document = {
 };
 const pending = [];
 const calls = [];
+const posts = [];
 const alerts = [];
-const fetch = (url) => {
+const fetch = (url, options = {}) => {
   calls.push(String(url));
+  if (options.body) posts.push({ url: String(url), body: String(options.body) });
   return new Promise((resolve) => pending.push({ url: String(url), resolve }));
 };
 const context = vm.createContext({
@@ -252,4 +254,48 @@ const cells = ledgerRows[0]._appended.map((cell) => cell.textContent);
 assert.equal(cells[0], 'k-unk');
 assert.match(cells[4], /reconcile --run runs\/C\/run-1 --key k-unk/);
 
-console.log('interaction tests: 19 passed');
+// 20. v2 shots render approval state and never show an unapproved shot as approved.
+run("S.v2={shots:[{ordinal:1,shot_id:'s01',frames:96,attempts:[{attempt:1}],approved:false,problems:['not approved']}],all_shots_approved:false,final_problems:['final video missing']}; renderV2();");
+let v2Rows = document.getElementById('v2-shots')._appended;
+assert.equal(v2Rows.length, 1);
+assert.match(document.getElementById('v2-status').textContent, /review needed/);
+assert.match(v2Rows[0]._appended[4]._appended[0].textContent, /not approved/);
+run("S.v2={shots:[{ordinal:1,shot_id:'s01',frames:96,attempts:[],approved:true,problems:[]}],all_shots_approved:true,final_problems:[]}; renderV2();");
+v2Rows = document.getElementById('v2-shots')._appended;
+assert.match(document.getElementById('v2-status').textContent, /all approved/);
+assert.match(v2Rows[v2Rows.length - 1]._appended[4]._appended[0].className, /ok/);
+
+// 21. Loading shots binds the timeline request to the selected series and run.
+run("S.current='C'; S.model={run_id:'run-9'}; document.getElementById('target-run').value=''; S.v2=null; loadV2();");
+await tick();
+const timelineIndex = pending.length - 1;
+assert.match(calls[timelineIndex], /\/api\/v2\/timeline\?id=C&run=run-9/);
+respond(timelineIndex, { shots: [], all_shots_approved: false, final_problems: ['final video missing'] });
+await tick();
+await tick();
+assert.ok(run('S.v2'), 'timeline applied');
+
+// 22. An action is a POST to the CLI-backed verb, then a timeline reload.
+run("v2Action('approve-shot',{shot:'s01',reviewer:'me',verdict:'APPROVED'});");
+await tick();
+const actionIndex = pending.length - 1;
+assert.equal(calls[actionIndex], '/api/v2/action');
+const actionBody = JSON.parse(posts[posts.length - 1].body);
+assert.equal(actionBody.verb, 'approve-shot');
+assert.equal(actionBody.id, 'C');
+assert.equal(actionBody.run, 'run-9');
+assert.equal(actionBody.verdict, 'APPROVED');
+respond(actionIndex, { ok: true });
+await tick();
+assert.match(calls[pending.length - 1], /\/api\/v2\/timeline/);
+
+// 23. A promotion carries the candidate path and numeric per-shot budget.
+run("S.current='C'; S.model={run_id:'run-9'}; document.getElementById('target-run').value=''; document.getElementById('v2-clip').value='C:/tmp/clip.mp4'; document.getElementById('v2-usd').value='0.36'; document.getElementById('v2-cap').value='1'; v2Action('promote',{shot:'s01',clip:document.getElementById('v2-clip').value,usd:Number(document.getElementById('v2-usd').value),cap:Number(document.getElementById('v2-cap').value)});");
+await tick();
+const promoteBody = JSON.parse(posts[posts.length - 1].body);
+assert.equal(promoteBody.verb, 'promote');
+assert.equal(promoteBody.clip, 'C:/tmp/clip.mp4');
+assert.equal(promoteBody.usd, 0.36);
+assert.equal(promoteBody.cap, 1);
+
+console.log('interaction tests: 23 passed');

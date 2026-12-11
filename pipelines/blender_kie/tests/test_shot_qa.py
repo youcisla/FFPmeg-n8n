@@ -194,7 +194,7 @@ class AssemblyTests(unittest.TestCase):
             clip = make_video(self.run / "shots" / shot["id"] / "candidate.mp4",
                               shot["duration_seconds"],
                               "red" if ordinal == 1 else "blue")
-            inputs = shot_state.shot_inputs_sha256(shot)
+            inputs = shot_state.ir_shot_inputs(self.ir, shot)
             shot_state.promote(self.run, shot["id"], clip, inputs, 0.02, 1.0)
             shot_state.approve_shot(self.run, shot["id"], inputs, "reviewer", "APPROVED")
 

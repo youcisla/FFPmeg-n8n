@@ -1173,3 +1173,35 @@ benchmark remain.
 
 Self-review note: no independent Codex review (no credits); gates are the offline suite and
 this record.
+
+## 2026-12-11 — Claude Code (P6 core, self-reviewed)
+
+- `v2_cli.py` (P6-1): CLI verbs first — `timeline`, `approve-shot`, `promote`, `assemble`,
+  `check`, `metrics`, `review`, `approve-final`, `media-gate`. Every verb is offline; no verb
+  submits to a provider. `media-gate` allows only the sequence/final with a valid final
+  approval and a shot candidate with a valid shot approval, and refuses any path outside the
+  run directory.
+- Dashboard (`dashboard/src/main.rs`, `static/index.html`): `GET /api/v2/timeline`,
+  `POST /api/v2/action` (verb allowlist; clip must canonicalize inside the repository),
+  `GET /api/v2/media` (gate first, then bytes). UI adds a shots table with approve, promote
+  (candidate path + attempt USD + shot cap), play, assemble and check; labels and a
+  `role="status"` line are present. Every UI action posts to a CLI-backed verb.
+- `worker_gateway.py` (P6-2): authenticate (constant-time), bind approval to run id, plan
+  sha256 and budget; the durable request record is created with `O_EXCL` before reserve or
+  submit, so a duplicate or concurrent delivery never submits twice. Restart with a recorded
+  task id polls instead of submitting; a record left without a task id is reported ambiguous
+  and requires reconciliation; cancel never submits and reconciles the original operation;
+  `reconcile()` closes an unknown charge with evidence.
+
+Verification: **284 Python tests OK**; `cargo test` 16 OK; `cargo clippy -D warnings` clean;
+`node dashboard/tests/interaction.test.mjs` 23 passed. Live smoke test against
+`runs/business-collapse-short-001/2026-12-06-a`: timeline returned the IR shots; media
+request for an unapproved previz returned 403; a traversal path returned 400.
+
+Not done / blocked: the n8n boundary is the Python module only — no HTTP listener and no
+production workflow change. The dashboard has no v2 in-flight cancel control (the v1 job
+cancel is unchanged) and no automated a11y audit was run (labels/status roles added, axe not
+executed). v2 remains outside the v1 render CLI.
+
+Self-review note: no independent Codex review (no credits); gates are the suites and this
+record.

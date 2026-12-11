@@ -38,6 +38,17 @@ def shot_inputs_sha256(shot, model="", reference_sha256=()):
     return hashlib.sha256(canonical.encode("utf8")).hexdigest()
 
 
+def ir_model(ir):
+    """The model an IR run is bound to: its legacy KIE model, else the current constant."""
+    legacy = (ir.get("legacy") or {}).get("kie") or {}
+    return str(legacy.get("model") or core.KIE_MODEL)
+
+
+def ir_shot_inputs(ir, shot):
+    """One definition of a shot's inputs for the CLI, assembly and approval checks."""
+    return shot_inputs_sha256(shot, ir_model(ir))
+
+
 def _safe(shot_id):
     core.safe_component(shot_id, "shot_id")
 

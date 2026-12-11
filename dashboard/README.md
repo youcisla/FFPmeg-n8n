@@ -17,7 +17,20 @@ Architecture and threat model: `docs/DASHBOARD-ADR.md`. Contract with the pipeli
 - Dry-run plan, field-for-field from `short_pipeline.py plan --dry-run`
 - Typed-budget approval, render/resume/check via subprocess, streamed log, ledger state,
   artifact path
+- Cinematic v2 shots: timeline from `cinematic.ir.json`, per-shot approve/promote, sequence
+  assembly and check; playback only through `/api/v2/media`, which calls
+  `v2_cli.py media-gate` and refuses unapproved artifacts and path traversal
 - Plan documents and proposals rendered in-app
+
+## v2 endpoints
+
+Every v2 action is a CLI verb first, then a thin HTTP wrapper:
+
+| Route | Forwards to |
+|---|---|
+| `GET /api/v2/timeline` | `v2_cli.py timeline --run <run> --ir <series>/cinematic.ir.json` |
+| `POST /api/v2/action` | allowlisted verbs: `approve-shot`, `promote`, `assemble`, `check`, `approve-final`, `media-gate` |
+| `GET /api/v2/media` | `v2_cli.py media-gate`, then serves the bytes only on success |
 
 ## Run
 
@@ -39,7 +52,10 @@ Windows TLS note: if cargo fails with `CRYPT_E_NO_REVOCATION_CHECK`, set
 - POSTs require the `X-Cockpit: 1` header; no CORS headers are set.
 - Requests with a foreign `Host` are rejected (DNS-rebinding defence); a present `Origin` must
   be this server's http origin.
-- Run paths must be `runs/<series>/<run>` with safe components.
+- Run paths must be `runs/<series>/<run>` with safe components; v2 media paths must be
+  relative and stay inside that run.
+- v2 media is served only when `v2_cli.py media-gate` confirms the artifact is approved
+  (final approval for the sequence, per-shot approval for a candidate).
 - The UI has no provider code; it shells out to the same CLI that owns the ledger, the
   budget gate, idempotency keys, and the unknown-outcome stop.
 
