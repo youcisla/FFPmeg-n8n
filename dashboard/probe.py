@@ -55,7 +55,7 @@ def validate(path):
         "segments": len(series["segments"]),
         "title": series.get("title"),
         "voice_placeholder": (series.get("voice") or {}).get("voice_id") == "REPLACE_ME",
-        "plan_hash_short": lp.plan_hash(series),
+        "plan_doc_hash_short": lp.plan_doc_hash(series),
     }
 
 

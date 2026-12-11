@@ -30,6 +30,7 @@ from pathlib import Path
 import build_scene
 import forma_preview
 import pipeline
+import provider_caps
 import sculta_previz
 
 SEGMENTS = 32
@@ -55,10 +56,11 @@ SAMPLE_RATE = 48000
 JANCTION_GPU_SECONDS_PER_FRAME = 0.525
 JANCTION_JPY_PER_GPU_SECOND = 0.1
 JPY_PER_USD = 3.83 / 605  # measured: 605 JPY for 32 x 360 frames
-KIE_BILLED_SECONDS_PER_TASK = 30
-KIE_CREDITS_PER_SECOND = 2.4  # seedance-2-mini 480p with video reference
-USD_PER_CREDIT = 0.005
-KIE_TASK_CREDITS = KIE_BILLED_SECONDS_PER_TASK * KIE_CREDITS_PER_SECOND  # 72
+KIE_CREDITS_PER_SECOND = provider_caps.KIE_CREDITS_PER_SECOND
+USD_PER_CREDIT = provider_caps.USD_PER_CREDIT
+KIE_MODEL = "bytedance/seedance-2-mini"
+KIE_TASK_CREDITS = provider_caps.quote(
+    KIE_MODEL, SEGMENT_SECONDS, SEGMENT_SECONDS, for_spend=False)["credits"]  # 72
 TTS_USD_PER_CREDIT = 0.0002  # ElevenLabs Starter: $6 / 30,000 credits
 TTS_ATTEMPT_FACTOR = 2  # initial request plus one permitted regeneration per chunk
 UPLOAD_TTL_SECONDS = 24 * 3600
@@ -116,9 +118,13 @@ def load_series(path):
 def _finite_number(value, label, minimum=0.0):
     if isinstance(value, bool) or not isinstance(value, (int, float)):
         raise ValueError(label + " must be a number")
-    if not math.isfinite(float(value)) or float(value) < minimum:
+    try:
+        number = float(value)
+    except OverflowError:
+        raise ValueError(label + " is out of range") from None
+    if not math.isfinite(number) or number < minimum:
         raise ValueError(label + " must be finite and >= " + str(minimum))
-    return float(value)
+    return number
 
 
 def safe_component(value, label):
@@ -187,15 +193,17 @@ def validate_series(series, dry_run=False, check_music=True,
             raise ValueError(key + " is required")
     if series.get("fps") != FPS:
         raise ValueError(f"fps must be {FPS}")
-    if list(series.get("resolution") or []) != [WIDTH, HEIGHT]:
+    resolution = series.get("resolution")
+    if not isinstance(resolution, (list, tuple)) or list(resolution) != [WIDTH, HEIGHT]:
         raise ValueError(f"resolution must be [{WIDTH}, {HEIGHT}]")
     if series.get("segment_seconds") != SEGMENT_SECONDS:
         raise ValueError(f"segment_seconds must be {SEGMENT_SECONDS}")
     kie = series.get("kie") or {}
     if not isinstance(kie, dict):
         raise ValueError("kie must be an object")
-    if kie.get("model") != "bytedance/seedance-2-mini":
-        raise ValueError("kie.model must be bytedance/seedance-2-mini")
+    if kie.get("model") != KIE_MODEL:
+        raise ValueError(f"kie.model must be {KIE_MODEL}")
+    provider_caps.check_request(kie["model"], series["segment_seconds"])
     if kie.get("resolution") != "480p":
         raise ValueError("kie.resolution must be 480p")
     if kie.get("aspect_ratio") != "9:16":
@@ -255,6 +263,10 @@ def validate_series(series, dry_run=False, check_music=True,
             raise ValueError(where + ".narration must be one plain-text line")
         if not 25 <= narration_words(narration) <= 42:
             raise ValueError(where + ".narration must be 25-42 words")
+        if "duration_seconds" in segment:
+            raise ValueError(
+                where + ".duration_seconds is not supported by the v1 path; "
+                "mixed durations require the IR render path (P5-5)")
         palette = segment.get("palette") or {}
         if not isinstance(palette, dict):
             raise ValueError(where + ".palette must be an object")
@@ -295,7 +307,10 @@ def estimate(series, previz_provider="janction"):
         count * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
         * JANCTION_JPY_PER_GPU_SECOND
     )
-    kie_credits = count * KIE_TASK_CREDITS
+    per_clip = provider_caps.quote(
+        series["kie"]["model"], series["segment_seconds"], series["segment_seconds"],
+        for_spend=False)
+    kie_credits = count * per_clip["credits"]
     tts_credits = narration_characters(series)
     previz_usd = previz_yen * JPY_PER_USD
     kie_usd = kie_credits * USD_PER_CREDIT
@@ -441,7 +456,8 @@ def run_lock(run_dir):
             handle.close()
 
 
-def plan_hash(series=None):
+def plan_doc_hash(series=None):
+    """SHA256 of the plan document (PLAN-SHORT.md or PLAN-8MIN.md), not of the plan output."""
     short = series is not None and len(series["segments"]) != SEGMENTS
     candidate = Path(__file__).resolve().parents[2] / (
         "PLAN-SHORT.md" if short else "PLAN-8MIN.md")
@@ -470,7 +486,7 @@ def init_run(run_dir, series, approved_budget, previz_provider="janction", revie
         "run_uuid": str(uuid.uuid4()),
         "approved_budget_usd": round(_finite_number(approved_budget, "approved budget"), 2),
         "series_sha256": _sha256_file(snapshot),
-        "plan_sha256": plan_hash(series),
+        "plan_sha256": plan_doc_hash(series),
         "music_sha256": music_sha,
         "previz_provider": previz_provider,
         "review": review,
@@ -484,6 +500,10 @@ def init_run(run_dir, series, approved_budget, previz_provider="janction", revie
 
 def load_run(run_dir, segments_range=(SEGMENTS, SEGMENTS)):
     run_dir = Path(run_dir)
+    if (run_dir / "approval_v2.json").exists():
+        raise SystemExit(
+            "this run carries an approval_v2 manifest; v2 execution is not enabled until "
+            "the provider layer lands (P3)")
     approval = _read_json(run_dir / "approval.json")
     if not approval:
         raise SystemExit("not a run directory (approval.json missing): " + str(run_dir))
@@ -850,7 +870,7 @@ def mean_volume(path):
     result = subprocess.run(
         ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "volumedetect",
          "-f", "null", "-"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if result.returncode != 0:
         raise ValueError("volumedetect failed for " + str(path))
@@ -864,7 +884,7 @@ def black_runs(path, duration=0.5, pix_th=0.10):
     result = subprocess.run(
         ["ffmpeg", "-hide_banner", "-i", str(path), "-vf",
          f"blackdetect=d={duration}:pix_th={pix_th}", "-an", "-f", "null", "-"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if result.returncode != 0:
         raise RuntimeError("blackdetect failed: " + (result.stderr or "")[-300:])
@@ -881,7 +901,7 @@ def integrated_loudness(path):
     result = subprocess.run(
         ["ffmpeg", "-hide_banner", "-i", str(path), "-af", "ebur128",
          "-f", "null", "-"],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if result.returncode != 0:
         return None
@@ -1013,7 +1033,7 @@ def _kill_process_tree(process):
 def janction_balance_yen():
     process = subprocess.Popen([pipeline.janction_bin(), "balance"],
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
-                               text=True)
+                               text=True, encoding="utf-8", errors="replace")
     try:
         stdout, _stderr = process.communicate(timeout=60)
     except subprocess.TimeoutExpired:
@@ -1037,7 +1057,7 @@ def janction_estimate(scene_path, max_yen):
         [pipeline.janction_bin(), "estimate", str(scene_path),
          "--frames", f"1-{SEGMENT_FRAMES}", "--size", f"{WIDTH}x{HEIGHT}",
          "--engine", "eevee", "--max-yen", str(max_yen)],
-        capture_output=True, text=True,
+        capture_output=True, text=True, encoding="utf-8", errors="replace",
     )
     if result.returncode not in (0, 5):
         raise RuntimeError("janction estimate failed: " + (result.stderr or "")[-400:])
@@ -1058,7 +1078,7 @@ def janction_estimate(scene_path, max_yen):
 def janction_status(job_id):
     try:
         result = subprocess.run([pipeline.janction_bin(), "status", job_id],
-                                capture_output=True, text=True, timeout=60)
+                                capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
         if result.returncode != 0:
             return None
         body = json.loads(result.stdout)
@@ -1091,7 +1111,8 @@ def janction_render(scene_path, out_dir, max_yen, idem_key, estimate_id=None):
     if estimate_id:
         command += ["--estimate-id", estimate_id]
     command[0] = pipeline.janction_bin()
-    result = subprocess.run(command, capture_output=True, text=True)
+    result = subprocess.run(command, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace")
     output = (result.stdout or "") + (result.stderr or "")
     if result.returncode != 0:
         raise JanctionError(
@@ -1582,6 +1603,11 @@ def clip_ok(path):
 
 def _kie_payload(run_dir, series, segment, ordinal, uploads, approval, kie_key):
     previz = _previz_path(run_dir, ordinal)
+    # The registry limit applies to the file that will actually be uploaded, not to the
+    # requested output duration.
+    provider_caps.check_request(
+        series["kie"]["model"], series["segment_seconds"],
+        ref_videos=1, ref_video_seconds=ffprobe(previz)["duration"])
     url = ensure_reference(uploads, approval["run_uuid"], ordinal, previz, kie_key)
     _write_json(Path(run_dir) / "uploads.json", uploads)
     derived = derive_scene_spec(series, segment)
@@ -1688,9 +1714,17 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
     assert_no_unknown(ledger, "kie")
     uploads_path = run_dir / "uploads.json"
     uploads = _read_json(uploads_path)
-    usd = KIE_TASK_CREDITS * USD_PER_CREDIT
+    settled_usd = provider_caps.quote(
+        series["kie"]["model"], series["segment_seconds"], series["segment_seconds"],
+        for_spend=False)["base_usd"]
 
     def submit(ordinal, segment, key, attempt):
+        # Qualification and the per-attempt ceiling are checked before the reference is
+        # uploaded, so an unqualified retry cannot reach KIE at all.
+        measured = ffprobe(_previz_path(run_dir, ordinal))["duration"]
+        usd = provider_caps.quote(
+            series["kie"]["model"], series["segment_seconds"],
+            measured)["reservation_usd"]
         payload = _kie_payload(run_dir, series, segment, ordinal, uploads, approval, kie_key)
         if find_entry(ledger, key) is None:
             reserve(ledger, approval["approved_budget_usd"], key, usd, "kie", ordinal, attempt)
@@ -1705,9 +1739,22 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
         _write_json(ledger_path, ledger)
         return task_id
 
+    def retry_poll_failed(ordinal, key, error):
+        """A terminal second-attempt poll must persist as failed, not stay pollable."""
+        if not _terminal(error):
+            return
+        release(ledger, key, note="terminal provider failure")
+        _write_json(ledger_path, ledger)
+        raise SystemExit(
+            f"shot {ordinal:02d} exhausted its KIE retry; reconcile manually") from None
+
     def finish(ordinal, task_id, key):
+        # Finalising a task already submitted spends nothing; settle with the reservation
+        # recorded for this attempt when the provider omits the charge.
+        entry = find_entry(ledger, key)
+        fallback = entry.get("usd", settled_usd) if entry else settled_usd
         _finish_kie_clip(run_dir, series, ordinal, task_id, kie_key,
-                         ledger, ledger_path, key, usd)
+                         ledger, ledger_path, key, fallback)
 
     for ordinal, segment in enumerate(series["segments"], start=1):
         if clip_ok(_clip_path(run_dir, ordinal)):
@@ -1738,10 +1785,16 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
                 try:
                     _, record = pipeline.poll_task(e2["provider_id"], kie_key)
                 except Exception as error:
+                    if _terminal(error):
+                        release(ledger, key2, note="terminal provider failure")
+                        _write_json(ledger_path, ledger)
+                        raise SystemExit(
+                            f"shot {ordinal:02d} exhausted its KIE retry; reconcile manually"
+                        ) from None
                     raise SystemExit(
                         f"KIE retry task {e2['provider_id']} for shot {ordinal:02d} is "
                         f"not finished ({error}); resume to poll it again"
-                    )
+                    ) from None
                 finish(ordinal, e2["provider_id"], key2)
                 continue
             if not e2.get("provider_id"):
@@ -1755,6 +1808,7 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
             try:
                 _, record = pipeline.poll_task(task_id, kie_key)
             except Exception as error:
+                retry_poll_failed(ordinal, key2, error)
                 raise SystemExit(
                     f"KIE retry task {task_id} for shot {ordinal:02d} did not finish "
                     f"({error}); resume to poll it again"
@@ -1789,6 +1843,7 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
                 try:
                     _, record = pipeline.poll_task(task_id, kie_key)
                 except Exception as retry_error:
+                    retry_poll_failed(ordinal, key2, retry_error)
                     raise SystemExit(
                         f"KIE retry task {task_id} for shot {ordinal:02d} did not finish "
                         f"({retry_error}); resume to poll it again"
@@ -1816,6 +1871,7 @@ def stage_clips(run_dir, series, approval, ledger_path, kie_key):
             try:
                 _, record = pipeline.poll_task(task_id, kie_key)
             except Exception as retry_error:
+                retry_poll_failed(ordinal, key2, retry_error)
                 raise SystemExit(
                     f"KIE retry task {task_id} for shot {ordinal:02d} did not finish "
                     f"({retry_error}); resume to poll it again"
@@ -2113,6 +2169,10 @@ def pending_work(series, run_dir, provider=None):
     local_previz = provider == "sculta"
     previz = 0
     kie = 0
+    kie_exhausted = 0
+    kie_credits = 0.0
+    kie_usd = 0.0
+    kie_retry_usd = 0.0
     voice_chars = 0
     for i in range(1, len(series["segments"]) + 1):
         if not local_previz and not previz_ok(_previz_path(run_dir, i)):
@@ -2144,21 +2204,46 @@ def pending_work(series, run_dir, provider=None):
                 for e in entries
             )
             if not covered:
-                kie += 1
+                e1, e2 = entries
+                if e2 and e2["state"] == "failed":
+                    attempts = 0
+                    kie_exhausted += 1
+                elif e1 and e1["state"] == "failed":
+                    attempts = 1
+                else:
+                    attempts = 2
+                if attempts:
+                    # Price an existing reference at its measured duration, not the nominal
+                    # segment length; submission quotes the same value.
+                    seconds = series["segment_seconds"]
+                    path = _previz_path(run_dir, i)
+                    if previz_ok(path):
+                        try:
+                            seconds = ffprobe(path)["duration"]
+                        except Exception:  # noqa: BLE001 - fall back to the nominal length
+                            pass
+                    per_clip = provider_caps.quote(
+                        series["kie"]["model"], series["segment_seconds"], seconds,
+                        for_spend=False)
+                    kie += 1
+                    kie_credits += attempts * per_clip["credits"]
+                    kie_usd += attempts * per_clip["base_usd"]
+                    kie_retry_usd += (attempts - 1) * per_clip["retry_allowance_usd"]
     previz_yen = (0.0 if local_previz else
                   previz * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
                   * JANCTION_JPY_PER_GPU_SECOND)
-    other_usd = (previz_yen * JPY_PER_USD
-                 + kie * KIE_TASK_CREDITS * USD_PER_CREDIT)
+    previz_usd = previz_yen * JPY_PER_USD
+    previz_reserve = previz_usd * RETRY_RESERVE_FRACTION
     tts_usd = voice_chars * TTS_USD_PER_CREDIT
-    retry_reserve = other_usd * RETRY_RESERVE_FRACTION
     return {
         "previz_jobs": previz,
         "voice_characters": voice_chars,
         "kie_tasks": kie,
+        "kie_exhausted": kie_exhausted,
+        "kie_credits": round(kie_credits, 4),
         "previz_yen": previz_yen,
-        "usd": round(other_usd + tts_usd + retry_reserve, 2),
-        "retry_reserve_usd": round(retry_reserve, 2),
+        "usd": round(previz_usd + previz_reserve + kie_usd + tts_usd, 4),
+        "retry_reserve_usd": round(previz_reserve + kie_retry_usd, 4),
     }
 
 
@@ -2241,8 +2326,22 @@ def preflight_report(series, approval=None, run_dir=None, provider=None):
             f"remaining work ${pending['usd']} exceeds available authorization "
             f"${available:.2f} (approved ${approval['approved_budget_usd']})",
             "raise the approved budget or trim the series")
+    if pending and pending.get("kie_exhausted"):
+        add("kie:exhausted", False, "0 shots with exhausted retries",
+            pending["kie_exhausted"],
+            f"{pending['kie_exhausted']} shot(s) exhausted their KIE retry",
+            "reconcile the shot manually before resuming")
+    if pending and pending["kie_tasks"]:
+        model = series["kie"]["model"]
+        caps = provider_caps.CAPABILITIES.get(model) or {}
+        qualified = (caps.get("status") == "verified"
+                     or provider_caps.is_qualified(model, series["segment_seconds"]))
+        add("capability", qualified, f"{model} qualified for spend",
+            "qualified" if qualified else caps.get("status", "unknown"),
+            f"{model} at {series['segment_seconds']} s is not qualified for spend",
+            "run the approved capability probe (P7-0a)")
     if pending and pending["kie_tasks"] and os.environ.get("KIE_API_KEY"):
-        need = pending["kie_tasks"] * KIE_TASK_CREDITS * (1 + RETRY_RESERVE_FRACTION)
+        need = pending["kie_credits"]
         try:
             credits = kie_credits(os.environ["KIE_API_KEY"])
             add("kie", credits >= need, f">= {need:.0f} credits", credits,

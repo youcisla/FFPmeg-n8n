@@ -20,6 +20,7 @@ import sys
 import time
 from pathlib import Path
 
+import provider_caps
 from build_scene import build_scene_script, validate
 
 KIE_API = "https://api.kie.ai/api/v1"
@@ -60,8 +61,11 @@ def kie_payload(spec, video_url):
     validate(spec)
     kie = spec.get("kie") or {}
     duration = spec["duration_seconds"]
-    if not 4 <= duration <= 30:
-        raise ValueError("KIE duration must be between 4 and 30 seconds")
+    # Compile-time check: a disabled model may still build a payload for offline inspection;
+    # any spend path refuses it in provider_caps.quote().
+    provider_caps.check_request(
+        kie.get("model", "bytedance/seedance-2-5"), duration,
+        ref_videos=1 if video_url else 0, ref_video_seconds=duration, for_spend=False)
     references = spec.get("references") or []
     images = [
         ref["url"]
@@ -233,6 +237,13 @@ def main(argv=None):
     args = parser.parse_args(argv)
     if args.previz and args.test:
         raise SystemExit("--test renders a fresh Blender test; do not combine it with --previz")
+    if not args.dry_run:
+        print(
+            "standalone paid submission is disabled: this CLI has no ledger, reservation or "
+            "unknown-charge reconciliation. Use short_pipeline.py or long_pipeline.py, or "
+            "--dry-run for offline inspection.",
+            file=sys.stderr)
+        return 3
 
     spec = validate(json.loads(Path(args.spec).read_text(encoding="utf8")))
     out_dir = Path(args.out)
@@ -266,7 +277,8 @@ def main(argv=None):
             if not os.environ.get("JANCTION_RENDER_API_KEY"):
                 raise SystemExit("JANCTION_RENDER_API_KEY is not set")
             if args.test:
-                result = subprocess.run(command, input=b"", capture_output=True, text=True)
+                result = subprocess.run(command, input=b"", capture_output=True,
+                                        text=True, encoding="utf-8", errors="replace")
                 output = (result.stdout or "") + (result.stderr or "")
                 print(output, end="")
                 if result.returncode not in (0, 2):

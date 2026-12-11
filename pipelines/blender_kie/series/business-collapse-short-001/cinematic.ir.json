@@ -1,0 +1,280 @@
+{
+  "characters": [
+    {
+      "description": "legacy capsule subject",
+      "id": "subject",
+      "name": "Subject"
+    }
+  ],
+  "legacy": {
+    "series_config": {
+      "budget_usd": 20,
+      "fps": 24,
+      "kie": {
+        "aspect_ratio": "9:16",
+        "generate_audio": false,
+        "model": "bytedance/seedance-2-mini",
+        "resolution": "480p"
+      },
+      "resolution": [
+        480,
+        854
+      ],
+      "run_id": "2026-12-06-a",
+      "segment_seconds": 15,
+      "series_id": "business-collapse-short-001",
+      "title": "The collapse of Blockbuster",
+      "voice": {
+        "model_id": "eleven_multilingual_v2",
+        "provider": "elevenlabs",
+        "similarity_boost": 0.75,
+        "stability": 0.5,
+        "voice_id": "REPLACE_ME"
+      }
+    }
+  },
+  "locations": [
+    {
+      "description": "legacy blockout scene",
+      "id": "scene",
+      "name": "Scene"
+    }
+  ],
+  "project": {
+    "fps": 24,
+    "id": "business-collapse-short-001",
+    "title": "The collapse of Blockbuster"
+  },
+  "props": [],
+  "schema_version": 2,
+  "shots": [
+    {
+      "audio": [
+        {
+          "kind": "narration",
+          "text": "In 1985, David Cook opened the first Blockbuster video rental store in Dallas. It was a new kind of video shop: larger, brighter, and family friendly, a contrast to the small video stores of the time."
+        }
+      ],
+      "camera": {
+        "detail": "slow pan across a wall of tape cases",
+        "path": "pan"
+      },
+      "characters": [
+        "subject"
+      ],
+      "duration_seconds": 15,
+      "id": "b01",
+      "legacy_fields": {
+        "camera_detail": "slow pan across a wall of tape cases",
+        "camera_move": "pan",
+        "narration": "In 1985, David Cook opened the first Blockbuster video rental store in Dallas. It was a new kind of video shop: larger, brighter, and family friendly, a contrast to the small video stores of the time.",
+        "palette": {
+          "accent": "#4a90a4",
+          "ground": "#1b2430",
+          "subject": "#d8b48a"
+        },
+        "prompt": "video store shelves, one capsule figure placing a tape on a wall of cases, slow pan",
+        "shot_id": "b01"
+      },
+      "legacy_id": "b01",
+      "location": "scene",
+      "palette": {
+        "accent": "#4a90a4",
+        "ground": "#1b2430",
+        "subject": "#d8b48a"
+      },
+      "prompt": "video store shelves, one capsule figure placing a tape on a wall of cases, slow pan",
+      "references": []
+    },
+    {
+      "audio": [
+        {
+          "kind": "narration",
+          "text": "The chain grew to thousands of stores and, by the early 2000s, was collecting large sums in late fees. Customers who returned tapes late paid extra, and that income added up."
+        }
+      ],
+      "camera": {
+        "detail": "slow push toward a small counter",
+        "path": "push"
+      },
+      "characters": [
+        "subject"
+      ],
+      "duration_seconds": 15,
+      "id": "b02",
+      "legacy_fields": {
+        "camera_detail": "slow push toward a small counter",
+        "camera_move": "push",
+        "narration": "The chain grew to thousands of stores and, by the early 2000s, was collecting large sums in late fees. Customers who returned tapes late paid extra, and that income added up.",
+        "palette": {
+          "accent": "#b5533c",
+          "ground": "#211f24",
+          "subject": "#c9a06a"
+        },
+        "prompt": "long row of store shelves with a small counter figure counting coins, slow push in",
+        "shot_id": "b02"
+      },
+      "legacy_id": "b02",
+      "location": "scene",
+      "palette": {
+        "accent": "#b5533c",
+        "ground": "#211f24",
+        "subject": "#c9a06a"
+      },
+      "prompt": "long row of store shelves with a small counter figure counting coins, slow push in",
+      "references": []
+    },
+    {
+      "audio": [
+        {
+          "kind": "narration",
+          "text": "In 2000, Netflix, then a small mail-order company, reportedly offered to sell itself to Blockbuster for fifty million dollars. Blockbuster declined. With thousands of stores and a trusted brand, the offer reportedly looked unnecessary at the time."
+        }
+      ],
+      "camera": {
+        "detail": "static wide shot of a plain table",
+        "path": "static"
+      },
+      "characters": [
+        "subject"
+      ],
+      "duration_seconds": 15,
+      "id": "b03",
+      "legacy_fields": {
+        "camera_detail": "static wide shot of a plain table",
+        "camera_move": "static",
+        "narration": "In 2000, Netflix, then a small mail-order company, reportedly offered to sell itself to Blockbuster for fifty million dollars. Blockbuster declined. With thousands of stores and a trusted brand, the offer reportedly looked unnecessary at the time.",
+        "palette": {
+          "accent": "#5f8f7a",
+          "ground": "#20242c",
+          "subject": "#dcbfa0"
+        },
+        "prompt": "two capsule figures across a plain table, a small envelope between them, static camera",
+        "shot_id": "b03"
+      },
+      "legacy_id": "b03",
+      "location": "scene",
+      "palette": {
+        "accent": "#5f8f7a",
+        "ground": "#20242c",
+        "subject": "#dcbfa0"
+      },
+      "prompt": "two capsule figures across a plain table, a small envelope between them, static camera",
+      "references": []
+    },
+    {
+      "audio": [
+        {
+          "kind": "narration",
+          "text": "Then broadband arrived. Watching moved from a drive to the store to a click at home. Blockbuster still paid rent on thousands of storefronts, while Netflix carried no stores at all."
+        }
+      ],
+      "camera": {
+        "detail": "slow orbit around a sofa and a glowing screen",
+        "path": "orbit"
+      },
+      "characters": [
+        "subject"
+      ],
+      "duration_seconds": 15,
+      "id": "b04",
+      "legacy_fields": {
+        "camera_detail": "slow orbit around a sofa and a glowing screen",
+        "camera_move": "orbit",
+        "narration": "Then broadband arrived. Watching moved from a drive to the store to a click at home. Blockbuster still paid rent on thousands of storefronts, while Netflix carried no stores at all.",
+        "palette": {
+          "accent": "#3f7f9f",
+          "ground": "#16202a",
+          "subject": "#d6b08e"
+        },
+        "prompt": "living room block, one capsule figure on a sofa holding a glowing rectangle, storefront blocks receding behind, slow orbit",
+        "shot_id": "b04"
+      },
+      "legacy_id": "b04",
+      "location": "scene",
+      "palette": {
+        "accent": "#3f7f9f",
+        "ground": "#16202a",
+        "subject": "#d6b08e"
+      },
+      "prompt": "living room block, one capsule figure on a sofa holding a glowing rectangle, storefront blocks receding behind, slow orbit",
+      "references": []
+    },
+    {
+      "audio": [
+        {
+          "kind": "narration",
+          "text": "Subscriptions and streaming reset what a rental was worth. Blockbuster launched its own online service, but late, and stores stayed expensive. By 2010 the company could no longer carry its debts and filed for bankruptcy."
+        }
+      ],
+      "camera": {
+        "detail": "slow pan across tilted empty shelves",
+        "path": "pan"
+      },
+      "characters": [
+        "subject"
+      ],
+      "duration_seconds": 15,
+      "id": "b05",
+      "legacy_fields": {
+        "camera_detail": "slow pan across tilted empty shelves",
+        "camera_move": "pan",
+        "narration": "Subscriptions and streaming reset what a rental was worth. Blockbuster launched its own online service, but late, and stores stayed expensive. By 2010 the company could no longer carry its debts and filed for bankruptcy.",
+        "palette": {
+          "accent": "#8d4a3f",
+          "ground": "#1c1a20",
+          "subject": "#c8a37f"
+        },
+        "prompt": "tilted store blocks, empty shelves, one figure carrying a box out, slow pan",
+        "shot_id": "b05"
+      },
+      "legacy_id": "b05",
+      "location": "scene",
+      "palette": {
+        "accent": "#8d4a3f",
+        "ground": "#1c1a20",
+        "subject": "#c8a37f"
+      },
+      "prompt": "tilted store blocks, empty shelves, one figure carrying a box out, slow pan",
+      "references": []
+    },
+    {
+      "audio": [
+        {
+          "kind": "narration",
+          "text": "Dish Network bought the remains in 2011 for about three hundred and twenty million dollars. The network kept shrinking. Blockbuster saw the shift coming and tried to respond, but thousands of stores were too heavy to turn."
+        }
+      ],
+      "camera": {
+        "detail": "slow push down an aisle of blank shelves",
+        "path": "push"
+      },
+      "characters": [
+        "subject"
+      ],
+      "duration_seconds": 15,
+      "id": "b06",
+      "legacy_fields": {
+        "camera_detail": "slow push down an aisle of blank shelves",
+        "camera_move": "push",
+        "narration": "Dish Network bought the remains in 2011 for about three hundred and twenty million dollars. The network kept shrinking. Blockbuster saw the shift coming and tried to respond, but thousands of stores were too heavy to turn.",
+        "palette": {
+          "accent": "#4a90a4",
+          "ground": "#12161c",
+          "subject": "#cbb094"
+        },
+        "prompt": "rows of blank shelves fading into dark, one capsule figure at the far end, slow push in",
+        "shot_id": "b06"
+      },
+      "legacy_id": "b06",
+      "location": "scene",
+      "palette": {
+        "accent": "#4a90a4",
+        "ground": "#12161c",
+        "subject": "#cbb094"
+      },
+      "prompt": "rows of blank shelves fading into dark, one capsule figure at the far end, slow push in",
+      "references": []
+    }
+  ]
+}

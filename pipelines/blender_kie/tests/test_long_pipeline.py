@@ -289,12 +289,133 @@ class LedgerTests(unittest.TestCase):
             with mock.patch.object(lp, "previz_ok", return_value=True), \
                     mock.patch.object(lp, "ensure_reference",
                                       return_value="https://tempfile.redpandaai.co/x.mp4"), \
+                    mock.patch.object(lp, "ffprobe", return_value={"duration": 15.0}), \
+                    mock.patch.dict(lp.provider_caps.SPEND_QUALIFICATIONS,
+                                    {(lp.KIE_MODEL, 15.0): "test"}), \
                     mock.patch.object(pipeline, "create_task", side_effect=create_task):
                 with self.assertRaises(RuntimeError):
                     lp.stage_clips(run, SERIES, approval, ledger_path, "k")
             self.assertTrue(seen["intent"])
             ledger = json.loads(ledger_path.read_text(encoding="utf8"))
             self.assertIn("unknown", {e["state"] for e in ledger["entries"]})
+
+    def test_overlong_reference_blocks_upload_and_submit(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger_path = run / "ledger.json"
+            (run / "previz").mkdir()
+            for ordinal in range(1, 33):
+                (run / "previz" / f"previz_{ordinal:02d}.mp4").write_bytes(b"v")
+            with mock.patch.object(lp, "previz_ok", return_value=True), \
+                    mock.patch.object(lp, "ffprobe", return_value={"duration": 15.2}), \
+                    mock.patch.dict(lp.provider_caps.SPEND_QUALIFICATIONS,
+                                    {(lp.KIE_MODEL, 15.0): "test"}), \
+                    mock.patch.object(lp, "ensure_reference") as reference, \
+                    mock.patch.object(pipeline, "upload_to_kie") as upload, \
+                    mock.patch.object(pipeline, "create_task") as create:
+                with self.assertRaisesRegex(lp.provider_caps.CapabilityError,
+                                            "reference video"):
+                    lp.stage_clips(run, SERIES, approval, ledger_path, "k")
+                reference.assert_not_called()
+                upload.assert_not_called()
+                create.assert_not_called()
+
+    def test_exhausted_retry_is_flagged_by_preflight(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger = lp._read_json(run / "ledger.json")
+            for key in (lp.op_key(approval, "kie", 1), lp.op_key(approval, "kie", 1, attempt=2)):
+                lp.reserve(ledger, 20.0, key, 0.36, "kie", 1)
+                lp.release(ledger, key)
+            lp._write_json(run / "ledger.json", ledger)
+            with mock.patch.object(lp, "previz_ok", return_value=False), \
+                    mock.patch.object(lp, "clip_ok", return_value=False), \
+                    mock.patch.object(lp, "voice_binding_ok", return_value=False):
+                pending = lp.pending_work(SERIES, run)
+                report = lp.preflight_report(SERIES, approval, run_dir=run)
+        self.assertEqual(pending["kie_exhausted"], 1)
+        # Only shot 1 is exhausted; the other 31 fresh shots still cost two attempts each.
+        self.assertEqual(pending["kie_credits"], 31 * 144.0)
+        self.assertIn("kie:exhausted", report["failed"])
+
+    def test_terminal_retry_poll_persists_the_failure(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger_path = run / "ledger.json"
+            (run / "previz").mkdir()
+            for ordinal in range(1, 33):
+                (run / "previz" / f"previz_{ordinal:02d}.mp4").write_bytes(b"v")
+            ledger = lp._read_json(ledger_path)
+            key1, key2 = lp.op_key(approval, "kie", 1), lp.op_key(approval, "kie", 1, attempt=2)
+            lp.reserve(ledger, 20.0, key1, 0.36, "kie", 1, 1)
+            lp.release(ledger, key1)
+            lp.reserve(ledger, 20.0, key2, 0.36, "kie", 1, 2)
+            lp.set_provider(ledger, key2, "task-2")
+            lp._write_json(ledger_path, ledger)
+            with mock.patch.object(lp, "previz_ok", return_value=True), \
+                    mock.patch.object(pipeline, "poll_task",
+                                      side_effect=RuntimeError("KIE task failed: x")):
+                with self.assertRaises(SystemExit):
+                    lp.stage_clips(run, SERIES, approval, ledger_path, "k")
+            ledger = lp._read_json(ledger_path)
+            self.assertEqual(lp.find_entry(ledger, key2)["state"], "failed")
+
+    def test_immediate_terminal_retry_also_persists_failed(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger_path = run / "ledger.json"
+            (run / "previz").mkdir()
+            for ordinal in range(1, 33):
+                (run / "previz" / f"previz_{ordinal:02d}.mp4").write_bytes(b"v")
+            ledger = lp._read_json(ledger_path)
+            key1 = lp.op_key(approval, "kie", 1)
+            lp.reserve(ledger, 20.0, key1, 0.36, "kie", 1, 1)
+            lp.release(ledger, key1)
+            lp._write_json(ledger_path, ledger)
+            key2 = lp.op_key(approval, "kie", 1, attempt=2)
+            with mock.patch.object(lp, "previz_ok", return_value=True), \
+                    mock.patch.object(lp, "ffprobe", return_value={"duration": 15.0}), \
+                    mock.patch.object(lp, "ensure_reference",
+                                      return_value="https://tempfile.redpandaai.co/x.mp4"), \
+                    mock.patch.dict(lp.provider_caps.SPEND_QUALIFICATIONS,
+                                    {(lp.KIE_MODEL, 15.0): "test"}), \
+                    mock.patch.object(pipeline, "create_task", return_value="task-2"), \
+                    mock.patch.object(pipeline, "poll_task",
+                                      side_effect=RuntimeError("KIE task failed: x")):
+                with self.assertRaises(SystemExit):
+                    lp.stage_clips(run, SERIES, approval, ledger_path, "k")
+            ledger = lp._read_json(ledger_path)
+            self.assertEqual(lp.find_entry(ledger, key2)["state"], "failed")
+
+    def test_terminal_poll_retry_cannot_reach_upload_unqualified(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, SERIES, 20.0)
+            ledger_path = run / "ledger.json"
+            (run / "previz").mkdir()
+            for ordinal in range(1, 33):
+                (run / "previz" / f"previz_{ordinal:02d}.mp4").write_bytes(b"v")
+            ledger = json.loads(ledger_path.read_text(encoding="utf8"))
+            key1 = lp.op_key(approval, "kie", 1)
+            lp.reserve(ledger, 20.0, key1, 0.36, "kie", 1, 1)
+            lp.set_provider(ledger, key1, "task-1")
+            lp._write_json(ledger_path, ledger)
+            with mock.patch.object(lp, "previz_ok", return_value=True), \
+                    mock.patch.object(lp, "ffprobe", return_value={"duration": 15.0}), \
+                    mock.patch.object(pipeline, "poll_task",
+                                      side_effect=RuntimeError("KIE task failed: x")), \
+                    mock.patch.object(lp, "ensure_reference") as reference, \
+                    mock.patch.object(pipeline, "upload_to_kie") as upload, \
+                    mock.patch.object(pipeline, "create_task") as create:
+                with self.assertRaises(lp.provider_caps.CapabilityError):
+                    lp.stage_clips(run, SERIES, approval, ledger_path, "k")
+                reference.assert_not_called()
+                upload.assert_not_called()
+                create.assert_not_called()
 
 
 class HardeningTests(unittest.TestCase):

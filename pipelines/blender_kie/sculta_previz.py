@@ -49,7 +49,8 @@ def still_ok(path):
         result = subprocess.run(
             [ffprobe, "-v", "error", "-select_streams", "v:0",
              "-show_entries", "stream=codec_name,width,height", "-of", "json", str(path)],
-            capture_output=True, text=True, timeout=30)
+            capture_output=True, text=True, encoding="utf-8", errors="replace",
+            timeout=30)
     except (OSError, subprocess.SubprocessError):
         return False
     if result.returncode != 0:
@@ -73,7 +74,8 @@ def render_still(script_text, script_path, png_path, camera_move, timeout=180):
                "--view", VIEWS[camera_move], "--size", str(SCULTA_SIZE),
                "--out", str(png_path), str(script_path)]
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        result = subprocess.run(command, capture_output=True, text=True,
+                                encoding="utf-8", errors="replace", timeout=timeout)
     except (OSError, subprocess.SubprocessError) as error:
         raise RuntimeError("sculta render could not run: " + str(error)) from error
     if result.returncode != 0:
@@ -105,7 +107,8 @@ def make_motion_video(still, dst, camera_move, frames, fps, width, height, timeo
                "-frames:v", str(frames), "-pix_fmt", "yuv420p",
                "-c:v", "libx264", "-r", str(fps), str(dst)]
     try:
-        result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+        result = subprocess.run(command, capture_output=True, text=True,
+                                encoding="utf-8", errors="replace", timeout=timeout)
     except (OSError, subprocess.SubprocessError) as error:
         raise RuntimeError("previz motion encode could not run: " + str(error)) from error
     if result.returncode != 0:

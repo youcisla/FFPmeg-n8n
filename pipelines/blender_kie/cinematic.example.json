@@ -1,0 +1,81 @@
+{
+  "schema_version": 2,
+  "project": {
+    "id": "blockbuster-two-shots",
+    "title": "The collapse of Blockbuster — two-shot excerpt",
+    "fps": 24,
+    "creative_direction": "clay-render vertical explainer, muted palette, slow camera, no text"
+  },
+  "characters": [
+    {"id": "customer", "name": "Customer", "description": "capsule figure with a warm sand palette", "palette": "#d8b48a"},
+    {"id": "clerk", "name": "Clerk", "description": "short capsule figure behind a counter", "palette": "#c9a06a"}
+  ],
+  "locations": [
+    {"id": "store", "name": "Video store", "description": "long aisle of shelves under warm ceiling light"},
+    {"id": "counter", "name": "Front counter", "description": "small counter with a register and a stack of tapes"}
+  ],
+  "props": [
+    {"id": "tape", "name": "VHS tape", "description": "small black rectangle with a paper label"},
+    {"id": "register", "name": "Register", "description": "beige box with a small screen"}
+  ],
+  "shots": [
+    {
+      "id": "b01",
+      "legacy_id": "b01",
+      "duration_seconds": 15,
+      "location": "store",
+      "characters": ["customer"],
+      "props": ["tape"],
+      "prompt": "video store shelves, one capsule figure placing a tape on a wall of cases, slow pan",
+      "action_text": "the customer places a tape on the shelf",
+      "sound": "soft room tone, no music",
+      "palette": {"ground": "#1b2430", "subject": "#d8b48a", "accent": "#4a90a4"},
+      "camera": {
+        "path": "pan",
+        "detail": "slow pan across the shelf wall",
+        "target": "customer",
+        "keyframes": [
+          {"frame": 0, "position": [-4.0, -5.5, 1.6], "target": "customer"},
+          {"frame": 360, "position": [4.0, -5.5, 1.6], "target": "customer"}
+        ]
+      },
+      "actions": [{"character": "customer", "action": "place", "start": 120, "end": 240}],
+      "transforms": [{"entity": "tape", "frame": 120, "position": [0.2, -0.4, 1.1]}],
+      "lighting": "soft key from the left, warm fill",
+      "transition": "cut",
+      "dialogue": "",
+      "audio": [{"kind": "narration", "text": "In 1985 the first Blockbuster opened in Dallas.", "start_seconds": 0}],
+      "negative": ["text", "logos", "real people"],
+      "references": [{"asset": "customer-sheet-v1", "role": "character", "entity": "customer", "name": "customer sheet", "kind": "image"}]
+    },
+    {
+      "id": "b02",
+      "legacy_id": "b02",
+      "duration_seconds": 12,
+      "location": "counter",
+      "characters": ["clerk", "customer"],
+      "props": ["register"],
+      "prompt": "a small counter with a clerk counting coins, slow push in",
+      "action_text": "the clerk points at the register while the customer steps forward",
+      "sound": "quiet store ambience",
+      "palette": {"ground": "#211f24", "subject": "#c9a06a", "accent": "#b5533c"},
+      "camera": {"path": "push", "detail": "slow push toward the counter", "target": "register"},
+      "actions": [
+        {"character": "clerk", "action": "point", "start": 0, "end": 96},
+        {"character": "customer", "action": "step", "start": 96, "end": 200}
+      ],
+      "lighting": "overhead practical, mild falloff",
+      "transition": "fade",
+      "dialogue": "That will be two dollars.",
+      "audio": [
+        {"kind": "narration", "text": "Late fees added up, and the chain grew to thousands of stores.", "start_seconds": 0},
+        {"kind": "sfx", "asset": "register-beep-v1", "start_seconds": 4.5}
+      ],
+      "negative": ["text", "logos", "real people"],
+      "references": [
+        {"asset": "store-plate-v1", "role": "location", "entity": "counter"},
+        {"asset": "clerk-sheet-v1", "role": "character", "entity": "clerk"}
+      ]
+    }
+  ]
+}

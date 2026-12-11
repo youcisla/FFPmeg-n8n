@@ -1,0 +1,24 @@
+{
+  "fixture": "business-collapse-short-001",
+  "series": "pipelines/blender_kie/series/business-collapse-short-001/series.json",
+  "shots": 6,
+  "duration_seconds": 94.0,
+  "arms": [
+    {"id": "A", "name": "sculta still + zoompan (control)", "paid": false, "route": "local sculta/ffmpeg"},
+    {"id": "B", "name": "Blender/JANCTION with IR geometry", "paid": true, "route": "paid arm, per-arm approval"},
+    {"id": "C", "name": "Three.js + HyperFrames", "paid": false, "route": "local spike"},
+    {"id": "D", "name": "best previz + reference assets", "paid": true, "route": "paid arm, per-arm approval"},
+    {"id": "E", "name": "best arm + alternative video provider", "paid": true, "route": "paid arm, per-arm approval"}
+  ],
+  "metrics": [
+    "previz_wall_seconds",
+    "agent_tokens",
+    "provider_cost_usd",
+    "generation_latency_seconds",
+    "failed_submissions",
+    "regeneration_cost_usd",
+    "human_minutes",
+    "blind_rubric_score",
+    "cost_per_accepted_second_usd"
+  ]
+}

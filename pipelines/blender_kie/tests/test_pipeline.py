@@ -1,8 +1,11 @@
+import contextlib
+import io
 import json
 import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -149,6 +152,48 @@ class PayloadTests(unittest.TestCase):
         self.assertEqual(manifest["frames"], 192)
         self.assertEqual(manifest["references"], spec["references"])
         self.assertIn("no text", manifest["prompt"])
+
+
+class StandaloneRefusalTests(unittest.TestCase):
+    """P0-5: the standalone CLI has no ledger, so it must not submit paid work."""
+
+    def example(self):
+        return str(ROOT / "scene_spec.example.json")
+
+    def test_every_paid_variant_is_refused(self):
+        variants = [[], ["--test"], ["--skip-kie"],
+                    ["--previz", str(ROOT / "scene_spec.example.json")]]
+        for extra in variants:
+            with self.subTest(extra=extra), tempfile.TemporaryDirectory() as tmp:
+                with mock.patch("subprocess.run") as run, \
+                        mock.patch.object(pipeline, "upload_to_kie") as upload, \
+                        mock.patch.object(pipeline, "create_task") as create:
+                    code = pipeline.main(
+                        ["--spec", self.example(), "--out", tmp] + extra)
+                    run.assert_not_called()
+                    upload.assert_not_called()
+                    create.assert_not_called()
+                self.assertEqual(code, 3)
+
+    def test_full_dry_run_compiles_a_payload(self):
+        out = io.StringIO()
+        with tempfile.TemporaryDirectory() as tmp, contextlib.redirect_stdout(out):
+            code = pipeline.main(["--spec", self.example(), "--out", tmp, "--dry-run"])
+            self.assertEqual(code, 0)
+            self.assertTrue((Path(tmp) / "scene.py").exists())
+            self.assertTrue((Path(tmp) / "shot.json").exists())
+        self.assertIn('"model": "bytedance/seedance-2-5"', out.getvalue())
+
+    def test_kie_payload_rejects_unknown_model_and_overlong_mini(self):
+        unknown = json.loads(json.dumps(SPEC))
+        unknown["kie"]["model"] = "bytedance/unknown"
+        with self.assertRaises(ValueError):
+            pipeline.kie_payload(unknown, "https://cdn.example/v.mp4")
+        long_mini = json.loads(json.dumps(SPEC))
+        long_mini["kie"]["model"] = "bytedance/seedance-2-mini"
+        long_mini["duration_seconds"] = 16
+        with self.assertRaises(ValueError):
+            pipeline.kie_payload(long_mini, "https://cdn.example/v.mp4")
 
     def test_find_previz_picks_newest_mp4(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -48,8 +48,13 @@ python long_pipeline.py check --run runs/business-collapse-001/2026-11-28-a
 Required environment: `JANCTION_RENDER_API_KEY`, `KIE_API_KEY`, `ELEVENLABS_API_KEY`.
 Estimated cost for the Kodak episode: **$16.65** (previz $3.83, KIE $11.52, voice $1.30).
 
-Status: built and independently reviewed; **no full live 8-minute run yet**. The episode still
-has `voice_id: REPLACE_ME`, and a real render needs explicit budget approval.
+Status: built and independently reviewed; **no full live 8-minute run yet**. Every render needs
+explicit budget approval. `voice.voice_id` is a placeholder resolved at call time from
+`ELEVENLABS_VOICE_ID`.
+
+The 94 s short episode (`series/business-collapse-short-001`) is content-APPROVED and has six
+local Sculta previz clips; it has not produced a generated clip. The last live attempt stopped
+at ElevenLabs with HTTP 402: the API rejects library voices on the free tier.
 
 ## n8n workflows
 
@@ -98,9 +103,10 @@ cd pipelines/blender_kie
 python -I -m unittest discover -s tests
 ```
 
-129 tests cover validation, KIE payloads, upload expiry, budgets, retries, resume, bindings,
-assembly manifest, media checks, the Sculta previz provider, the Forma preview, and the
-short-pipeline CLI.
+261 tests cover validation, KIE payloads, upload expiry, budgets, retries, resume, bindings,
+assembly manifest, media checks, the Sculta previz provider, the Forma preview, the
+short-pipeline CLI, the Cinematic IR adapter, approval v2, scene generation, provider
+capabilities, video provider adapters, and the reference asset engine.
 
 ## Documentation
 

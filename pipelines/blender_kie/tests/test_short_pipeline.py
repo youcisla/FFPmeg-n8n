@@ -7,7 +7,7 @@ import shutil
 import sys
 import tempfile
 import unittest
-from contextlib import redirect_stdout
+from contextlib import redirect_stderr, redirect_stdout
 from pathlib import Path
 from types import SimpleNamespace
 from unittest import mock
@@ -77,24 +77,48 @@ class RangeValidationTests(unittest.TestCase):
 
 class ShortCliTests(unittest.TestCase):
     def test_short_dry_run_prints_the_derived_timeline(self):
-        series = short_series(6)
-        with tempfile.TemporaryDirectory() as tmp:
-            path = Path(tmp) / "series.json"
-            path.write_text(json.dumps(series), encoding="utf8")
-            with redirect_stdout(io.StringIO()) as out:
-                self.assertEqual(sp.main(["plan", "--series", str(path), "--dry-run"]), 0)
+        path = ROOT / "series" / "business-collapse-short-001" / "series.json"
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(sp.main(["plan", "--series", str(path), "--dry-run",
+                                      "--previz-provider", "sculta"]), 0)
         body = json.loads(out.getvalue())
         self.assertEqual(body["segments"], 6)
         self.assertEqual(body["total_frames"], 2256)
         self.assertEqual(body["total_seconds"], 94.0)
         self.assertTrue(body["dry_run"])
         self.assertTrue(body["within_budget"])
+        # Reviewed baseline: any change to the complete six-shot plan must be deliberate.
+        canon = json.dumps(body, sort_keys=True, separators=(",", ":"))
+        self.assertEqual(hashlib.sha256(canon.encode()).hexdigest(),
+                         "d103e1f5998db1e915d41d1d02783eaa8f23e44401ab47d71c0aa90297708f4e")
+
+    def test_plan_rejects_both_sources(self):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()) as err:
+            with self.assertRaises(SystemExit) as caught:
+                sp.main(["plan", "--series", "", "--ir", str(ROOT / "cinematic.example.json")])
+        self.assertEqual(caught.exception.code, 2)
+        self.assertIn("not allowed with", err.getvalue())
+
+    def test_ir_plan_prints_per_shot_durations(self):
+        ir_path = ROOT / "cinematic.example.json"
+        with redirect_stdout(io.StringIO()) as out:
+            self.assertEqual(sp.main(["plan", "--ir", str(ir_path)]), 0)
+        body = json.loads(out.getvalue())
+        self.assertEqual([shot["duration_seconds"] for shot in body["shots"]], [15.0, 12.0])
+        self.assertEqual(body["total_frames"], 744)
+        self.assertTrue(body["variable_duration"])
+        self.assertFalse(body["render_supported"])
+
+    def test_plan_requires_a_source(self):
+        with redirect_stdout(io.StringIO()), redirect_stderr(io.StringIO()):
+            with self.assertRaises(SystemExit):
+                sp.main(["plan"])
 
     def test_short_approval_binds_plan_short(self):
         expected = hashlib.sha256(
             (REPO / "PLAN-SHORT.md").read_bytes()).hexdigest()
-        self.assertEqual(lp.plan_hash(short_series(6)), expected)
-        self.assertNotEqual(lp.plan_hash(short_series(6)), lp.plan_hash(FULL))
+        self.assertEqual(lp.plan_doc_hash(short_series(6)), expected)
+        self.assertNotEqual(lp.plan_doc_hash(short_series(6)), lp.plan_doc_hash(FULL))
 
     def test_short_snapshot_resumes_under_the_short_range_only(self):
         with tempfile.TemporaryDirectory() as tmp:
@@ -130,6 +154,39 @@ class SafetyTests(unittest.TestCase):
                 pending = lp.pending_work(short_series(6), run)
             self.assertEqual(pending["previz_jobs"], 6)
             self.assertEqual(pending["kie_tasks"], 6)
+
+    def test_pending_counts_only_the_remaining_retry(self):
+        series = short_series(1)
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            approval = lp.init_run(run, series, 20.0)
+            ledger = lp._read_json(run / "ledger.json")
+            key = lp.op_key(approval, "kie", 1)
+            lp.reserve(ledger, 20.0, key, 0.36, "kie", 1, 1)
+            lp.release(ledger, key)
+            lp._write_json(run / "ledger.json", ledger)
+            with mock.patch.object(lp, "previz_ok", return_value=False), \
+                    mock.patch.object(lp, "clip_ok", return_value=False), \
+                    mock.patch.object(lp, "voice_binding_ok", return_value=False):
+                pending = lp.pending_work(series, run, provider="sculta")
+        self.assertEqual(pending["kie_tasks"], 1)
+        self.assertAlmostEqual(pending["kie_credits"], 72.0)
+        self.assertEqual(pending["retry_reserve_usd"], 0.0)
+
+    def test_pending_prices_the_measured_reference(self):
+        series = short_series(1)
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            lp.init_run(run, series, 20.0)
+            (run / "previz").mkdir()
+            (run / "previz" / "previz_01.mp4").write_bytes(b"v")
+            with mock.patch.object(lp, "previz_ok", return_value=True), \
+                    mock.patch.object(lp, "ffprobe", return_value={"duration": 15.1}), \
+                    mock.patch.object(lp, "clip_ok", return_value=False), \
+                    mock.patch.object(lp, "voice_binding_ok", return_value=True):
+                pending = lp.pending_work(series, run, provider="sculta")
+        self.assertAlmostEqual(pending["kie_credits"], 144.48)
+        self.assertAlmostEqual(pending["retry_reserve_usd"], 0.3612)
 
 
 class ScultaPrevizTests(unittest.TestCase):
@@ -397,6 +454,22 @@ class ScultaPrevizTests(unittest.TestCase):
         self.assertIn("elevenlabs:tier", failed)
         self.assertNotIn("elevenlabs:quota", failed)
         self.assertNotIn("env:JANCTION_RENDER_API_KEY", failed)
+
+    def test_preflight_requires_retry_allowance_in_credits(self):
+        series = short_series(1)
+        with tempfile.TemporaryDirectory() as tmp, \
+                mock.patch.dict(os.environ, {"KIE_API_KEY": "k",
+                                             "ELEVENLABS_API_KEY": "e"}), \
+                mock.patch.object(lp, "elevenlabs_account",
+                                  return_value=(50000, "starter")), \
+                mock.patch.dict(lp.provider_caps.SPEND_QUALIFICATIONS,
+                                {(lp.KIE_MODEL, 15.0): "test"}):
+            with mock.patch.object(lp, "kie_credits", return_value=100):
+                low = lp.preflight_report(series, run_dir=tmp, provider="sculta")
+            with mock.patch.object(lp, "kie_credits", return_value=150):
+                high = lp.preflight_report(series, run_dir=tmp, provider="sculta")
+        self.assertIn("kie", low["failed"])
+        self.assertNotIn("kie", high["failed"])
 
     def test_render_preflight_failure_leaves_no_approval(self):
         with tempfile.TemporaryDirectory() as tmp:

@@ -87,7 +87,8 @@ def render_preview(spec_path, out_dir, forma=None, timeout=180):
         str(script),
     ]
     started = time.monotonic()
-    result = subprocess.run(command, capture_output=True, text=True, timeout=timeout)
+    result = subprocess.run(command, capture_output=True, text=True,
+                            encoding="utf-8", errors="replace", timeout=timeout)
     elapsed = round(time.monotonic() - started, 3)
     if result.returncode != 0:
         raise RuntimeError(

@@ -1,0 +1,202 @@
+{
+  "$schema": "http://json-schema.org/draft-07/schema#",
+  "title": "Cinematic IR v2",
+  "type": "object",
+  "required": ["schema_version", "project", "characters", "locations", "props", "shots"],
+  "additionalProperties": false,
+  "properties": {
+    "schema_version": {"const": 2},
+    "legacy": {"type": "object"},
+    "project": {
+      "type": "object",
+      "required": ["id", "title", "fps"],
+      "additionalProperties": false,
+      "properties": {
+        "id": {"type": "string", "pattern": "^[a-z0-9][a-z0-9-]{1,63}$"},
+        "title": {"type": "string", "minLength": 1},
+        "fps": {"type": "integer", "minimum": 12, "maximum": 60},
+        "creative_direction": {"type": "string"}
+      }
+    },
+    "characters": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/definitions/id"},
+          "name": {"type": "string", "minLength": 1},
+          "description": {"type": "string"},
+          "palette": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+          "reference_asset": {"type": "string", "minLength": 1}
+        }
+      }
+    },
+    "locations": {"$ref": "#/definitions/entityList"},
+    "props": {"$ref": "#/definitions/entityList"},
+    "shots": {
+      "type": "array",
+      "minItems": 1,
+      "items": {
+        "type": "object",
+        "required": ["id", "duration_seconds", "location", "camera"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/definitions/id"},
+          "legacy_id": {"type": "string", "minLength": 1},
+          "legacy_fields": {"type": "object"},
+          "duration_seconds": {"type": "number", "minimum": 4, "maximum": 30},
+          "location": {"$ref": "#/definitions/id"},
+          "characters": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/id"}},
+          "props": {"type": "array", "uniqueItems": true, "items": {"$ref": "#/definitions/id"}},
+          "prompt": {"type": "string"},
+          "action_text": {"type": "string"},
+          "sound": {"type": "string"},
+          "palette": {
+            "type": "object",
+            "required": ["ground", "subject", "accent"],
+            "additionalProperties": false,
+            "properties": {
+              "ground": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+              "subject": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"},
+              "accent": {"type": "string", "pattern": "^#[0-9a-fA-F]{6}$"}
+            }
+          },
+          "camera": {
+            "type": "object",
+            "required": ["path"],
+            "additionalProperties": false,
+            "properties": {
+              "path": {"enum": ["orbit", "pan", "push", "pull", "dolly", "tracking", "crane", "static"]},
+              "detail": {"type": "string"},
+              "target": {"$ref": "#/definitions/id"},
+              "keyframes": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["frame"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "frame": {"type": "integer", "minimum": 0},
+                    "position": {
+                      "type": "array",
+                      "minItems": 3,
+                      "maxItems": 3,
+                      "items": {"$ref": "#/definitions/coordinate"}
+                    },
+                    "target": {"$ref": "#/definitions/id"}
+                  }
+                }
+              }
+            }
+          },
+          "actions": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["character", "action", "start", "end"],
+              "additionalProperties": false,
+              "properties": {
+                "character": {"$ref": "#/definitions/id"},
+                "action": {"enum": ["turn", "step", "place", "carry", "sit", "point", "static"]},
+                "start": {"type": "integer", "minimum": 0},
+                "end": {"type": "integer", "minimum": 1}
+              }
+            }
+          },
+          "transforms": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["entity", "frame"],
+              "anyOf": [{"required": ["position"]}, {"required": ["rotation"]}],
+              "additionalProperties": false,
+              "properties": {
+                "entity": {"$ref": "#/definitions/id"},
+                "frame": {"type": "integer", "minimum": 0},
+                "position": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {"$ref": "#/definitions/coordinate"}
+                },
+                "rotation": {
+                  "type": "array",
+                  "minItems": 3,
+                  "maxItems": 3,
+                  "items": {"$ref": "#/definitions/coordinate"}
+                }
+              }
+            }
+          },
+          "lighting": {"type": "string"},
+          "transition": {"enum": ["cut", "fade", "dissolve"]},
+          "dialogue": {"type": "string"},
+          "audio": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["kind"],
+              "allOf": [
+                {
+                  "if": {"properties": {"kind": {"const": "narration"}}, "required": ["kind"]},
+                  "then": {"required": ["text"],
+                           "properties": {"text": {"minLength": 1}}}
+                },
+                {
+                  "if": {"properties": {"kind": {"enum": ["music", "sfx"]}},
+                         "required": ["kind"]},
+                  "then": {"required": ["asset"]}
+                }
+              ],
+              "additionalProperties": false,
+              "properties": {
+                "kind": {"enum": ["narration", "music", "sfx"]},
+                "text": {"type": "string"},
+                "asset": {"type": "string", "minLength": 1},
+                "start_seconds": {"type": "number", "minimum": 0}
+              }
+            }
+          },
+          "negative": {"type": "array", "items": {"type": "string"}},
+          "references": {
+            "type": "array",
+            "items": {
+              "type": "object",
+              "required": ["asset", "role"],
+              "additionalProperties": false,
+              "properties": {
+                "asset": {"type": "string", "minLength": 1},
+                "role": {"enum": ["character", "location", "prop"]},
+                "legacy_role": {"type": "string"},
+                "entity": {"$ref": "#/definitions/id"},
+                "name": {"type": "string"},
+                "kind": {"enum": ["image", "video", "audio"]},
+                "url": {"type": "string"}
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "definitions": {
+    "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,31}$"},
+    "coordinate": {"type": "number", "minimum": -100000, "maximum": 100000},
+    "entityList": {
+      "type": "array",
+      "items": {
+        "type": "object",
+        "required": ["id", "name", "description"],
+        "additionalProperties": false,
+        "properties": {
+          "id": {"$ref": "#/definitions/id"},
+          "name": {"type": "string", "minLength": 1},
+          "description": {"type": "string"},
+          "reference_asset": {"type": "string", "minLength": 1}
+        }
+      }
+    }
+  }
+}

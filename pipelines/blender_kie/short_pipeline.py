@@ -9,9 +9,11 @@ Nothing here spends money unless `render` is called with `--approve-budget`.
 """
 
 import argparse
+import json
 import sys
 from functools import partial
 
+import cinematic_ir
 import long_pipeline as core
 
 SEGMENT_RANGE = (1, core.SEGMENTS)
@@ -23,7 +25,9 @@ def main(argv=None):
     sub = parser.add_subparsers(dest="command", required=True)
 
     plan = sub.add_parser("plan", help="validate the series and print the plan and cost")
-    plan.add_argument("--series", required=True)
+    source = plan.add_mutually_exclusive_group(required=True)
+    source.add_argument("--series")
+    source.add_argument("--ir", help="Cinematic IR v2 JSON; offline planning only")
     plan.add_argument("--out", help="run directory the plan would use")
     plan.add_argument("--dry-run", action="store_true", help="offline; no keys, no network")
     plan.add_argument("--previz-provider", choices=("janction", "sculta"),
@@ -67,6 +71,11 @@ def main(argv=None):
     reconcile.set_defaults(fn=partial(core.command_reconcile, segments_range=SEGMENT_RANGE))
 
     args = parser.parse_args(argv)
+    if args.command == "plan" and getattr(args, "ir", None):
+        data = cinematic_ir.load(args.ir)
+        summary = cinematic_ir.plan_ir(data, core.KIE_MODEL)
+        print(json.dumps(summary, indent=2))
+        return 0
     return args.fn(args)
 
 
