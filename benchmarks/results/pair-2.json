@@ -1,0 +1,19 @@
+{
+  "pair": 2,
+  "status": "blocked",
+  "paid": false,
+  "isolates": "renderer output; generation cost not measured",
+  "control": {
+    "arm": "existing accepted Blender previz",
+    "exists": true,
+    "sha256": "f1e278d3c1514805e47e5c92366f800c52d82917ec8cf1123ab6eb2df240079f",
+    "bytes": 58406
+  },
+  "treatment": {
+    "arm": "Three.js + HyperFrames",
+    "blocked": true,
+    "reason": "no local Three.js/HyperFrames renderer; P2-6 blocked"
+  },
+  "repetitions": 0,
+  "note": "blocked cells are reported, never passed"
+}

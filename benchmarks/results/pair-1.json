@@ -1,0 +1,32 @@
+{
+  "pair": 1,
+  "status": "offline-complete",
+  "paid": false,
+  "isolates": "geometry/scene construction",
+  "held_constant": {
+    "fps": true,
+    "duration": true,
+    "resolution": true,
+    "camera_move": true,
+    "palette": true
+  },
+  "control": {
+    "arm": "primitive template",
+    "source_sha256": "91f4cab13e258604b509b4df7d0c87197ffbebef720b5e05c53d428cfd8e9b59",
+    "source_lines": 91,
+    "primitives": 4,
+    "keyframe_calls": 1,
+    "named_entities": 2
+  },
+  "treatment": {
+    "arm": "IR scene library",
+    "source_sha256": "02b7be53e5a174af6317428a33c798ee6ebbd0561b20ed87671e168c2f918169",
+    "source_lines": 66,
+    "primitives": 3,
+    "keyframe_calls": 2,
+    "named_entities": 2
+  },
+  "distinct_sources": true,
+  "repetitions": 1,
+  "note": "single run; no repetition, so no uncertainty estimate"
+}

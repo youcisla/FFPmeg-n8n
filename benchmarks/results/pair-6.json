@@ -1,0 +1,30 @@
+{
+  "pair": 6,
+  "status": "offline-complete",
+  "paid": false,
+  "isolates": "camera expressiveness",
+  "held_constant": {
+    "shot_fields_diff": [
+      "camera"
+    ],
+    "objects_equal": true
+  },
+  "control": {
+    "arm": "static camera",
+    "source_sha256": "88cc06a4350dad2bb8d04e9a9309d552229b00b71e18023f618f5fee62e1ffd9",
+    "source_lines": 66,
+    "primitives": 3,
+    "keyframe_calls": 2,
+    "named_entities": 2
+  },
+  "treatment": {
+    "arm": "orbit camera",
+    "source_sha256": "9a7c05f1f2b12bb4e0a221b594127247556248aab9cd72dece1dfff34e0e577f",
+    "source_lines": 66,
+    "primitives": 3,
+    "keyframe_calls": 2,
+    "named_entities": 2
+  },
+  "repetitions": 1,
+  "note": "single run; no repetition, so no uncertainty estimate"
+}

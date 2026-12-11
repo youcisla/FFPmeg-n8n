@@ -84,6 +84,37 @@ def check_request(model, seconds, ref_videos=0, ref_video_seconds=0, for_spend=F
     return caps
 
 
+def probe_quote(model, seconds):
+    """Quote a probe-only request: output seconds, no reference video.
+
+    The probe path exists to qualify one exact (model, seconds) configuration. It skips the
+    qualification gate but still refuses a disabled model and any duration outside the
+    recorded capability range.
+    """
+    caps = capability(model)
+    if caps["status"] == "disabled":
+        raise CapabilityError(f"{model} is disabled: {caps.get('reason', '')}")
+    _finite_non_negative(seconds, "duration")
+    low, high = caps["duration"]
+    if not low <= float(seconds) <= high:
+        raise CapabilityError(f"{model} supports {low}-{high} s, got {seconds}")
+    credits = round(float(seconds) * KIE_CREDITS_PER_SECOND, 4)
+    return {"billed_seconds": float(seconds), "credits": credits,
+            "base_usd": round(credits * USD_PER_CREDIT, 4)}
+
+
+def record_qualification(model, seconds, evidence):
+    """Only a recorded receipt qualifies a configuration for spend."""
+    capability(model)
+    if not isinstance(evidence, str) or not evidence.strip():
+        raise CapabilityError("qualification evidence must be a non-empty string")
+    SPEND_QUALIFICATIONS[(model, float(seconds))] = evidence
+
+
+def qualification(model, seconds):
+    return SPEND_QUALIFICATIONS.get((model, float(seconds)))
+
+
 def quote(model, seconds, ref_video_seconds=0, retry=True, for_spend=True):
     """One quote used by plan, preflight and reservation.
 

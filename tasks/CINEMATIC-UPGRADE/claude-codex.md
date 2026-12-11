@@ -1205,3 +1205,29 @@ executed). v2 remains outside the v1 render CLI.
 
 Self-review note: no independent Codex review (no credits); gates are the suites and this
 record.
+
+## 2026-12-11 — Claude Code (P7 harness, self-reviewed)
+
+- `provider_caps.py`: `probe_quote()` quotes output seconds without a reference video and
+  refuses disabled models and out-of-range durations; `record_qualification()` and
+  `qualification()` keep the spend registry writable only through a recorded receipt.
+- `probe.py` (P7-0a/P7-0b): a probe requires an approval file that names the exact model,
+  exact duration, an APPROVED verdict, a plan sha256 and a budget covering the quote. The
+  request reserves through the ledger, commits the provider charge, archives a dated receipt,
+  and records the qualification **only** for a live success. A failure releases the
+  reservation; an overage is committed and blocks qualification; a self-test never qualifies.
+- `benchmarks/run_pair.py` (P7-1): pair 1 (primitive template vs IR scene library) and pair 6
+  (static vs orbit camera) compare generated sources with held controls enforced and
+  determinism checked; pair 2 (Three.js + HyperFrames) is reported **blocked**, never passed.
+  Results written to `benchmarks/results/pair-{1,2,6}.json`. No renderer, network or spend.
+- `docs/SCORECARD-2026-12-10.md` rev 4 §8 (P7-5): gate changes and band movements each cite an
+  artifact; blocked cells are named. Mission total is not published as a live-evidence score.
+
+Verification: **294 Python tests OK**, including the probe gating/overage/failure paths and the
+pair harness self-test.
+
+Not done / blocked: P7-0a live probe and P7-0b adapter qualification need explicit user
+approval and spend; P7-2/P7-3/P7-4 depend on them; visual previz evidence remains blocked.
+
+Self-review note: no independent Codex review (no credits); gates are the suites and this
+record.
