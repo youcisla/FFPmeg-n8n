@@ -6,6 +6,7 @@ cannot show object animation, so a scene that needs motion is refused before any
 
 BACKENDS = {
     "blender": {"motion": True, "paid": True},
+    "threejs": {"motion": True, "paid": False},
     "sculta": {"motion": False, "paid": False},
     "forma": {"motion": False, "paid": False},
 }
@@ -32,6 +33,9 @@ def render_plan(scene, backend):
             "source": None}
     if chosen["name"] == "blender":
         plan["source"] = scene_builder.bpy_source(scene)
+    elif chosen["name"] == "threejs":
+        import threejs_previz
+        plan["source"] = threejs_previz.html_for(scene)
     return plan
 
 

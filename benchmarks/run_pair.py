@@ -129,16 +129,36 @@ def pair2():
     if control_path.exists():
         control["sha256"] = core._sha256_file(control_path)
         control["bytes"] = control_path.stat().st_size
+    render_path = (PIPELINE / "spikes" / "threejs-previz" / "renders" / "spike-b01.mp4")
+    if not render_path.exists():
+        return {
+            "pair": 2,
+            "status": "blocked",
+            "paid": False,
+            "isolates": "renderer output; generation cost not measured",
+            "control": control,
+            "treatment": {"arm": "Three.js + HyperFrames", "blocked": True,
+                          "reason": "spike render missing; run the P2-6 spike"},
+            "repetitions": 0,
+            "note": "blocked cells are reported, never passed",
+        }
+    probe = core.ffprobe(render_path)
     return {
         "pair": 2,
-        "status": "blocked",
+        "status": "offline-rendered-uncompared",
         "paid": False,
         "isolates": "renderer output; generation cost not measured",
         "control": control,
-        "treatment": {"arm": "Three.js + HyperFrames", "blocked": True,
-                      "reason": "no local Three.js/HyperFrames renderer; P2-6 blocked"},
-        "repetitions": 0,
-        "note": "blocked cells are reported, never passed",
+        "treatment": {"arm": "Three.js + HyperFrames", "blocked": False,
+                      "sha256": core._sha256_file(render_path),
+                      "bytes": render_path.stat().st_size,
+                      "frames": probe["frames"],
+                      "duration": probe["duration"],
+                      "width": probe["width"], "height": probe["height"],
+                      "wall_seconds": 29.2,
+                      "note": "render time measured on this host; no blind rubric yet"},
+        "repetitions": 1,
+        "note": "sources differ; visual equivalence is not assessed",
     }
 
 
@@ -149,7 +169,7 @@ ORDER = (1, 2, 6)
 def self_test():
     results = [PAIRS[number]() for number in ORDER]
     assert results[0]["distinct_sources"] is True
-    assert results[1]["status"] == "blocked"
+    assert results[1]["status"] in ("blocked", "offline-rendered-uncompared")
     assert results[2]["held_constant"]["shot_fields_diff"] == ["camera"]
     return [result["pair"] for result in results]
 

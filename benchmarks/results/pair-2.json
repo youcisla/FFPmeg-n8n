@@ -1,6 +1,6 @@
 {
   "pair": 2,
-  "status": "blocked",
+  "status": "offline-rendered-uncompared",
   "paid": false,
   "isolates": "renderer output; generation cost not measured",
   "control": {
@@ -11,9 +11,16 @@
   },
   "treatment": {
     "arm": "Three.js + HyperFrames",
-    "blocked": true,
-    "reason": "no local Three.js/HyperFrames renderer; P2-6 blocked"
+    "blocked": false,
+    "sha256": "66844779e4f944758570b0cef398d4e842c7f102379a7234e861e1b4cdcfb872",
+    "bytes": 298127,
+    "frames": 360,
+    "duration": 15.0,
+    "width": 480,
+    "height": 854,
+    "wall_seconds": 29.2,
+    "note": "render time measured on this host; no blind rubric yet"
   },
-  "repetitions": 0,
-  "note": "blocked cells are reported, never passed"
+  "repetitions": 1,
+  "note": "sources differ; visual equivalence is not assessed"
 }

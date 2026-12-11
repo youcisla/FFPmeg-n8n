@@ -121,11 +121,15 @@ class PairTests(unittest.TestCase):
         self.assertNotEqual(result["control"]["source_sha256"],
                             result["treatment"]["source_sha256"])
 
-    def test_pair2_reports_blocked_not_passed(self):
+    def test_pair2_reports_blocked_or_uncompared(self):
         result = run_pair.pair2()
-        self.assertEqual(result["status"], "blocked")
-        self.assertTrue(result["treatment"]["blocked"])
-        self.assertEqual(result["repetitions"], 0)
+        self.assertIn(result["status"], ("blocked", "offline-rendered-uncompared"))
+        if result["status"] == "blocked":
+            self.assertTrue(result["treatment"]["blocked"])
+            self.assertEqual(result["repetitions"], 0)
+        else:
+            self.assertFalse(result["treatment"]["blocked"])
+            self.assertEqual(result["treatment"]["frames"], 360)
 
 
 if __name__ == "__main__":

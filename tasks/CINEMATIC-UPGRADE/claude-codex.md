@@ -1231,3 +1231,28 @@ approval and spend; P7-2/P7-3/P7-4 depend on them; visual previz evidence remain
 
 Self-review note: no independent Codex review (no credits); gates are the suites and this
 record.
+
+## 2026-12-11 — Claude Code (P2-6 Three.js spike, self-reviewed)
+
+- `threejs_previz.py`: generates a deterministic HyperFrames composition from one IR shot —
+  scene graph inlined, `three@0.187.0` and `gsap@3.15.0` vendored, no network, no random, no
+  clock. Frames are a pure function of time via a paused GSAP timeline driving
+  `window.__hfThreeRender_main`.
+- `previz_backends`: `threejs` backend declared motion-capable and unpaid; `render_plan`
+  returns the generated HTML as its source.
+- Spike project: `pipelines/blender_kie/spikes/threejs-previz` (`hyperframes@0.10.36` pinned in
+  package.json; `node_modules` ignored).
+- Evidence: `renders/spike-b01.mp4` — shot b01, **360 frames, 15.000 s, 480x854, 24 fps**,
+  H.264; render **29.2 s wall** on this host with hardware GPU, single worker. Frame 0 and 7 s
+  inspected: subject visible, camera pan moves. `benchmarks/results/pair-2.json` now records
+  status `offline-rendered-uncompared` with the render hash; visual equivalence is not assessed.
+- Provider path unchanged: the rendered clip becomes the Seedance mini reference video
+  (15 s ≤ mini's 15 s reference limit). No paid call was made.
+
+Risks recorded: GSAP is free under its standard license but is not OSI-open-source; render
+time is host-specific; no blind rubric compares it to Blender output; headless capture used
+the hardware GPU (SwiftShader fallback untested).
+
+Verification: **298 Python tests OK**.
+
+Self-review note: no independent Codex review (no credits).
