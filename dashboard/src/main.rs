@@ -1626,7 +1626,7 @@ mod tests {
         // 0.44-0.76s, occasionally over 1s. The drain is bounded at 2s per pipe, so a
         // passing run takes ~5s; the 30s descendant would blow 10s if the drain hung.
         let result = run_with_timeout(std::env::temp_dir(), &args, Duration::from_secs(3));
-        assert!(result.is_ok());
+        assert!(result.unwrap().status.success());
         assert!(start.elapsed() < Duration::from_secs(10));
     }
 
