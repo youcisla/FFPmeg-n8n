@@ -8,6 +8,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -117,6 +118,52 @@ class AssemblyTimelineTests(unittest.TestCase):
         self.assertFalse((self.run / "captions.ass").exists())
         self.assertFalse((self.run / "sequence-captioned.mp4").exists())
         self.assertEqual(assembly_v2.check(self.run, self.ir), [])
+
+    def test_zero_cue_rerun_removes_stale_caption_outputs(self):
+        spoken = timeline_doc([beat("b1", 0, 96, "Only line.")])
+        assembly_v2.assemble(self.run, self.ir, timeline=spoken)
+        for name in ("captions.srt", "captions.ass", "sequence-captioned.mp4"):
+            self.assertTrue((self.run / name).exists())
+
+        visual = timeline_doc([beat("b1", 0, 96, "")])
+        assembly_v2.assemble(self.run, self.ir, timeline=visual)
+        for name in ("captions.srt", "captions.ass", "sequence-captioned.mp4"):
+            self.assertFalse((self.run / name).exists())
+        manifest = json.loads((self.run / "assembly.json").read_text(encoding="utf8"))
+        self.assertIsNone(manifest.get("captions"))
+        self.assertEqual(assembly_v2.check(self.run, self.ir, timeline=visual), [])
+
+    def test_changed_beat_text_fails_check(self):
+        first = timeline_doc([beat("b1", 0, 96, "Only line.")])
+        assembly_v2.assemble(self.run, self.ir, timeline=first)
+        self.assertEqual(assembly_v2.check(self.run, self.ir, timeline=first), [])
+
+        changed = timeline_doc([beat("b1", 0, 96, "Different words.")])
+        errors = assembly_v2.check(self.run, self.ir, timeline=changed)
+        self.assertTrue(any("does not match the timeline" in error for error in errors))
+
+    def test_deleted_captioned_copy_fails_check(self):
+        doc = timeline_doc([beat("b1", 0, 96, "Only line.")])
+        assembly_v2.assemble(self.run, self.ir, timeline=doc)
+        (self.run / "sequence-captioned.mp4").unlink()
+
+        errors = assembly_v2.check(self.run, self.ir, timeline=doc)
+        self.assertIn("sequence-captioned.mp4 is missing", errors)
+
+    def test_timeline_value_errors_become_assembly_errors(self):
+        doc = timeline_doc([beat("b1", 0, 96, "Only line.")])
+        assembly_v2.assemble(self.run, self.ir)
+        before = core._sha256_file(self.run / "sequence.mp4")
+
+        with mock.patch.object(assembly_v2.timeline_v1, "build_cues",
+                               side_effect=ValueError("does not fit")):
+            with self.assertRaisesRegex(assembly_v2.AssemblyError, "caption cues failed"):
+                assembly_v2.assemble(self.run, self.ir, timeline=doc)
+        with mock.patch.object(assembly_v2.timeline_v1, "to_ass",
+                               side_effect=ValueError("bad margin")):
+            with self.assertRaisesRegex(assembly_v2.AssemblyError, "caption render failed"):
+                assembly_v2.assemble(self.run, self.ir, timeline=doc)
+        self.assertEqual(core._sha256_file(self.run / "sequence.mp4"), before)
 
 
 if __name__ == "__main__":

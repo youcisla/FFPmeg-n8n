@@ -113,14 +113,30 @@ def _validated_timeline(timeline):
         raise AssemblyError("timeline invalid: " + "; ".join(problems[:3]))
 
 
-def _write_captions(run_dir, doc, cues, width, height):
+def _caption_texts(doc, cues, width, height):
+    """Render the frozen timeline layer's SRT and ASS, surfacing its errors as ours."""
     rational = doc["project"]["fps_rational"]
-    srt_path = run_dir / "captions.srt"
-    srt_path.write_text(timeline_v1.to_srt(cues, rational), encoding="utf8", newline="\n")
-    (run_dir / "captions.ass").write_text(
-        timeline_v1.to_ass(cues, rational, width=width, height=height),
-        encoding="utf8", newline="\n")
-    return srt_path
+    try:
+        srt = timeline_v1.to_srt(cues, rational)
+        ass = timeline_v1.to_ass(cues, rational, width=width, height=height)
+    except ValueError as exc:
+        raise AssemblyError(f"caption render failed: {exc}") from exc
+    return srt, ass
+
+
+def _write_atomic(path, text):
+    tmp = path.with_name(path.stem + ".tmp" + path.suffix)
+    try:
+        tmp.write_text(text, encoding="utf8", newline="\n")
+        os.replace(tmp, path)
+    except OSError as exc:
+        tmp.unlink(missing_ok=True)
+        raise AssemblyError(f"caption write failed: {exc}") from exc
+
+
+def _clear_captions(run_dir):
+    for name in ("captions.srt", "captions.ass", "sequence-captioned.mp4"):
+        (run_dir / name).unlink(missing_ok=True)
 
 
 def _mux_captions(sequence, srt_path, target):
@@ -140,11 +156,23 @@ def _mux_captions(sequence, srt_path, target):
         raise AssemblyError(f"caption mux failed: {exc}") from exc
 
 
+def _has_subtitle_stream(path):
+    result = core._run([
+        "ffprobe", "-v", "error", "-show_entries", "stream=codec_type",
+        "-of", "csv=p=0", str(path)])
+    return "subtitle" in result.stdout.split()
+
+
 def assemble(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline=None):
     """Assemble the whole sequence; refuses unapproved shots or unsupported transitions."""
     run_dir = Path(run_dir)
+    cues = None
     if timeline is not None:
         _validated_timeline(timeline)
+        try:
+            cues = timeline_v1.build_cues(timeline)
+        except ValueError as exc:
+            raise AssemblyError(f"caption cues failed: {exc}") from exc
     entries, total, fps = plan_frames(ir)
     width, height = _profile_dimensions(ir, width, height)
     for ordinal, shot in enumerate(ir["shots"], start=1):
@@ -223,11 +251,83 @@ def assemble(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline
         raise AssemblyError(
             f"sequence has {probe['frames']} frames, expected {total}")
     if timeline is not None:
-        cues = timeline_v1.build_cues(timeline)
+        _clear_captions(run_dir)
         if cues:
-            srt_path = _write_captions(run_dir, timeline, cues, width, height)
-            _mux_captions(sequence, srt_path, run_dir / "sequence-captioned.mp4")
+            srt, ass = _caption_texts(timeline, cues, width, height)
+            srt_path = run_dir / "captions.srt"
+            _write_atomic(srt_path, srt)
+            _write_atomic(run_dir / "captions.ass", ass)
+            captioned = run_dir / "sequence-captioned.mp4"
+            _mux_captions(sequence, srt_path, captioned)
+            manifest["captions"] = {
+                "cue_count": len(cues),
+                "srt_sha256": core._sha256_bytes(srt.encode("utf8")),
+                "ass_sha256": core._sha256_bytes(ass.encode("utf8")),
+                "captioned_sha256": core._sha256_file(captioned),
+            }
+        else:
+            manifest["captions"] = None
+        core._write_json(manifest_path, manifest)
     return sequence
+
+
+def _caption_errors(run_dir, doc, manifest, width, height):
+    """Rebuild the expected captions and compare them to the files and the manifest."""
+    errors = []
+    problems = timeline_v1.validate(doc)
+    if problems:
+        return ["timeline: " + problem for problem in problems]
+    try:
+        cues = timeline_v1.build_cues(doc)
+    except ValueError as exc:
+        return [f"timeline: {exc}"]
+    recorded = manifest.get("captions")
+    names = ("captions.srt", "captions.ass", "sequence-captioned.mp4")
+    if not cues:
+        if recorded is not None:
+            errors.append("assembly.json records captions for a timeline with no cues")
+        for name in names:
+            if (run_dir / name).exists():
+                errors.append(name + " exists for a timeline with no cues")
+        return errors
+    try:
+        srt, ass = _caption_texts(doc, cues, width, height)
+    except AssemblyError as exc:
+        return errors + [str(exc)]
+    expected = {
+        "cue_count": len(cues),
+        "srt_sha256": core._sha256_bytes(srt.encode("utf8")),
+        "ass_sha256": core._sha256_bytes(ass.encode("utf8")),
+    }
+    if not isinstance(recorded, dict):
+        errors.append("assembly.json has no caption record")
+    else:
+        if recorded.get("cue_count") != expected["cue_count"]:
+            errors.append(f"caption cue count is {recorded.get('cue_count')}, "
+                          f"expected {expected['cue_count']}")
+        for name, key in (("captions.srt", "srt_sha256"),
+                          ("captions.ass", "ass_sha256")):
+            path = run_dir / name
+            if not path.exists():
+                errors.append(name + " is missing")
+            elif core._sha256_file(path) != expected[key]:
+                errors.append(name + " does not match the timeline")
+            if recorded.get(key) != expected[key]:
+                errors.append(f"assembly.json {key} does not match the timeline")
+    captioned = run_dir / "sequence-captioned.mp4"
+    if not captioned.exists():
+        errors.append("sequence-captioned.mp4 is missing")
+    else:
+        try:
+            has_subtitle = _has_subtitle_stream(captioned)
+        except (subprocess.CalledProcessError, OSError):
+            has_subtitle = False
+        if not has_subtitle:
+            errors.append("sequence-captioned.mp4 has no subtitle stream")
+        if isinstance(recorded, dict) and recorded.get("captioned_sha256") != \
+                core._sha256_file(captioned):
+            errors.append("sequence-captioned.mp4 does not match the assembly record")
+    return errors
 
 
 def check(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline=None):
@@ -236,23 +336,11 @@ def check(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline=No
     errors = [f"shot {shot_id}: " + "; ".join(problems)
               for shot_id, problems in shot_state.unapproved(
                   run_dir, _approval_pairs(ir, inputs_sha_for))]
-    if timeline is not None:
-        problems = timeline_v1.validate(timeline)
-        errors.extend("timeline: " + problem for problem in problems)
-        if not problems:
-            try:
-                cues = timeline_v1.build_cues(timeline)
-            except ValueError as exc:
-                errors.append(f"timeline: {exc}")
-            else:
-                if cues:
-                    for name in ("captions.srt", "captions.ass"):
-                        path = run_dir / name
-                        if not path.exists() or path.stat().st_size == 0:
-                            errors.append(name + " is missing or empty")
     entries, total, fps = plan_frames(ir)
     width, height = _profile_dimensions(ir, width, height)
     manifest = core._read_json(run_dir / "assembly.json") or {}
+    if timeline is not None:
+        errors.extend(_caption_errors(run_dir, timeline, manifest, width, height))
     segments = manifest.get("segments") or []
     if manifest.get("total_frames") != total:
         errors.append(f"assembly total_frames is {manifest.get('total_frames')}, expected {total}")
