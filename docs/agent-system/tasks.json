@@ -850,7 +850,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "blocked scope 2026-12-12: KIE docs not fetched; repo receipt is not a quote"
+      ]
     },
     {
       "id": "IMP-G1",
@@ -966,7 +969,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "partial 2026-12-12: three r187, HyperFrames 0.10.36, FFmpeg filter existence verified; ElevenLabs/KIE/n8n/FFmpeg options blocked"
+      ]
     }
   ]
 }

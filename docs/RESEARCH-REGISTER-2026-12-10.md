@@ -63,7 +63,29 @@ Implications:
    Seedance-mini after retries? Requires arm E and current receipts.
 5. What are KIE's enforced limits in production (R-06)? Resolve before any paid use.
 
-## D. Rules for future entries
+## D. Toolchain verification — 2026-12-12
+
+Captured by a read-only research pass against raw source at the pinned versions. Each row
+names its evidence type. Nothing here was exercised against a paid provider.
+
+| # | Claim | Evidence type | Verdict | Source |
+|---|---|---|---|---|
+| T-01 | three r187 exposes `Group`, `AnimationMixer.setTime`, `Quaternion.slerp`, `CatmullRomCurve3`, `PerspectiveCamera.setFocalLength`, `GLTFLoader`, `InstancedMesh`, `WebGLRenderer.setPixelRatio` with the expected signatures | Reproducible source at tag r187 | **Verified** | raw.githubusercontent.com/mrdoob/three.js/r187/src/{objects/Group,animation/AnimationMixer,math/Quaternion,extras/curves/CatmullRomCurve3,cameras/PerspectiveCamera,objects/InstancedMesh,renderers/WebGLRenderer}.js |
+| T-02 | `GLTFLoader` import path is `three/addons/loaders/GLTFLoader.js`; this repo's import map maps only `three` | Reproducible source + `threejs_previz.py:31` | **Verified gap** | same r187 tree; local code |
+| T-03 | WebGL 1 removed in r163; r187 is WebGL 2 only | Migration guide | **Verified** | github.com/mrdoob/three.js/wiki/Migration-Guide |
+| T-04 | HyperFrames 0.10.36 CLI accepts `render -f <fps> -o <out> <dir>` | Reproducible source at tag v0.10.36 | **Verified** | raw.githubusercontent.com/heygen-com/hyperframes/v0.10.36/packages/cli/src/commands/render.ts |
+| T-05 | Timeline contract: initialize `window.__timelines`, key must equal `data-composition-id`, `gsap.timeline({paused:true})`, renderer seeks the playhead; root needs `data-start`, `data-width`, `data-height`, explicit `data-duration` | Vendor docs at v0.10.36 | **Verified (vendor doc)** | raw.githubusercontent.com/heygen-com/hyperframes/v0.10.36/docs/guides/gsap-animation.mdx; .../docs/reference/html-schema.mdx |
+| T-06 | `tl.seek` is not a documented HyperFrames contract item; it is a GSAP timeline method | Negative finding from the same docs | **Verified negative** | same as T-05 |
+| T-07 | FFmpeg manual contains `freezedetect`, `silencedetect`, `blackdetect`, `loudnorm` sections | Current manual TOC | **Verified existence only** — option syntax NOT verified | ffmpeg.org/ffmpeg-filters.html |
+| T-08 | Repo uses `loudnorm=I=-14:TP=-1.5:LRA=11` single-pass; the parallel plan says `-1 dBTP` | Local code vs plan text | **Discrepancy, open** | `long_pipeline.py:858,865`; plan C3 |
+
+Blocked on 2026-12-12 (must not be treated as facts): ElevenLabs `/with-timestamps` existence
+and fields; KIE seedance-2-mini capabilities and pricing; n8n node pinning and credential
+reference syntax; FFmpeg `silencedetect`/`blackdetect`/`loudnorm`/`trim`/`concat` option
+syntax and 8.x changes. The repo's 57-credit/$0.285 figure is an observed receipt, not a
+current quote.
+
+## E. Rules for future entries
 
 - Every decision-relevant claim records: exact source, capture date, evidence type, model id,
   mode, plan tier, and whether it was observed or vendor-reported.
