@@ -26,12 +26,16 @@ TRUE_PEAK_MAX_DBTP = -1.0
 AV_DRIFT_LIMIT_MS = 50.0
 CAPTION_GAP_MIN_FRAMES = 1
 
+# One ffmpeg/ffprobe call must finish within this budget; a hung binary fails the gate.
+SUBPROCESS_TIMEOUT_SECONDS = 300
+
 FINDING_CODES = (
     "decode_error",
     "black_frames",
     "long_freeze",
     "silence_gap",
     "loudness_out_of_target",
+    "loudness_unmeasured",
     "true_peak_high",
     "av_drift",
     "caption_gap",
@@ -43,6 +47,7 @@ _SEVERITY = {
     "long_freeze": "info",
     "silence_gap": "warning",
     "loudness_out_of_target": "warning",
+    "loudness_unmeasured": "warning",
     "true_peak_high": "warning",
     "av_drift": "warning",
     "caption_gap": "warning",
@@ -59,8 +64,20 @@ class MediaError(RuntimeError):
 
 
 def _run(command):
-    return subprocess.run(command, capture_output=True, text=True,
-                          encoding="utf-8", errors="replace")
+    # ffprobe rejects -nostdin, so DEVNULL gives the same no-tty guarantee for both tools.
+    try:
+        return subprocess.run(command, capture_output=True, text=True,
+                              encoding="utf-8", errors="replace",
+                              stdin=subprocess.DEVNULL,
+                              timeout=SUBPROCESS_TIMEOUT_SECONDS)
+    except subprocess.TimeoutExpired:
+        raise MediaError(
+            f"{command[0]} timed out after {SUBPROCESS_TIMEOUT_SECONDS} s") from None
+
+
+def _input(source):
+    # Explicit file: protocol keeps a path such as -evil.mp4 from parsing as an option.
+    return "file:" + str(Path(source).resolve())
 
 
 def _first_line(text):
@@ -104,7 +121,7 @@ def _probe(source, fps_fallback):
     result = _run([
         "ffprobe", "-v", "error", "-count_frames",
         "-show_entries", "stream=" + _PROBE_ENTRIES,
-        "-show_entries", "format=duration", "-of", "json", str(source),
+        "-show_entries", "format=duration", "-of", "json", _input(source),
     ])
     if result.returncode != 0:
         raise MediaError(
@@ -157,27 +174,30 @@ def _audio_info(stream, container_seconds):
 
 
 def _ffmpeg(source, *args):
-    return _run(["ffmpeg", "-hide_banner", "-nostdin", "-i", str(source), *args])
+    return _run(["ffmpeg", "-hide_banner", "-nostdin", "-i", _input(source), *args])
 
 
 def _decode_errors(source):
     result = _run(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-xerror",
-                   "-i", str(source), "-f", "null", "-"])
+                   "-i", _input(source), "-f", "null", "-"])
     lines = [line.strip() for line in (result.stderr or "").splitlines() if line.strip()]
     return {"count": len(lines), "first_lines": lines[:5]}
 
 
-def _interval(start, end, duration=None):
-    if duration is None:
-        duration = end - start
+def _interval(start, end, label):
+    if end is None or end <= start:
+        raise MediaError(
+            f"{label} produced an unusable interval {start!r}..{end!r}")
     return {"start": round(start, 3), "end": round(end, 3),
-            "duration": round(duration, 3)}
+            "duration": round(end - start, 3)}
 
 
-def _detect_intervals(source, output_args, start_name, end_name, duration):
+def _detect_intervals(source, output_args, start_name, end_name, duration, label):
     result = _ffmpeg(source, "-v", "info", *output_args, "-f", "null", "-")
     if result.returncode != 0:
-        return []
+        raise MediaError(
+            f"{label} failed with exit code {result.returncode}: "
+            f"{_first_line(result.stderr)}")
     log = (result.stdout or "") + (result.stderr or "")
     events = re.findall(
         rf"({start_name}|{end_name}):\s*(-?[\d.]+)", log)
@@ -188,46 +208,42 @@ def _detect_intervals(source, output_args, start_name, end_name, duration):
         if name == start_name:
             if pending is not None:
                 # Two starts in a row: close the first at the second.
-                intervals.append(_interval(pending, value))
+                intervals.append(_interval(pending, value, label))
             pending = value
         elif pending is not None:
-            intervals.append(_interval(pending, value))
+            intervals.append(_interval(pending, value, label))
             pending = None
     if pending is not None:
-        # The run reaches EOF; report it up to the last known duration.
-        intervals.append(_interval(pending, duration if duration else pending))
+        # The run reaches EOF; close it at the last measured duration.
+        if duration is None:
+            raise MediaError(
+                f"{label}: duration unknown, cannot close an open interval")
+        intervals.append(_interval(pending, duration, label))
     return intervals
 
 
-def _black(source):
+def _black(source, video_duration):
     return _detect_intervals(
         source,
         ("-vf", f"blackdetect=d={BLACK_MIN_SECONDS}:pic_th=0.98:"
                 f"pix_th={BLACK_PIXEL_THRESHOLD}", "-an"),
-        "black_start", "black_end", None)
+        "black_start", "black_end", video_duration, "blackdetect")
 
 
 def _freeze(source, video_duration):
     # Freeze intervals are measurements only; nothing here infers intent.
-    intervals = _detect_intervals(
+    return _detect_intervals(
         source,
         ("-vf", f"freezedetect=n={FREEZE_NOISE_DB}dB:d={FREEZE_MIN_SECONDS}", "-an"),
-        "freeze_start", "freeze_end", video_duration)
-    for interval in intervals:
-        # freezedetect logs no duration; it equals the end minus the start.
-        interval["duration"] = round(interval["end"] - interval["start"], 3)
-    return intervals
+        "freeze_start", "freeze_end", video_duration, "freezedetect")
 
 
 def _silence(source, audio_duration):
-    intervals = _detect_intervals(
+    return _detect_intervals(
         source,
         ("-af", f"silencedetect=noise={SILENCE_NOISE_DB}dB:d={SILENCE_MIN_SECONDS}",
          "-vn"),
-        "silence_start", "silence_end", audio_duration)
-    for interval in intervals:
-        interval["duration"] = round(interval["end"] - interval["start"], 3)
-    return intervals
+        "silence_start", "silence_end", audio_duration, "silencedetect")
 
 
 def _loudness(source):
@@ -235,6 +251,10 @@ def _loudness(source):
         source, "-v", "info", "-af",
         f"loudnorm=I={LOUDNESS_TARGET_LUFS}:TP={TRUE_PEAK_MAX_DBTP}:LRA=11:"
         "print_format=json", "-f", "null", "-")
+    if result.returncode != 0:
+        raise MediaError(
+            f"loudnorm failed with exit code {result.returncode}: "
+            f"{_first_line(result.stderr)}")
     log = (result.stdout or "") + (result.stderr or "")
     block = re.search(r"\{[^{}]*\"input_i\"[^{}]*\}", log, re.S)
     if not block:
@@ -250,18 +270,21 @@ def _loudness(source):
     }
 
 
-def _caption_coverage(cues):
-    """Coverage of the speech span the cues describe.
+def _caption_coverage(cues, total_frames=None):
+    """Coverage of the cue span, plus coverage of the whole video when frames are known.
 
-    Each cue is a frame range that carries a caption. The speech span runs from the first
-    cue start to the last cue end; covered frames are the union of the cue ranges and the
-    uncovered ranges are the gaps between them inside that span.
+    Each cue is a frame range that carries a caption. The cue span runs from the first cue
+    start to the last cue end; covered frames are the union of the cue ranges and the
+    uncovered ranges are the gaps between them inside that span. fraction and
+    uncovered_ranges describe that span only; video_coverage divides the same covered
+    frames by the video's total frame count.
     """
     ranges = sorted((max(0, int(cue["start_frame"])), int(cue["end_frame"]))
                     for cue in cues if int(cue["end_frame"]) > int(cue["start_frame"]))
     if not ranges:
-        return {"fraction": None, "covered_frames": 0, "speech_frames": 0,
-                "uncovered_ranges": []}
+        return {"fraction": None, "coverage_scope": "cue_span",
+                "video_coverage": 0.0 if total_frames else None,
+                "covered_frames": 0, "speech_frames": 0, "uncovered_ranges": []}
     merged = [list(ranges[0])]
     for start, end in ranges[1:]:
         if start <= merged[-1][1]:
@@ -273,6 +296,8 @@ def _caption_coverage(cues):
     uncovered = [{"start_frame": merged[index][1], "end_frame": merged[index + 1][0]}
                  for index in range(len(merged) - 1)]
     return {"fraction": round(covered / speech, 4) if speech else None,
+            "coverage_scope": "cue_span",
+            "video_coverage": round(covered / total_frames, 4) if total_frames else None,
             "covered_frames": covered, "speech_frames": speech,
             "uncovered_ranges": uncovered}
 
@@ -286,7 +311,8 @@ def _interval_text(label, interval):
             f"({interval['duration']:.3f} s)")
 
 
-def _findings(decoded, black, freeze, silence, loudness, drift_ms, coverage):
+def _findings(decoded, black, freeze, silence, loudness, drift_ms, coverage,
+              has_audio):
     findings = []
     if decoded["count"]:
         findings.append(_finding(
@@ -298,6 +324,10 @@ def _findings(decoded, black, freeze, silence, loudness, drift_ms, coverage):
         findings.append(_finding("long_freeze", _interval_text("freeze", interval)))
     for interval in silence:
         findings.append(_finding("silence_gap", _interval_text("silence", interval)))
+    if has_audio and (loudness is None or loudness["integrated_lufs"] is None):
+        findings.append(_finding(
+            "loudness_unmeasured",
+            "loudness could not be measured (no finite integrated value)"))
     if loudness and loudness["integrated_lufs"] is not None:
         low = LOUDNESS_TARGET_LUFS - LOUDNESS_TOLERANCE_LUFS
         high = LOUDNESS_TARGET_LUFS + LOUDNESS_TOLERANCE_LUFS
@@ -331,21 +361,35 @@ def _findings(decoded, black, freeze, silence, loudness, drift_ms, coverage):
 def inspect(path, fps=None, caption_cues=None):
     """Measure one media file and return the report described in the module docstring.
 
-    Raises MediaError when the file cannot be read as media.
+    caption_coverage reports "coverage_scope": "cue_span": its fraction and gaps cover only
+    the span from the first cue to the last. video_coverage divides the covered frames by
+    the video's total frame count when that count is known, so a short cue inside a long
+    video cannot look like full coverage.
+
+    Raises MediaError when the file cannot be read, a stream duration cannot be measured,
+    or a detector fails; a failed measurement never looks like "none found".
     """
     source = Path(path)
     if not source.is_file():
         raise MediaError(f"cannot read {source}")
     video, audio, _container = _probe(source, fps)
+    if video and video["duration"] is None:
+        raise MediaError(f"{source}: video duration cannot be measured")
+    if audio and audio["duration"] is None:
+        raise MediaError(f"{source}: audio duration cannot be measured")
     decoded = _decode_errors(source)
-    black = _black(source) if video else []
+    black = _black(source, video["duration"]) if video else []
     freeze = _freeze(source, video["duration"]) if video else []
     silence = _silence(source, audio["duration"]) if audio else []
     loudness = _loudness(source) if audio else None
     drift_ms = None
-    if video and audio and video["duration"] is not None and audio["duration"] is not None:
+    if video and audio:
         drift_ms = round((audio["duration"] - video["duration"]) * 1000.0, 3)
-    coverage = _caption_coverage(caption_cues) if caption_cues is not None else None
+    total_frames = video["frames"] if video else None
+    if total_frames is None and video and video["fps"]:
+        total_frames = round(video["fps"] * video["duration"])
+    coverage = (_caption_coverage(caption_cues, total_frames)
+                if caption_cues is not None else None)
     return {
         "path": str(source),
         "streams": {"video": video, "audio": audio},
@@ -357,5 +401,5 @@ def inspect(path, fps=None, caption_cues=None):
         "av_drift_ms": drift_ms,
         "caption_coverage": coverage,
         "findings": _findings(decoded, black, freeze, silence, loudness, drift_ms,
-                              coverage),
+                              coverage, audio is not None),
     }
