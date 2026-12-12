@@ -181,7 +181,8 @@ def _decode_errors(source):
     result = _run(["ffmpeg", "-hide_banner", "-nostdin", "-v", "error", "-xerror",
                    "-i", _input(source), "-f", "null", "-"])
     lines = [line.strip() for line in (result.stderr or "").splitlines() if line.strip()]
-    return {"count": len(lines), "first_lines": lines[:5]}
+    return {"count": len(lines), "first_lines": lines[:5],
+            "exit_code": result.returncode}
 
 
 def _interval(start, end, label):
@@ -270,6 +271,26 @@ def _loudness(source):
     }
 
 
+def _cue_frames(cue, total_frames):
+    if not isinstance(cue, dict):
+        raise MediaError(f"caption cue {cue!r}: expected an object with frame bounds")
+    bounds = []
+    for name in ("start_frame", "end_frame"):
+        value = cue.get(name)
+        if isinstance(value, bool) or not isinstance(value, int):
+            raise MediaError(f"caption cue {cue!r}: {name} must be an integer")
+        bounds.append(value)
+    start, end = bounds
+    if start < 0:
+        raise MediaError(f"caption cue {cue!r}: start_frame is negative")
+    if start >= end:
+        raise MediaError(f"caption cue {cue!r}: start_frame must be below end_frame")
+    if total_frames is not None and end > total_frames:
+        raise MediaError(
+            f"caption cue {cue!r}: end_frame exceeds the {total_frames}-frame video")
+    return start, end
+
+
 def _caption_coverage(cues, total_frames=None):
     """Coverage of the cue span, plus coverage of the whole video when frames are known.
 
@@ -277,10 +298,10 @@ def _caption_coverage(cues, total_frames=None):
     start to the last cue end; covered frames are the union of the cue ranges and the
     uncovered ranges are the gaps between them inside that span. fraction and
     uncovered_ranges describe that span only; video_coverage divides the same covered
-    frames by the video's total frame count.
+    frames by the video's total frame count. Cues outside the video, negative, empty or
+    reversed raise MediaError instead of inflating coverage.
     """
-    ranges = sorted((max(0, int(cue["start_frame"])), int(cue["end_frame"]))
-                    for cue in cues if int(cue["end_frame"]) > int(cue["start_frame"]))
+    ranges = sorted(_cue_frames(cue, total_frames) for cue in cues)
     if not ranges:
         return {"fraction": None, "coverage_scope": "cue_span",
                 "video_coverage": 0.0 if total_frames else None,
@@ -295,9 +316,12 @@ def _caption_coverage(cues, total_frames=None):
     speech = merged[-1][1] - merged[0][0]
     uncovered = [{"start_frame": merged[index][1], "end_frame": merged[index + 1][0]}
                  for index in range(len(merged) - 1)]
-    return {"fraction": round(covered / speech, 4) if speech else None,
+    assert covered <= speech
+    assert total_frames is None or covered <= total_frames
+    return {"fraction": round(min(covered / speech, 1.0), 4) if speech else None,
             "coverage_scope": "cue_span",
-            "video_coverage": round(covered / total_frames, 4) if total_frames else None,
+            "video_coverage": (round(min(covered / total_frames, 1.0), 4)
+                               if total_frames else None),
             "covered_frames": covered, "speech_frames": speech,
             "uncovered_ranges": uncovered}
 
@@ -314,7 +338,13 @@ def _interval_text(label, interval):
 def _findings(decoded, black, freeze, silence, loudness, drift_ms, coverage,
               has_audio):
     findings = []
-    if decoded["count"]:
+    if decoded["exit_code"]:
+        first = decoded["first_lines"][0] if decoded["first_lines"] else "no stderr"
+        findings.append(_finding(
+            "decode_error",
+            f"decode exited with code {decoded['exit_code']}; "
+            f"{decoded['count']} error line(s); first: {first}"))
+    elif decoded["count"]:
         findings.append(_finding(
             "decode_error",
             f"{decoded['count']} decode error line(s); first: {decoded['first_lines'][0]}"))
@@ -364,7 +394,8 @@ def inspect(path, fps=None, caption_cues=None):
     caption_coverage reports "coverage_scope": "cue_span": its fraction and gaps cover only
     the span from the first cue to the last. video_coverage divides the covered frames by
     the video's total frame count when that count is known, so a short cue inside a long
-    video cannot look like full coverage.
+    video cannot look like full coverage. Cues must be integer frame ranges inside the
+    video; invalid cues raise MediaError naming the cue.
 
     Raises MediaError when the file cannot be read, a stream duration cannot be measured,
     or a detector fails; a failed measurement never looks like "none found".
@@ -377,6 +408,11 @@ def inspect(path, fps=None, caption_cues=None):
         raise MediaError(f"{source}: video duration cannot be measured")
     if audio and audio["duration"] is None:
         raise MediaError(f"{source}: audio duration cannot be measured")
+    total_frames = video["frames"] if video else None
+    if total_frames is None and video and video["fps"]:
+        total_frames = round(video["fps"] * video["duration"])
+    coverage = (_caption_coverage(caption_cues, total_frames)
+                if caption_cues is not None else None)
     decoded = _decode_errors(source)
     black = _black(source, video["duration"]) if video else []
     freeze = _freeze(source, video["duration"]) if video else []
@@ -385,11 +421,6 @@ def inspect(path, fps=None, caption_cues=None):
     drift_ms = None
     if video and audio:
         drift_ms = round((audio["duration"] - video["duration"]) * 1000.0, 3)
-    total_frames = video["frames"] if video else None
-    if total_frames is None and video and video["fps"]:
-        total_frames = round(video["fps"] * video["duration"])
-    coverage = (_caption_coverage(caption_cues, total_frames)
-                if caption_cues is not None else None)
     return {
         "path": str(source),
         "streams": {"video": video, "audio": audio},

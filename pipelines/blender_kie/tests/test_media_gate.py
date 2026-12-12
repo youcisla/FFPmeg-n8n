@@ -6,6 +6,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
@@ -120,6 +121,29 @@ class MediaGateTests(unittest.TestCase):
         coverage = report["caption_coverage"]
         self.assertEqual(coverage["fraction"], 1.0)
         self.assertEqual(coverage["video_coverage"], 0.25)
+
+    def test_invalid_caption_cues_raise_media_error(self):
+        invalid = (
+            [{"start_frame": 36, "end_frame": 49}],        # past the 48-frame video
+            [{"start_frame": -1, "end_frame": 12}],        # negative start
+            [{"start_frame": 24, "end_frame": 12}],        # reversed
+            [{"start_frame": 0, "end_frame": 0}],          # empty
+            [{"start_frame": 0.0, "end_frame": 12}],       # not an integer
+            [{"start_frame": 0, "end_frame": 1000}],       # far past the end
+        )
+        for cues in invalid:
+            with self.assertRaises(media_gate.MediaError, msg=repr(cues)):
+                media_gate.inspect(self.av, caption_cues=cues)
+
+    def test_nonzero_decode_exit_with_empty_stderr_emits_finding(self):
+        failed = subprocess.CompletedProcess(args=[], returncode=1, stdout="", stderr="")
+        with mock.patch.object(media_gate, "_run", return_value=failed):
+            decoded = media_gate._decode_errors(self.av)
+        findings = media_gate._findings(decoded, [], [], [], None, None, None, False)
+        decode = [f for f in findings if f["code"] == "decode_error"]
+        self.assertEqual(len(decode), 1)
+        self.assertIn("code 1", decode[0]["detail"])
+        self.assertIn("no stderr", decode[0]["detail"])
 
     def test_missing_file_raises_media_error(self):
         with self.assertRaises(media_gate.MediaError):
