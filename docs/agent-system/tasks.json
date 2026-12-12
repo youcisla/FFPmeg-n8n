@@ -593,16 +593,19 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_timeline.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "revise",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
         "reviewer REVISE: P2 ASS Style positional fields invalid; P2 sub-1s cue on short beat; P3 4-line cue, word-split spaces, backslash escape, unsorted rejection; repair sent",
-        "round-2 REVISE: HIGH visual-only beat blocks 1s clamp; MEDIUM mixed long-word round-trip; LOW 23.976 6.006s cue. Final repair round sent (attempt 2 of 2)"
+        "round-2 REVISE: HIGH visual-only beat blocks 1s clamp; MEDIUM mixed long-word round-trip; LOW 23.976 6.006s cue. Final repair round sent (attempt 2 of 2)",
+        "round-3 APPROVE; merged d3eda79; 33 timeline tests; residual: schema-valid sub-1s text beat between text beats raises (contract unsatisfiable)"
       ]
     },
     {
