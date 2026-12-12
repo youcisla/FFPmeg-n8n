@@ -460,7 +460,7 @@
       "id": "IMP-B4",
       "title": "Traversal, SSRF, subprocess audit",
       "deps": [],
-      "status": "pending",
+      "status": "verified",
       "owner": "hardening",
       "allowed_paths": [
         "docs/audit/"
@@ -471,13 +471,18 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_security_bounds.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "security-reviewer",
+      "notes": [
+        "merged aa55037; 15 security tests; fixed CDN path traversal incl. nested encoding; reviewer APPROVE; theoretical gaps: overlong UTF-8, fullwidth dots"
+      ]
     },
     {
       "id": "IMP-B5",
