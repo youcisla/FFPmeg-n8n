@@ -196,12 +196,12 @@ verified facts. Each should rest on the verified/reported rows named.
    paid for ... dividends" is false as written for the final years. Remove "dividends" or
    qualify it with "until 2009."
 2. **B-04, the $50 million offer (both Blockbuster shorts, segment 3; `script.md:34` in each).**
-   Blocked. Both shorts state "Blockbuster declined" unhedged. short-001 also says "the offer
-   reportedly looked unnecessary"; short-002 adds the motive "trusting its thousands of stores
-   and its strong brand." Required: "Blockbuster reportedly declined," or remove the offer
-   sentence. Cut the motive, or attribute it explicitly as reported; no source supports it.
-   Do not use the claim in a hook. If the series standard is verified-only, remove the offer
-   detail from segment 3.
+   Blocked. Both shorts state "Blockbuster declined" unhedged. short-002 adds the motive
+   "trusting its thousands of stores and its strong brand." Required: "Blockbuster reportedly
+   declined," or remove the offer sentence. For short-001, that is the only change needed; its
+   "reportedly looked unnecessary" is already hedged. For short-002, cut the motive or attribute
+   it explicitly as reported; no source supports it. Do not use the claim in a hook. If the
+   series standard is verified-only, remove the offer detail from segment 3.
 3. **K-09, "prices fell every year" (`script.md:60`).** Reported, not verified as an annual
    sequence. Change to "prices fell" or "prices fell sharply."
 4. **K-15, "each new chief executive promised a digital future" (`script.md:84`).** Reported
@@ -237,7 +237,7 @@ must change:
 | `business-collapse-001/script.md:84` | "Each new chief executive promised a digital future" | "Press accounts say successive chief executives promised a digital future" | K-15 |
 | `business-collapse-001/script.md:88` | "licensing and litigation produced real money" | "licensing produced real money" | K-16 |
 | `business-collapse-001/script.md:100` | "and supply contracts signed when film still looked permanent" | drop or attribute | K-19 |
-| `business-collapse-short-001/script.md:34` | "Blockbuster declined." | "Blockbuster reportedly declined."; cut or attribute the motive clause | B-04 |
+| `business-collapse-short-001/script.md:34` | "Blockbuster declined." | "Blockbuster reportedly declined." | B-04 |
 | `business-collapse-short-002/script.md:34` | "Blockbuster declined, trusting its thousands of stores and its strong brand" | "Blockbuster reportedly declined."; cut the motive | B-04 |
 
 The `series.json` narration fields mirror these lines; regenerate them only after the script
