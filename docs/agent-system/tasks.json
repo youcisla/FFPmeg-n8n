@@ -1,6 +1,6 @@
 {
   "schema": "ffpmeg.agent-tasks/v1",
-  "updated_at": "2026-12-12T14:55:04Z",
+  "updated_at": "2026-12-12T15:31:58Z",
   "tasks": [
     {
       "id": "B01",
@@ -357,6 +357,613 @@
         "scope amended: audit status lines in docs/agent-system are in allowed_paths",
         "release-reviewer APPROVE (round 2)"
       ]
+    },
+    {
+      "id": "IMP-A1",
+      "title": "Whole-tree coverage ledger",
+      "deps": [],
+      "status": "pending",
+      "owner": "audit",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "every tracked path has SHA256, type, owner, review status and exclusion is explicit"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-B1",
+      "title": "Dockerfile TLS and pinning",
+      "deps": [],
+      "status": "running",
+      "owner": "hardening",
+      "allowed_paths": [
+        "Dockerfile",
+        "docker-compose.yml"
+      ],
+      "acceptance": [
+        "HTTPS and cert verification restored; no strict-ssl false; no NODE_TLS_REJECT_UNAUTHORIZED=0; versions pinned or blocker recorded"
+      ],
+      "tests": [
+        "docker compose config"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-B2",
+      "title": "Committed credential redaction",
+      "deps": [],
+      "status": "blocked",
+      "owner": "hardening",
+      "allowed_paths": [
+        "workflows/"
+      ],
+      "acceptance": [
+        "owner-only: no secret value is printed or rewritten without explicit approval"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "release gate; owner approval required"
+      ]
+    },
+    {
+      "id": "IMP-B3",
+      "title": "Duplicate export provenance",
+      "deps": [],
+      "status": "pending",
+      "owner": "hardening",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "duplicate workflow exports classified by hash and provenance; no destructive deletion"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-B4",
+      "title": "Traversal, SSRF, subprocess audit",
+      "deps": [],
+      "status": "pending",
+      "owner": "hardening",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "path traversal, symlink, SSRF, subprocess argument and dry-run network bypass findings reproduced or marked unverified"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-B5",
+      "title": "Guard path hardening",
+      "deps": [],
+      "status": "running",
+      "owner": "hardening",
+      "allowed_paths": [
+        ".claude/hooks/guard_paths.py",
+        "scripts/tests/"
+      ],
+      "acceptance": [
+        "path normalization and symlink handling tested on Windows and POSIX; deny rules covered by tests"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s scripts/tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-B6",
+      "title": "Scheduler state machine",
+      "deps": [],
+      "status": "running",
+      "owner": "hardening",
+      "allowed_paths": [
+        "scripts/agent_tasks.py",
+        "scripts/tests/"
+      ],
+      "acceptance": [
+        "atomic claim, ownership token, legal transitions, lease recovery, evidence hashes, concurrent tests"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s scripts/tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-C1",
+      "title": "Source dossier and two scripts",
+      "deps": [],
+      "status": "pending",
+      "owner": "editorial",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "claims have IDs, dates and primary citations; long 1000-1200 words, short 120-145; no fabricated numbers"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-C2",
+      "title": "Narration alignment",
+      "deps": [],
+      "status": "pending",
+      "owner": "editorial",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "existing audio aligned locally or marked blocked; uncertain words flagged; no invented timing"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-C3",
+      "title": "Timeline and captions",
+      "deps": [],
+      "status": "running",
+      "owner": "narration",
+      "allowed_paths": [
+        "pipelines/blender_kie/timeline.py",
+        "pipelines/blender_kie/tests/"
+      ],
+      "acceptance": [
+        "timeline-v1 implemented; SRT and ASS monotonic, non-overlapping, complete; 23.976/25/30 fps tested"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-C4",
+      "title": "Salvage recut candidate",
+      "deps": [
+        "IMP-C2"
+      ],
+      "status": "pending",
+      "owner": "editorial",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "existing assets recut to 55-60s offline; before/after EDL and playback report; limitations stated"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-D1",
+      "title": "Cinematic scene contract v2",
+      "deps": [],
+      "status": "pending",
+      "owner": "scene",
+      "allowed_paths": [
+        "pipelines/blender_kie/cinematic.schema.json",
+        "pipelines/blender_kie/cinematic_ir.py"
+      ],
+      "acceptance": [
+        "explicit location, object IDs, transforms, camera and action intervals validated; backward fixtures pass"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-D2",
+      "title": "Three.js motion fixes",
+      "deps": [],
+      "status": "running",
+      "owner": "scene",
+      "allowed_paths": [
+        "pipelines/blender_kie/threejs_previz.py",
+        "pipelines/blender_kie/tests/test_threejs_previz.py"
+      ],
+      "acceptance": [
+        "animated owner tracking, cumulative actions, true orbit arc; pure function of frame; tests added"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-D3",
+      "title": "Scene templates and registry",
+      "deps": [
+        "IMP-D1"
+      ],
+      "status": "pending",
+      "owner": "scene",
+      "allowed_paths": [
+        "pipelines/blender_kie/scene_builder.py",
+        "pipelines/blender_kie/tests/"
+      ],
+      "acceptance": [
+        "reusable templates and stable prop/character IDs with asset hashes; reviewer checks beat mapping"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-E1",
+      "title": "Segment cache identity",
+      "deps": [],
+      "status": "running",
+      "owner": "assembly",
+      "allowed_paths": [
+        "pipelines/blender_kie/assembly_v2.py",
+        "pipelines/blender_kie/tests/"
+      ],
+      "acceptance": [
+        "cache key binds source hash, shot, frames, fps, dimensions and normalization version; atomic publish; regressions pass"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-E2",
+      "title": "Profile dimensions for short format",
+      "deps": [],
+      "status": "pending",
+      "owner": "assembly",
+      "allowed_paths": [
+        "pipelines/blender_kie/assembly_v2.py",
+        "pipelines/blender_kie/tests/"
+      ],
+      "acceptance": [
+        "dimensions and fps come from profile; 16:9 and 9:16 tested; legacy behavior preserved"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-E3",
+      "title": "Concat and normalize correctness",
+      "deps": [
+        "IMP-E1"
+      ],
+      "status": "pending",
+      "owner": "assembly",
+      "allowed_paths": [
+        "pipelines/blender_kie/assembly_v2.py",
+        "pipelines/blender_kie/long_pipeline.py"
+      ],
+      "acceptance": [
+        "compatible streams or filter concat; no silent truncation; frame math tested"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-E4",
+      "title": "Timeline and caption integration",
+      "deps": [
+        "IMP-C3"
+      ],
+      "status": "pending",
+      "owner": "assembly",
+      "allowed_paths": [
+        "pipelines/blender_kie/assembly_v2.py"
+      ],
+      "acceptance": [
+        "timeline-v1 consumed after contract freeze; captions muxed; integration fixture passes"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-E5",
+      "title": "Media QA gate",
+      "deps": [
+        "IMP-E1"
+      ],
+      "status": "pending",
+      "owner": "qa",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "ffprobe, decode, black/freeze, silence, loudness, drift and caption coverage report evidence; no arbitrary score"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-E6",
+      "title": "Selective repair",
+      "deps": [
+        "IMP-E5"
+      ],
+      "status": "pending",
+      "owner": "assembly",
+      "allowed_paths": [
+        "pipelines/blender_kie/assembly_v2.py"
+      ],
+      "acceptance": [
+        "invalidates only dependent outputs; bounded retries; no paid retry automatically"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-F1",
+      "title": "Provider economics",
+      "deps": [],
+      "status": "pending",
+      "owner": "provider-research",
+      "allowed_paths": [
+        "docs/RESEARCH-REGISTER-2026-12-10.md"
+      ],
+      "acceptance": [
+        "cost per accepted second, latency, acceptance, quality and repairability from docs or marked blocked; no live calls"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-G1",
+      "title": "Dashboard state surfaces",
+      "deps": [],
+      "status": "pending",
+      "owner": "dashboard",
+      "allowed_paths": [
+        "dashboard/src/",
+        "dashboard/static/",
+        "dashboard/tests/"
+      ],
+      "acceptance": [
+        "timeline, captions, cost and approval exposed from backend; routes tested; no duplicated pricing"
+      ],
+      "tests": [
+        "cargo test --locked"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-G2",
+      "title": "n8n workflow hardening",
+      "deps": [],
+      "status": "pending",
+      "owner": "n8n",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "inactive clones and mocked endpoints only; idempotency key includes platform, account, asset hash and version"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-G3",
+      "title": "title_card build prerequisites",
+      "deps": [],
+      "status": "pending",
+      "owner": "rust",
+      "allowed_paths": [
+        "pipelines/blender_kie/title_card/"
+      ],
+      "acceptance": [
+        "FFMPEG_DIR documented and resolved; Cargo.lock pinned; blocked state stated honestly"
+      ],
+      "tests": [
+        "cargo test --locked"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-G4",
+      "title": "Platform variants",
+      "deps": [
+        "IMP-E2"
+      ],
+      "status": "pending",
+      "owner": "dashboard",
+      "allowed_paths": [
+        "docs/audit/"
+      ],
+      "acceptance": [
+        "landscape and vertical composed independently; duration/aspect/disclosure verified from current rules"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "IMP-H1",
+      "title": "Tool register",
+      "deps": [],
+      "status": "pending",
+      "owner": "research",
+      "allowed_paths": [
+        "docs/RESEARCH-REGISTER-2026-12-10.md"
+      ],
+      "acceptance": [
+        "each dependency has pinned version, official docs, local smoke test, license, cost, fallback"
+      ],
+      "tests": [],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
     }
   ]
 }
