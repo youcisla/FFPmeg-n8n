@@ -84,12 +84,40 @@ TEMPLATE = """<!doctype html>
         base[item.id] = { p: mesh.position.clone(), r: 0 };
       }
 
-      const ownerPoint = (name) => {
+      const ownerMesh = (name) => {
+        let fallback = null;
         for (const item of SHOT.objects) {
-          if (item.owner === name && item.shape === "sphere") return toThree(item.position);
+          if (item.owner !== name) continue;
+          const mesh = meshes[item.id];
+          if (!mesh) continue;
+          if (item.shape === "sphere") return mesh;
+          if (!fallback) fallback = mesh;
         }
-        for (const item of SHOT.objects) if (item.owner === name) return toThree(item.position);
-        return [0, 1, 0];
+        return fallback;
+      };
+      // Read after applyActions so the target follows the animated mesh at the same t.
+      const ownerPoint = (name) => {
+        const mesh = ownerMesh(name);
+        return mesh
+          ? [mesh.position.x, mesh.position.y, mesh.position.z]
+          : [0, 1, 0];
+      };
+      // Circular orbit in the XZ plane, shortest way round, exact endpoints.
+      const orbitPoint = (pa, pb, center, u) => {
+        const angA = Math.atan2(pa[2] - center[2], pa[0] - center[0]);
+        const angB = Math.atan2(pb[2] - center[2], pb[0] - center[0]);
+        let sweep = angB - angA;
+        while (sweep > Math.PI) sweep -= 2 * Math.PI;
+        while (sweep < -Math.PI) sweep += 2 * Math.PI;
+        const radiusA = Math.hypot(pa[0] - center[0], pa[2] - center[2]);
+        const radiusB = Math.hypot(pb[0] - center[0], pb[2] - center[2]);
+        const radius = radiusA + (radiusB - radiusA) * u;
+        const angle = angA + sweep * u;
+        return [
+          center[0] + Math.cos(angle) * radius,
+          pa[1] + (pb[1] - pa[1]) * u,
+          center[2] + Math.sin(angle) * radius,
+        ];
       };
 
       const camera = new THREE.PerspectiveCamera(45, WIDTH / HEIGHT, 0.1, 100);
@@ -104,19 +132,31 @@ TEMPLATE = """<!doctype html>
         const span = Math.max(1, b.frame - a.frame);
         const u = Math.min(1, Math.max(0, (frame - a.frame) / span));
         const pa = toThree(a.position), pb = toThree(b.position);
-        camera.position.set(
-          pa[0] + (pb[0] - pa[0]) * u,
-          pa[1] + (pb[1] - pa[1]) * u,
-          pa[2] + (pb[2] - pa[2]) * u
-        );
-        const target = ownerPoint(b.target || a.target || "");
+        const targetA = ownerPoint(a.target || b.target || "");
+        const targetB = ownerPoint(b.target || a.target || "");
+        const target = [
+          targetA[0] + (targetB[0] - targetA[0]) * u,
+          targetA[1] + (targetB[1] - targetA[1]) * u,
+          targetA[2] + (targetB[2] - targetA[2]) * u,
+        ];
+        if (SHOT.camera.path === "orbit") {
+          const p = orbitPoint(pa, pb, target, u);
+          camera.position.set(p[0], p[1], p[2]);
+        } else {
+          camera.position.set(
+            pa[0] + (pb[0] - pa[0]) * u,
+            pa[1] + (pb[1] - pa[1]) * u,
+            pa[2] + (pb[2] - pa[2]) * u
+          );
+        }
         camera.lookAt(target[0], target[1], target[2]);
       }
 
       function applyActions(t) {
+        const posDelta = {}, rotDelta = {};
         for (const id of Object.keys(meshes)) {
-          meshes[id].position.copy(base[id].p);
-          meshes[id].rotation.set(0, base[id].r, 0);
+          posDelta[id] = [0, 0, 0];
+          rotDelta[id] = 0;
         }
         for (const action of SHOT.actions) {
           const entries = Object.keys(meshes).filter(
@@ -125,21 +165,29 @@ TEMPLATE = """<!doctype html>
           const start = action.start / FPS, end = action.end / FPS;
           const span = Math.max(1e-6, end - start);
           const u = Math.min(1, Math.max(0, (t - start) / span));
+          const d = toThree(action.delta);
           for (const id of entries) {
             if (action.channel === "rotation") {
-              meshes[id].rotation.y = base[id].r + action.delta[2] * u;
+              rotDelta[id] += action.delta[2] * u;
             } else if (action.channel === "position") {
-              const d = toThree(action.delta);
-              meshes[id].position.set(
-                base[id].p.x + d[0] * u, base[id].p.y + d[1] * u, base[id].p.z + d[2] * u);
+              posDelta[id][0] += d[0] * u;
+              posDelta[id][1] += d[1] * u;
+              posDelta[id][2] += d[2] * u;
             }
           }
+        }
+        for (const id of Object.keys(meshes)) {
+          meshes[id].position.set(
+            base[id].p.x + posDelta[id][0],
+            base[id].p.y + posDelta[id][1],
+            base[id].p.z + posDelta[id][2]);
+          meshes[id].rotation.set(0, base[id].r + rotDelta[id], 0);
         }
       }
 
       function renderAt(t) {
-        cameraAt(t);
         applyActions(t);
+        cameraAt(t);
         renderer.render(scene, camera);
       }
       const handle = { state: { progress: 0 },
