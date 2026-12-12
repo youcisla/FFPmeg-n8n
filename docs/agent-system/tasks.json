@@ -813,7 +813,7 @@
       "deps": [
         "IMP-C3"
       ],
-      "status": "pending",
+      "status": "running",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py"
@@ -829,8 +829,11 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "revise",
+      "reviewer": null,
+      "notes": [
+        "reviewer REVISE: stale captions survive zero-cue rerun; check() presence-only; plain ValueError; repair sent"
+      ]
     },
     {
       "id": "IMP-E5",
