@@ -15,6 +15,9 @@ TWO_FIVE = "bytedance/seedance-2-5"
 
 
 class CapabilityTests(unittest.TestCase):
+    def setUp(self):
+        caps.SPEND_QUALIFICATIONS.clear()
+
     def test_mini_accepts_4_and_15_rejects_16(self):
         caps.check_request(MINI, 4)
         caps.check_request(MINI, 15)

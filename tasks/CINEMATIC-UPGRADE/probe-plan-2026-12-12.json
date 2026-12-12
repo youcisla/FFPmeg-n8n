@@ -1,0 +1,54 @@
+{
+  "janction_jobs": 0,
+  "janction_yen": 0.0,
+  "janction_usd": 0.0,
+  "kie_tasks": 6,
+  "kie_credits": 432.0,
+  "kie_usd": 2.16,
+  "tts_requests": 6,
+  "tts_characters": 1244,
+  "tts_usd": 0.25,
+  "total_usd": 2.41,
+  "series_id": "business-collapse-short-002",
+  "run_id": "2026-12-12-a",
+  "segments": 6,
+  "frames_per_clip": 360,
+  "card_frames": 48,
+  "total_frames": 2256,
+  "total_seconds": 94.0,
+  "shots": [
+    {
+      "ordinal": 1,
+      "shot_id": "b01",
+      "narration_words": 36
+    },
+    {
+      "ordinal": 2,
+      "shot_id": "b02",
+      "narration_words": 31
+    },
+    {
+      "ordinal": 3,
+      "shot_id": "b03",
+      "narration_words": 37
+    },
+    {
+      "ordinal": 4,
+      "shot_id": "b04",
+      "narration_words": 31
+    },
+    {
+      "ordinal": 5,
+      "shot_id": "b05",
+      "narration_words": 35
+    },
+    {
+      "ordinal": 6,
+      "shot_id": "b06",
+      "narration_words": 37
+    }
+  ],
+  "previz_provider": "threejs",
+  "dry_run": true,
+  "within_budget": true
+}

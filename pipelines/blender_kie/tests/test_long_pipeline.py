@@ -1,6 +1,7 @@
 import copy
 import io
 import json
+import os
 import sys
 import tempfile
 import unittest
@@ -240,6 +241,9 @@ class UploadTests(unittest.TestCase):
 
 
 class LedgerTests(unittest.TestCase):
+    def setUp(self):
+        lp.provider_caps.SPEND_QUALIFICATIONS.clear()
+
     def test_reserve_commit_and_spend(self):
         ledger = {"entries": []}
         lp.reserve(ledger, 10.0, "k1", 2.0, "kie", 1)

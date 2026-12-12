@@ -103,12 +103,42 @@ cd pipelines/blender_kie
 python -I -m unittest discover -s tests
 ```
 
-302 tests cover validation, KIE payloads, upload expiry, budgets, retries, resume, bindings,
+305 tests cover validation, KIE payloads, upload expiry, budgets, retries, resume, bindings,
 assembly manifest, media checks, the Sculta previz provider, the Forma preview, the
 short-pipeline CLI, the Cinematic IR adapter, approval v2, scene generation, provider
 capabilities, video provider adapters, the reference asset engine, deterministic shot
 metrics, the review rubric and calibration gate, per-shot approval and regeneration,
 variable-duration assembly, the v2 CLI verbs, the idempotent worker boundary, the capped capability probe, the offline benchmark pairs, and the Three.js + HyperFrames previz generator wired into the short pipeline.
+
+## Current stack and state (2026-12-12)
+
+Short-form render path: **Three.js + HyperFrames previz** (local, free) -> **Seedance 2 mini**
+clips on KIE -> **ElevenLabs** narration -> **ffmpeg** assembly. JANCTION/Blender stays
+available as the default provider, but is no longer required.
+
+- Previz: `python short_pipeline.py render ... --previz-provider threejs`; each shot renders
+  locally in roughly 40-50 s. `pipelines/blender_kie/spikes/threejs-previz` holds the pinned
+  `hyperframes@0.10.36` project, `three@0.187.0`, `gsap@3.15.0`, and a committed sample render.
+- Spend gate: `bytedance/seedance-2-mini` is provisionally qualified at 15 s by a live probe
+  receipt under `pipelines/blender_kie/qualifications/`; without that receipt the preflight
+  refuses to submit. The receipt records the provider task, credits and plan hash.
+- End-to-end evidence: `runs/business-collapse-short-002/2026-12-12-b/final.mp4` — 94.0 s,
+  480x854, 2256 frames, `check` OK; cost $2.381 (KIE $2.16, ElevenLabs $0.221, previz $0).
+
+Known issues and blockers, current as of the same date:
+
+- KIE rejected a probe `duration` sent as `15.0` with a 500 "Internal Error"; integer durations
+  are required. The probe now sends integers and the pipeline always did.
+- A successful 15 s probe billed **57 credits ($0.285)** against a 36-credit quote; the cause is
+  unexplained and not yet reflected in the quote function. Budgets must carry headroom.
+- The first 2026-12-12 attempt failed at narration 03 (37 words -> 15.8 s over the 15 s slot);
+  narration is now capped by the validator and shorter text was written for b03/b06. That
+  attempt cost $0.174 before failing.
+- Two diagnostic 5 s tasks were submitted outside the ledger while debugging the 500 ($0.12);
+  the incident is recorded in `tasks/CINEMATIC-UPGRADE/claude-codex.md`.
+- `business-collapse-short-002` has no independent content review yet, so it runs under the
+  legacy conditional gate. GSAP is free to use but is not OSI-open-source.
+- Continuous-integration review is self-review only; Codex had no credits during this work.
 
 ## Documentation
 

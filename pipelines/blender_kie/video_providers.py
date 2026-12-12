@@ -14,6 +14,9 @@ class ProviderError(RuntimeError):
 
 class KieAdapter:
     name = "kie"
+
+    def __init__(self, api_key=None):
+        self.api_key = api_key
     idempotent = False          # createTask has no idempotency key; duplicate submit = duplicate spend
     terminal_failure = "KIE task failed:"   # poll_task raises this prefix for state == fail
 
@@ -47,11 +50,11 @@ class KieAdapter:
             payload["input"]["reference_audio_urls"] = list(audio)
         return payload
 
-    def submit(self, payload, key):
-        return pipeline.create_task(payload, key)
+    def submit(self, payload, key=None):
+        return pipeline.create_task(payload, key or self.api_key)
 
-    def poll(self, task_id, key, timeout=900):
-        return pipeline.poll_task(task_id, key, timeout=timeout)
+    def poll(self, task_id, key=None, timeout=900):
+        return pipeline.poll_task(task_id, key or self.api_key, timeout=timeout)
 
 
 class MockProvider:

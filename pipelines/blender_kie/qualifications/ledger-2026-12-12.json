@@ -1,0 +1,61 @@
+{
+  "entries": [
+    {
+      "key": "probe-2026-12-12-probe-bytedance-seedance-2-mini-15",
+      "stage": "probe",
+      "ordinal": 0,
+      "attempt": 1,
+      "state": "failed",
+      "usd": 0.0,
+      "reserved_usd": 0.18,
+      "actual_usd": 0.0,
+      "cost_status": "provider",
+      "provider_id": null,
+      "note": "probe failed: RuntimeError",
+      "at": "2026-12-12T01:56:32+0100"
+    },
+    {
+      "key": "probe-2026-12-12-probe-bytedance-seedance-2-mini-15-a2",
+      "stage": "probe",
+      "ordinal": 0,
+      "attempt": 1,
+      "state": "failed",
+      "usd": 0.0,
+      "reserved_usd": 0.18,
+      "actual_usd": 0.0,
+      "cost_status": "provider",
+      "provider_id": "a2ecb7f2c504afda51a27a02ce1b4769",
+      "note": "probe failed: RuntimeError",
+      "at": "2026-12-12T02:12:56+0100"
+    },
+    {
+      "key": "probe-2026-12-12-10s-probe-bytedance-seedance-2-mini-10-a3",
+      "stage": "probe",
+      "ordinal": 0,
+      "attempt": 1,
+      "state": "failed",
+      "usd": 0.0,
+      "reserved_usd": 0.12,
+      "actual_usd": 0.0,
+      "cost_status": "provider",
+      "provider_id": "6014a3b82e160f26000a1ea16ec58ee4",
+      "note": "probe failed: RuntimeError",
+      "at": "2026-12-12T02:22:05+0100"
+    },
+    {
+      "key": "probe-2026-12-12-30c-probe-bytedance-seedance-2-mini-15-a4",
+      "stage": "probe",
+      "ordinal": 0,
+      "attempt": 1,
+      "state": "committed",
+      "usd": 0.285,
+      "reserved_usd": 0.18,
+      "actual_usd": 0.285,
+      "cost_status": "provider",
+      "provider_id": "7dfc928e34046a1db23c4a68aa89c43a",
+      "note": null,
+      "at": "2026-12-12T02:45:07+0100",
+      "committed_at": "2026-12-12T02:47:06+0100"
+    }
+  ]
+}

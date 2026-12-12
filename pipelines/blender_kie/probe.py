@@ -48,9 +48,11 @@ def validate_approval(approval, model, seconds, quote):
 
 
 def _payload(model, seconds):
+    # The provider documents an integer duration; 15.0 was rejected as a 500.
+    duration = int(seconds) if float(seconds).is_integer() else seconds
     return {"model": model,
             "input": {"prompt": "capability probe: one plain colour field, static camera",
-                      "duration": seconds, "resolution": "480p",
+                      "duration": duration, "resolution": "480p",
                       "aspect_ratio": "9:16", "generate_audio": False}}
 
 
@@ -61,15 +63,20 @@ def _receipt_path(out_dir, model, seconds, live):
     return Path(out_dir) / f"{stamp}-{kind}-{slug}-{seconds:g}s.json"
 
 
-def run_probe(model, seconds, transport, approval, ledger, out_dir, live=False):
+def run_probe(model, seconds, transport, approval, ledger, out_dir, live=False,
+              api_key=None):
     quote = provider_caps.probe_quote(model, seconds)
     validate_approval(approval, model, seconds, quote)
-    key = f"{approval['run_uuid']}-probe-{re.sub(r'[^a-z0-9]+', '-', model.lower())}-{seconds:g}"
+    slug = re.sub(r"[^a-z0-9]+", "-", model.lower())
+    attempt = 1 + sum(1 for entry in ledger["entries"]
+                      if entry["stage"] == "probe" and entry["ordinal"] == 0)
+    key = f"{approval['run_uuid']}-probe-{slug}-{seconds:g}-a{attempt}"
     core.reserve(ledger, float(approval["budget_usd"]), key, quote["base_usd"],
                  "probe", 0)
     try:
-        task_id = transport.submit(_payload(model, seconds), key)
-        url, info = transport.poll(task_id, key)
+        task_id = transport.submit(_payload(model, seconds), api_key)
+        core.set_provider(ledger, key, task_id)
+        url, info = transport.poll(task_id, api_key)
     except Exception as error:
         core.release(ledger, key, note="probe failed: " + type(error).__name__)
         raise
@@ -120,6 +127,7 @@ def main(argv=None):
     parser.add_argument("--live", action="store_true",
                         help="submit one real capped call; without it a self-test runs")
     args = parser.parse_args(argv)
+    core.load_env_file()
     approval = json.loads(Path(args.approval).read_text(encoding="utf8"))
     ledger = {"entries": []}
     ledger_path = None
@@ -129,19 +137,29 @@ def main(argv=None):
             return 2
         ledger_path = Path(args.ledger)
         ledger = json.loads(ledger_path.read_text(encoding="utf8"))
+        import os
         import video_providers
-        transport = video_providers.KieAdapter()
+        api_key = os.environ.get("KIE_API_KEY")
+        if not api_key:
+            print("--live needs KIE_API_KEY", file=sys.stderr)
+            return 2
+        transport = video_providers.KieAdapter(api_key)
     else:
         from tests.test_video_providers import MockProvider
         transport = MockProvider()
     try:
         receipt = run_probe(args.model, args.seconds, transport, approval, ledger,
-                            args.out, live=args.live)
+                            args.out, live=args.live,
+                            api_key=getattr(transport, "api_key", None))
     except (ProbeError, provider_caps.CapabilityError, core.BudgetError) as error:
         print(str(error), file=sys.stderr)
         return 2
-    if ledger_path is not None:
-        core._write_json(ledger_path, ledger)
+    except Exception as error:
+        print(str(error), file=sys.stderr)
+        return 2
+    finally:
+        if ledger_path is not None:
+            core._write_json(ledger_path, ledger)
     print(json.dumps(receipt, indent=2, sort_keys=True))
     return 0
 

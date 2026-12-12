@@ -24,8 +24,10 @@ class FakeTransport:
     def __init__(self, credits=36, fail=False):
         self.credits = credits
         self.fail = fail
+        self.keys = []
 
     def submit(self, payload, key):
+        self.keys.append(key)
         return "task-1"
 
     def poll(self, task_id, key):
@@ -36,6 +38,7 @@ class FakeTransport:
 
 class ProbeTests(unittest.TestCase):
     def setUp(self):
+        provider_caps.SPEND_QUALIFICATIONS.clear()
         self.tmp = tempfile.TemporaryDirectory()
         self.out = Path(self.tmp.name)
         self.ledger = {"entries": []}
@@ -67,6 +70,7 @@ class ProbeTests(unittest.TestCase):
         path = next(self.out.glob("*-qualification-*.json"))
         self.assertEqual(provider_caps.qualification(MINI, 15), str(path))
         self.assertEqual(receipt["usd"], 0.18)
+        self.assertEqual(self.ledger["entries"][0]["provider_id"], "task-1")
 
     def test_approval_must_name_the_exact_configuration(self):
         for approval in (
@@ -94,6 +98,24 @@ class ProbeTests(unittest.TestCase):
         entry = self.ledger["entries"][0]
         self.assertEqual(entry["state"], "committed")
         self.assertEqual(entry["usd"], 5.0)
+
+    def test_payload_sends_an_integer_duration(self):
+        payload = probe._payload(MINI, 15.0)
+        self.assertIsInstance(payload["input"]["duration"], int)
+        self.assertEqual(payload["input"]["duration"], 15)
+
+    def test_retry_uses_a_new_attempt_key(self):
+        with self.assertRaises(RuntimeError):
+            self.run_probe(transport=FakeTransport(fail=True))
+        self.run_probe()
+        keys = [entry["key"] for entry in self.ledger["entries"]]
+        self.assertEqual(keys[-1], keys[0].replace("-a1", "-a2"))
+
+    def test_probe_passes_the_provider_key_not_the_ledger_key(self):
+        transport = FakeTransport()
+        probe.run_probe(MINI, 15, transport, dict(APPROVAL), self.ledger,
+                        self.out, live=False, api_key="provider-key")
+        self.assertEqual(transport.keys, ["provider-key"])
 
     def test_probe_quote_refuses_disabled_and_out_of_range(self):
         with self.assertRaises(provider_caps.CapabilityError):

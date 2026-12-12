@@ -1,0 +1,10 @@
+{
+  "verdict": "APPROVED",
+  "run_uuid": "probe-2026-12-12",
+  "plan_sha256": "659189e1d9f5f68909454646690bdde610fbbae380b44952b7a6ed488c5fdbe9",
+  "model": "bytedance/seedance-2-mini",
+  "seconds": 15,
+  "budget_usd": 0.2,
+  "approved_by": "user",
+  "note": "User authorized the capped probe in-session on 2026-12-12 at $0.18 expected cost; ceiling $0.20."
+}

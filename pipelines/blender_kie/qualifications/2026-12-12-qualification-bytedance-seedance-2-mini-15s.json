@@ -1,0 +1,36 @@
+{
+  "kind": "spend-qualification",
+  "model": "bytedance/seedance-2-mini",
+  "seconds": 15.0,
+  "provider": "kie",
+  "run_uuid": "probe-2026-12-12-30c",
+  "plan_sha256": "659189e1d9f5f68909454646690bdde610fbbae380b44952b7a6ed488c5fdbe9",
+  "task_id": "7dfc928e34046a1db23c4a68aa89c43a",
+  "credits": 57.0,
+  "usd": 0.285,
+  "approved_budget_usd": 0.3,
+  "result_url": "https://tempfile.aiquickdraw.com/seedance/1797040023309-0sw5sd6fy4fr.mp4",
+  "provider_record": {
+    "taskId": "7dfc928e34046a1db23c4a68aa89c43a",
+    "model": "bytedance/seedance-2-mini",
+    "state": "success",
+    "param": "{\"input\":\"{\\\"duration\\\":15,\\\"aspect_ratio\\\":\\\"9:16\\\",\\\"generate_audio\\\":false,\\\"prompt\\\":\\\"capability probe: one plain colour field, static camera\\\",\\\"resolution\\\":\\\"480p\\\"}\",\"model\":\"bytedance/seedance-2-mini\"}",
+    "resultJson": "{\"resultUrls\":[\"https://tempfile.aiquickdraw.com/seedance/1797040023309-0sw5sd6fy4fr.mp4\"]}",
+    "failCode": null,
+    "failMsg": null,
+    "costTime": 113,
+    "completeTime": 1797040024023,
+    "createTime": 1797039911361,
+    "creditsConsumed": 57.0,
+    "operationType": "bytedance/seedance-2-mini",
+    "paramJson": "{\"input\":\"{\\\"duration\\\":15,\\\"aspect_ratio\\\":\\\"9:16\\\",\\\"generate_audio\\\":false,\\\"prompt\\\":\\\"capability probe: one plain colour field, static camera\\\",\\\"resolution\\\":\\\"480p\\\"}\",\"model\":\"bytedance/seedance-2-mini\"}",
+    "successFlag": 1,
+    "response": {
+      "resultUrls": [
+        "https://tempfile.aiquickdraw.com/seedance/1797040023309-0sw5sd6fy4fr.mp4"
+      ]
+    }
+  },
+  "live": true,
+  "at": "2026-12-12T02:47:06+0100"
+}

@@ -33,6 +33,9 @@ class CompilerTests(unittest.TestCase):
 
 
 class KieAdapterTests(unittest.TestCase):
+    def setUp(self):
+        provider_caps.SPEND_QUALIFICATIONS.clear()
+
     def adapter(self):
         return video_providers.KieAdapter()
 
