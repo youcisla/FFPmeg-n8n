@@ -52,3 +52,4 @@
 2026-12-12 RESEARCH verified T-09..T-13 (ElevenLabs, KIE limits, n8n pinning, FFmpeg 8.1, disclosure); exact KIE quote still blocked
 2026-12-12 MERGE dashboard assembly route dea81e0; cargo 20 passed
 2026-12-12 MERGE security bounds aa55037; traversal fix + 15 tests; reviewer APPROVE
+2026-12-12 MERGE scene staging a7a5187; pipeline 395 OK (406.6s); D1 verified

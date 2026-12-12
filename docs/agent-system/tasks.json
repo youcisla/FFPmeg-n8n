@@ -652,7 +652,7 @@
       "id": "IMP-D1",
       "title": "Cinematic scene contract v2",
       "deps": [],
-      "status": "pending",
+      "status": "verified",
       "owner": "scene",
       "allowed_paths": [
         "pipelines/blender_kie/cinematic.schema.json",
@@ -665,13 +665,18 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_cinematic_staging.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
+      "notes": [
+        "merged a7a5187; 18 staging tests; pipeline 395 OK (406.6s); beat_id and attach cycles enforced"
+      ]
     },
     {
       "id": "IMP-D2",
