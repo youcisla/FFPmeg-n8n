@@ -835,8 +835,118 @@ def make_silence(dst, seconds):
     return dst
 
 
+def _concat_streams(path):
+    """First video and audio stream of one concat input, or None for a missing kind."""
+    streams = _streams(path)
+    video = next((stream for stream in streams if stream.get("codec_type") == "video"), None)
+    audio = next((stream for stream in streams if stream.get("codec_type") == "audio"), None)
+    return video, audio
+
+
+def _video_signature(stream):
+    return (stream.get("codec_name"), stream.get("width"), stream.get("height"),
+            stream.get("pix_fmt"), stream.get("r_frame_rate"))
+
+
+def _audio_signature(stream):
+    return (stream.get("codec_name"), stream.get("sample_rate"), stream.get("channels"))
+
+
+def _concat_plan(paths, reencode_video):
+    """Pick the safe concat path; refuse inputs whose streams ffmpeg would drop."""
+    probes = [_concat_streams(path) for path in paths]
+    has_video = [video is not None for video, _ in probes]
+    if any(has_video) and not all(has_video):
+        raise ValueError("concat inputs mix video and audio-only files")
+    has_audio = [audio is not None for _, audio in probes]
+    if any(has_audio) and not all(has_audio):
+        raise ValueError(
+            "concat inputs mix files with and without audio; refusing to drop the "
+            "audio stream silently")
+    if not any(has_video) and not any(has_audio):
+        raise ValueError("concat input has no audio or video stream")
+    if not any(has_video):
+        signatures = {_audio_signature(audio) for _, audio in probes}
+        return ("copy" if len(signatures) == 1 else "filter_audio"), True
+    video_signatures = {_video_signature(video) for video, _ in probes}
+    audio_signatures = {_audio_signature(audio) for _, audio in probes if audio is not None}
+    mismatched = len(video_signatures) > 1 or len(audio_signatures) > 1
+    if not mismatched:
+        return ("demuxer" if reencode_video else "copy"), all(has_audio)
+    return "filter_video", all(has_audio)
+
+
+def _video_frames(path):
+    """Decoded frame count of the first video stream, zero when there is none."""
+    result = _run([
+        "ffprobe", "-v", "error", "-select_streams", "v:0", "-count_frames",
+        "-show_entries", "stream=nb_read_frames", "-of", "json", str(path),
+    ])
+    stream = (json.loads(result.stdout).get("streams") or [{}])[0]
+    return int(stream.get("nb_read_frames") or 0)
+
+
+def _concat_video_filter(paths, dst, frames, width, height, fps, has_audio):
+    """Decode every input, normalize it, then concatenate in one filter graph."""
+    inputs = [arg for path in paths for arg in ("-i", str(path))]
+    count = len(paths)
+    graphs = []
+    for index in range(count):
+        graphs.append(
+            f"[{index}:v]fps={fps},"
+            f"scale={width}:{height}:force_original_aspect_ratio=decrease,"
+            f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,format=yuv420p[v{index}]")
+        if has_audio:
+            graphs.append(
+                f"[{index}:a]aresample={SAMPLE_RATE},"
+                f"aformat=sample_fmts=fltp:channel_layouts=stereo,"
+                f"asetpts=N/SR/TB[a{index}]")
+    if has_audio:
+        joined = "".join(f"[v{index}][a{index}]" for index in range(count))
+        graph = ";".join(graphs) + f";{joined}concat=n={count}:v=1:a=1[v][a]"
+        maps = ["-map", "[v]", "-map", "[a]", "-c:a", "aac", "-b:a", "192k"]
+    else:
+        joined = "".join(f"[v{index}]" for index in range(count))
+        graph = ";".join(graphs) + f";{joined}concat=n={count}:v=1:a=0[v]"
+        maps = ["-map", "[v]"]
+    command = ["ffmpeg", "-y", "-loglevel", "error", *inputs,
+               "-filter_complex", graph, *maps,
+               "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(fps)]
+    if frames is not None:
+        command += ["-frames:v", str(frames)]
+    _run([*command, str(dst)])
+
+
+def _concat_audio_filter(paths, dst):
+    """Decode every audio input, resample it, then concatenate in one filter graph."""
+    inputs = [arg for path in paths for arg in ("-i", str(path))]
+    count = len(paths)
+    graphs = [
+        f"[{index}:a]aresample={SAMPLE_RATE},"
+        f"aformat=sample_fmts=s16:channel_layouts=stereo[a{index}]"
+        for index in range(count)]
+    joined = "".join(f"[a{index}]" for index in range(count))
+    graph = ";".join(graphs) + f";{joined}concat=n={count}:v=0:a=1[a]"
+    _run(["ffmpeg", "-y", "-loglevel", "error", *inputs,
+          "-filter_complex", graph, "-map", "[a]", "-c:a", "pcm_s16le", str(dst)])
+
+
 def concat_files(paths, dst, reencode_video=False, frames=None,
-                 width=None, height=None, fps=None):
+                 width=None, height=None, fps=None, frame_exact=False):
+    """Concatenate media without letting ffmpeg silently drop or shorten a stream.
+
+    Every input is probed first. Matching streams keep the cheap legacy path: stream
+    copy unless ``reencode_video`` asks for one re-encode pass. Mismatched codecs,
+    pixel formats, sizes or rates are decoded and normalized through a concat filter.
+    Audio present in only some inputs is refused rather than silently dropped.
+
+    ``frame_exact`` requires the output video to be exactly the sum of the input video
+    frames. A supplied ``frames`` must equal that sum, so a short or truncated input
+    raises instead of producing fewer frames.
+    """
+    paths = [Path(path) for path in paths]
+    if not paths:
+        raise ValueError("concat needs at least one input")
     width = WIDTH if width is None else int(width)
     height = HEIGHT if height is None else int(height)
     fps = FPS if fps is None else fps
@@ -845,18 +955,37 @@ def concat_files(paths, dst, reencode_video=False, frames=None,
         "".join("file '" + str(Path(p).resolve()).replace("'", "'\\''") + "'\n" for p in paths),
         encoding="utf8",
     )
-    if reencode_video:
+    mode, has_audio = _concat_plan(paths, reencode_video)
+    if frame_exact:
+        expected = sum(_video_frames(path) for path in paths)
+        if expected <= 0:
+            raise ValueError("frame-exact concat needs video inputs")
+        if frames is not None and int(frames) != expected:
+            raise ValueError(
+                f"frame-exact concat expected {frames} frames but its inputs total "
+                f"{expected}; a short or truncated input would shorten the output")
+        frames = expected
+    if mode == "copy":
+        _run([
+            "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+            "-i", str(listing), "-c", "copy", str(dst),
+        ])
+    elif mode == "demuxer":
         _run([
             "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
             "-i", str(listing), "-vf", f"fps={fps},scale={width}:{height},setsar=1",
             "-frames:v", str(frames or TOTAL_FRAMES),
             "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(fps), str(dst),
         ])
+    elif mode == "filter_audio":
+        _concat_audio_filter(paths, dst)
     else:
-        _run([
-            "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-            "-i", str(listing), "-c", "copy", str(dst),
-        ])
+        _concat_video_filter(paths, dst, frames, width, height, fps, has_audio)
+    if frame_exact:
+        actual = _video_frames(dst)
+        if actual != frames:
+            raise ValueError(
+                f"{dst}: concatenation produced {actual} frames, expected {frames}")
     return dst
 
 
@@ -2052,7 +2181,8 @@ def stage_assemble(run_dir, series, approval):
     ]}
     _write_json(run_dir / "assembly.json", manifest)
     silent = concat_files([title] + clips + [outro], run_dir / "video.mp4",
-                          reencode_video=True, frames=total_frames(count))
+                          reencode_video=True, frames=total_frames(count),
+                          frame_exact=True)
 
     voice_dir = run_dir / "voice"
     bad_voice = [i for i in range(1, count + 1)
@@ -2200,7 +2330,8 @@ def check_run(run_dir, allow_candidate=False, segments_range=(SEGMENTS, SEGMENTS
 def _streams(path):
     result = _run([
         "ffprobe", "-v", "error", "-show_entries",
-        "stream=codec_type,codec_name,channels", "-of", "json", str(path),
+        "stream=codec_type,codec_name,channels,width,height,pix_fmt,"
+        "r_frame_rate,sample_rate", "-of", "json", str(path),
     ])
     return json.loads(result.stdout).get("streams") or []
 

@@ -245,7 +245,7 @@ def assemble(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline
     sequence = run_dir / "sequence.mp4"
     core.concat_files([title] + [Path(entry["segment"]) for entry in segments] + [outro],
                       sequence, reencode_video=True, frames=total,
-                      width=width, height=height, fps=fps)
+                      width=width, height=height, fps=fps, frame_exact=True)
     probe = core.ffprobe(sequence)
     if probe["frames"] != total:
         raise AssemblyError(
