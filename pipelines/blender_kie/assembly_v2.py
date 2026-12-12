@@ -1,22 +1,66 @@
 """Variable-duration assembly from the Cinematic IR (P5-5).
 
 Each shot is normalized to its own frame count, so a mixed-duration IR assembles
-frame-exactly. Only approved candidates are assembled; a rerun reuses every segment that
-already has the right frame count and rebuilds only the rest.
+frame-exactly. Only approved candidates are assembled; a rerun reuses a segment only when
+its stored cache identity still describes the current source and ffmpeg, and rebuilds the
+rest.
 
 shortcut: only the "cut" transition is assembled; fades and dissolves are refused until the
 frame-count math for them is defined and tested.
 """
 
+import functools
+import os
 from pathlib import Path
 
 import cinematic_ir
 import long_pipeline as core
 import shot_state
 
+# Bump when normalization changes what the same source bytes become.
+NORMALIZATION_VERSION = 2
+
 
 class AssemblyError(ValueError):
     pass
+
+
+@functools.lru_cache(maxsize=1)
+def _ffmpeg_fingerprint():
+    """The tool version string that decides how a source is normalized."""
+    lines = (core._run(["ffmpeg", "-version"]).stdout or "").strip().splitlines()
+    return lines[0].strip() if lines else "ffmpeg"
+
+
+def segment_identity(shot_id, source, frames, fps):
+    """Everything a cached segment is bound to; any difference forces a rebuild."""
+    return {
+        "shot_id": shot_id,
+        "source_sha256": core._sha256_file(source),
+        "frames": int(frames),
+        "fps": fps,
+        "width": core.WIDTH,
+        "height": core.HEIGHT,
+        "normalization_version": NORMALIZATION_VERSION,
+        "ffmpeg": _ffmpeg_fingerprint(),
+    }
+
+
+def _source_path(run_dir, shot_id, stored):
+    recorded = str((stored or {}).get("source") or "")
+    if not recorded:
+        return Path(run_dir) / "shots" / shot_id / "candidate.mp4"
+    path = Path(recorded)
+    return path if path.is_absolute() else Path(run_dir) / path
+
+
+def _rebuild(source, target, frames):
+    """Normalize beside the target, fsync, then swap so a crash leaves no partial target."""
+    tmp = target.with_name(target.stem + ".tmp" + target.suffix)
+    core.normalize_video(source, tmp, frames=frames)
+    with open(tmp, "rb+") as handle:  # Windows cannot fsync a read-only handle
+        os.fsync(handle.fileno())
+    os.replace(tmp, target)
 
 
 def plan_frames(ir):
@@ -52,25 +96,49 @@ def assemble(run_dir, ir, inputs_sha_for=None):
 
     seg_dir = run_dir / "assembly"
     seg_dir.mkdir(parents=True, exist_ok=True)
+    manifest_path = run_dir / "assembly.json"
+    stored_by_slot = {
+        (entry.get("ordinal"), entry.get("shot_id")): entry
+        for entry in (core._read_json(manifest_path) or {}).get("segments") or []
+    }
     segments = []
+    manifest = {
+        "fps": fps,
+        "card_frames": core.CARD_FRAMES,
+        "total_frames": total,
+        "total_seconds": round(total / fps, 3),
+        "segments": segments,
+    }
     for entry in entries:
         source = run_dir / "shots" / entry["shot_id"] / "candidate.mp4"
         if not source.exists():
             raise AssemblyError("approved candidate is missing for shot " + entry["shot_id"])
         target = seg_dir / f"seg-{entry['ordinal']:02d}.mp4"
-        present = target.exists() and core.ffprobe(target)["frames"] == entry["frames"]
-        if not present:
-            core.normalize_video(source, target, frames=entry["frames"])
+        identity = segment_identity(entry["shot_id"], source, entry["frames"], fps)
+        stored = stored_by_slot.get((entry["ordinal"], entry["shot_id"])) or {}
+        reusable = (
+            target.exists()
+            and stored.get("identity") == identity
+            and stored.get("frames") == entry["frames"]
+            and stored.get("segment_sha256") == core._sha256_file(target)
+            and core.ffprobe(target)["frames"] == entry["frames"]
+        )
+        if not reusable:
+            _rebuild(source, target, entry["frames"])
         segments.append({
             "ordinal": entry["ordinal"],
             "shot_id": entry["shot_id"],
             "duration_seconds": entry["duration_seconds"],
             "frames": entry["frames"],
             "source": str(source),
-            "source_sha256": core._sha256_file(source),
+            "source_sha256": identity["source_sha256"],
+            "identity": identity,
             "segment": str(target),
             "segment_sha256": core._sha256_file(target),
         })
+        # Persist right after the swap: the segment is now usable and a later crash must
+        # not make the next run rebuild or, worse, reuse it under an older identity.
+        core._write_json(manifest_path, manifest)
 
     cards = run_dir / "cards"
     cards.mkdir(parents=True, exist_ok=True)
@@ -89,13 +157,6 @@ def assemble(run_dir, ir, inputs_sha_for=None):
     if probe["frames"] != total:
         raise AssemblyError(
             f"sequence has {probe['frames']} frames, expected {total}")
-    core._write_json(run_dir / "assembly.json", {
-        "fps": fps,
-        "card_frames": core.CARD_FRAMES,
-        "total_frames": total,
-        "total_seconds": round(total / fps, 3),
-        "segments": segments,
-    })
     return sequence
 
 
@@ -119,6 +180,15 @@ def check(run_dir, ir, inputs_sha_for=None):
         if stored.get("frames") != expected["frames"]:
             errors.append(f"{label} records {stored.get('frames')} frames, "
                           f"expected {expected['frames']}")
+        source = _source_path(run_dir, expected["shot_id"], stored)
+        if not source.exists():
+            errors.append(label + " source is missing")
+        else:
+            if stored.get("source_sha256") != core._sha256_file(source):
+                errors.append(label + " source bytes changed since assembly")
+            if stored.get("identity") != segment_identity(
+                    expected["shot_id"], source, expected["frames"], fps):
+                errors.append(label + " cache identity does not match the current shot")
         segment = Path(str(stored.get("segment") or ""))
         if not segment.is_absolute():
             segment = run_dir / segment
