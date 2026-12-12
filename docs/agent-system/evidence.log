@@ -14,3 +14,13 @@
 2026-12-12 TEST scripts/tests -> 27 OK; validate exit 0
 2026-12-12 REVIEW release-reviewer #2 -> APPROVE (six deny spellings, scope, secrets, tests)
 2026-12-12 B04 B05 B06 verified by owner-appointed reviewer; next ready: none (A01 awaits authorization)
+2026-12-12 A01 inventory: 506 tracked paths classified, zero unclassified (docs/audit/inventory.md)
+2026-12-12 A02 trace: v1/v2/dashboard/n8n traced, assembly stale-segment defect reproduced (docs/audit/runtime.md)
+2026-12-12 A03 baseline: 305+27 python, 16 rust, manifest OK; title_card blocked FFMPEG_DIR
+2026-12-12 A04 security: STOP THE LINE - committed API key literal, Cloudinary fallback, tracked dumps, Docker TLS disabled
+2026-12-12 A05 crosswalk: scorecard stale on qualification/previz/test count
+2026-12-12 REVIEW release-reviewer #1 (audit) -> REVISE: loose cites, scope mismatch, two unchecked
+2026-12-12 A0x fix: run_cli cite main.rs:474; scope names docs/agent-system files; A-task allowed_paths amended
+2026-12-12 TEST re-run: 305 pipeline OK (33.9s), 27 tooling OK
+2026-12-12 REVIEW release-reviewer #2 (audit) -> APPROVE: 506/506 inventory, all findings reproduce, no secret in docs/audit
+2026-12-12 A01-A06 verified; next ready: none

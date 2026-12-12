@@ -1,0 +1,203 @@
+{
+  "schema": "ffpmeg.audit-findings/v1",
+  "audit_date": "2026-12-12",
+  "scope": "tracked repository at a59d148 + uncommitted docs/audit/ plus audit status lines in docs/agent-system/STATUS.md and docs/agent-system/evidence.log",
+  "legend": {
+    "severity": "high = wrong output or money/secret risk in a reachable path; medium = real risk behind a guard or inactive surface; low = hygiene",
+    "reproduced": "confirmed by reading the cited lines and, for literals, re-scanned without printing values",
+    "values": "no credential value is reproduced anywhere in this audit; only file:line, key path and a truncated hash identifier"
+  },
+  "stop_the_line": true,
+  "stop_the_line_reason": "A literal third-party API key and a Cloudinary key fallback are committed in tracked workflow JSON. History on origin is assumed to contain them until proven otherwise.",
+  "findings": [
+    {
+      "id": "F-A04-04",
+      "title": "Literal third-party API key committed in a workflow",
+      "area": "secrets",
+      "severity": "high",
+      "evidence": "workflows/imagevideo2026.json nodes[1].parameters.queryParameters.parameters[5].value, 64-hex literal (sha12 d15d032b3ec9); HTTP request node",
+      "reproduced": true,
+      "impact": "Any holder of the repository can use the key and bill its owner. Present in Git history.",
+      "owner_task": "owner decision: rotate + scrub",
+      "status": "open"
+    },
+    {
+      "id": "F-A04-05",
+      "title": "Cloudinary key fallback hardcoded in workflow code",
+      "area": "secrets",
+      "severity": "medium",
+      "evidence": "workflows/evolution_video.json nodes[30].parameters.jsCode and nodes[47].parameters.bodyParameters.parameters[1].value both use an env-or-literal fallback",
+      "reproduced": true,
+      "impact": "A live-looking image-host key is embedded in workflow source.",
+      "owner_task": "owner decision: rotate + scrub",
+      "status": "open"
+    },
+    {
+      "id": "F-A04-06",
+      "title": "Tracked export dumps may carry the same secrets",
+      "area": "secrets",
+      "severity": "high",
+      "evidence": "all_workflows.json and all_workflows_v2.json (1.1 MB each) contain 3 'serpapi' references and 64-hex literals; content does not parse as JSON under utf-8 or utf-16 and begins with an unrelated log line",
+      "reproduced": true,
+      "impact": "Provenance unclear; if these are captured exports they duplicate the key above in a second tracked file.",
+      "owner_task": "owner decision: inspect, untrack, purge",
+      "status": "open"
+    },
+    {
+      "id": "F-A04-01",
+      "title": "Dockerfile disables TLS for package installation",
+      "area": "supply-chain",
+      "severity": "high",
+      "evidence": "Dockerfile:8 (apk repos switched to http), :27 (npm strict-ssl false), :40 (NODE_TLS_REJECT_UNAUTHORIZED=0)",
+      "reproduced": true,
+      "impact": "Container builds accept any MITM package; the runtime env var also disables verification inside n8n.",
+      "owner_task": "B07 (new)",
+      "status": "open"
+    },
+    {
+      "id": "F-A04-07",
+      "title": "Docker image floats and enables workflow command execution",
+      "area": "supply-chain",
+      "severity": "medium",
+      "evidence": "Dockerfile:5 (alpine:3.21, no digest), :28 (n8n@latest); docker-compose.yml:25-27 (N8N_ALLOW_EXECUTE_COMMAND=true, N8N_ENABLE_NODE_DEV=true, NODES_EXCLUDE=[])",
+      "reproduced": true,
+      "impact": "Rebuilds are not reproducible and any workflow can run shell commands as the container user.",
+      "owner_task": "B07 (new)",
+      "status": "open"
+    },
+    {
+      "id": "F-A02-01",
+      "title": "Assembly reuses a stale segment by frame count and then records the new source hash",
+      "area": "pipeline/assembly",
+      "severity": "high",
+      "evidence": "assembly_v2.py:61 (reuse if frames match), :70 (fresh source_sha256), :132 (check compares bytes to the fresh record)",
+      "reproduced": true,
+      "impact": "A re-promoted shot of equal duration silently ships the old footage; check reports OK because the record was rewritten.",
+      "test_gap": "No test covers a changed candidate with equal duration.",
+      "owner_task": "E03 (cache keys)",
+      "status": "open"
+    },
+    {
+      "id": "F-A04-02",
+      "title": "YouTube repost workflow disables TLS verification",
+      "area": "security",
+      "severity": "medium",
+      "evidence": "workflows/YoutubeRepost.json:210 (yt-dlp --no-check-certificate)",
+      "reproduced": true,
+      "impact": "MITM download risk; workflow inactive today.",
+      "owner_task": "P6/n8n hardening",
+      "status": "open"
+    },
+    {
+      "id": "F-A02-02",
+      "title": "Duplicate-publish twin workflows",
+      "area": "n8n",
+      "severity": "medium",
+      "evidence": "README:72 (nanobananHailu is the pre-Brightbean twin of imagevideo2026); imagevideo2026.json:814-1029 vs nanobananHailu.json:504-872",
+      "reproduced": true,
+      "impact": "Enabling both double-posts. Both inactive now.",
+      "owner_task": "P6/n8n consolidation",
+      "status": "open"
+    },
+    {
+      "id": "F-A02-03",
+      "title": "sora2 fan-out has no visible idempotency key",
+      "area": "n8n",
+      "severity": "medium",
+      "evidence": "sora2.json:22-694 (12 Blotato posts, 9 channels); imagevideo2026.json:950-1024 has one",
+      "reproduced": true,
+      "impact": "A retried execution can double-post on nine channels.",
+      "owner_task": "P6/n8n hardening",
+      "status": "open"
+    },
+    {
+      "id": "F-A02-05",
+      "title": "forma-preview may fetch npm during a dry run",
+      "area": "pipeline",
+      "severity": "medium",
+      "evidence": "long_pipeline.py:2344 calls --forma-preview; docstring admits npm fetch under dry-run",
+      "reproduced": true,
+      "impact": "Breaks the documented 'dry-run is network-free' contract when that flag is used.",
+      "owner_task": "E0x (dry-run purity)",
+      "status": "open"
+    },
+    {
+      "id": "F-A04-08",
+      "title": "n8n instanceId repeated across seven exports",
+      "area": "secrets",
+      "severity": "low",
+      "evidence": "meta.instanceId, same 64-hex value in 7 files (sha12 05fd89533180); not a credential",
+      "reproduced": true,
+      "impact": "Stable instance identifier is public; low risk, noted because it looks secret-like.",
+      "owner_task": "none (accepted)",
+      "status": "accepted"
+    },
+    {
+      "id": "F-A04-03",
+      "title": "n8n credential blocks expose ids and names",
+      "area": "secrets",
+      "severity": "low",
+      "evidence": "workflows/*.json credential blocks are {id,name} only; 75 blocks; zero literal values",
+      "reproduced": true,
+      "impact": "No secret leaked; ids are enumerable.",
+      "owner_task": "none (accepted)",
+      "status": "accepted"
+    },
+    {
+      "id": "F-A02-04",
+      "title": "n8n graph has one dangling connection",
+      "area": "n8n",
+      "severity": "low",
+      "evidence": "workflows/Veo3longVideos.json connections source 'Vertex AI-VEO' has no matching node; target 'Wait'",
+      "reproduced": true,
+      "impact": "Dead edge; workflow inactive.",
+      "owner_task": "P6/n8n cleanup",
+      "status": "open"
+    },
+    {
+      "id": "F-A02-06",
+      "title": "v1 provider functions remain importable without a ledger",
+      "area": "pipeline",
+      "severity": "low",
+      "evidence": "pipeline.py:154 upload, pipeline.py:172 create_task; only the CLI refuses at :240-246",
+      "reproduced": true,
+      "impact": "An importer bypasses spend guards. No such import exists today.",
+      "owner_task": "E01 (legacy boundary)",
+      "status": "accepted"
+    },
+    {
+      "id": "F-A03-01",
+      "title": "title_card crate cannot build without FFMPEG_DIR",
+      "area": "tooling",
+      "severity": "low",
+      "evidence": "cargo test --offline in pipelines/blender_kie/title_card; ffmpeg-sys build error",
+      "reproduced": true,
+      "impact": "Rust title-card path untested on this machine.",
+      "owner_task": "A03 local env",
+      "status": "blocked"
+    },
+    {
+      "id": "F-A05-01",
+      "title": "Scorecard claims are stale on qualification, previz and test count",
+      "area": "docs",
+      "severity": "low",
+      "evidence": "SCORECARD-2026-12-10.md:118,127-131 vs qualification receipt, short-002 run, 305 tests",
+      "reproduced": true,
+      "impact": "Decisions from the old scorecard understate current evidence.",
+      "owner_task": "A05 refresh",
+      "status": "documented"
+    }
+  ],
+  "priorities": {
+    "P0": ["F-A04-04", "F-A04-05", "F-A04-06", "F-A04-01", "F-A02-01"],
+    "P1": ["F-A04-02", "F-A04-07", "F-A02-02", "F-A02-03"],
+    "P2": ["F-A02-05", "F-A02-06"],
+    "P3": ["F-A02-04", "F-A03-01", "F-A05-01", "F-A04-03", "F-A04-08"]
+  },
+  "not_verified": [
+    "Git history on origin: whether the key literals predate the current tree",
+    "Live n8n execution behavior (all workflows inactive by policy)",
+    "Dashboard browser rendering (no screenshots taken)",
+    "Path traversal, subprocess injection, SSRF beyond the allowlist read, cost bypass and approval replay were only partially re-checked after the security agent was stopped early"
+  ]
+}

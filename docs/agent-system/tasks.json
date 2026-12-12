@@ -1,6 +1,6 @@
 {
   "schema": "ffpmeg.agent-tasks/v1",
-  "updated_at": "2026-12-12T12:35:42Z",
+  "updated_at": "2026-12-12T14:55:04Z",
   "tasks": [
     {
       "id": "B01",
@@ -100,8 +100,8 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
         "diff applied; awaiting independent review",
         "release-reviewer APPROVE (round 3)"
@@ -136,8 +136,8 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
         "5 agents, 4 skills, hook live; 15 script tests pass; baseline 305 pass",
         "release-reviewer APPROVE; 27 tests; hook deny matrix verified"
@@ -168,12 +168,194 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
         "validator and tests added; validate exit 0; next=B04",
         "contract amended: .gitignore added so evidence.log can be committed",
         "release-reviewer APPROVE; validator exit 0; .gitignore amendment recorded"
+      ]
+    },
+    {
+      "id": "A01",
+      "title": "Repository inventory",
+      "deps": [
+        "B06"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/audit/",
+        "docs/agent-system/"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "acceptance": [
+        "every tracked path classified or listed as residual"
+      ],
+      "tests": [],
+      "evidence": [
+        "docs/audit/inventory.md"
+      ],
+      "notes": [
+        "scope amended: audit status lines in docs/agent-system are in allowed_paths",
+        "release-reviewer APPROVE (round 2)"
+      ]
+    },
+    {
+      "id": "A02",
+      "title": "Runtime trace",
+      "deps": [
+        "A01"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/audit/",
+        "docs/agent-system/"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "acceptance": [
+        "v1/v2 entrypoints, paid flows, approval, ledger, cache, timeline traced with file:line"
+      ],
+      "tests": [],
+      "evidence": [
+        "docs/audit/runtime.md"
+      ],
+      "notes": [
+        "scope amended: audit status lines in docs/agent-system are in allowed_paths",
+        "release-reviewer APPROVE (round 2)"
+      ]
+    },
+    {
+      "id": "A03",
+      "title": "Offline baseline",
+      "deps": [
+        "A01"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/audit/",
+        "docs/agent-system/"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "acceptance": [
+        "python, rust, json, n8n structural checks run or marked blocked"
+      ],
+      "tests": [
+        "python -I -m unittest discover -s tests"
+      ],
+      "evidence": [
+        "docs/audit/test-baseline.md"
+      ],
+      "notes": [
+        "scope amended: audit status lines in docs/agent-system are in allowed_paths",
+        "release-reviewer APPROVE (round 2)"
+      ]
+    },
+    {
+      "id": "A04",
+      "title": "Security review",
+      "deps": [
+        "A02"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/audit/",
+        "docs/agent-system/"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "acceptance": [
+        "secrets, traversal, injection, SSRF, supply chain, cost bypass classified"
+      ],
+      "tests": [],
+      "evidence": [],
+      "notes": [
+        "scope amended: audit status lines in docs/agent-system are in allowed_paths",
+        "release-reviewer APPROVE (round 2)"
+      ]
+    },
+    {
+      "id": "A05",
+      "title": "Plan crosswalk",
+      "deps": [
+        "A02"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/audit/",
+        "docs/agent-system/"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "acceptance": [
+        "old scorecard/plan claims marked done, partial, obsolete or blocked with evidence"
+      ],
+      "tests": [],
+      "evidence": [
+        "docs/audit/plan-crosswalk.md"
+      ],
+      "notes": [
+        "scope amended: audit status lines in docs/agent-system are in allowed_paths",
+        "release-reviewer APPROVE (round 2)"
+      ]
+    },
+    {
+      "id": "A06",
+      "title": "Independent review and prioritisation",
+      "deps": [
+        "A03",
+        "A04",
+        "A05"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/audit/",
+        "docs/agent-system/"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "acceptance": [
+        "fresh reviewer verdict; critical findings reproduced or marked unverified"
+      ],
+      "tests": [],
+      "evidence": [
+        "docs/audit/findings.json"
+      ],
+      "notes": [
+        "scope amended: audit status lines in docs/agent-system are in allowed_paths",
+        "release-reviewer APPROVE (round 2)"
       ]
     }
   ]
