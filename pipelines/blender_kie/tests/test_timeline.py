@@ -244,8 +244,47 @@ class CueTests(unittest.TestCase):
         cues = tl.build_cues(doc)
         lines = [line for cue in cues for line in cue["lines"]]
         self.assertEqual("".join(lines), word)
+        self.assertEqual("".join(cue["text"] for cue in cues), word)
         self.assertTrue(all(len(line) <= tl.LINE_MAX for line in lines))
         self.assertNotIn(" ", "".join(lines))
+
+    def test_mixed_long_word_preserves_exact_source_text(self):
+        text = "normal " + "x" * 50 + " tail"
+        doc = make_doc([make_beat("b01", 0, 100, text)])
+        cues = tl.build_cues(doc)
+        self.assertEqual("".join(cue["text"] for cue in cues), text)
+        for cue in cues:
+            self.assertIn(cue["text"], text)
+            self.assertLessEqual(len(cue["lines"]), tl.MAX_LINES)
+            for line in cue["lines"]:
+                self.assertLessEqual(len(line), tl.LINE_MAX)
+
+    def test_visual_only_beat_does_not_block_cue_extension(self):
+        doc = make_doc(
+            [
+                make_beat("b01", 0, 12, "Hi."),
+                make_beat("b02", 12, 40, ""),
+                make_beat("b03", 40, 60, "Next."),
+            ]
+        )
+        cues = tl.build_cues(doc)
+        self.assertEqual(
+            [(cue["start_frame"], cue["end_frame"]) for cue in cues],
+            [(0, 25), (40, 65)],
+        )
+        self.assertEqual([cue["text"] for cue in cues], ["Hi.", "Next."])
+
+    def test_23976_long_beat_stays_within_six_seconds(self):
+        doc = make_doc(
+            [make_beat("b01", 0, 287, "One two three four five.")],
+            fps=24,
+            rational=(24000, 1001),
+        )
+        cues = tl.build_cues(doc)
+        self.assertGreaterEqual(len(cues), 3)
+        for cue in cues:
+            seconds = (cue["end_frame"] - cue["start_frame"]) * 1001 / 24000
+            self.assertLessEqual(seconds, 6.0)
 
 
 class GapTests(unittest.TestCase):

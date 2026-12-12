@@ -5,6 +5,7 @@ the exact rate (for example 24 and [24000, 1001] for 23.976 fps).
 """
 
 import math
+import re
 
 SCHEMA = "ffpmeg.timeline/v1"
 LINE_MAX = 42
@@ -152,33 +153,61 @@ def validate(doc):
     return errors
 
 
-def _wrap(words, limit=LINE_MAX):
-    """Greedy word wrap; overlong words split without adding spaces."""
-    lines = []
-    current = ""
-    for word in words:
-        pieces = (
-            [word[offset : offset + limit] for offset in range(0, len(word), limit)]
-            if len(word) > limit
-            else [word]
-        )
-        for piece_index, piece in enumerate(pieces):
-            if not current:
-                current = piece
-            elif piece_index == 0:
-                if len(current) + 1 + len(piece) <= limit:
-                    current += " " + piece
-                else:
-                    lines.append(current)
-                    current = piece
-            elif len(current) + len(piece) <= limit:
-                current += piece
-            else:
-                lines.append(current)
-                current = piece
+def _word_tokens(text, limit=LINE_MAX):
+    """Split source text into tokens carrying exact source offsets."""
+    tokens = []
+    for match in re.finditer(r"\S+", text):
+        first = True
+        for start in range(match.start(), match.end(), limit):
+            chunk = text[start : min(start + limit, match.end())]
+            tokens.append(
+                {
+                    "text": chunk,
+                    "start": start,
+                    "end": start + len(chunk),
+                    "space": first,
+                }
+            )
+            first = False
+    return tokens
+
+
+def _render(tokens):
+    rendered = tokens[0]["text"]
+    for token in tokens[1:]:
+        rendered += (" " if token["space"] else "") + token["text"]
+    return rendered
+
+
+def _wrap_tokens(tokens, limit=LINE_MAX):
+    """Greedy wrap; each line records its token range and source offsets."""
+    raw_lines = []
+    current = []
+    current_len = 0
+    for token in tokens:
+        if not current:
+            current = [token]
+            current_len = len(token["text"])
+            continue
+        extra = len(token["text"]) + (1 if token["space"] else 0)
+        if current_len + extra <= limit:
+            current.append(token)
+            current_len += extra
+        else:
+            raw_lines.append(current)
+            current = [token]
+            current_len = len(token["text"])
     if current:
-        lines.append(current)
-    return lines
+        raw_lines.append(current)
+    return [
+        {
+            "tokens": group,
+            "text": _render(group),
+            "start": group[0]["start"],
+            "end": group[-1]["end"],
+        }
+        for group in raw_lines
+    ]
 
 
 def _line_groups(lines, count):
@@ -194,31 +223,39 @@ def _line_groups(lines, count):
 
 
 def _split_lines(lines, count):
-    """Split lines at word boundaries into *count* single-line cues."""
-    line_words = [line.split() for line in lines]
+    """Split lines at token boundaries into *count* single-line cues."""
+    line_tokens = [line["tokens"] for line in lines]
     allocation = [1] * len(lines)
     remaining = count - len(lines)
     while remaining > 0:
         choices = [
             index
-            for index, words in enumerate(line_words)
-            if allocation[index] < len(words)
+            for index, tokens in enumerate(line_tokens)
+            if allocation[index] < len(tokens)
         ]
         if not choices:
             break
         index = max(
-            choices, key=lambda item: (len(line_words[item]) / allocation[item], item)
+            choices, key=lambda item: (len(line_tokens[item]) / allocation[item], item)
         )
         allocation[index] += 1
         remaining -= 1
 
     groups = []
-    for words, parts in zip(line_words, allocation):
-        base, extra = divmod(len(words), parts)
+    for tokens, parts in zip(line_tokens, allocation):
+        base, extra = divmod(len(tokens), parts)
         offset = 0
         for part in range(parts):
             size = base + (1 if part < extra else 0)
-            groups.append(words[offset : offset + size])
+            piece = tokens[offset : offset + size]
+            groups.append(
+                {
+                    "tokens": piece,
+                    "text": _render(piece),
+                    "start": piece[0]["start"],
+                    "end": piece[-1]["end"],
+                }
+            )
             offset += size
     return groups
 
@@ -236,21 +273,23 @@ def build_cues(doc):
     cues = []
     beats = sorted(doc["beats"], key=lambda beat: (beat["start_frame"], beat["end_frame"]))
     for position, beat in enumerate(beats):
-        words = beat["text"].split()
-        if not words:
+        text = beat["text"]
+        tokens = _word_tokens(text)
+        if not tokens:
             continue
 
         start = int(beat["start_frame"])
         end = int(beat["end_frame"])
         frames = end - start
-        lines = _wrap(words)
+        lines = _wrap_tokens(tokens)
 
         # Minimum cues needed to keep every cue at or below 6 seconds.
-        time_cues = max(1, -(-frames * den // (6 * num)))
+        max_frames = max(1, 6 * num // den)
+        time_cues = max(1, -(-frames // max_frames))
         text_cues = math.ceil(len(lines) / MAX_LINES)
         count = max(text_cues, time_cues)
         # A cue must contain at least one word or word chunk and one frame.
-        available = sum(len(line.split()) for line in lines)
+        available = sum(len(line["tokens"]) for line in lines)
         count = min(count, available, frames)
         if count <= 0:
             continue
@@ -261,27 +300,33 @@ def build_cues(doc):
             )
 
         if count >= len(lines):
-            groups = [[" ".join(word_group)] for word_group in _split_lines(lines, count)]
+            groups = [[line] for line in _split_lines(lines, count)]
         else:
             groups = _line_groups(lines, count)
 
         edges = _boundaries(start, end, count)
-        beat_cues = [
-            {
-                "start_frame": edges[index],
-                "end_frame": edges[index + 1],
-                "lines": group,
-            }
-            for index, group in enumerate(groups)
-        ]
+        beat_cues = []
+        for index, group in enumerate(groups):
+            source_start = 0 if index == 0 else group[0]["start"]
+            source_end = (
+                len(text) if index + 1 == len(groups) else groups[index + 1][0]["start"]
+            )
+            beat_cues.append(
+                {
+                    "start_frame": edges[index],
+                    "end_frame": edges[index + 1],
+                    "lines": [line["text"] for line in group],
+                    "text": text[source_start:source_end],
+                }
+            )
 
         # Enforce the 1 s cue floor by extending into silence, never into a
-        # following cue or beat.
-        next_limit = (
-            int(beats[position + 1]["start_frame"])
-            if position + 1 < len(beats)
-            else total
-        )
+        # following cue or cue-producing beat.
+        next_limit = total
+        for following in beats[position + 1 :]:
+            if following["text"].split():
+                next_limit = int(following["start_frame"])
+                break
         for cue_index, cue in enumerate(beat_cues):
             if cue["end_frame"] - cue["start_frame"] >= min_frames:
                 continue
