@@ -979,7 +979,7 @@
       "id": "IMP-G3",
       "title": "title_card build prerequisites",
       "deps": [],
-      "status": "pending",
+      "status": "blocked",
       "owner": "rust",
       "allowed_paths": [
         "pipelines/blender_kie/title_card/"
@@ -996,7 +996,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "2026-12-12: cargo test fails; FFMPEG_DIR/pkg-config missing; installed gyan build has bin only (no include/libavcodec, no lib)"
+      ]
     },
     {
       "id": "IMP-G4",
