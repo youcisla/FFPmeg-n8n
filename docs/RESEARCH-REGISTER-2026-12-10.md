@@ -79,11 +79,18 @@ names its evidence type. Nothing here was exercised against a paid provider.
 | T-07 | FFmpeg manual contains `freezedetect`, `silencedetect`, `blackdetect`, `loudnorm` sections | Current manual TOC | **Verified existence only** — option syntax NOT verified | ffmpeg.org/ffmpeg-filters.html |
 | T-08 | Repo uses `loudnorm=I=-14:TP=-1.5:LRA=11` single-pass; the parallel plan says `-1 dBTP` | Local code vs plan text | **Discrepancy, open** | `long_pipeline.py:858,865`; plan C3 |
 
-Blocked on 2026-12-12 (must not be treated as facts): ElevenLabs `/with-timestamps` existence
-and fields; KIE seedance-2-mini capabilities and pricing; n8n node pinning and credential
-reference syntax; FFmpeg `silencedetect`/`blackdetect`/`loudnorm`/`trim`/`concat` option
-syntax and 8.x changes. The repo's 57-credit/$0.285 figure is an observed receipt, not a
-current quote.
+| T-09 | ElevenLabs `POST /v1/text-to-speech/{voice_id}/with-timestamps` exists; auth `xi-api-key`; returns `alignment` and `normalized_alignment` with character-level start/end times; free tier cannot use library voices via the API | Vendor docs | **Verified (vendor doc)** | elevenlabs.io/docs/api-reference/text-to-speech/convert-with-timestamps; .../authentication; .../eleven-creative/quickstart |
+| T-10 | KIE `bytedance/seedance-2-mini`: duration 4-15 s or -1, 480p/720p, seven aspects, `generate_audio` default true, ≤9 image refs, ≤3 video refs (combined ≤15 s), uploads deleted after 24 h, optional callback; price is "from $0.012/s", not a flat quote | Provider docs | **Verified (docs); price not a quote** | docs.kie.ai/market/bytedance/seedance-2-mini; kie.ai/pricing; docs.kie.ai/file-upload-api/quickstart |
+| T-11 | n8n pinning: tag the Docker image; per-workflow node version is `typeVersion`; HTTP Request credentials use `authentication: headerAuth` with `credentials.httpHeaderAuth` = credential name | Vendor docs | **Verified (vendor doc)** | docs.n8n.io/deploy/host-n8n/install-options/install-with-docker; .../build-your-node/reference/versioning; .../manage-workflows |
+| T-12 | FFmpeg 8.1.1 options confirmed for `silencedetect` (noise/duration), `blackdetect` (d/pic_th/pix_th), `freezedetect` (n/d), `loudnorm` (I/TP/LRA/measured_*/print_format), `trim`/`atrim` + `setpts`/`asetpts`, `concat` (n/v/a); changelog shows no removal for these | Pinned source `doc/filters.texi` at n8.1.1 | **Verified (source); two-pass command inferred** | raw.githubusercontent.com/FFmpeg/FFmpeg/n8.1.1/doc/filters.texi; .../Changelog |
+| T-13 | YouTube Shorts ≤3 min and AI disclosure required for realistic synthetic content; TikTok Content Posting API up to 10 min, 360-4096 px, 23-60 fps, AI disclosure required | Platform help pages | **Verified (vendor docs); TikTok organic specs blocked** | support.google.com/youtube/answer/10059070; .../14328491; developers.tiktok.com/doc/content-posting-api-media-transfer-guide; seller-us.tiktok.com/university/essay?knowledge_id=491489038501663 |
+
+Blocked on 2026-12-12 (must not be treated as facts): KIE's exact seedance-2-mini credit
+price and flat rate (only "from" pricing published); TikTok organic upload duration/aspect
+and landscape long-form rules (official pages geo-blocked); FFmpeg official two-pass
+loudnorm command (fields documented, command inferred); an n8n instance-wide node-version
+pin (none documented). The repo's 57-credit/$0.285 figure remains an observed receipt, not
+a current quote.
 
 ## E. Rules for future entries
 

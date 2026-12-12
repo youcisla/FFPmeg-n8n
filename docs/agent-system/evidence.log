@@ -49,3 +49,4 @@
 2026-12-12 OWNER approved editing .claude/hooks/guard_paths.py outside self-protection; security review started
 2026-12-12 GUARD 83c7390 merged: resolver + trailing dot/space/ADS denial + fail-closed main; 59 tooling OK
 2026-12-12 G3 blocked: title_card cargo test needs FFMPEG_DIR/dev libs; gyan install is binaries-only
+2026-12-12 RESEARCH verified T-09..T-13 (ElevenLabs, KIE limits, n8n pinning, FFmpeg 8.1, disclosure); exact KIE quote still blocked

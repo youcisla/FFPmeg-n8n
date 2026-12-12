@@ -918,7 +918,8 @@
       "reviewer": null,
       "notes": [
         "blocked scope 2026-12-12: KIE docs not fetched; repo receipt is not a quote",
-        "KIE docs not fetched; receipt is not a current quote; no live calls allowed"
+        "KIE docs not fetched; receipt is not a current quote; no live calls allowed",
+        "2026-12-12 docs verified: seedance-2-mini 4-15s, 480/720p, audio default, ref limits, 24h upload; price only 'from $0.012/s'; account quote still blocked"
       ]
     },
     {
@@ -1022,7 +1023,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "2026-12-12 platform docs verified: Shorts <=3min, API 10min/360-4096px, AI disclosure required; composition not implemented"
+      ]
     },
     {
       "id": "IMP-H1",
@@ -1045,7 +1049,8 @@
       "review_status": "pending",
       "reviewer": null,
       "notes": [
-        "partial 2026-12-12: three r187, HyperFrames 0.10.36, FFmpeg filter existence verified; ElevenLabs/KIE/n8n/FFmpeg options blocked"
+        "partial 2026-12-12: three r187, HyperFrames 0.10.36, FFmpeg filter existence verified; ElevenLabs/KIE/n8n/FFmpeg options blocked",
+        "2026-12-12 verified: ElevenLabs timestamps, KIE model limits, n8n pinning/credentials, FFmpeg 8.1 options, disclosure rules"
       ]
     }
   ]
