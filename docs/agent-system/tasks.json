@@ -581,7 +581,7 @@
       "id": "IMP-C3",
       "title": "Timeline and captions",
       "deps": [],
-      "status": "running",
+      "status": "verified",
       "owner": "narration",
       "allowed_paths": [
         "pipelines/blender_kie/timeline.py",
@@ -605,7 +605,8 @@
       "notes": [
         "reviewer REVISE: P2 ASS Style positional fields invalid; P2 sub-1s cue on short beat; P3 4-line cue, word-split spaces, backslash escape, unsorted rejection; repair sent",
         "round-2 REVISE: HIGH visual-only beat blocks 1s clamp; MEDIUM mixed long-word round-trip; LOW 23.976 6.006s cue. Final repair round sent (attempt 2 of 2)",
-        "round-3 APPROVE; merged d3eda79; 33 timeline tests; residual: schema-valid sub-1s text beat between text beats raises (contract unsatisfiable)"
+        "round-3 APPROVE; merged d3eda79; 33 timeline tests; residual: schema-valid sub-1s text beat between text beats raises (contract unsatisfiable)",
+        "merged; combined pipeline suite 346 OK (121s)"
       ]
     },
     {
