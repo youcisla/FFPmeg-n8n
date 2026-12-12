@@ -24,46 +24,37 @@
 
 ## Parallel implementation (2026-12-12)
 
-Contract: `docs/parallel-implementation-plan.md`. Coordinator baseline commit
-`224917a`. Task graph: 26 `IMP-*` tasks registered, `validate` exit 0.
+Contract: `docs/parallel-implementation-plan.md`. Delivery report:
+`docs/agent-system/DELIVERY-2026-12-12.md`. Coordinator baseline `224917a`.
+Task graph: 38 tasks — 19 verified, 13 pending, 6 blocked; `validate` exit 0.
 
-| Lane | Tasks | State |
-|---|---|---|
-| A coverage | IMP-A1 | coverage.csv generated (503 hashed, 13 excluded); semantic sampling pending |
-| B hardening | IMP-B1, IMP-B5, IMP-B6 | running in isolated worktree |
-| B secrets | IMP-B2 | blocked — owner-only release gate |
-| C editorial/timing | IMP-C3 | running; C1, C2, C4 pending |
-| D scene | IMP-D2 | running; D1, D3 pending |
-| E assembly/QA | IMP-E1 | running; E2–E6 pending |
-| F providers | IMP-F1 | pending |
-| G dashboard/n8n | IMP-G1–G4 | pending |
-| H tool register | IMP-H1 | pending |
-
-No lane result is verified yet. Measured baseline is 305 pipeline + 27 tooling
-tests (the parallel contract claims 307 + 27; the two-test discrepancy is
-recorded in `evidence.log`).
-
-Lane A artifact: `docs/audit/coverage.csv` (path, sha256, owner, type, bytes).
-The excluded aggregate is 13 tracked n8n export/runtime files; no secret value
-is hashed or reproduced.
+| Lane | State |
+|---|---|
+| B hardening | B1 and B6 verified and merged; B2/B3 blocked by the secret gate; B5 blocked for owner-approved hook edit |
+| C timeline | C3 verified and merged; C1, C2, C4 blocked/pending |
+| D scene | D2 verified and merged; D1, D3 pending |
+| E assembly | E1, E2, E4 verified and merged; E3, E5, E6 pending |
+| G dashboard | timeout test fixed and merged; broad G1 surfaces pending; G2 blocked by hook |
+| A/F/H | coverage ledger done; provider and tool registers partially verified; remaining blocked or pending |
 
 ## Stop the line — open
 
 Committed secrets, recorded in `docs/audit/findings.json` (values never reproduced):
-`workflows/imagevideo2026.json` (API key literal in an HTTP request node),
-`workflows/evolution_video.json` (Cloudinary key fallback), and the two tracked
-`all_workflows*.json` dumps. `Dockerfile` disables TLS for package installs (lines 8, 27, 40).
-Owner chose to hold: no rotation, scrub or history rewrite has been performed.
-Lane B1 removes the TLS bypass in code; that does not rotate the leaked keys.
+the two workflow exports with embedded credentials and the two tracked export dumps.
+`Dockerfile` TLS bypass was removed in code (`f88ea7f`); that does not rotate the
+leaked keys. Owner chose to hold: no rotation, scrub or history rewrite performed.
 
 ## Known limitations
 
-- Shell writes to `.claude/hooks/` bypass the Edit/Write guard (defense-in-depth only).
-- Four builder agents were added on 2026-12-12 and load at the next session start.
-- `assembly_v2.py:61` stale-segment reuse: fix in progress (IMP-E1), unverified.
-- `title_card` Rust crate cannot build without `FFMPEG_DIR`.
-- Lane A semantic review of every file is not complete; coverage.csv records
-  hashes and owners, not a per-file semantic verdict.
+- Guard-path hardening (IMP-B5) was written through a shell bypass and is not merged.
+- Shell writes to `.claude/hooks/` still bypass the Edit/Write guard (defense in depth only).
+- Four builder agents load at the next session start.
+- `timeline=None` reassembly drops the caption manifest record while stale caption
+  files may remain (LOW, recorded by the caption reviewer).
+- `title_card` Rust crate cannot build without `FFMPEG_DIR` (not retested).
+- Lane A records hashes and owners; per-file semantic review is incomplete.
+- No browser raster check for the Three.js previz; no semantic frame review of the
+  94 s master; no narration/caption audit of that file.
 
-Tests: 305 pipeline, 27 tooling, 16 dashboard Rust; manifest valid.
-Next: integrate wave-1 commits after independent review; then lanes F, G, H.
+Tests: 362 pipeline, 49 tooling, 16 dashboard Rust; manifest valid.
+Next: owner decision on the B5 hook edit; remaining lanes per DELIVERY-2026-12-12.md.

@@ -45,3 +45,4 @@
 2026-12-12 DUP git blob census: 522 tracked, 520 unique, 2 duplicate groups (4 files), all sensitive; B3 blocked
 2026-12-12 FINAL pipeline 362 OK x2 (159.0s, 78.4s); tooling 49 OK; dashboard 16 OK
 2026-12-12 NOTE reviewer WinError 5 on ledger.json not reproduced in two full runs; environment flake
+2026-12-12 DELIVERY 8 lanes verified/merged; 6 blocked; 13 pending; no push; no paid calls
