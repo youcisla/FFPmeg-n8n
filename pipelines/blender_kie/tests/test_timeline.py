@@ -75,14 +75,31 @@ class ValidateTests(unittest.TestCase):
         doc = make_doc([make_beat("b01", 0, 50, "Wrong rate.")], fps=25, rational=(30, 1))
         assert_error(self, doc, "does not reduce to fps 25")
 
-    def test_unsorted_beats_fail(self):
+    def test_unsorted_non_overlapping_beats_are_valid(self):
         doc = make_doc(
             [
                 make_beat("b01", 60, 90, "Later."),
                 make_beat("b02", 0, 30, "Earlier."),
             ]
         )
-        assert_error(self, doc, "sorted by start_frame")
+        self.assertEqual(tl.validate(doc), [])
+        cues = tl.build_cues(doc)
+        self.assertTrue(
+            all(
+                left["end_frame"] <= right["start_frame"]
+                for left, right in zip(cues, cues[1:])
+            )
+        )
+
+    def test_unsorted_overlapping_beats_fail(self):
+        doc = make_doc(
+            [
+                make_beat("b01", 0, 30, "One."),
+                make_beat("b02", 60, 90, "Two."),
+                make_beat("b03", 20, 50, "Three."),
+            ]
+        )
+        assert_error(self, doc, "overlaps beat b01")
 
     def test_unknown_schema_fails(self):
         doc = make_doc([make_beat("b01", 0, 50, "Text.")], schema="other/v1")
@@ -183,6 +200,53 @@ class CueTests(unittest.TestCase):
             self.assertLessEqual(seconds, 6.0)
             self.assertGreaterEqual(seconds, 1.0)
 
+    def test_sub_second_cue_extends_into_gap(self):
+        doc = make_doc(
+            [
+                make_beat("b01", 0, 12, "Hi."),
+                make_beat("b02", 40, 60, "Next."),
+            ]
+        )
+        cues = tl.build_cues(doc)
+        self.assertEqual(
+            (cues[0]["start_frame"], cues[0]["end_frame"]), (0, 25)
+        )
+        self.assertEqual(
+            (cues[1]["start_frame"], cues[1]["end_frame"]), (40, 65)
+        )
+        self.assertTrue(
+            all(
+                left["end_frame"] <= right["start_frame"]
+                for left, right in zip(cues, cues[1:])
+            )
+        )
+        for cue in cues:
+            self.assertGreaterEqual(cue["end_frame"] - cue["start_frame"], 25)
+
+    def test_sub_second_cue_blocked_by_next_beat_raises(self):
+        doc = make_doc(
+            [
+                make_beat("b01", 0, 12, "Hi."),
+                make_beat("b02", 20, 60, "Next."),
+            ]
+        )
+        with self.assertRaisesRegex(ValueError, "b01"):
+            tl.build_cues(doc)
+
+    def test_short_beat_with_dense_text_raises(self):
+        doc = make_doc([make_beat("b01", 0, 1, "word " * 24)])
+        with self.assertRaisesRegex(ValueError, "b01"):
+            tl.build_cues(doc)
+
+    def test_hundred_char_word_round_trips_without_inserted_space(self):
+        word = "x" * 100
+        doc = make_doc([make_beat("b01", 0, 100, word)])
+        cues = tl.build_cues(doc)
+        lines = [line for cue in cues for line in cue["lines"]]
+        self.assertEqual("".join(lines), word)
+        self.assertTrue(all(len(line) <= tl.LINE_MAX for line in lines))
+        self.assertNotIn(" ", "".join(lines))
+
 
 class GapTests(unittest.TestCase):
     def gap_doc(self, second_start):
@@ -250,10 +314,23 @@ class SubtitleTests(unittest.TestCase):
         self.assertTrue(output.startswith("[Script Info]\n"))
         self.assertIn("PlayResX: 1920", output)
         self.assertIn("PlayResY: 1080", output)
-        self.assertIn("Style: Default,", output)
+        self.assertIn(
+            "Style: Default,Arial,16,&H00FFFFFF,&H000000FF,&H00000000,"
+            "&H64000000,0,0,0,0,100,100,0,0,1,1,0,2,60,60,48,1",
+            output,
+        )
         self.assertIn("[Events]", output)
         self.assertIn(r"line one\Nline two", output)
         self.assertEqual(output.count("Dialogue: "), 1)
+
+    def test_ass_style_fields_are_positional(self):
+        output = tl.to_ass([], [25, 1])
+        style = next(line for line in output.splitlines() if line.startswith("Style: "))
+        fields = style.removeprefix("Style: ").split(",")
+        self.assertEqual(len(fields), 23)
+        self.assertEqual(fields[:3], ["Default", "Arial", "16"])
+        for field in fields[7:]:
+            self.assertTrue(field.lstrip("-").isdigit(), field)
 
     def test_ass_vertical_margin_gate(self):
         with self.assertRaises(ValueError):
@@ -261,7 +338,11 @@ class SubtitleTests(unittest.TestCase):
         output = tl.to_ass([], [25, 1], width=1080, height=1920, margin_v=120)
         self.assertIn("PlayResX: 1080", output)
         self.assertIn("PlayResY: 1920", output)
-        self.assertIn("MarginV=120", output)
+        self.assertIn(
+            "Style: Default,Arial,16,&H00FFFFFF,&H000000FF,&H00000000,"
+            "&H64000000,0,0,0,0,100,100,0,0,1,1,0,2,60,60,120,1",
+            output,
+        )
 
     def test_ass_escapes_braces(self):
         cues = [{"start_frame": 0, "end_frame": 25, "lines": ["Hello {evil} world."]}]
@@ -269,6 +350,12 @@ class SubtitleTests(unittest.TestCase):
         self.assertNotIn("Hello {evil} world.", output)
         self.assertNotIn("}evil{", output)
         self.assertIn(r"Hello \{evil\} world.", output)
+
+    def test_ass_escapes_backslash(self):
+        cues = [{"start_frame": 0, "end_frame": 25, "lines": [r"C:\New folder"]}]
+        output = tl.to_ass(cues, [25, 1])
+        self.assertIn("C:\\\\New folder", output)
+        self.assertNotIn("C:\\New folder", output)
 
 
 if __name__ == "__main__":

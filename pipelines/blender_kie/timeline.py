@@ -84,7 +84,7 @@ def validate(doc):
         errors.append("beats must be a list")
         return errors
 
-    previous = None
+    previous = []
     for index, beat in enumerate(beats):
         where = f"beat[{index}]"
         if not isinstance(beat, dict):
@@ -143,19 +143,17 @@ def validate(doc):
                         errors.append(f"{spot} lies outside its beat bounds")
 
         if start_ok and end_ok and start >= 0 and total is not None and end <= total:
-            if previous is not None:
-                previous_start, previous_end = previous
-                if start < previous_start:
-                    errors.append("beats must be sorted by start_frame")
-                elif start < previous_end:
-                    errors.append(f"{where} overlaps the previous beat")
-            previous = (start, end)
+            for prior_id, prior_start, prior_end in previous:
+                if start < prior_end and prior_start < end:
+                    errors.append(f"{where} overlaps beat {prior_id}")
+                    break
+            previous.append((beat_id or where, start, end))
 
     return errors
 
 
 def _wrap(words, limit=LINE_MAX):
-    """Greedy word wrap; overlong single words are chunked."""
+    """Greedy word wrap; overlong words split without adding spaces."""
     lines = []
     current = ""
     for word in words:
@@ -164,11 +162,17 @@ def _wrap(words, limit=LINE_MAX):
             if len(word) > limit
             else [word]
         )
-        for piece in pieces:
+        for piece_index, piece in enumerate(pieces):
             if not current:
                 current = piece
-            elif len(current) + 1 + len(piece) <= limit:
-                current += " " + piece
+            elif piece_index == 0:
+                if len(current) + 1 + len(piece) <= limit:
+                    current += " " + piece
+                else:
+                    lines.append(current)
+                    current = piece
+            elif len(current) + len(piece) <= limit:
+                current += piece
             else:
                 lines.append(current)
                 current = piece
@@ -227,9 +231,11 @@ def _boundaries(start, end, count):
 def build_cues(doc):
     """Build monotonic cues from beat text only."""
     num, den = _rational(doc)
+    total = int(doc["project"]["total_frames"])
+    min_frames = -(-num // den)  # frames needed for 1.0 second
     cues = []
     beats = sorted(doc["beats"], key=lambda beat: (beat["start_frame"], beat["end_frame"]))
-    for beat in beats:
+    for position, beat in enumerate(beats):
         words = beat["text"].split()
         if not words:
             continue
@@ -243,27 +249,55 @@ def build_cues(doc):
         time_cues = max(1, -(-frames * den // (6 * num)))
         text_cues = math.ceil(len(lines) / MAX_LINES)
         count = max(text_cues, time_cues)
-        # A cue must contain at least one word and span at least one frame.
-        # shortcut: a dense beat can therefore exceed 6 s or a 1 s cue floor;
-        # upgrade if real scripts pack >84 characters per second.
-        count = min(count, len(words), frames)
+        # A cue must contain at least one word or word chunk and one frame.
+        available = sum(len(line.split()) for line in lines)
+        count = min(count, available, frames)
         if count <= 0:
             continue
+        if count < text_cues:
+            raise ValueError(
+                f"beat {beat['beat_id']}: text does not fit 2 lines "
+                f"within {frames} frame(s)"
+            )
 
         if count >= len(lines):
-            groups = [[" ".join(words)] for words in _split_lines(lines, count)]
+            groups = [[" ".join(word_group)] for word_group in _split_lines(lines, count)]
         else:
             groups = _line_groups(lines, count)
 
         edges = _boundaries(start, end, count)
-        for index, group in enumerate(groups):
-            cues.append(
-                {
-                    "start_frame": edges[index],
-                    "end_frame": edges[index + 1],
-                    "lines": group,
-                }
+        beat_cues = [
+            {
+                "start_frame": edges[index],
+                "end_frame": edges[index + 1],
+                "lines": group,
+            }
+            for index, group in enumerate(groups)
+        ]
+
+        # Enforce the 1 s cue floor by extending into silence, never into a
+        # following cue or beat.
+        next_limit = (
+            int(beats[position + 1]["start_frame"])
+            if position + 1 < len(beats)
+            else total
+        )
+        for cue_index, cue in enumerate(beat_cues):
+            if cue["end_frame"] - cue["start_frame"] >= min_frames:
+                continue
+            limit = (
+                beat_cues[cue_index + 1]["start_frame"]
+                if cue_index + 1 < len(beat_cues)
+                else next_limit
             )
+            cue["end_frame"] = min(cue["start_frame"] + min_frames, limit)
+            if cue["end_frame"] - cue["start_frame"] < min_frames:
+                raise ValueError(
+                    f"beat {beat['beat_id']}: cue at frame {cue['start_frame']} "
+                    "cannot reach 1.0 s without overlap"
+                )
+
+        cues.extend(beat_cues)
     return cues
 
 
@@ -359,7 +393,11 @@ def _ass_timestamp(centiseconds):
 
 
 def _escape_ass(text):
-    return text.replace("{", "\\{").replace("}", "\\}")
+    return (
+        text.replace("\\", "\\\\")
+        .replace("{", "\\{")
+        .replace("}", "\\}")
+    )
 
 
 def to_ass(cues, fps_rational, width=1920, height=1080, margin_lr=60, margin_v=48):
@@ -389,10 +427,8 @@ def to_ass(cues, fps_rational, width=1920, height=1080, margin_lr=60, margin_v=4
         "OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, "
         "ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, "
         "MarginR, MarginV, Encoding",
-        "Style: Default,Arial,48,&H00FFFFFF,&H000000FF,&H00000000,&H00000000,"
-        f"Bold=0,Italic=0,Underline=0,StrikeOut=0,ScaleX=100,ScaleY=100,Spacing=0,"
-        f"Angle=0,BorderStyle=1,Outline=2,Shadow=0,Alignment=2,MarginL={margin_lr},"
-        f"MarginR={margin_lr},MarginV={margin_v},Encoding=1",
+        "Style: Default,Arial,16,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,"
+        f"0,0,0,0,100,100,0,0,1,1,0,2,{margin_lr},{margin_lr},{margin_v},1",
         "",
         "[Events]",
         "Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text",
