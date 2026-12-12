@@ -24,3 +24,8 @@
 2026-12-12 TEST re-run: 305 pipeline OK (33.9s), 27 tooling OK
 2026-12-12 REVIEW release-reviewer #2 (audit) -> APPROVE: 506/506 inventory, all findings reproduce, no secret in docs/audit
 2026-12-12 A01-A06 verified; next ready: none
+2026-12-12 PARALLEL contract read: lanes A-H; plan claims 307+27, measured 305+27 (discrepancy recorded)
+2026-12-12 PARALLEL tasks registered: IMP-* 26 entries, validate exit 0, total 38
+2026-12-12 PARALLEL coordinator commit 224917a: builder agents, timeline-v1, task graph
+2026-12-12 TEST baseline: pipeline 305 OK (48.3s), tooling 27 OK (0.12s)
+2026-12-12 PARALLEL wave 1 launched in 4 isolated worktrees: B1/B5/B6, E1, D2, C3
