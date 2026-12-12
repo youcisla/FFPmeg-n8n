@@ -62,6 +62,26 @@ Strong success criteria let you loop independently. Weak criteria ("make it work
 
 Verify with a test, query, or observed output; self-assessment is not proof.
 
+## 5. Project rules
+
+This repository has two architectures and they never mix. Agent tooling shapes how the repo is
+edited; the video pipeline (`pipelines/blender_kie/`) is runtime code that spends money.
+
+The boundary, spend and secret rules live in `.claude/rules/pipeline.md` and
+`.claude/rules/blender-kie.md`; workflow storage in `docs/CONVENTIONS.md`; ticket records in
+`.claude/skills/ticket-collaboration/SKILL.md`. This section adds to them, it does not restate them.
+
+- Read the task contract first (`docs/agent-system/tasks.json`), then the files it allows.
+- Cite `file:line` for every claim about the code. Never invent tool output, test results or
+  provider responses. Untested stays untested.
+- Agents use `model: inherit`. Do not select `opus`: on this deployment it maps to DeepSeek V4 Pro
+  and bills above the Flash tier.
+- Test before and after: `cd pipelines/blender_kie && python -I -B -m unittest discover -s tests`.
+- Bounded loops: max two repair attempts per task, max three tasks per batch, one writer per file,
+  max two read-only agents at a time. Stop on a hard gate; do not loop on a score.
+- Plan of record: `docs/agent-system/MASTER-PLAN.md`. Report state in
+  `docs/agent-system/STATUS.md` and `docs/agent-system/evidence.log`.
+
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.

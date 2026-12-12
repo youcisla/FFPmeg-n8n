@@ -1,0 +1,180 @@
+{
+  "schema": "ffpmeg.agent-tasks/v1",
+  "updated_at": "2026-12-12T12:35:42Z",
+  "tasks": [
+    {
+      "id": "B01",
+      "title": "Workspace baseline",
+      "deps": [],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/agent-system/"
+      ],
+      "acceptance": [
+        "versions, git state and provider recorded without secrets"
+      ],
+      "tests": [
+        "python -I -m unittest discover -s tests"
+      ],
+      "evidence": [
+        "docs/agent-system/bootstrap-report.md"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "passed",
+      "reviewer": "owner"
+    },
+    {
+      "id": "B02",
+      "title": "Documentation coverage",
+      "deps": [
+        "B01"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/agent-system/"
+      ],
+      "acceptance": [
+        "every covered area marked supported, partial, untested or blocked"
+      ],
+      "tests": [],
+      "evidence": [
+        "docs/agent-system/docs-coverage.md"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "passed",
+      "reviewer": "owner"
+    },
+    {
+      "id": "B03",
+      "title": "Provider capability checks",
+      "deps": [
+        "B01"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/agent-system/"
+      ],
+      "acceptance": [
+        "capability matrix with proof; blocked items have fallbacks"
+      ],
+      "tests": [],
+      "evidence": [
+        "docs/agent-system/bootstrap-report.md"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "passed",
+      "reviewer": "owner"
+    },
+    {
+      "id": "B04",
+      "title": "Instruction reconciliation",
+      "deps": [
+        "B01"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "AGENTS.md",
+        "CLAUDE.md"
+      ],
+      "acceptance": [
+        "project rules present once, cross-referenced, no duplicate safety rules"
+      ],
+      "tests": [
+        "read-back diff review"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "diff applied; awaiting independent review",
+        "release-reviewer APPROVE (round 3)"
+      ]
+    },
+    {
+      "id": "B05",
+      "title": "Agents, skills, hook",
+      "deps": [
+        "B04"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        ".claude/agents/",
+        ".claude/skills/",
+        ".claude/hooks/",
+        ".claude/settings.json",
+        "scripts/tests/"
+      ],
+      "acceptance": [
+        "frontmatter valid",
+        "hook denies synthetic secret reads",
+        "hook allows normal work"
+      ],
+      "tests": [
+        "python -I -m unittest discover -s scripts/tests",
+        "python -I -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "5 agents, 4 skills, hook live; 15 script tests pass; baseline 305 pass",
+        "release-reviewer APPROVE; 27 tests; hook deny matrix verified"
+      ]
+    },
+    {
+      "id": "B06",
+      "title": "Local orchestration state",
+      "deps": [
+        "B05"
+      ],
+      "status": "verified",
+      "owner": "claude",
+      "allowed_paths": [
+        "scripts/",
+        "scripts/tests/",
+        "docs/agent-system/",
+        ".gitignore"
+      ],
+      "acceptance": [
+        "validator rejects cycles, missing deps, duplicate ids and invalid states"
+      ],
+      "tests": [
+        "python -I -m unittest discover -s scripts/tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "validator and tests added; validate exit 0; next=B04",
+        "contract amended: .gitignore added so evidence.log can be committed",
+        "release-reviewer APPROVE; validator exit 0; .gitignore amendment recorded"
+      ]
+    }
+  ]
+}

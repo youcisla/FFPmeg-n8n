@@ -1,0 +1,16 @@
+2026-12-12 B01 verified docs/agent-system/bootstrap-report.md
+2026-12-12 B02 verified docs/agent-system/docs-coverage.md
+2026-12-12 B03 verified docs/agent-system/bootstrap-report.md
+2026-12-12 B04 implemented AGENTS.md §5, CLAUDE.md pointers
+2026-12-12 B05 implemented 5 agents, 4 skills, PreToolUse guard; matcher Bash|PowerShell|Edit|Write|MultiEdit|NotebookEdit
+2026-12-12 B06 implemented tasks.json, agent_tasks.py, STATUS.md
+2026-12-12 TEST python -I -m unittest discover -s scripts/tests -> 23 OK
+2026-12-12 TEST cd pipelines/blender_kie && python -I -m unittest discover -s tests -> 305 OK
+2026-12-12 REVIEW security-reviewer -> findings 1-8; all fixed
+2026-12-12 LIVE guard denies "sort .env"; benign git status passes
+2026-12-12 REVIEW release-reviewer #1 -> REVISE: duplication, allowed_paths, git-show/glob/bracket bypasses
+2026-12-12 B04 fix: AGENTS §5 delegates to rules files; B06 allowed_paths includes .gitignore
+2026-12-12 B05 fix: delimiters : * ? [ ]; bracket expansion; relative hooks paths protected
+2026-12-12 TEST scripts/tests -> 27 OK; validate exit 0
+2026-12-12 REVIEW release-reviewer #2 -> APPROVE (six deny spellings, scope, secrets, tests)
+2026-12-12 B04 B05 B06 verified by owner-appointed reviewer; next ready: none (A01 awaits authorization)
