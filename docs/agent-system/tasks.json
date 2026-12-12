@@ -648,7 +648,7 @@
       "id": "IMP-D2",
       "title": "Three.js motion fixes",
       "deps": [],
-      "status": "review",
+      "status": "verified",
       "owner": "scene",
       "allowed_paths": [
         "pipelines/blender_kie/threejs_previz.py",
@@ -671,7 +671,8 @@
       "reviewer": "release-reviewer",
       "notes": [
         "commit cb3a09f; 308 tests OK; parent 9725452",
-        "release-reviewer APPROVE 2026-12-12; P3 moving-target orbit radius drift; two tests substring-only; no raster check"
+        "release-reviewer APPROVE 2026-12-12; P3 moving-target orbit radius drift; two tests substring-only; no raster check",
+        "merged to main; integrated suite 313 OK (238s) 2026-12-12"
       ]
     },
     {
@@ -704,7 +705,7 @@
       "id": "IMP-E1",
       "title": "Segment cache identity",
       "deps": [],
-      "status": "review",
+      "status": "verified",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py",
@@ -727,7 +728,8 @@
       "reviewer": "release-reviewer",
       "notes": [
         "commit ed4c96d; 310 tests OK (249s); 5 ffmpeg regressions",
-        "release-reviewer APPROVE; P3 unparseable cached segment aborts instead of rebuilding; P3 reorder test not frame-isolating; P3 directory not fsynced"
+        "release-reviewer APPROVE; P3 unparseable cached segment aborts instead of rebuilding; P3 reorder test not frame-isolating; P3 directory not fsynced",
+        "merged to main; integrated suite 313 OK (238s) 2026-12-12"
       ]
     },
     {
