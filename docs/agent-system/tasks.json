@@ -751,7 +751,7 @@
       "id": "IMP-E2",
       "title": "Profile dimensions for short format",
       "deps": [],
-      "status": "pending",
+      "status": "running",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py",
@@ -768,8 +768,11 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "revise",
+      "reviewer": null,
+      "notes": [
+        "reviewer REVISE (low): [320,null]/[None,180] half-applied; bare ValueError; repair sent"
+      ]
     },
     {
       "id": "IMP-E3",
