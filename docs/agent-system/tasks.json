@@ -594,8 +594,11 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "revise",
+      "reviewer": null,
+      "notes": [
+        "reviewer REVISE: P2 ASS Style positional fields invalid; P2 sub-1s cue on short beat; P3 4-line cue, word-split spaces, backslash escape, unsorted rejection; repair sent"
+      ]
     },
     {
       "id": "IMP-C4",
