@@ -551,7 +551,7 @@
       "id": "IMP-C1",
       "title": "Source dossier and two scripts",
       "deps": [],
-      "status": "pending",
+      "status": "verified",
       "owner": "editorial",
       "allowed_paths": [
         "docs/audit/"
@@ -560,13 +560,19 @@
         "claims have IDs, dates and primary citations; long 1000-1200 words, short 120-145; no fabricated numbers"
       ],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/audit/source-dossier-2026-12-12.md",
+        "docs/audit/hooks-2026-12-12.md"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "editorial-reviewer",
+      "notes": [
+        "merged 358f78d; 17 verified / 16 reported / 1 blocked; Blockbuster $50M blocked; low: 8,500-store wording anaphoric; script still says 'from spare parts' (approval-bound, unedited)"
+      ]
     },
     {
       "id": "IMP-C2",
