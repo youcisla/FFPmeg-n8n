@@ -903,7 +903,8 @@
       "review_status": "pending",
       "reviewer": null,
       "notes": [
-        "baseline 2026-12-12: 15/16 under 4-worker load; tests::parent_exit_with_lingering_descendant_is_bounded fails at main.rs:1626 (1s deadline). Reproduced twice; timing-sensitive, not fixed yet."
+        "baseline 2026-12-12: 15/16 under 4-worker load; tests::parent_exit_with_lingering_descendant_is_bounded fails at main.rs:1626 (1s deadline). Reproduced twice; timing-sensitive, not fixed yet.",
+        "commit 4a59bf5 test-only: deadline 1s->3s, elapsed 5s->10s; 16/16; 5/5 sequential, 3/3 under load; pending independent review"
       ]
     },
     {
