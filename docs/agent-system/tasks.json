@@ -813,7 +813,7 @@
       "deps": [
         "IMP-C3"
       ],
-      "status": "review",
+      "status": "verified",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py"
@@ -835,7 +835,8 @@
       "reviewer": "release-reviewer",
       "notes": [
         "reviewer REVISE: stale captions survive zero-cue rerun; check() presence-only; plain ValueError; repair sent",
-        "round-2 APPROVE; merged ac71105; LOW: timeline=None rerun drops caption record while stale files remain; reviewer saw WinError 5 flake on ledger.json in long_pipeline test"
+        "round-2 APPROVE; merged ac71105; LOW: timeline=None rerun drops caption record while stale files remain; reviewer saw WinError 5 flake on ledger.json in long_pipeline test",
+        "merged ac71105; pipeline 362 OK x2 (159s, 78s); tooling 49 OK; dashboard 16 OK"
       ]
     },
     {
@@ -895,7 +896,7 @@
       "id": "IMP-F1",
       "title": "Provider economics",
       "deps": [],
-      "status": "pending",
+      "status": "blocked",
       "owner": "provider-research",
       "allowed_paths": [
         "docs/RESEARCH-REGISTER-2026-12-10.md"
@@ -912,7 +913,8 @@
       "review_status": "pending",
       "reviewer": null,
       "notes": [
-        "blocked scope 2026-12-12: KIE docs not fetched; repo receipt is not a quote"
+        "blocked scope 2026-12-12: KIE docs not fetched; repo receipt is not a quote",
+        "KIE docs not fetched; receipt is not a current quote; no live calls allowed"
       ]
     },
     {
@@ -949,7 +951,7 @@
       "id": "IMP-G2",
       "title": "n8n workflow hardening",
       "deps": [],
-      "status": "pending",
+      "status": "blocked",
       "owner": "n8n",
       "allowed_paths": [
         "docs/audit/"
@@ -964,7 +966,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "workflow exports denied by secret hook; inactive clone audit not possible in this session"
+      ]
     },
     {
       "id": "IMP-G3",
