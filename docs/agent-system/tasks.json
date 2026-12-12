@@ -626,7 +626,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "source measured and hashed; 94s master with 29.3s silence reproduced; recut not attempted"
+      ]
     },
     {
       "id": "IMP-D1",
@@ -838,7 +841,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "partial: final.mp4 measured (94.000s, 2256f, -14.22 LUFS, -1.44 dBTP, +5.333ms drift, 1.958s black tail, 18.833s freeze, 29.330s silence); report docs/audit/media-forensics-2026-12-12.md; semantic review and caption coverage absent"
+      ]
     },
     {
       "id": "IMP-E6",

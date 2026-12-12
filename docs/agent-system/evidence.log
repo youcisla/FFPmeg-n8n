@@ -38,3 +38,5 @@
 2026-12-12 MERGE dashboard b7d1acd; cargo test --locked -> 16 passed (4.74s)
 2026-12-12 MERGE scheduler subset (Dockerfile, agent_tasks.py) excl guard_paths; tooling 49 OK
 2026-12-12 REVIEW scheduler round-2 APPROVE; B1/B6 verified
+2026-12-12 MEDIA final.mp4 sha256 9e7a7bc1...; 94.000s 2256f 480x854 24fps; -14.22 LUFS/-1.44 dBTP; +5.333ms drift
+2026-12-12 MEDIA black 1.958s tail, freeze 18.833s, silence 29.330s/7 intervals; report docs/audit/media-forensics-2026-12-12.md
