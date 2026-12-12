@@ -65,11 +65,3 @@ Verify with a test, query, or observed output; self-assessment is not proof.
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
-
-## Shared ticket discussion and assistant handoffs
-
-Claude and Codex keep each subject in one attributed record so a later turn can pick up the same discussion.
-
-For ticket work or requests continued between Claude and Codex, read and follow [the ticket-collaboration skill](.claude/skills/ticket-collaboration/SKILL.md). Reuse the subject's existing conversation under `tasks/`; create `tasks/<TICKET-KEY>/claude-codex.md` only when none exists. Claude gathers requirements, analyses, implements and verifies. Codex plans and reviews. Keep those roles fixed to avoid handoff loops; a plan-and-review workflow starts on the Codex side. Append each contribution with its real author, role, evidence, and reason for any proposed or implemented change.
-
-`CLAUDE.md` already includes this file through `@AGENTS.md`, so both assistants share this instruction.
