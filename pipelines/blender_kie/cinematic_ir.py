@@ -253,6 +253,19 @@ def _staging(shot, where, characters, props, frames):
                 raise ValueError(
                     ew + ".attach_to references unknown character or prop: " + target)
 
+    # A prop may attach to a character or another staged prop; prop chains must not cycle.
+    edges = {entry["id"]: entry["attach_to"] for _, entry in prop_entries
+             if "attach_to" in entry and entry["attach_to"] in staged_props}
+    for start in sorted(edges):
+        path = []
+        node = start
+        while node in edges:
+            if node in path:
+                cycle = path[path.index(node):] + [node]
+                raise ValueError(sw + ".props attach_to cycle: " + " -> ".join(cycle))
+            path.append(node)
+            node = edges[node]
+
     for index, action in enumerate(_list(staging.get("actions", []), sw + ".actions")):
         aw = f"{sw}.actions[{index}]"
         _keys(action, ACTION, ACTION - {"beat_id"}, aw)
@@ -394,6 +407,8 @@ def validate(ir):
             if action["character"] not in shot.get("characters", []):
                 raise ValueError(aw + ".character is not in this shot")
             _enum(action["action"], ACTIONS, aw + ".action")
+            if "beat_id" in action:
+                _text(action["beat_id"], aw + ".beat_id")
             start = _integer(action["start"], aw + ".start")
             end = _integer(action["end"], aw + ".end")
             if not 0 <= start < end <= frames:

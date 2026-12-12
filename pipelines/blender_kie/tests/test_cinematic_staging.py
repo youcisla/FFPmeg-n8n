@@ -171,11 +171,65 @@ class StagingTests(unittest.TestCase):
             data["shots"][0]["camera"]["lens_mm"] = value
             self.assert_valid(data)
 
-    def test_self_attach_and_non_staged_prop_fail(self):
+    def test_self_attach_fails(self):
         data = staged(self.base)
         data["shots"][0]["staging"]["props"][0]["attach_to"] = "tape"
         with self.assertRaisesRegex(ValueError, "attach_to"):
             ir.validate(data)
+
+    def test_duplicate_staged_ids_fail(self):
+        data = staged(self.base)
+        staging = data["shots"][0]["staging"]
+        staging["characters"].append(copy.deepcopy(staging["characters"][0]))
+        with self.assertRaisesRegex(ValueError, "is staged twice"):
+            ir.validate(data)
+        data = staged(self.base)
+        staging = data["shots"][0]["staging"]
+        staging["props"].append(copy.deepcopy(staging["props"][0]))
+        with self.assertRaisesRegex(ValueError, "is staged twice"):
+            ir.validate(data)
+
+    def test_duplicate_reference_assets_fail(self):
+        data = staged(self.base)
+        data["shots"][0]["staging"]["reference_assets"].append("customer-sheet-v1")
+        with self.assertRaisesRegex(ValueError, "is listed twice"):
+            ir.validate(data)
+
+    def test_staged_prop_position_vector_length_fails(self):
+        data = staged(self.base)
+        data["shots"][0]["staging"]["props"][0]["position"] = [0.0, 0.0]
+        with self.assertRaisesRegex(ValueError, "must contain 3 numbers"):
+            ir.validate(data)
+
+    def test_attach_to_prop_not_in_cast_fails(self):
+        data = staged(self.base)
+        data["shots"][0]["staging"]["props"][0]["attach_to"] = "register"
+        with self.assertRaisesRegex(ValueError, "unknown character or prop: register"):
+            ir.validate(data)
+
+    def test_top_level_beat_id_must_be_a_non_empty_string(self):
+        for bad in (42, "", None, ["x"]):
+            data = staged(self.base)
+            data["shots"][0]["actions"][0]["beat_id"] = bad
+            with self.assertRaises(ValueError):
+                ir.validate(data)
+        data = staged(self.base)
+        data["shots"][1]["actions"][0]["beat_id"] = "beat-close"
+        self.assert_valid(data)
+
+    def test_attach_cycle_fails_with_path(self):
+        data = staged(self.base)
+        shot = data["shots"][0]
+        shot["props"] = ["tape", "register"]
+        shot["staging"]["props"] = [
+            {"id": "tape", "attach_to": "register"},
+            {"id": "register", "attach_to": "tape"},
+        ]
+        with self.assertRaises(ValueError) as caught:
+            ir.validate(data)
+        message = str(caught.exception)
+        self.assertIn("attach_to cycle", message)
+        self.assertIn("register -> tape -> register", message)
 
     def test_schema_and_validator_reach_the_same_verdict(self):
         cases = [(staged(self.base), True)]
@@ -191,6 +245,7 @@ class StagingTests(unittest.TestCase):
             "position", [0.0, 0.0]), False)
         add(lambda d: d["shots"][0]["staging"].pop("safe_areas"), True)
         add(lambda d: d["shots"][0]["staging"]["props"][0].__setitem__("bogus", 1), False)
+        add(lambda d: d["shots"][0]["actions"][0].__setitem__("beat_id", 42), False)
         for data, expected in cases:
             python_ok = True
             try:
