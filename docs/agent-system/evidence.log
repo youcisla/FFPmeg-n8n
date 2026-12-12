@@ -41,3 +41,4 @@
 2026-12-12 MEDIA final.mp4 sha256 9e7a7bc1...; 94.000s 2256f 480x854 24fps; -14.22 LUFS/-1.44 dBTP; +5.333ms drift
 2026-12-12 MEDIA black 1.958s tail, freeze 18.833s, silence 29.330s/7 intervals; report docs/audit/media-forensics-2026-12-12.md
 2026-12-12 MERGE timeline d3eda79; pipeline suite 346 OK (121.4s)
+2026-12-12 MERGE profile dims 24edd40; pipeline 353 OK (88.5s), tooling 49 OK, dashboard 16 OK

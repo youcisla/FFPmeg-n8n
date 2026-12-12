@@ -615,7 +615,7 @@
       "deps": [
         "IMP-C2"
       ],
-      "status": "pending",
+      "status": "blocked",
       "owner": "editorial",
       "allowed_paths": [
         "docs/audit/"
@@ -632,7 +632,8 @@
       "review_status": "pending",
       "reviewer": null,
       "notes": [
-        "source measured and hashed; 94s master with 29.3s silence reproduced; recut not attempted"
+        "source measured and hashed; 94s master with 29.3s silence reproduced; recut not attempted",
+        "blocked: source measured but semantic frame review not performed; blind recut would fabricate coherence"
       ]
     },
     {
@@ -751,7 +752,7 @@
       "id": "IMP-E2",
       "title": "Profile dimensions for short format",
       "deps": [],
-      "status": "running",
+      "status": "verified",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py",
@@ -763,15 +764,18 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_assembly_profile.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "revise",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
-        "reviewer REVISE (low): [320,null]/[None,180] half-applied; bare ValueError; repair sent"
+        "reviewer REVISE (low): [320,null]/[None,180] half-applied; bare ValueError; repair sent",
+        "merged 24edd40; pipeline 353 OK (88.5s); tooling 49 OK; dashboard 16 OK"
       ]
     },
     {
