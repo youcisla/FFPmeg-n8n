@@ -770,7 +770,8 @@ async fn api_plan(
     let provider = match query.get("provider").map(|value| value.as_str()) {
         None | Some("janction") => "janction",
         Some("sculta") => "sculta",
-        Some(_) => return Err(bad("provider must be janction or sculta")),
+        Some("threejs") => "threejs",
+        Some(_) => return Err(bad("provider must be janction, sculta or threejs")),
     };
     let args = vec![
         "short_pipeline.py".to_string(),
@@ -801,7 +802,8 @@ async fn api_preflight(
     let provider = match query.get("provider").map(|value| value.as_str()) {
         None | Some("janction") => "janction",
         Some("sculta") => "sculta",
-        Some(_) => return Err(bad("provider must be janction or sculta")),
+        Some("threejs") => "threejs",
+        Some(_) => return Err(bad("provider must be janction, sculta or threejs")),
     };
     let series_path = match query.get("id") {
         None => None,
@@ -1257,7 +1259,8 @@ async fn api_run(
     let provider = match body.get("provider").and_then(|value| value.as_str()) {
         None | Some("janction") => "janction",
         Some("sculta") => "sculta",
-        Some(_) => return Err(bad("provider must be janction or sculta")),
+        Some("threejs") => "threejs",
+        Some(_) => return Err(bad("provider must be janction, sculta or threejs")),
     };
     let mut args = vec!["short_pipeline.py".to_string()];
     let mut effective_budget: Option<f64> = None;

@@ -1256,3 +1256,26 @@ the hardware GPU (SwiftShader fallback untested).
 Verification: **298 Python tests OK**.
 
 Self-review note: no independent Codex review (no credits).
+
+## 2026-12-12 — Claude Code (Three.js previz wired into the short pipeline)
+
+- `long_pipeline.py`: `PREVIZ_PROVIDERS = ("janction", "sculta", "threejs")`; `init_run`,
+  `load_run`, `command_render` and `command_previz` accept it; `estimate`/`pending_work`
+  treat it as local (zero JANCTION units); preflight requires `node` and `npx` instead of
+  `janction-render` and `JANCTION_RENDER_API_KEY`.
+- `stage_previz_threejs`: builds a one-shot IR per v1 segment (same camera move, palette and a
+  default subject so the blockout keeps the Blender composition), writes a HyperFrames project
+  per shot, renders through pinned `hyperframes@0.10.36`, validates 360 frames / 480x854 /
+  24 fps, and records provider, tool versions, project hash, artifact hash and wall time.
+  Resume skips any shot whose accepted record and hash still match.
+- `short_pipeline.py` and the dashboard accept `--previz-provider threejs`.
+- Real integration run (no spend): one shot staged through `npx hyperframes render` produced a
+  valid 360-frame 15 s video; wall 39.7–50.6 s across two runs on this host; frame inspected —
+  subject and camera move present.
+
+Verification: **302 Python tests OK**, 23 interaction tests, 16 Rust tests, clippy clean.
+
+Open: per-shot wall time (~40–50 s) is slower than the earlier 29.2 s spike run; six shots
+would add ~4–5 min to a render. Blender/JANCTION remains the default provider.
+
+Self-review note: no independent Codex review (no credits).

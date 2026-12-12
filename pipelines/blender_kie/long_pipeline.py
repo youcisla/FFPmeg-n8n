@@ -31,6 +31,7 @@ import build_scene
 import forma_preview
 import pipeline
 import provider_caps
+import scene_builder
 import sculta_previz
 
 SEGMENTS = 32
@@ -59,6 +60,7 @@ JPY_PER_USD = 3.83 / 605  # measured: 605 JPY for 32 x 360 frames
 KIE_CREDITS_PER_SECOND = provider_caps.KIE_CREDITS_PER_SECOND
 USD_PER_CREDIT = provider_caps.USD_PER_CREDIT
 KIE_MODEL = "bytedance/seedance-2-mini"
+PREVIZ_PROVIDERS = ("janction", "sculta", "threejs")
 KIE_TASK_CREDITS = provider_caps.quote(
     KIE_MODEL, SEGMENT_SECONDS, SEGMENT_SECONDS, for_spend=False)["credits"]  # 72
 TTS_USD_PER_CREDIT = 0.0002  # ElevenLabs Starter: $6 / 30,000 credits
@@ -302,8 +304,9 @@ def narration_characters(series):
 
 def estimate(series, previz_provider="janction"):
     count = len(series["segments"])
+    local_previz = previz_provider in ("sculta", "threejs")
     previz_yen = (
-        0.0 if previz_provider == "sculta" else
+        0.0 if local_previz else
         count * SEGMENT_FRAMES * JANCTION_GPU_SECONDS_PER_FRAME
         * JANCTION_JPY_PER_GPU_SECOND
     )
@@ -316,7 +319,7 @@ def estimate(series, previz_provider="janction"):
     kie_usd = kie_credits * USD_PER_CREDIT
     tts_usd = tts_credits * TTS_USD_PER_CREDIT
     return {
-        "janction_jobs": 0 if previz_provider == "sculta" else count,
+        "janction_jobs": 0 if local_previz else count,
         "janction_yen": round(previz_yen, 2),
         "janction_usd": round(previz_usd, 2),
         "kie_tasks": count,
@@ -467,8 +470,8 @@ def plan_doc_hash(series=None):
 
 
 def init_run(run_dir, series, approved_budget, previz_provider="janction", review=None):
-    if previz_provider not in ("janction", "sculta"):
-        raise SystemExit("previz_provider must be janction or sculta")
+    if previz_provider not in PREVIZ_PROVIDERS:
+        raise SystemExit("previz_provider must be one of " + ", ".join(PREVIZ_PROVIDERS))
     run_dir = Path(run_dir)
     run_dir.mkdir(parents=True, exist_ok=True)
     existing = [p for p in run_dir.iterdir() if p.name != "lock"]
@@ -513,7 +516,7 @@ def load_run(run_dir, segments_range=(SEGMENTS, SEGMENTS)):
     series = _read_json(snapshot)
     validate_series(series, check_music=False, segments_range=segments_range)
     _finite_number(approval.get("approved_budget_usd"), "approved_budget_usd")
-    if approval.get("previz_provider", "janction") not in ("janction", "sculta"):
+    if approval.get("previz_provider", "janction") not in PREVIZ_PROVIDERS:
         raise SystemExit("approval.json has an unknown previz_provider")
     if approval.get("music_sha256"):
         captured = next(run_dir.glob("music.*"), None)
@@ -1189,8 +1192,11 @@ def recover_previz(run_dir, series, ordinal, job_id, ledger, ledger_path, key, e
 def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
     run_dir = Path(run_dir)
     (run_dir / "previz").mkdir(parents=True, exist_ok=True)
-    if approval.get("previz_provider", "janction") == "sculta":
+    provider = approval.get("previz_provider", "janction")
+    if provider == "sculta":
         return stage_previz_sculta(run_dir, series, approval)
+    if provider == "threejs":
+        return stage_previz_threejs(run_dir, series, approval)
     ledger = _read_json(ledger_path)
     assert_no_unknown(ledger, "previz")
     for ordinal, segment in enumerate(series["segments"], start=1):
@@ -1379,6 +1385,88 @@ def stage_previz_sculta(run_dir, series, approval):
             "shot_id": segment["shot_id"],
             "sha256": _sha256_file(final),
             "still_sha256": _sha256_file(still),
+        })
+
+
+def _segment_ir(series, segment):
+    """A one-shot Cinematic IR for a v1 segment, so non-Blender backends can build it."""
+    palette = segment["palette"]
+    shot = {
+        "id": segment["shot_id"].lower(),
+        "duration_seconds": series["segment_seconds"],
+        "location": "scene",
+        "characters": ["subject"],
+        "prompt": segment["prompt"],
+        "camera": {"path": segment["camera_move"]},
+        "palette": {"ground": palette["ground"], "subject": palette["subject"],
+                    "accent": palette["accent"]},
+    }
+    if segment.get("camera_detail"):
+        shot["camera"]["detail"] = segment["camera_detail"]
+    return {
+        "schema_version": 2,
+        "project": {"id": series["series_id"], "title": series["title"],
+                    "fps": series["fps"]},
+        "characters": [{"id": "subject", "name": "Subject", "description": "",
+                        "palette": palette["subject"]}],
+        "props": [],
+        "locations": [{"id": "scene", "name": "Scene", "description": ""}],
+        "shots": [shot],
+    }
+
+
+def _render_threejs(project, final):
+    import threejs_previz
+    npx = shutil.which("npx")
+    if not npx:
+        raise SystemExit("npx is not on PATH; Three.js previz needs Node.js and npx")
+    started = time.time()
+    subprocess.run(
+        [npx, "--yes", threejs_previz.HYPERFRAMES, "render", "-f", str(FPS),
+         "-o", str(final), str(project)],
+        cwd=project, check=True, capture_output=True, text=True,
+        encoding="utf-8", errors="replace", timeout=1800)
+    return round(time.time() - started, 1)
+
+
+def stage_previz_threejs(run_dir, series, approval, runner=None):
+    """Local previz: deterministic Three.js scene rendered by HyperFrames. No spend."""
+    import threejs_previz
+
+    run_dir = Path(run_dir)
+    runner = runner or _render_threejs
+    for ordinal, segment in enumerate(series["segments"], start=1):
+        final = _previz_path(run_dir, ordinal)
+        record = _read_json(run_dir / "long-run.json", {}) or {}
+        entry = ((record.get("providers") or {}).get("previz") or {}).get(f"{ordinal:02d}")
+        same_revision = bool(
+            entry and entry.get("provider") == "threejs"
+            and entry.get("tool") == threejs_previz.HYPERFRAMES
+            and entry.get("revision") == 1)
+        if same_revision:
+            if previz_ok(final) and entry.get("sha256") == _sha256_file(final):
+                continue
+            raise SystemExit(f"previz {ordinal:02d} accepted artifact is missing or invalid")
+        if previz_ok(final) and (not entry or entry.get("provider") != "threejs"):
+            raise SystemExit(
+                f"previz {ordinal:02d} exists without an accepted threejs record")
+        ir = _segment_ir(series, segment)
+        scene = scene_builder.build_shot(ir, ir["shots"][0]["id"])
+        project = run_dir / "previz" / f"threejs_{ordinal:02d}"
+        threejs_previz.write_project(scene, project)
+        wall = runner(project, final)
+        if not previz_ok(final):
+            raise RuntimeError(f"previz {ordinal:02d} failed frame validation")
+        record_provider(run_dir, "previz", ordinal, {
+            "provider": "threejs",
+            "tool": threejs_previz.HYPERFRAMES,
+            "revision": 1,
+            "three": "0.187.0",
+            "gsap": "3.15.0",
+            "shot_id": segment["shot_id"],
+            "sha256": _sha256_file(final),
+            "project_sha256": _sha256_file(project / "index.html"),
+            "wall_seconds": wall,
         })
 
 
@@ -2166,7 +2254,7 @@ def pending_work(series, run_dir, provider=None):
     approval = _read_json(run_dir / "approval.json", {})
     run_uuid = approval.get("run_uuid", "")
     provider = provider or approval.get("previz_provider", "janction")
-    local_previz = provider == "sculta"
+    local_previz = provider != "janction"
     previz = 0
     kie = 0
     kie_exhausted = 0
@@ -2288,8 +2376,13 @@ def preflight_report(series, approval=None, run_dir=None, provider=None):
         checks.append({"id": cid, "ok": bool(ok), "required": required,
                        "actual": actual, "message": message, "fix": fix})
 
-    binaries = ["ffmpeg", "ffprobe",
-                "janction-render" if provider == "janction" else "npx"]
+    binaries = ["ffmpeg", "ffprobe"]
+    if provider == "janction":
+        binaries.append("janction-render")
+    elif provider == "threejs":
+        binaries.extend(["node", "npx"])
+    else:
+        binaries.append("npx")
     for binary in binaries:
         found = shutil.which(binary)
         add("binary:" + binary, bool(found), "on PATH",
@@ -2433,8 +2526,8 @@ def command_render(args, segments_range=(SEGMENTS, SEGMENTS)):
     approved = min(_finite_number(series["budget_usd"], "budget_usd"),
                    _finite_number(args.approve_budget, "approve budget", minimum=0.01))
     provider = getattr(args, "previz_provider", "janction")
-    if provider not in ("janction", "sculta"):
-        raise SystemExit("--previz-provider must be janction or sculta")
+    if provider not in PREVIZ_PROVIDERS:
+        raise SystemExit("--previz-provider must be one of " + ", ".join(PREVIZ_PROVIDERS))
     review = review_binding(series_path)
     if review:
         if review["verdict"] != "APPROVED":
@@ -2486,7 +2579,7 @@ def command_previz(args, segments_range=(SEGMENTS, SEGMENTS)):
     out = Path(args.run)
     series, approval = load_run(out, segments_range=segments_range)
     provider = approval.get("previz_provider", "janction")
-    if provider != "sculta":
+    if provider not in ("sculta", "threejs"):
         raise SystemExit(
             f"previz is local-only; this run is pinned to {provider}: {out}")
     out = validate_run_path(out, series)

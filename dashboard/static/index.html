@@ -135,6 +135,7 @@ small.muted{color:var(--muted)}
       <div><label for="provider">Previz provider</label><select id="provider">
         <option value="janction">JANCTION (cloud, paid)</option>
         <option value="sculta">sculta (local, free)</option>
+        <option value="threejs">Three.js + HyperFrames (local, free)</option>
       </select></div>
       <button id="plan" class="primary">Plan this series</button>
       <span id="plan-status" class="badge" role="status" aria-live="polite">not planned</span>
@@ -583,7 +584,10 @@ async function renderPrices() {
   }
 }
 
-function provider() { return $('provider').value === 'sculta' ? 'sculta' : 'janction'; }
+function provider() {
+  const value = $('provider').value;
+  return ['sculta', 'threejs'].includes(value) ? value : 'janction';
+}
 
 async function preflight() {
   if (!S.current) { setStatus('select a series first', 'warn'); return; }
@@ -653,8 +657,8 @@ async function plan() {
       return;
     }
     S.planProvider = chosen;
-    const previz = chosen === 'sculta'
-      ? 'local (sculta) · $0.00'
+    const previz = (chosen === 'sculta' || chosen === 'threejs')
+      ? 'local (' + chosen + ') · $0.00'
       : result.plan.janction_jobs + ' jobs · ' + result.plan.janction_yen + ' JPY · $' + result.plan.janction_usd;
     const rows = [
       ['Shots', result.plan.segments], ['Frames', result.plan.total_frames],

@@ -4,6 +4,7 @@ import io
 import json
 import os
 import shutil
+import subprocess
 import sys
 import tempfile
 import unittest
@@ -203,6 +204,69 @@ class ScultaPrevizTests(unittest.TestCase):
         summary = lp.plan_summary(short_series(6))
         self.assertNotIn("previz_provider", summary)
         self.assertEqual(summary["janction_jobs"], 6)
+
+class ThreeJsPrevizTests(unittest.TestCase):
+    def setUp(self):
+        self.tmp = tempfile.TemporaryDirectory()
+        self.run = Path(self.tmp.name) / "run"
+
+    def tearDown(self):
+        self.tmp.cleanup()
+
+    def test_threejs_plan_has_no_janction_units(self):
+        summary = lp.plan_summary(short_series(6), "threejs")
+        self.assertEqual(summary["janction_jobs"], 0)
+        self.assertEqual(summary["janction_yen"], 0.0)
+        self.assertEqual(summary["previz_provider"], "threejs")
+
+    def test_preflight_checks_node_instead_of_janction(self):
+        report = lp.preflight_report(
+            short_series(1),
+            {"approved_budget_usd": 5.0, "previz_provider": "threejs"},
+            self.run, provider="threejs")
+        ids = {check["id"] for check in report["checks"]}
+        self.assertIn("binary:node", ids)
+        self.assertIn("binary:npx", ids)
+        self.assertNotIn("binary:janction-render", ids)
+        self.assertNotIn("env:JANCTION_RENDER_API_KEY", ids)
+
+    def test_segment_ir_is_valid_for_the_scene_builder(self):
+        series = short_series(1)
+        ir = lp._segment_ir(series, series["segments"][0])
+        scene = lp.scene_builder.build_shot(ir, ir["shots"][0]["id"])
+        self.assertEqual(scene["frames"], lp.SEGMENT_FRAMES)
+        self.assertEqual(scene["camera"]["path"], series["segments"][0]["camera_move"])
+
+    def test_stage_renders_once_and_records_provider(self):
+        series = short_series(1)
+        approval = lp.init_run(self.run, series, 5.0, "threejs")
+        calls = []
+
+        def runner(project, final):
+            calls.append(project)
+            self.assertTrue((project / "index.html").exists())
+            subprocess.run([
+                "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+                f"color=c=#223344:s={lp.WIDTH}x{lp.HEIGHT}:r={lp.FPS}:d=15",
+                "-frames:v", str(lp.SEGMENT_FRAMES), "-c:v", "libx264",
+                "-pix_fmt", "yuv420p", "-r", str(lp.FPS), str(final),
+            ], check=True, capture_output=True)
+            return 0.5
+
+        with mock.patch.object(lp, "stage_previz_threejs") as dispatched:
+            lp.stage_previz(self.run, series, approval, self.run / "ledger.json", 0)
+            dispatched.assert_called_once()
+        lp.stage_previz_threejs(self.run, series, approval, runner=runner)
+        self.assertEqual(len(calls), 1)
+        self.assertTrue(lp.previz_ok(lp._previz_path(self.run, 1)))
+        record = json.loads((self.run / "long-run.json").read_text(encoding="utf8"))
+        entry = record["providers"]["previz"]["01"]
+        self.assertEqual(entry["provider"], "threejs")
+        self.assertEqual(entry["tool"], "hyperframes@0.10.36")
+        self.assertEqual(entry["wall_seconds"], 0.5)
+        lp.stage_previz_threejs(self.run, series, approval, runner=runner)
+        self.assertEqual(len(calls), 1)
+
 
     def test_sculta_script_mirrors_the_blockout_and_uses_palette(self):
         series = short_series(6)

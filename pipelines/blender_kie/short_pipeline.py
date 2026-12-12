@@ -30,8 +30,9 @@ def main(argv=None):
     source.add_argument("--ir", help="Cinematic IR v2 JSON; offline planning only")
     plan.add_argument("--out", help="run directory the plan would use")
     plan.add_argument("--dry-run", action="store_true", help="offline; no keys, no network")
-    plan.add_argument("--previz-provider", choices=("janction", "sculta"),
-                      default="janction", help="janction cloud previz (default) or local sculta")
+    plan.add_argument("--previz-provider", choices=core.PREVIZ_PROVIDERS,
+                      default="janction",
+                      help="janction cloud previz (default), local sculta, or Three.js")
     plan.add_argument("--forma-preview", action="store_true",
                       help="render the offline 4-view Forma proxy for shot 1 into --out/forma-preview")
     plan.set_defaults(fn=partial(core.command_plan, segments_range=SEGMENT_RANGE))
@@ -41,8 +42,9 @@ def main(argv=None):
     render.add_argument("--out", required=True)
     render.add_argument("--approve-budget", type=float, required=True, help="USD ceiling")
     render.add_argument("--max-yen", type=int, default=40, help="per-job JANCTION ceiling")
-    render.add_argument("--previz-provider", choices=("janction", "sculta"),
-                        default="janction", help="janction cloud previz (default) or local sculta")
+    render.add_argument("--previz-provider", choices=core.PREVIZ_PROVIDERS,
+                        default="janction",
+                        help="janction cloud previz (default), local sculta, or Three.js")
     render.set_defaults(fn=partial(core.command_render, segments_range=SEGMENT_RANGE))
 
     resume = sub.add_parser("resume", help="continue an existing run from its snapshot")
@@ -55,7 +57,7 @@ def main(argv=None):
     check.set_defaults(fn=partial(core.command_check, segments_range=SEGMENT_RANGE))
 
     previz = sub.add_parser(
-        "previz", help="refresh local sculta previz for an existing run; no spend")
+        "previz", help="refresh local previz (sculta or Three.js) for an existing run; no spend")
     previz.add_argument("--run", required=True)
     previz.set_defaults(fn=partial(core.command_previz, segments_range=SEGMENT_RANGE))
 
