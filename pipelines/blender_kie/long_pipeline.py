@@ -755,35 +755,43 @@ def ffprobe(path):
     }
 
 
-def normalize_video(src, dst, frames=SEGMENT_FRAMES, short_tolerance=0.2):
+def normalize_video(src, dst, frames=SEGMENT_FRAMES, short_tolerance=0.2,
+                    width=None, height=None, fps=None):
+    width = WIDTH if width is None else int(width)
+    height = HEIGHT if height is None else int(height)
+    fps = FPS if fps is None else fps
     probe = ffprobe(src)
     if probe["fps"] <= 0:
         raise ValueError(f"{src}: unknown frame rate")
     seconds = probe["frames"] / probe["fps"]
-    if seconds < frames / FPS - short_tolerance:
+    if seconds < frames / fps - short_tolerance:
         raise ValueError(
-            f"{src}: {seconds:.3f} s, more than {short_tolerance} s short of {frames / FPS:.3f} s"
+            f"{src}: {seconds:.3f} s, more than {short_tolerance} s short of {frames / fps:.3f} s"
         )
     vf = (
-        f"fps={FPS},scale={WIDTH}:{HEIGHT}:force_original_aspect_ratio=decrease,"
-        f"pad={WIDTH}:{HEIGHT}:(ow-iw)/2:(oh-ih)/2,setsar=1,"
+        f"fps={fps},scale={width}:{height}:force_original_aspect_ratio=decrease,"
+        f"pad={width}:{height}:(ow-iw)/2:(oh-ih)/2,setsar=1,"
         f"tpad=stop_mode=clone:stop_duration={float(short_tolerance)}"
     )
     _run([
         "ffmpeg", "-y", "-loglevel", "error", "-i", str(src), "-vf", vf,
         "-frames:v", str(frames), "-an", "-c:v", "libx264", "-pix_fmt", "yuv420p",
-        "-r", str(FPS), str(dst),
+        "-r", str(fps), str(dst),
     ])
     result = ffprobe(dst)
-    if result["frames"] != frames or (result["width"], result["height"]) != (WIDTH, HEIGHT):
+    if result["frames"] != frames or (result["width"], result["height"]) != (width, height):
         raise ValueError(
             f"{dst}: normalized to {result['frames']} frames "
-            f"{result['width']}x{result['height']}, expected {frames} {WIDTH}x{HEIGHT}"
+            f"{result['width']}x{result['height']}, expected {frames} {width}x{height}"
         )
     return dst
 
 
-def make_card(dst, color_hex, frames=CARD_FRAMES, text=None, accent=None):
+def make_card(dst, color_hex, frames=CARD_FRAMES, text=None, accent=None,
+              width=None, height=None, fps=None):
+    width = WIDTH if width is None else int(width)
+    height = HEIGHT if height is None else int(height)
+    fps = FPS if fps is None else fps
     if not re.fullmatch(r"#[0-9A-Fa-f]{6}", str(color_hex)):
         raise ValueError("card colour must be #rrggbb")
     binary = os.environ.get("FFRAMES_CARD_BIN")
@@ -799,9 +807,9 @@ def make_card(dst, color_hex, frames=CARD_FRAMES, text=None, accent=None):
         _run([
             "ffmpeg", "-y", "-loglevel", "error",
             "-f", "lavfi", "-i",
-            f"color=c={color}:s={WIDTH}x{HEIGHT}:r={FPS}:d={frames / FPS}",
+            f"color=c={color}:s={width}x{height}:r={fps}:d={frames / fps}",
             "-frames:v", str(frames), "-c:v", "libx264", "-pix_fmt", "yuv420p",
-            "-r", str(FPS), str(dst),
+            "-r", str(fps), str(dst),
         ])
     probe = ffprobe(dst)
     if probe["frames"] != frames:
@@ -827,7 +835,11 @@ def make_silence(dst, seconds):
     return dst
 
 
-def concat_files(paths, dst, reencode_video=False, frames=None):
+def concat_files(paths, dst, reencode_video=False, frames=None,
+                 width=None, height=None, fps=None):
+    width = WIDTH if width is None else int(width)
+    height = HEIGHT if height is None else int(height)
+    fps = FPS if fps is None else fps
     listing = Path(dst).with_suffix(".concat.txt")
     listing.write_text(
         "".join("file '" + str(Path(p).resolve()).replace("'", "'\\''") + "'\n" for p in paths),
@@ -836,9 +848,9 @@ def concat_files(paths, dst, reencode_video=False, frames=None):
     if reencode_video:
         _run([
             "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-            "-i", str(listing), "-vf", f"fps={FPS},scale={WIDTH}:{HEIGHT},setsar=1",
+            "-i", str(listing), "-vf", f"fps={fps},scale={width}:{height},setsar=1",
             "-frames:v", str(frames or TOTAL_FRAMES),
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(FPS), str(dst),
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(fps), str(dst),
         ])
     else:
         _run([
