@@ -26,11 +26,11 @@
 
 Contract: `docs/parallel-implementation-plan.md`. Delivery report:
 `docs/agent-system/DELIVERY-2026-12-12.md`. Coordinator baseline `224917a`.
-Task graph: 38 tasks — 19 verified, 13 pending, 6 blocked; `validate` exit 0.
+Task graph: 38 tasks — 20 verified, 13 pending, 5 blocked; `validate` exit 0.
 
 | Lane | State |
 |---|---|
-| B hardening | B1 and B6 verified and merged; B2/B3 blocked by the secret gate; B5 blocked for owner-approved hook edit |
+| B hardening | B1, B5 and B6 verified and merged; B2/B3 blocked by the secret gate |
 | C timeline | C3 verified and merged; C1, C2, C4 blocked/pending |
 | D scene | D2 verified and merged; D1, D3 pending |
 | E assembly | E1, E2, E4 verified and merged; E3, E5, E6 pending |
@@ -46,8 +46,9 @@ leaked keys. Owner chose to hold: no rotation, scrub or history rewrite performe
 
 ## Known limitations
 
-- Guard-path hardening (IMP-B5) was written through a shell bypass and is not merged.
+- Guard-path hardening is merged (`83c7390`) after owner approval and security review.
 - Shell writes to `.claude/hooks/` still bypass the Edit/Write guard (defense in depth only).
+- Hardlinks are not resolved by the guard; shell-branch parsing is unchanged.
 - Four builder agents load at the next session start.
 - `timeline=None` reassembly drops the caption manifest record while stale caption
   files may remain (LOW, recorded by the caption reviewer).
@@ -56,5 +57,5 @@ leaked keys. Owner chose to hold: no rotation, scrub or history rewrite performe
 - No browser raster check for the Three.js previz; no semantic frame review of the
   94 s master; no narration/caption audit of that file.
 
-Tests: 362 pipeline, 49 tooling, 16 dashboard Rust; manifest valid.
+Tests: 362 pipeline, 59 tooling, 16 dashboard Rust; manifest valid.
 Next: owner decision on the B5 hook edit; remaining lanes per DELIVERY-2026-12-12.md.
