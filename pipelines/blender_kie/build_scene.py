@@ -2,7 +2,7 @@
 
 import json
 import re
-from urllib.parse import urlparse
+from urllib.parse import unquote, urlparse
 
 CAMERA_MOVES = {"orbit", "push", "pan", "static"}
 HEX = re.compile(r"^#[0-9a-fA-F]{6}$")
@@ -25,6 +25,8 @@ def _validate_reference_url(value):
         raise ValueError("reference url must not contain credentials")
     if parsed.port not in (None, 443):
         raise ValueError("reference url must use port 443")
+    if any(part in (".", "..") for part in unquote(parsed.path).split("/")):
+        raise ValueError("reference url must not contain path traversal")
     host = (parsed.hostname or "").rstrip(".").lower()
     if host not in REFERENCE_HOSTS:
         raise ValueError(
