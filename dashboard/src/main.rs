@@ -1056,6 +1056,65 @@ async fn api_run_state(
     })))
 }
 
+/// Read-only view of runs/<series>/<run>/assembly.json. Nothing is recomputed: the
+/// manifest's own fps/frames/segment/caption values are passed through or nulled.
+fn assembly_view(root: &Path, id: &str, run: &str) -> Result<Value, (StatusCode, String)> {
+    let run_dir =
+        safe_run_path(&pipeline_dir(root), &format!("runs/{id}/{run}"), id).map_err(bad)?;
+    let canonical_root = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+    if run_dir.exists() {
+        let canonical_run =
+            fs::canonicalize(&run_dir).map_err(|_| bad("run directory does not resolve"))?;
+        if !canonical_run.starts_with(&canonical_root) {
+            return Err(bad("run directory resolves outside the repository"));
+        }
+    }
+    let manifest_path = run_dir.join("assembly.json");
+    let metadata = match fs::symlink_metadata(&manifest_path) {
+        Ok(metadata) => metadata,
+        Err(_) => return Ok(json!({"assembly": null})),
+    };
+    if metadata.file_type().is_symlink() {
+        return Err(bad("assembly.json must not be a symlink"));
+    }
+    let text = fs::read_to_string(&manifest_path)
+        .map_err(|error| server_error(format!("cannot read assembly.json: {error}")))?;
+    let manifest: Value = serde_json::from_str(&text)
+        .map_err(|error| server_error(format!("assembly.json is not valid JSON: {error}")))?;
+    let segments: Vec<Value> = manifest
+        .get("segments")
+        .and_then(Value::as_array)
+        .map(|entries| {
+            entries
+                .iter()
+                .map(|entry| {
+                    json!({
+                        "shot_id": entry.get("shot_id").cloned().unwrap_or(Value::Null),
+                        "frames": entry.get("frames").cloned().unwrap_or(Value::Null),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    Ok(json!({"assembly": json!({
+        "fps": manifest.get("fps").cloned().unwrap_or(Value::Null),
+        "total_frames": manifest.get("total_frames").cloned().unwrap_or(Value::Null),
+        "total_seconds": manifest.get("total_seconds").cloned().unwrap_or(Value::Null),
+        "segment_count": segments.len(),
+        "segments": segments,
+        "captions": manifest.get("captions").cloned().unwrap_or(Value::Null),
+    })}))
+}
+
+async fn api_assembly(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    let run = query.get("run").ok_or_else(|| bad("run is required"))?;
+    assembly_view(&state.root, id, run).map(Json)
+}
+
 async fn api_job(
     State(state): State<Arc<AppState>>,
     Query(query): Query<HashMap<String, String>>,
@@ -1507,6 +1566,7 @@ async fn main() {
         .route("/api/prices", get(api_prices))
         .route("/api/plan-doc", get(api_plan_doc))
         .route("/api/run-state", get(api_run_state))
+        .route("/api/assembly", get(api_assembly))
         .route("/api/v2/timeline", get(api_v2_timeline))
         .route("/api/v2/action", post(api_v2_action))
         .route("/api/v2/media", get(api_v2_media))
@@ -1709,5 +1769,125 @@ mod tests {
         assert!(require_cockpit(&headers).is_err());
         headers.insert("x-cockpit", "1".parse().unwrap());
         assert!(require_cockpit(&headers).is_ok());
+    }
+
+    fn temp_root(tag: &str) -> PathBuf {
+        let root = std::env::temp_dir().join(format!("cockpit-{tag}-{}", now_nanos()));
+        fs::create_dir_all(root.join("pipelines/blender_kie/runs/demo/r1")).unwrap();
+        root
+    }
+
+    #[test]
+    fn assembly_route_returns_null_when_absent() {
+        let root = temp_root("assembly-absent");
+        let value = assembly_view(&root, "demo", "r1").unwrap();
+        assert_eq!(value, json!({"assembly": null}));
+        // A run directory that was never created is also "no assembly", not an error.
+        let value = assembly_view(&root, "demo", "ghost").unwrap();
+        assert_eq!(value, json!({"assembly": null}));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn assembly_route_parses_manifest_with_caption_metadata() {
+        let root = temp_root("assembly-valid");
+        let manifest = json!({
+            "fps": 24,
+            "card_frames": 24,
+            "total_frames": 360,
+            "total_seconds": 15.0,
+            "segments": [
+                {"ordinal": 1, "shot_id": "s01", "frames": 120},
+                {"ordinal": 2, "shot_id": "s02", "frames": 192}
+            ],
+            "captions": {
+                "cue_count": 3,
+                "srt_sha256": "srt-hash",
+                "ass_sha256": "ass-hash",
+                "captioned_sha256": "captioned-hash"
+            }
+        });
+        fs::write(
+            root.join("pipelines/blender_kie/runs/demo/r1/assembly.json"),
+            serde_json::to_string(&manifest).unwrap(),
+        )
+        .unwrap();
+        let value = assembly_view(&root, "demo", "r1").unwrap();
+        let assembly = &value["assembly"];
+        assert_eq!(assembly["fps"], json!(24));
+        assert_eq!(assembly["total_frames"], json!(360));
+        assert_eq!(assembly["total_seconds"], json!(15.0));
+        assert_eq!(assembly["segment_count"], json!(2));
+        assert_eq!(assembly["segments"][0]["shot_id"], json!("s01"));
+        assert_eq!(assembly["segments"][0]["frames"], json!(120));
+        assert_eq!(assembly["segments"][1]["shot_id"], json!("s02"));
+        assert_eq!(assembly["captions"]["cue_count"], json!(3));
+        assert_eq!(assembly["captions"]["srt_sha256"], json!("srt-hash"));
+        assert_eq!(assembly["captions"]["ass_sha256"], json!("ass-hash"));
+        assert_eq!(
+            assembly["captions"]["captioned_sha256"],
+            json!("captioned-hash")
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn assembly_route_rejects_traversal_and_symlinks() {
+        let root = temp_root("assembly-escape");
+        for (id, run) in [("demo", "../escape"), ("../demo", "r1"), ("demo", "r1/extra")] {
+            let error = assembly_view(&root, id, run).unwrap_err();
+            assert_eq!(error.0, StatusCode::BAD_REQUEST, "{id}/{run} must be refused");
+        }
+
+        // A run directory symlinked out of the repository must be refused, not read.
+        let outside = std::env::temp_dir().join(format!("cockpit-outside-{}", now_nanos()));
+        fs::create_dir_all(&outside).unwrap();
+        fs::write(outside.join("assembly.json"), "{}").unwrap();
+        let link = root.join("pipelines/blender_kie/runs/demo/escape");
+        #[cfg(windows)]
+        let created = {
+            let symlinked = std::os::windows::fs::symlink_dir(&outside, &link).is_ok();
+            // Developer Mode is not always on; a junction needs no privilege but still
+            // canonicalizes out of the root, exercising the same confinement guard.
+            // cmd.exe reads forward slashes as switches, so normalize before passing.
+            let win = |path: &Path| path.to_string_lossy().replace('/', "\\");
+            symlinked
+                || Command::new("cmd")
+                    .args(["/C", "mklink", "/J"])
+                    .arg(win(&link))
+                    .arg(win(&outside))
+                    .output()
+                    .map(|out| out.status.success())
+                    .unwrap_or(false)
+        };
+        #[cfg(not(windows))]
+        let created = std::os::unix::fs::symlink(&outside, &link).is_ok();
+        if created {
+            let error = assembly_view(&root, "demo", "escape").unwrap_err();
+            assert_eq!(error.0, StatusCode::BAD_REQUEST);
+        } else {
+            // The lexical traversal checks above still cover the guard.
+            eprintln!("symlink/junction creation unavailable; skipped escape check");
+        }
+        let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(&outside);
+    }
+
+    #[test]
+    fn assembly_route_reports_malformed_json_without_panicking() {
+        let root = temp_root("assembly-bad");
+        fs::write(
+            root.join("pipelines/blender_kie/runs/demo/r1/assembly.json"),
+            "{not json",
+        )
+        .unwrap();
+        let error = assembly_view(&root, "demo", "r1").unwrap_err();
+        assert_eq!(error.0, StatusCode::INTERNAL_SERVER_ERROR);
+        assert!(
+            error.1.contains("not valid JSON"),
+            "unexpected message: {}",
+            error.1
+        );
+        let _ = fs::remove_dir_all(&root);
     }
 }
