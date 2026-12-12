@@ -656,7 +656,8 @@
       "owner": "scene",
       "allowed_paths": [
         "pipelines/blender_kie/cinematic.schema.json",
-        "pipelines/blender_kie/cinematic_ir.py"
+        "pipelines/blender_kie/cinematic_ir.py",
+        "pipelines/blender_kie/tests/"
       ],
       "acceptance": [
         "explicit location, object IDs, transforms, camera and action intervals validated; backward fixtures pass"
@@ -857,7 +858,9 @@
       "status": "pending",
       "owner": "qa",
       "allowed_paths": [
-        "docs/audit/"
+        "docs/audit/",
+        "pipelines/blender_kie/media_gate.py",
+        "pipelines/blender_kie/tests/"
       ],
       "acceptance": [
         "ffprobe, decode, black/freeze, silence, loudness, drift and caption coverage report evidence; no arbitrary score"
