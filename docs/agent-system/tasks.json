@@ -875,7 +875,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "baseline 2026-12-12: 15/16 under 4-worker load; tests::parent_exit_with_lingering_descendant_is_bounded fails at main.rs:1626 (1s deadline). Reproduced twice; timing-sensitive, not fixed yet."
+      ]
     },
     {
       "id": "IMP-G2",
