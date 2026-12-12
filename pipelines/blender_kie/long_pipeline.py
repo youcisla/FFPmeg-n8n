@@ -852,6 +852,17 @@ def _audio_signature(stream):
     return (stream.get("codec_name"), stream.get("sample_rate"), stream.get("channels"))
 
 
+def _stream_fps(stream):
+    """Frame rate of a probed video stream, None when unreadable."""
+    if not stream:
+        return None
+    numerator, _, denominator = str(stream.get("r_frame_rate") or "0/1").partition("/")
+    try:
+        return float(numerator) / float(denominator or 1)
+    except (TypeError, ValueError, ZeroDivisionError):
+        return None
+
+
 def _concat_plan(paths, reencode_video):
     """Pick the safe concat path; refuse inputs whose streams ffmpeg would drop."""
     probes = [_concat_streams(path) for path in paths]
@@ -865,15 +876,30 @@ def _concat_plan(paths, reencode_video):
             "audio stream silently")
     if not any(has_video) and not any(has_audio):
         raise ValueError("concat input has no audio or video stream")
+    video_fps = [_stream_fps(video) for video, _ in probes]
     if not any(has_video):
         signatures = {_audio_signature(audio) for _, audio in probes}
-        return ("copy" if len(signatures) == 1 else "filter_audio"), True
+        return ("copy" if len(signatures) == 1 else "filter_audio"), True, video_fps
     video_signatures = {_video_signature(video) for video, _ in probes}
     audio_signatures = {_audio_signature(audio) for _, audio in probes if audio is not None}
     mismatched = len(video_signatures) > 1 or len(audio_signatures) > 1
     if not mismatched:
-        return ("demuxer" if reencode_video else "copy"), all(has_audio)
-    return "filter_video", all(has_audio)
+        return ("demuxer" if reencode_video else "copy"), all(has_audio), video_fps
+    return "filter_video", all(has_audio), video_fps
+
+
+def _expected_frames(paths, input_fps, mode, fps):
+    """Frame total after the fps normalization this concat path applies."""
+    total = 0
+    for path, stream_fps in zip(paths, input_fps):
+        frames = _video_frames(path)
+        if frames <= 0:
+            return 0
+        if mode in ("demuxer", "filter_video") and stream_fps:
+            if abs(stream_fps - float(fps)) > 1e-9:
+                frames = round(frames * float(fps) / stream_fps)
+        total += frames
+    return total
 
 
 def _video_frames(path):
@@ -940,9 +966,10 @@ def concat_files(paths, dst, reencode_video=False, frames=None,
     pixel formats, sizes or rates are decoded and normalized through a concat filter.
     Audio present in only some inputs is refused rather than silently dropped.
 
-    ``frame_exact`` requires the output video to be exactly the sum of the input video
-    frames. A supplied ``frames`` must equal that sum, so a short or truncated input
-    raises instead of producing fewer frames.
+    ``frame_exact`` requires the output video to equal each input's decoded frames,
+    rescaled by ``fps`` on the paths that resample frame rate. A supplied ``frames``
+    must equal that expectation, so a short or truncated input raises instead of
+    producing fewer frames. A failed call removes its partial output and concat list.
     """
     paths = [Path(path) for path in paths]
     if not paths:
@@ -950,14 +977,9 @@ def concat_files(paths, dst, reencode_video=False, frames=None,
     width = WIDTH if width is None else int(width)
     height = HEIGHT if height is None else int(height)
     fps = FPS if fps is None else fps
-    listing = Path(dst).with_suffix(".concat.txt")
-    listing.write_text(
-        "".join("file '" + str(Path(p).resolve()).replace("'", "'\\''") + "'\n" for p in paths),
-        encoding="utf8",
-    )
-    mode, has_audio = _concat_plan(paths, reencode_video)
+    mode, has_audio, input_fps = _concat_plan(paths, reencode_video)
     if frame_exact:
-        expected = sum(_video_frames(path) for path in paths)
+        expected = _expected_frames(paths, input_fps, mode, fps)
         if expected <= 0:
             raise ValueError("frame-exact concat needs video inputs")
         if frames is not None and int(frames) != expected:
@@ -965,27 +987,38 @@ def concat_files(paths, dst, reencode_video=False, frames=None,
                 f"frame-exact concat expected {frames} frames but its inputs total "
                 f"{expected}; a short or truncated input would shorten the output")
         frames = expected
-    if mode == "copy":
-        _run([
-            "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-            "-i", str(listing), "-c", "copy", str(dst),
-        ])
-    elif mode == "demuxer":
-        _run([
-            "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
-            "-i", str(listing), "-vf", f"fps={fps},scale={width}:{height},setsar=1",
-            "-frames:v", str(frames or TOTAL_FRAMES),
-            "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(fps), str(dst),
-        ])
-    elif mode == "filter_audio":
-        _concat_audio_filter(paths, dst)
-    else:
-        _concat_video_filter(paths, dst, frames, width, height, fps, has_audio)
-    if frame_exact:
-        actual = _video_frames(dst)
-        if actual != frames:
-            raise ValueError(
-                f"{dst}: concatenation produced {actual} frames, expected {frames}")
+    listing = Path(dst).with_suffix(".concat.txt")
+    try:
+        listing.write_text(
+            "".join("file '" + str(Path(p).resolve()).replace("'", "'\\''") + "'\n"
+                    for p in paths),
+            encoding="utf8",
+        )
+        if mode == "copy":
+            _run([
+                "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+                "-i", str(listing), "-c", "copy", str(dst),
+            ])
+        elif mode == "demuxer":
+            _run([
+                "ffmpeg", "-y", "-loglevel", "error", "-f", "concat", "-safe", "0",
+                "-i", str(listing), "-vf", f"fps={fps},scale={width}:{height},setsar=1",
+                "-frames:v", str(frames or TOTAL_FRAMES),
+                "-c:v", "libx264", "-pix_fmt", "yuv420p", "-r", str(fps), str(dst),
+            ])
+        elif mode == "filter_audio":
+            _concat_audio_filter(paths, dst)
+        else:
+            _concat_video_filter(paths, dst, frames, width, height, fps, has_audio)
+        if frame_exact:
+            actual = _video_frames(dst)
+            if actual != frames:
+                raise ValueError(
+                    f"{dst}: concatenation produced {actual} frames, expected {frames}")
+    except BaseException:
+        Path(dst).unlink(missing_ok=True)
+        listing.unlink(missing_ok=True)
+        raise
     return dst
 
 

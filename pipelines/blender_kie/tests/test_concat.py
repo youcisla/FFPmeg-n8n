@@ -67,6 +67,41 @@ class ConcatStreamSafetyTests(unittest.TestCase):
             core.concat_files([first, second], self.dir / "out.mp4",
                               reencode_video=True, frames=48, frame_exact=True)
         self.assertFalse((self.dir / "out.mp4").exists())
+        self.assertFalse((self.dir / "out.concat.txt").exists())
+
+    def test_mixed_fps_expects_the_resampled_frame_count(self):
+        first = make_clip(self.dir / "a.mp4", 12, fps=24)
+        second = make_clip(self.dir / "b.mp4", 12, fps=30)
+        dst = core.concat_files([first, second], self.dir / "out.mp4",
+                                fps=24, frame_exact=True)
+        # 12 frames at 24 fps plus round(12 * 24 / 30) = 10 frames at 30 fps.
+        self.assertEqual(core.ffprobe(dst)["frames"], 22)
+
+    def test_disagreeing_frame_expectation_raises_before_writing(self):
+        first = make_clip(self.dir / "a.mp4", 12)
+        second = make_clip(self.dir / "b.mp4", 12)
+        with self.assertRaisesRegex(ValueError, "total 24"):
+            core.concat_files([first, second], self.dir / "out.mp4",
+                              frames=40, frame_exact=True)
+        self.assertFalse((self.dir / "out.mp4").exists())
+        self.assertFalse((self.dir / "out.concat.txt").exists())
+
+    def test_post_write_failure_leaves_no_output_or_listing(self):
+        first = make_clip(self.dir / "a.mp4", 12)
+        second = make_clip(self.dir / "b.mp4", 12)
+        real_frames = core._video_frames
+        calls = []
+
+        def lying(path):
+            calls.append(path)
+            return real_frames(path) if len(calls) <= 2 else 999
+
+        with mock.patch.object(core, "_video_frames", side_effect=lying):
+            with self.assertRaisesRegex(ValueError, "expected 24"):
+                core.concat_files([first, second], self.dir / "out.mp4",
+                                  frame_exact=True)
+        self.assertFalse((self.dir / "out.mp4").exists())
+        self.assertFalse((self.dir / "out.concat.txt").exists())
 
     def test_matching_inputs_keep_the_stream_copy_fast_path(self):
         first = make_clip(self.dir / "a.mp4", 12)
