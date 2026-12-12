@@ -36,10 +36,15 @@ def _profile_dimensions(ir, width=None, height=None):
     """Output size: explicit arguments win, then the profile kept in the IR's legacy config."""
     if width is None or height is None:
         config = (ir.get("legacy") or {}).get("series_config") or {}
-        resolution = config.get("resolution")
-        if resolution is not None:
+        if "resolution" in config:
+            resolution = config["resolution"]
             if not isinstance(resolution, (list, tuple)) or len(resolution) != 2:
-                raise AssemblyError("profile resolution must be [width, height]")
+                raise AssemblyError(
+                    f"profile resolution must be [width, height], got {resolution!r}")
+            for value in resolution:
+                if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                    raise AssemblyError(
+                        f"profile resolution has an invalid dimension: {value!r}")
             width = resolution[0] if width is None else width
             height = resolution[1] if height is None else height
     return (core.WIDTH if width is None else int(width),

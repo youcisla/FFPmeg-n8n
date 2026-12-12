@@ -30,6 +30,30 @@ def make_video(path, seconds, color="red", size=(320, 180), fps=24):
     return path
 
 
+class ProfileResolutionValidationTests(unittest.TestCase):
+    def ir_with(self, resolution):
+        ir = test_ir(durations=(4,))
+        ir["legacy"] = {"series_config": {"resolution": resolution}}
+        return ir
+
+    def test_malformed_resolutions_are_rejected(self):
+        for resolution in ([320, None], [None, 180], [320, "x"], [-1, 180],
+                           [320, 0], [True, 180]):
+            with self.subTest(resolution=resolution):
+                with self.assertRaises(assembly_v2.AssemblyError):
+                    assembly_v2._profile_dimensions(self.ir_with(resolution))
+                with self.assertRaises(assembly_v2.AssemblyError):
+                    assembly_v2.plan_frames(self.ir_with(resolution))
+
+    def test_absent_profile_falls_back_to_core_dimensions(self):
+        self.assertEqual(assembly_v2._profile_dimensions(test_ir(durations=(4,))),
+                         (core.WIDTH, core.HEIGHT))
+
+    def test_valid_profile_resolution_is_used(self):
+        self.assertEqual(assembly_v2._profile_dimensions(self.ir_with([320, 180])),
+                         (320, 180))
+
+
 class NormalizeProfileTests(unittest.TestCase):
     def setUp(self):
         if not (shutil.which("ffmpeg") and shutil.which("ffprobe")):
