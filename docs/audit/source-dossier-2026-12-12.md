@@ -34,7 +34,7 @@ are not counted.
 ## Blockbuster "$50 million" verdict — BLOCKED
 
 The claim that Netflix offered to sell itself to Blockbuster for $50 million in 2000 and
-Blockbuster declined is **blocked as a verified fact**.
+Blockbuster reportedly declined is **blocked as a verified fact**.
 
 - It rests on the recollections of Netflix co-founders Reed Hastings and Marc Randolph
   (`No Rules Rules`, 2020; `That Will Never Work`, 2019), repeated by Netflix's communications
@@ -50,8 +50,12 @@ Blockbuster declined is **blocked as a verified fact**.
 **Primary document that would settle it:** Blockbuster board minutes or the corporate
 development/deal file for 2000, Netflix board minutes, or the actual offer correspondence
 (term sheet, letter, or email). A contemporaneous 2000 news report would also upgrade it.
-Until one of those is produced, the scripts may retain only the word "reportedly"; the claim
-cannot be stated as fact and cannot be used in a hook.
+Until one of those is produced, every sentence about the offer and the decline must carry
+"reportedly". Both shorts currently leave the decline unhedged: short-001 says "Blockbuster
+declined" and short-002 says "Blockbuster declined, trusting its thousands of stores and its
+strong brand." The decline must become "reportedly declined" or be removed. Short-002's motive
+clause has no support in any source and must be cut or attributed. The claim cannot be stated
+as fact and cannot be used in a hook.
 
 Attempted and checked in this run:
 
@@ -109,14 +113,14 @@ Attempted and checked in this run:
 | K-08 | 8 | Kodak invested in sensors, partnered on early cameras, and eventually sold millions of EasyShare point-and-shoots. | 1980s-2000s | **Reported** | S | S-01, S-06 | Kodak's history confirms the 1986 megapixel CCD, the 1991 Nikon F-3-based professional camera, the 1995 DC40, and the 2001 EasyShare line. Kodak's 2006 10-K reports EasyShare as number one in U.S. unit share for 2006 and top three worldwide, but gives no cumulative unit count. "Millions" is an inference from market position; a unit-sales tally would verify it. |
 | K-09 | 9 | Digital camera prices fell, margins compressed, and Kodak competed with electronics giants. | 2000s | **Reported** | S | S-06, S-28 | Kodak's 10-K MD&A reports digital-capture sales declines driven by volume and price/mix; CIPA data shows the compact-camera market contracting after 2008. "Every year" is too strong; use "prices fell." |
 | K-10 | 10 | Film was still profitable while digital grew. | 2000s | **Reported** | P/S | S-06, S-16 | Kodak's 2011 10-K describes the Film, Photofinishing and Entertainment Group strategy as "sustainable cash generation" and says the film market is in decline. The filing supports cash generation, not a specific profit figure. Segment earnings table would verify "profitable." |
-| K-11 | 11 | Clayton Christensen called the pattern the innovator's dilemma; incumbents listen to their best customers and under-invest in the replacement market. | 1997 | **Verified** | P | S-30 | Accurate summary of the book's core argument. Bibliographic source, not a URL. |
+| K-11 | 11 | Clayton Christensen called the pattern the innovator's dilemma; incumbents listen to their best customers and under-invest in the replacement market. | 1997 | **Verified** | P | S-30 | Accurate summary of the book's core argument. **Bibliographic exception:** S-30 is a book, the one source type this dossier allows without a URL; title, publisher, year, and ISBN are recorded in the registry. |
 | K-12 | 12 | Each year, the film business paid for pensions, factories, research, and dividends, while digital needed more capital. | 2000s-2011 | **Reported** | P | S-06, S-16 | As written, partly false: Kodak **suspended cash dividends on 2009-04-30** and paid none in 2009, 2010, or 2011. "Each year ... dividends" fails for the final three years. Remove "dividends" or say "until 2009." Pension, R&D, and restructuring costs are documented. |
 | K-13a | 13 | Apple announced the iPhone in January 2007 and began shipping it in the U.S. on June 29, 2007. | 2007 | **Verified** | P | S-29 | Apple's FY2007 10-K states the January 2007 announcement and the June 29, 2007 U.S. ship date. |
 | K-13b | 13 | After 2007, the point-and-shoot camera market disappeared. | 2008-2020s | **Reported** | S | S-28 | CIPA compact-camera shipments peaked at about 110 million in 2008 and fell by roughly 97% by 2021 according to secondary summaries of CIPA data. The CIPA PDF itself was unreachable in this run (TLS handshake), so the figure is reported, not verified. "The best camera became the one in your pocket" is interpretation. |
 | K-14a | 14 | Consumer film volumes fell year after year, and restructuring followed restructuring. | 2000s-2012 | **Verified** | P | S-06, S-16 | Kodak's 10-K reports the film market in decline and describes repeated restructuring actions and charges. |
-| K-15 | 15 | Leadership changed repeatedly; each new chief executive promised a digital future. | 1993-2014 | **Reported** | S | S-06, S-16 | CEO turnover is visible (Whitmore, Fisher, Carp, Perez), but "each promised a digital future" is a press narrative, not a primary record. Soften to "successive CEOs promised a digital future" or attribute it. |
-| K-16 | 16 | Kodak licensed technology, sold divisions, cut costs, and leaned on its patent portfolio; licensing and litigation produced real money. | 2000s-2012 | **Verified** | P | S-08, S-06 | Kodak's January 2012 press release states roughly $3 billion in licensing revenue from digital-capture patents since 2003. The 10-K documents divestitures and restructuring. Litigation's separate contribution is not quantified in the fetched documents. |
-| K-18 | 18 | By 2011 Kodak was burning cash; on January 19, 2012 it filed for Chapter 11. | 2011-01-19 | **Verified** | P | S-06, S-07, S-08 | 2011 10-K: net cash used in operating activities $(998) million. 8-K: voluntary Chapter 11 petitions filed January 19, 2012, S.D.N.Y., Case No. 12-10202. |
+| K-15 | 15 | Leadership changed repeatedly; each new chief executive promised a digital future. | 1993-2014 | **Reported** | S | S-06, S-16 | CEO turnover is visible (Whitmore, Fisher, Carp, Perez), but "each promised a digital future" is a press narrative, not a primary record. Attribute it: "press accounts say successive chief executives promised a digital future." |
+| K-16 | 16 | Kodak licensed technology, sold divisions, cut costs, and leaned on its patent portfolio; licensing produced real money. | 2000s-2012 | **Verified** | P | S-08, S-06 | Kodak's January 2012 press release states roughly $3 billion in licensing revenue from digital-capture patents since 2003. The 10-K documents divestitures and restructuring. Litigation's separate contribution is not quantified in the fetched documents; the script's "and litigation" should be cut or hedged. |
+| K-18 | 18 | By 2011 Kodak was burning cash; on January 19, 2012 it filed for Chapter 11. | 2012-01-19 | **Verified** | P | S-06, S-07, S-08 | 2011 10-K: net cash used in operating activities $(998) million. 8-K: voluntary Chapter 11 petitions filed January 19, 2012, S.D.N.Y., Case No. 12-10202. |
 | K-19 | 19 | The filing exposed pension promises, retiree health benefits, environmental cleanup, and supply contracts. | 2012 | **Reported** | P | S-06, S-07 | Pension, other postretirement benefit, and environmental obligations are verified in the 2011 10-K. "Supply contracts signed when film looked permanent" is editorial and not documented in the filing fetched; "invisible to most customers" is also characterization. Keep the verified three categories, drop or attribute the rest. |
 | K-20 | 20 | Kodak sold its patent portfolio for about $525 million, settled with creditors, and emerged in 2013 smaller. | 2012-12 to 2013-09 | **Verified** | P | S-09, S-10, S-11 | December 2012 8-K: approximately $525 million from the digital-imaging patent transaction. February 2013 8-K: transaction completed February 1, 2013; approximately $527 million net cash proceeds. September 2013 8-K: plan effective and debtors emerged September 3, 2013. |
 | K-21 | 21, 31 | Post-bankruptcy Kodak kept commercial printing, motion picture film, advanced materials, and a much smaller workforce. | 2013-present | **Verified** | P | S-14, S-15 | FY2013 10-K: about 8,800 employees after emergence. FY2025 10-K: global manufacturer focused on commercial print and advanced materials and chemicals; Advanced Materials and Chemicals includes the Motion Picture business. |
@@ -137,7 +141,7 @@ same six factual beats. Claim IDs apply to both; segment numbers are the same.
 | B-01b | 1 | David Cook opened the first Blockbuster store in Dallas in 1985; it was larger, brighter, and family friendly. | 1985-10-19 | **Reported** | S/A | S-24, S-17 | HISTORY.com gives October 19, 1985, Dallas, about 8,000 tapes, and a computerized checkout. The 10-K confirms 1985 but not Cook, Dallas, or "first store." Primary that would settle it: the October 1985 Dallas Morning News report, the first-store lease, or Blockbuster corporate records. |
 | B-02 | 2 | The chain grew to thousands of stores by the early 2000s. | 2000-2002 | **Verified** | P | S-17, S-18 | FY2000 10-K: about 7,200 system-wide stores. FY2002 10-K: over 8,500 stores; the selected-data table gives 8,545 total stores at 2002-12-31. |
 | B-03 | 2 | Late fees were a large revenue stream. | 2000 | **Reported** | S/P | S-25, S-18 | AP via The Seattle Times: nearly $800 million in late fees in 2000, about 16% of revenue. Blockbuster's 10-K confirms "extended viewing fee" policies and related litigation but does not disclose the amount. Keep the narration qualitative. |
-| B-04 | 3 | In 2000 Netflix offered to sell itself to Blockbuster for $50 million; Blockbuster declined. | 2000 | **BLOCKED** | A | S-26, S-27, S-23, S-17 | See verdict above. Participant recollections only; Antioco disputes the substance; no contemporaneous document. Netflix's 2002 424B4 mentions Blockbuster only as a competitor; Blockbuster's FY2000 10-K has zero Netflix mentions. Primary that would settle it: 2000 board minutes, deal file, or offer correspondence. |
+| B-04 | 3 | In 2000 Netflix offered to sell itself to Blockbuster for $50 million; Blockbuster declined. | 2000 | **BLOCKED** | A | S-26, S-27, S-23, S-17 | See verdict above. Participant recollections only; Antioco disputes the substance; no contemporaneous document. Netflix's 2002 424B4 mentions Blockbuster only as a competitor; Blockbuster's FY2000 10-K has zero Netflix mentions. Both shorts leave "declined" unhedged; short-002 adds an unsupported motive ("trusting its thousands of stores and its strong brand"). Primary that would settle it: 2000 board minutes, deal file, or offer correspondence. |
 | B-05a | 4 | Netflix was a mail-order company with no stores. | 2000-2002 | **Verified** | P | S-23 | Netflix's 2002 prospectus: DVDs received by first-class mail in prepaid envelopes, returned by mail, next title mailed; the model had no physical stores. |
 | B-05b | 4 | Broadband shifted viewing from a drive to the store to a click at home. | 2000s | **Reported** | S | S-19, S-23 | Blockbuster's 10-K discusses competition from video-on-demand and Internet delivery; Netflix's prospectus describes the mail/online model. The pace and causality of broadband substitution are analysis, not a measured claim here. |
 | B-06 | 5 | Blockbuster launched its own online service, but late. | 2004 | **Verified** | P | S-19 | FY2004 10-K: BLOCKBUSTER ONLINE launched in the U.S. in August 2004; U.K. service in May 2004. Netflix launched its subscription service in September 1999 (S-23), so "late" is a fair comparison. |
@@ -162,6 +166,8 @@ These rows are usable only as reported color, never as verified fact:
 - **K-28** — "developed too slowly." Thesis, not a measured fact.
 - **B-01b** — David Cook, Dallas, first store. Strong secondary consensus, no primary fetched.
 - **B-03** — late-fee magnitude. AP figure; the 10-K does not disclose the amount.
+- **B-04** — the $50 million offer and decline. Participant recollections only; see the
+  blocked verdict.
 - **B-05b** — broadband substitution. Direction is well established; the causal claim is
   analysis.
 
@@ -189,20 +195,56 @@ verified facts. Each should rest on the verified/reported rows named.
    and paid none in 2009, 2010, or 2011 (S-06). The line "each year, the film business still
    paid for ... dividends" is false as written for the final years. Remove "dividends" or
    qualify it with "until 2009."
-2. **B-04, the $50 million offer (both Blockbuster shorts, segment 3).** Blocked. It may remain
-   only in the current "reportedly" form; it must not be stated as fact or used in a hook. If
-   the series standard is verified-only, remove the offer detail from segment 3.
-3. **K-09, "prices fell every year."** Reported, not verified as an annual sequence. Change to
-   "prices fell" or "prices fell sharply."
-4. **K-15, "each new chief executive promised a digital future."** Reported narrative. Change
-   to "successive chief executives promised a digital future" or attribute it.
-5. **A-05, "each round of layoffs removed capability the company would later need."** Not
-   supported by a document fetched. Cut or soften to "the company kept shrinking."
-6. **K-04, "almost every country on earth."** Rhetorical. "Worldwide" is safer.
-7. **K-13b, "the point-and-shoot market ... began to disappear."** The market shrank by
-   roughly 97% from its 2008 peak but did not disappear; CIPA still records compact-camera
-   shipments. Change to "collapsed" or "shrank by roughly 97%" if the script wants the
-   precision. (K-13b is reported, not verified, because the CIPA PDF was unreachable.)
+2. **B-04, the $50 million offer (both Blockbuster shorts, segment 3; `script.md:34` in each).**
+   Blocked. Both shorts state "Blockbuster declined" unhedged. short-001 also says "the offer
+   reportedly looked unnecessary"; short-002 adds the motive "trusting its thousands of stores
+   and its strong brand." Required: "Blockbuster reportedly declined," or remove the offer
+   sentence. Cut the motive, or attribute it explicitly as reported; no source supports it.
+   Do not use the claim in a hook. If the series standard is verified-only, remove the offer
+   detail from segment 3.
+3. **K-09, "prices fell every year" (`script.md:60`).** Reported, not verified as an annual
+   sequence. Change to "prices fell" or "prices fell sharply."
+4. **K-15, "each new chief executive promised a digital future" (`script.md:84`).** Reported
+   narrative, not a primary record. Attribute it: "press accounts say successive chief
+   executives promised a digital future." Do not state the promise as fact.
+5. **A-05, "each round of layoffs removed capability the company would later need"
+   (`script.md:80`).** Not supported by a document fetched. Cut or soften to "the company kept
+   shrinking."
+6. **K-04, "almost every country on earth" (`script.md:36`).** Rhetorical. "Worldwide" is safer.
+7. **K-13b, "the point-and-shoot market ... began to disappear" (`script.md:76`).** The market
+   collapsed after its 2008 peak but did not disappear. Change to "collapsed" (reported, not
+   verified, because the CIPA PDF was unreachable). Do not use the 97% figure as a verified
+   number.
+8. **K-16, "licensing and litigation produced real money" (`script.md:88`).** Only licensing is
+   quantified, at roughly $3 billion since 2003. Cut "and litigation" or hedge it; the
+   litigation contribution is not quantified in the fetched documents.
+9. **K-19, "supply contracts signed when film still looked permanent" (`script.md:100`).**
+   Pension, retiree health, and environmental obligations are verified; the supply-contract
+   clause is editorial and undocumented. Drop it or attribute it.
+
+## Script changes required before use
+
+Do not edit the approval-bound scripts from this dossier. These are the exact lines a writer
+must change:
+
+| File:line | Current phrase | Required change | Claim |
+|---|---|---|---|
+| `business-collapse-001/script.md:36` | "almost every country on earth" | "worldwide" | K-04 |
+| `business-collapse-001/script.md:60` | "Prices fell every year" | "Prices fell" | K-09 |
+| `business-collapse-001/script.md:72` | "pensions, factories, research, and dividends" | remove "dividends" or add "until 2009" | K-12 |
+| `business-collapse-001/script.md:76` | "began to disappear" | "collapsed" (reported) | K-13b |
+| `business-collapse-001/script.md:80` | "each round of layoffs removed capability the company would later need" | cut, or "the company kept shrinking" | A-05 |
+| `business-collapse-001/script.md:84` | "Each new chief executive promised a digital future" | "Press accounts say successive chief executives promised a digital future" | K-15 |
+| `business-collapse-001/script.md:88` | "licensing and litigation produced real money" | "licensing produced real money" | K-16 |
+| `business-collapse-001/script.md:100` | "and supply contracts signed when film still looked permanent" | drop or attribute | K-19 |
+| `business-collapse-short-001/script.md:34` | "Blockbuster declined." | "Blockbuster reportedly declined."; cut or attribute the motive clause | B-04 |
+| `business-collapse-short-002/script.md:34` | "Blockbuster declined, trusting its thousands of stores and its strong brand" | "Blockbuster reportedly declined."; cut the motive | B-04 |
+
+The `series.json` narration fields mirror these lines; regenerate them only after the script
+edits are approved. Both scripts' fact notes at line 57 claim the narration says "reportedly"
+and treats the motive as reported. That is partly true of the offer sentence in short-001, but
+neither short hedges the decline, and short-002 states the motive as fact. Correct those fact
+notes after the narration edits.
 
 ## Method and limits
 
@@ -211,6 +253,8 @@ verified facts. Each should rest on the verified/reported rows named.
   fetched document.
 - Kodak company-history pages and patent pages were read as fetched HTML/search extracts.
   Company self-history is treated as a company record, not independent verification.
+- The URL rule has one explicit exception: S-30 is a book, cited by title, publisher, year,
+  and ISBN.
 - The CIPA statistical PDF could not be fetched: TLS handshake failure at
   `https://cipa.jp/stats/documents/common/cr300.pdf`. The compact-camera figures are therefore
   reported from secondary summaries, not verified.
