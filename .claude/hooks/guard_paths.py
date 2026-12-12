@@ -3,6 +3,7 @@
 import json
 import re
 import sys
+from pathlib import Path
 
 DENY_BASENAMES = {".env", "settings.local.json"}
 DENY_SUFFIXES = (".pem", ".key", ".token", ".secret", ".sqlite", ".sqlite3")
@@ -21,7 +22,26 @@ BRACKETS = re.compile(r"\[([^\]]*)\]")
 
 
 def normalise(path):
-    return path.replace("\\", "/").lower()
+    # Win32 strips trailing dots/spaces and ":<stream>" on create; strip them first.
+    text = str(path).replace("\\", "/").lower().split("::", 1)[0]
+    return text.rstrip(". ")
+
+
+def resolve_path(path):
+    """Return the real target path, or None when resolution fails."""
+    try:
+        return str(Path(path).expanduser().resolve(strict=False))
+    except (OSError, RuntimeError, ValueError):
+        return None
+
+
+def path_candidates(path):
+    """Raw and resolved forms, so traversal and symlinks cannot hide a match."""
+    raw = str(path)
+    resolved = resolve_path(raw)
+    if resolved is None:
+        return None
+    return (raw, resolved)
 
 
 def expand_brackets(text):
@@ -61,10 +81,14 @@ def decide(event):
         path = data.get("file_path") or data.get("notebook_path") or ""
         if not path:
             return None
-        if is_self_protected(path):
-            return deny("the hook's own files cannot be edited by an agent")
-        if is_secret_path(path):
-            return deny("writes to secret paths are blocked")
+        candidates = path_candidates(path)
+        if candidates is None:
+            return deny("path could not be resolved safely")
+        for candidate in candidates:
+            if is_self_protected(candidate):
+                return deny("the hook's own files cannot be edited by an agent")
+            if is_secret_path(candidate):
+                return deny("writes to secret paths are blocked")
         return None
     if tool in ("Bash", "PowerShell"):
         command = data.get("command", "")
@@ -81,7 +105,10 @@ def main():
         event = json.load(sys.stdin)
     except json.JSONDecodeError:
         return 0
-    decision = decide(event)
+    try:
+        decision = decide(event)
+    except Exception:
+        decision = deny("guard error; blocking for safety")
     if decision:
         print(json.dumps(decision))
     return 0
