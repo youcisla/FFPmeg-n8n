@@ -67,9 +67,25 @@ class ReferenceUrlAllowlistTests(unittest.TestCase):
             "https://tempfile.redpandaai.co/../../etc/passwd",
             "https://tempfile.redpandaai.co/%2e%2e/%2e%2e/etc/passwd",
             "https://tempfile.redpandaai.co/./asset.mp4",
+            # Nested encodings and backslashes survive a single unquote.
+            "https://tempfile.redpandaai.co/%252e%252e/%252e%252e/etc/passwd",
+            "https://tempfile.redpandaai.co/%252E%252e/%252E%252e/etc/passwd",
+            "https://tempfile.redpandaai.co/..%5C..%5Cetc/passwd",
+            "https://tempfile.redpandaai.co/..%2f..%2fetc/passwd",
+            "https://tempfile.redpandaai.co/%2E%2E/%2E%2E/etc/passwd",
+            "https://tempfile.redpandaai.co/%2525252e%2525252e/etc/passwd",
+            "https://tempfile.redpandaai.co/%2525/asset.mp4",
         ):
             with self.assertRaises(ValueError, msg=url):
                 build_scene._validate_reference_url(url)
+
+    def test_normal_encoded_paths_still_pass(self):
+        for url in (
+            "https://tempfile.redpandaai.co/a%20b.mp4",
+            "https://tempfile.redpandaai.co/asset.v2.mp4",
+            "https://tempfile.redpandaai.co/0f8fad5b-d9cb-469f-a165-70867728950e.mp4",
+        ):
+            build_scene._validate_reference_url(url)
 
     def test_reference_validation_reaches_the_spec_path(self):
         spec = json.loads(json.dumps(SPEC))

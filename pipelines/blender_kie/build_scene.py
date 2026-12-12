@@ -25,7 +25,18 @@ def _validate_reference_url(value):
         raise ValueError("reference url must not contain credentials")
     if parsed.port not in (None, 443):
         raise ValueError("reference url must use port 443")
-    if any(part in (".", "..") for part in unquote(parsed.path).split("/")):
+    path = parsed.path
+    for _ in range(3):
+        decoded = unquote(path)
+        if decoded == path:
+            break
+        path = decoded
+    if unquote(path) != path:
+        raise ValueError("reference url path is encoded too deeply to validate")
+    path = path.replace("\\", "/")
+    if "%" in path:
+        raise ValueError("reference url path must not contain encoded content")
+    if any(part == "." or ".." in part for part in path.split("/")):
         raise ValueError("reference url must not contain path traversal")
     host = (parsed.hostname or "").rstrip(".").lower()
     if host not in REFERENCE_HOSTS:
