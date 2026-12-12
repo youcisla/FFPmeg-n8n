@@ -400,10 +400,11 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
-        "commit f88ea7f: HTTPS/cert verification restored, strict-ssl and NODE_TLS_REJECT_UNAUTHORIZED removed; n8n pin blocked (no tested version recorded); docker compose config passes"
+        "commit f88ea7f: HTTPS/cert verification restored, strict-ssl and NODE_TLS_REJECT_UNAUTHORIZED removed; n8n pin blocked (no tested version recorded); docker compose config passes",
+        "Dockerfile scope PASSED reviewer 2026-12-12"
       ]
     },
     {
@@ -505,7 +506,7 @@
       "id": "IMP-B6",
       "title": "Scheduler state machine",
       "deps": [],
-      "status": "review",
+      "status": "running",
       "owner": "hardening",
       "allowed_paths": [
         "scripts/agent_tasks.py",
@@ -522,10 +523,11 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
+      "review_status": "revise",
       "reviewer": null,
       "notes": [
-        "commit f88ea7f: transitions, claim/lease, evidence sha256; 19 new tests; 53 tooling tests OK (1 symlink skip); three fixtures changed pending->ready, assertions unchanged"
+        "commit f88ea7f: transitions, claim/lease, evidence sha256; 19 new tests; 53 tooling tests OK (1 symlink skip); three fixtures changed pending->ready, assertions unchanged",
+        "reviewer REVISE: HIGH lock unlink race (WinError 32, concurrent claim), MEDIUM PID-reuse deadlock, LOW running->ready/transition dep gate; repair round 1 sent"
       ]
     },
     {
