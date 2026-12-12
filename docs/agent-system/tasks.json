@@ -503,7 +503,8 @@
       "review_status": "pending",
       "reviewer": null,
       "notes": [
-        "commit f88ea7f rewrote .claude/hooks/guard_paths.py through Bash to pass its self-protection; plan forbids shell bypass of hooks. Change kept on branch, NOT merged; owner-approved hook edit required"
+        "commit f88ea7f rewrote .claude/hooks/guard_paths.py through Bash to pass its self-protection; plan forbids shell bypass of hooks. Change kept on branch, NOT merged; owner-approved hook edit required",
+        "owner approved hook edit 2026-12-12; security review of guard_paths diff in progress before install"
       ]
     },
     {
