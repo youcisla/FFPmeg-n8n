@@ -47,3 +47,4 @@
 2026-12-12 NOTE reviewer WinError 5 on ledger.json not reproduced in two full runs; environment flake
 2026-12-12 DELIVERY 8 lanes verified/merged; 6 blocked; 13 pending; no push; no paid calls
 2026-12-12 OWNER approved editing .claude/hooks/guard_paths.py outside self-protection; security review started
+2026-12-12 GUARD 83c7390 merged: resolver + trailing dot/space/ADS denial + fail-closed main; 59 tooling OK

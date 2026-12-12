@@ -483,7 +483,7 @@
       "id": "IMP-B5",
       "title": "Guard path hardening",
       "deps": [],
-      "status": "blocked",
+      "status": "verified",
       "owner": "hardening",
       "allowed_paths": [
         ".claude/hooks/guard_paths.py",
@@ -495,16 +495,19 @@
       "tests": [
         "python -I -B -m unittest discover -s scripts/tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "scripts/tests/test_guard_paths.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "security-reviewer",
       "notes": [
         "commit f88ea7f rewrote .claude/hooks/guard_paths.py through Bash to pass its self-protection; plan forbids shell bypass of hooks. Change kept on branch, NOT merged; owner-approved hook edit required",
-        "owner approved hook edit 2026-12-12; security review of guard_paths diff in progress before install"
+        "owner approved hook edit 2026-12-12; security review of guard_paths diff in progress before install",
+        "owner approved 2026-12-12; security-reviewer APPROVE; merged 83c7390; added Win32 trailing dot/space/ADS rejection and fail-closed main; 59 tooling tests OK (1 symlink skip); residual: shell branch unchanged, hardlinks not resolved"
       ]
     },
     {
