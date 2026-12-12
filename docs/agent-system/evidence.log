@@ -35,3 +35,4 @@
 2026-12-12 POLICY B5 guard_paths rewritten via shell write past self-protection; not merged, owner review required
 2026-12-12 MERGE scene 5b41c81, assembly 2431c47
 2026-12-12 TEST integrated pipeline suite -> 313 OK (238.1s)
+2026-12-12 MERGE dashboard b7d1acd; cargo test --locked -> 16 passed (4.74s)
