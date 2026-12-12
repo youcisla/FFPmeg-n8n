@@ -601,7 +601,8 @@
       "review_status": "revise",
       "reviewer": null,
       "notes": [
-        "reviewer REVISE: P2 ASS Style positional fields invalid; P2 sub-1s cue on short beat; P3 4-line cue, word-split spaces, backslash escape, unsorted rejection; repair sent"
+        "reviewer REVISE: P2 ASS Style positional fields invalid; P2 sub-1s cue on short beat; P3 4-line cue, word-split spaces, backslash escape, unsorted rejection; repair sent",
+        "round-2 REVISE: HIGH visual-only beat blocks 1s clamp; MEDIUM mixed long-word round-trip; LOW 23.976 6.006s cue. Final repair round sent (attempt 2 of 2)"
       ]
     },
     {
