@@ -523,11 +523,12 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "revise",
+      "review_status": "pending",
       "reviewer": null,
       "notes": [
         "commit f88ea7f: transitions, claim/lease, evidence sha256; 19 new tests; 53 tooling tests OK (1 symlink skip); three fixtures changed pending->ready, assertions unchanged",
-        "reviewer REVISE: HIGH lock unlink race (WinError 32, concurrent claim), MEDIUM PID-reuse deadlock, LOW running->ready/transition dep gate; repair round 1 sent"
+        "reviewer REVISE: HIGH lock unlink race (WinError 32, concurrent claim), MEDIUM PID-reuse deadlock, LOW running->ready/transition dep gate; repair round 1 sent",
+        "repair commit 4b0131c: OS advisory lock (msvcrt/fcntl), no unlink; dep gate on set; running->ready; 56 tests x3 OK (1 symlink skip); round-2 review queued"
       ]
     },
     {
