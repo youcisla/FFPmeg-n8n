@@ -436,7 +436,7 @@
       "id": "IMP-B3",
       "title": "Duplicate export provenance",
       "deps": [],
-      "status": "pending",
+      "status": "blocked",
       "owner": "hardening",
       "allowed_paths": [
         "docs/audit/"
@@ -451,7 +451,10 @@
       "input_hash": null,
       "output_hash": null,
       "review_status": "pending",
-      "reviewer": null
+      "reviewer": null,
+      "notes": [
+        "2026-12-12: 522 tracked files, 520 unique blobs, 2 duplicate groups (4 files), all outside safe roots; content inspection denied by secret hook, sanitization owner-gated"
+      ]
     },
     {
       "id": "IMP-B4",
