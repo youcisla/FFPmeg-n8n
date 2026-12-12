@@ -636,7 +636,7 @@
       "id": "IMP-D2",
       "title": "Three.js motion fixes",
       "deps": [],
-      "status": "running",
+      "status": "review",
       "owner": "scene",
       "allowed_paths": [
         "pipelines/blender_kie/threejs_previz.py",
@@ -648,13 +648,19 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_threejs_previz.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
+      "notes": [
+        "commit cb3a09f; 308 tests OK; parent 9725452",
+        "release-reviewer APPROVE 2026-12-12; P3 moving-target orbit radius drift; two tests substring-only; no raster check"
+      ]
     },
     {
       "id": "IMP-D3",
