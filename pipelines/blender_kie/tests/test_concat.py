@@ -89,19 +89,54 @@ class ConcatStreamSafetyTests(unittest.TestCase):
     def test_post_write_failure_leaves_no_output_or_listing(self):
         first = make_clip(self.dir / "a.mp4", 12)
         second = make_clip(self.dir / "b.mp4", 12)
-        real_frames = core._video_frames
-        calls = []
-
-        def lying(path):
-            calls.append(path)
-            return real_frames(path) if len(calls) <= 2 else 999
-
-        with mock.patch.object(core, "_video_frames", side_effect=lying):
+        with mock.patch.object(core, "_video_frames", return_value=999):
             with self.assertRaisesRegex(ValueError, "expected 24"):
                 core.concat_files([first, second], self.dir / "out.mp4",
                                   frame_exact=True)
         self.assertFalse((self.dir / "out.mp4").exists())
         self.assertFalse((self.dir / "out.concat.txt").exists())
+
+    def test_fractional_24000_1001_inputs_stay_frame_exact(self):
+        rate = 24000 / 1001
+        first = make_clip(self.dir / "a.mp4", 24, fps=rate)
+        second = make_clip(self.dir / "b.mp4", 24, fps=rate)
+        dst = core.concat_files([first, second], self.dir / "out.mp4",
+                                fps=rate, frame_exact=True)
+        self.assertEqual(core.ffprobe(dst)["frames"], 48)
+
+    def test_24_to_30_resamples_each_input_with_half_up(self):
+        first = make_clip(self.dir / "a.mp4", 10, fps=24)
+        second = make_clip(self.dir / "b.mp4", 10, fps=24, pix_fmt="yuv444p")
+        dst = core.concat_files([first, second], self.dir / "out.mp4",
+                                fps=30, frame_exact=True)
+        # Each 10-frame 24 fps input contributes (10*30 + 12) // 24 = 13 frames.
+        self.assertEqual(core.ffprobe(dst)["frames"], 26)
+
+    def test_resampling_that_would_truncate_raises(self):
+        first = make_clip(self.dir / "a.mp4", 10, fps=24)
+        second = make_clip(self.dir / "b.mp4", 10, fps=24, pix_fmt="yuv444p")
+        with mock.patch.object(core, "_video_frames", return_value=1):
+            with self.assertRaisesRegex(ValueError, "refusing to truncate"):
+                core.concat_files([first, second], self.dir / "out.mp4",
+                                  fps=30, frame_exact=True)
+        self.assertFalse((self.dir / "out.mp4").exists())
+        self.assertFalse((self.dir / "out.concat.txt").exists())
+        self.assertFalse((self.dir / "out.concat.d").exists())
+
+    def test_variable_frame_rate_input_is_rejected(self):
+        vfr = self.dir / "vfr.mp4"
+        subprocess.run([
+            "ffmpeg", "-y", "-loglevel", "error", "-f", "lavfi", "-i",
+            "testsrc=size=320x180:rate=30:duration=3",
+            "-vf", "setpts='if(lt(N,45),N/30,N/15)/TB'", "-fps_mode", "vfr",
+            "-c:v", "libx264", "-pix_fmt", "yuv420p", str(vfr),
+        ], check=True, capture_output=True)
+        normal = make_clip(self.dir / "b.mp4", 12)
+        with self.assertRaisesRegex(ValueError, "variable frame rate") as caught:
+            core.concat_files([vfr, normal], self.dir / "out.mp4",
+                              fps=24, frame_exact=True)
+        self.assertIn("vfr.mp4", str(caught.exception))
+        self.assertFalse((self.dir / "out.mp4").exists())
 
     def test_matching_inputs_keep_the_stream_copy_fast_path(self):
         first = make_clip(self.dir / "a.mp4", 12)
