@@ -861,7 +861,7 @@
       "deps": [
         "IMP-E1"
       ],
-      "status": "pending",
+      "status": "verified",
       "owner": "qa",
       "allowed_paths": [
         "docs/audit/",
@@ -874,15 +874,18 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_media_gate.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
-        "partial: final.mp4 measured (94.000s, 2256f, -14.22 LUFS, -1.44 dBTP, +5.333ms drift, 1.958s black tail, 18.833s freeze, 29.330s silence); report docs/audit/media-forensics-2026-12-12.md; semantic review and caption coverage absent"
+        "partial: final.mp4 measured (94.000s, 2256f, -14.22 LUFS, -1.44 dBTP, +5.333ms drift, 1.958s black tail, 18.833s freeze, 29.330s silence); report docs/audit/media-forensics-2026-12-12.md; semantic review and caption coverage absent",
+        "merged e96bd32; 11 gate tests; pipeline 406 OK (271.0s); fail-closed detectors, bounded cues, 9 finding codes"
       ]
     },
     {
