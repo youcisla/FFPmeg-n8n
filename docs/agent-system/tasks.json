@@ -701,7 +701,7 @@
       "id": "IMP-E1",
       "title": "Segment cache identity",
       "deps": [],
-      "status": "running",
+      "status": "review",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py",
@@ -713,13 +713,19 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_assembly_cache.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
+      "notes": [
+        "commit ed4c96d; 310 tests OK (249s); 5 ffmpeg regressions",
+        "release-reviewer APPROVE; P3 unparseable cached segment aborts instead of rebuilding; P3 reorder test not frame-isolating; P3 directory not fsynced"
+      ]
     },
     {
       "id": "IMP-E2",
