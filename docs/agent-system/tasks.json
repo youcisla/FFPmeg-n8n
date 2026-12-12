@@ -801,7 +801,8 @@
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py",
-        "pipelines/blender_kie/long_pipeline.py"
+        "pipelines/blender_kie/long_pipeline.py",
+        "pipelines/blender_kie/tests/"
       ],
       "acceptance": [
         "compatible streams or filter concat; no silent truncation; frame math tested"
