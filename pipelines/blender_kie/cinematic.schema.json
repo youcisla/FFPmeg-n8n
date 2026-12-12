@@ -70,6 +70,7 @@
             "properties": {
               "path": {"enum": ["orbit", "pan", "push", "pull", "dolly", "tracking", "crane", "static"]},
               "detail": {"type": "string"},
+              "lens_mm": {"type": "number", "minimum": 8, "maximum": 300},
               "target": {"$ref": "#/definitions/id"},
               "keyframes": {
                 "type": "array",
@@ -101,7 +102,72 @@
                 "character": {"$ref": "#/definitions/id"},
                 "action": {"enum": ["turn", "step", "place", "carry", "sit", "point", "static"]},
                 "start": {"type": "integer", "minimum": 0},
-                "end": {"type": "integer", "minimum": 1}
+                "end": {"type": "integer", "minimum": 1},
+                "beat_id": {"type": "string", "minLength": 1}
+              }
+            }
+          },
+          "staging": {
+            "type": "object",
+            "additionalProperties": false,
+            "properties": {
+              "characters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id", "position"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {"$ref": "#/definitions/id"},
+                    "position": {"$ref": "#/definitions/vector3"},
+                    "rotation": {"$ref": "#/definitions/vector3"},
+                    "beat_id": {"type": "string", "minLength": 1}
+                  }
+                }
+              },
+              "props": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["id"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "id": {"$ref": "#/definitions/id"},
+                    "position": {"$ref": "#/definitions/vector3"},
+                    "attach_to": {"$ref": "#/definitions/id"}
+                  }
+                }
+              },
+              "actions": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "required": ["character", "action", "start", "end"],
+                  "additionalProperties": false,
+                  "properties": {
+                    "character": {"$ref": "#/definitions/id"},
+                    "action": {"enum": ["turn", "step", "place", "carry", "sit", "point", "static"]},
+                    "start": {"type": "integer", "minimum": 0},
+                    "end": {"type": "integer", "minimum": 1},
+                    "beat_id": {"type": "string", "minLength": 1}
+                  }
+                }
+              },
+              "safe_areas": {
+                "type": "object",
+                "required": ["top", "bottom", "left", "right"],
+                "additionalProperties": false,
+                "properties": {
+                  "top": {"type": "number", "minimum": 0, "maximum": 49},
+                  "bottom": {"type": "number", "minimum": 0, "maximum": 49},
+                  "left": {"type": "number", "minimum": 0, "maximum": 49},
+                  "right": {"type": "number", "minimum": 0, "maximum": 49}
+                }
+              },
+              "reference_assets": {
+                "type": "array",
+                "uniqueItems": true,
+                "items": {"type": "string", "minLength": 1}
               }
             }
           },
@@ -184,6 +250,12 @@
   "definitions": {
     "id": {"type": "string", "pattern": "^[a-z][a-z0-9_-]{0,31}$"},
     "coordinate": {"type": "number", "minimum": -100000, "maximum": 100000},
+    "vector3": {
+      "type": "array",
+      "minItems": 3,
+      "maxItems": 3,
+      "items": {"$ref": "#/definitions/coordinate"}
+    },
     "entityList": {
       "type": "array",
       "items": {

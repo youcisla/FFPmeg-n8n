@@ -14,7 +14,17 @@ Draft-07 cannot express them:
   - frame bounds derived from duration_seconds * project.fps;
   - action intervals require start < end (ordering is independent of the frame bounds);
   - audio start_seconds must not exceed the shot duration;
-  - legacy containers are JSON-safe and at most 128 levels deep.
+  - legacy containers are JSON-safe and at most 128 levels deep;
+  - explicit staging (optional `staging` object) resolves every id against the shot and the
+    document: staged characters/props must be in the shot cast, attach_to must name a staged
+    character or prop, actions are frame-bounded, safe areas stay in 0..49 percent, camera
+    lens_mm stays in 8..300, and reference_assets must name an `asset` already declared in the
+    shot's `references` (the existing document-level asset mechanism). Asset blobs are resolved
+    later by reference_adapter/asset_store; validate() never touches a store or the filesystem.
+
+The staging extension is additive to schema_version 2: `staging`, `camera.lens_mm` and
+`actions[].beat_id` are optional, so every document that omitted them validates and behaves
+exactly as before. The version is not bumped because a bump would reject those documents.
 """
 
 import copy
@@ -38,15 +48,22 @@ PROJECT = {"id", "title", "fps", "creative_direction"}
 ENTITY = {"id", "name", "description", "reference_asset"}
 CHARACTER = ENTITY | {"palette"}
 SHOT = {"id", "legacy_id", "legacy_fields", "duration_seconds", "location", "characters",
-        "props", "prompt",
+        "props", "prompt", "staging",
         "action_text", "sound", "palette", "camera", "actions", "transforms", "lighting",
         "transition", "dialogue", "audio", "negative", "references"}
-CAMERA = {"path", "detail", "target", "keyframes"}
+CAMERA = {"path", "detail", "target", "keyframes", "lens_mm"}
 CAMERA_KEYFRAME = {"frame", "position", "target"}
 TRANSFORM = {"entity", "frame", "position", "rotation"}
-ACTION = {"character", "action", "start", "end"}
+ACTION = {"character", "action", "start", "end", "beat_id"}
 AUDIO = {"kind", "text", "asset", "start_seconds"}
 REFERENCE = {"asset", "role", "legacy_role", "entity", "name", "kind", "url"}
+STAGING = {"characters", "props", "actions", "safe_areas", "reference_assets"}
+STAGING_CHARACTER = {"id", "position", "rotation", "beat_id"}
+STAGING_PROP = {"id", "position", "attach_to"}
+SAFE_AREAS = {"top", "bottom", "left", "right"}
+SAFE_AREA_MAX = 49
+LENS_MM_MIN = 8.0
+LENS_MM_MAX = 300.0
 
 
 def _reject_constant(value):
@@ -187,6 +204,104 @@ def _vector3(value, where):
         _number(item, where + "[]", -100000, 100000)
 
 
+def _staging(shot, where, characters, props, frames):
+    """Explicit staging for new documents. All ids resolve inside the shot or the document."""
+    if "staging" not in shot:
+        return
+    staging = shot["staging"]
+    sw = where + ".staging"
+    _keys(staging, STAGING, set(), sw)
+
+    staged_characters = set()
+    for index, entry in enumerate(_list(staging.get("characters", []),
+                                        sw + ".characters")):
+        ew = f"{sw}.characters[{index}]"
+        _keys(entry, STAGING_CHARACTER, {"id", "position"}, ew)
+        _id(entry["id"], ew + ".id")
+        _member(characters, entry["id"], ew + ".id", "character")
+        if entry["id"] not in shot.get("characters", []):
+            raise ValueError(ew + ".id is not in this shot's characters")
+        if entry["id"] in staged_characters:
+            raise ValueError(ew + ".id is staged twice")
+        staged_characters.add(entry["id"])
+        _vector3(entry["position"], ew + ".position")
+        if "rotation" in entry:
+            _vector3(entry["rotation"], ew + ".rotation")
+        if "beat_id" in entry:
+            _text(entry["beat_id"], ew + ".beat_id")
+
+    staged_props = set()
+    prop_entries = []
+    for index, entry in enumerate(_list(staging.get("props", []), sw + ".props")):
+        ew = f"{sw}.props[{index}]"
+        _keys(entry, STAGING_PROP, {"id"}, ew)
+        _id(entry["id"], ew + ".id")
+        _member(props, entry["id"], ew + ".id", "prop")
+        if entry["id"] not in shot.get("props", []):
+            raise ValueError(ew + ".id is not in this shot's props")
+        if entry["id"] in staged_props:
+            raise ValueError(ew + ".id is staged twice")
+        staged_props.add(entry["id"])
+        prop_entries.append((ew, entry))
+    for ew, entry in prop_entries:
+        if "position" in entry:
+            _vector3(entry["position"], ew + ".position")
+        if "attach_to" in entry:
+            _id(entry["attach_to"], ew + ".attach_to")
+            target = entry["attach_to"]
+            if target == entry["id"] or target not in staged_characters | staged_props:
+                raise ValueError(
+                    ew + ".attach_to references unknown character or prop: " + target)
+
+    # A prop may attach to a character or another staged prop; prop chains must not cycle.
+    edges = {entry["id"]: entry["attach_to"] for _, entry in prop_entries
+             if "attach_to" in entry and entry["attach_to"] in staged_props}
+    for start in sorted(edges):
+        path = []
+        node = start
+        while node in edges:
+            if node in path:
+                cycle = path[path.index(node):] + [node]
+                raise ValueError(sw + ".props attach_to cycle: " + " -> ".join(cycle))
+            path.append(node)
+            node = edges[node]
+
+    for index, action in enumerate(_list(staging.get("actions", []), sw + ".actions")):
+        aw = f"{sw}.actions[{index}]"
+        _keys(action, ACTION, ACTION - {"beat_id"}, aw)
+        _id(action["character"], aw + ".character")
+        _member(characters, action["character"], aw + ".character", "character")
+        if action["character"] not in shot.get("characters", []):
+            raise ValueError(aw + ".character is not in this shot")
+        _enum(action["action"], ACTIONS, aw + ".action")
+        start = _integer(action["start"], aw + ".start")
+        end = _integer(action["end"], aw + ".end")
+        if not 0 <= start < end <= frames:
+            raise ValueError(aw + " frame range must satisfy 0 <= start < end <= "
+                             + str(frames))
+        if "beat_id" in action:
+            _text(action["beat_id"], aw + ".beat_id")
+
+    if "safe_areas" in staging:
+        safe = staging["safe_areas"]
+        _keys(safe, SAFE_AREAS, SAFE_AREAS, sw + ".safe_areas")
+        for key in sorted(SAFE_AREAS):
+            _number(safe[key], sw + ".safe_areas." + key, 0, SAFE_AREA_MAX)
+
+    if "reference_assets" in staging:
+        declared = {reference["asset"] for reference in shot.get("references", [])}
+        seen_assets = set()
+        for index, name in enumerate(_list(staging["reference_assets"],
+                                           sw + ".reference_assets")):
+            rw = f"{sw}.reference_assets[{index}]"
+            _text(name, rw)
+            if name in seen_assets:
+                raise ValueError(rw + " is listed twice")
+            seen_assets.add(name)
+            if name not in declared:
+                raise ValueError(rw + " references unknown reference asset: " + name)
+
+
 def validate(ir):
     _keys(ir, TOP, TOP - {"legacy"}, "ir")
     if ir["schema_version"] != SCHEMA_VERSION:
@@ -266,6 +381,9 @@ def validate(ir):
         _enum(camera["path"], CAMERA_PATHS, where + ".camera.path")
         if "detail" in camera:
             _text(camera["detail"], where + ".camera.detail", allow_empty=True)
+        if "lens_mm" in camera:
+            _number(camera["lens_mm"], where + ".camera.lens_mm",
+                    LENS_MM_MIN, LENS_MM_MAX)
         if "target" in camera:
             _id(camera["target"], where + ".camera.target")
             _member(cast | {shot["location"]}, camera["target"],
@@ -284,11 +402,13 @@ def validate(ir):
         for action_index, action in enumerate(_list(shot.get("actions", []),
                                                    where + ".actions")):
             aw = f"{where}.actions[{action_index}]"
-            _keys(action, ACTION, ACTION, aw)
+            _keys(action, ACTION, ACTION - {"beat_id"}, aw)
             _id(action["character"], aw + ".character")
             if action["character"] not in shot.get("characters", []):
                 raise ValueError(aw + ".character is not in this shot")
             _enum(action["action"], ACTIONS, aw + ".action")
+            if "beat_id" in action:
+                _text(action["beat_id"], aw + ".beat_id")
             start = _integer(action["start"], aw + ".start")
             end = _integer(action["end"], aw + ".end")
             if not 0 <= start < end <= frames:
@@ -341,6 +461,7 @@ def validate(ir):
                 _enum(reference["kind"], REFERENCE_KINDS, rw + ".kind")
             if "url" in reference:
                 _text(reference["url"], rw + ".url", allow_empty=True)
+        _staging(shot, where, characters, props, frames)
     return ir
 
 
