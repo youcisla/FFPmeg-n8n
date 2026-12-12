@@ -32,15 +32,34 @@ def _ffmpeg_fingerprint():
     return lines[0].strip() if lines else "ffmpeg"
 
 
-def segment_identity(shot_id, source, frames, fps):
+def _profile_dimensions(ir, width=None, height=None):
+    """Output size: explicit arguments win, then the profile kept in the IR's legacy config."""
+    if width is None or height is None:
+        config = (ir.get("legacy") or {}).get("series_config") or {}
+        if "resolution" in config:
+            resolution = config["resolution"]
+            if not isinstance(resolution, (list, tuple)) or len(resolution) != 2:
+                raise AssemblyError(
+                    f"profile resolution must be [width, height], got {resolution!r}")
+            for value in resolution:
+                if isinstance(value, bool) or not isinstance(value, int) or value <= 0:
+                    raise AssemblyError(
+                        f"profile resolution has an invalid dimension: {value!r}")
+            width = resolution[0] if width is None else width
+            height = resolution[1] if height is None else height
+    return (core.WIDTH if width is None else int(width),
+            core.HEIGHT if height is None else int(height))
+
+
+def segment_identity(shot_id, source, frames, fps, width=None, height=None):
     """Everything a cached segment is bound to; any difference forces a rebuild."""
     return {
         "shot_id": shot_id,
         "source_sha256": core._sha256_file(source),
         "frames": int(frames),
         "fps": fps,
-        "width": core.WIDTH,
-        "height": core.HEIGHT,
+        "width": core.WIDTH if width is None else int(width),
+        "height": core.HEIGHT if height is None else int(height),
         "normalization_version": NORMALIZATION_VERSION,
         "ffmpeg": _ffmpeg_fingerprint(),
     }
@@ -54,17 +73,20 @@ def _source_path(run_dir, shot_id, stored):
     return path if path.is_absolute() else Path(run_dir) / path
 
 
-def _rebuild(source, target, frames):
+def _rebuild(source, target, frames, width, height, fps):
     """Normalize beside the target, fsync, then swap so a crash leaves no partial target."""
     tmp = target.with_name(target.stem + ".tmp" + target.suffix)
-    core.normalize_video(source, tmp, frames=frames)
+    core.normalize_video(source, tmp, frames=frames,
+                         width=width, height=height, fps=fps)
     with open(tmp, "rb+") as handle:  # Windows cannot fsync a read-only handle
         os.fsync(handle.fileno())
     os.replace(tmp, target)
 
 
-def plan_frames(ir):
+def plan_frames(ir, width=None, height=None):
     cinematic_ir.validate(ir)
+    # Frame counts do not depend on size, but the resolved profile must be valid here too.
+    _profile_dimensions(ir, width, height)
     fps = ir["project"]["fps"]
     entries = []
     total = 2 * core.CARD_FRAMES
@@ -82,10 +104,11 @@ def _approval_pairs(ir, inputs_sha_for):
     return [(shot["id"], inputs_sha_for(shot)) for shot in ir["shots"]]
 
 
-def assemble(run_dir, ir, inputs_sha_for=None):
+def assemble(run_dir, ir, inputs_sha_for=None, width=None, height=None):
     """Assemble the whole sequence; refuses unapproved shots or unsupported transitions."""
     run_dir = Path(run_dir)
     entries, total, fps = plan_frames(ir)
+    width, height = _profile_dimensions(ir, width, height)
     for ordinal, shot in enumerate(ir["shots"], start=1):
         transition = shot.get("transition", "cut")
         if transition != "cut":
@@ -114,7 +137,8 @@ def assemble(run_dir, ir, inputs_sha_for=None):
         if not source.exists():
             raise AssemblyError("approved candidate is missing for shot " + entry["shot_id"])
         target = seg_dir / f"seg-{entry['ordinal']:02d}.mp4"
-        identity = segment_identity(entry["shot_id"], source, entry["frames"], fps)
+        identity = segment_identity(entry["shot_id"], source, entry["frames"], fps,
+                                    width=width, height=height)
         stored = stored_by_slot.get((entry["ordinal"], entry["shot_id"])) or {}
         reusable = (
             target.exists()
@@ -124,7 +148,7 @@ def assemble(run_dir, ir, inputs_sha_for=None):
             and core.ffprobe(target)["frames"] == entry["frames"]
         )
         if not reusable:
-            _rebuild(source, target, entry["frames"])
+            _rebuild(source, target, entry["frames"], width, height, fps)
         segments.append({
             "ordinal": entry["ordinal"],
             "shot_id": entry["shot_id"],
@@ -145,14 +169,17 @@ def assemble(run_dir, ir, inputs_sha_for=None):
     palette = ir["shots"][0].get("palette") or {}
     title = core.make_card(cards / "title.mp4", palette.get("ground", "#1b2430"),
                            frames=core.CARD_FRAMES, text=ir["project"]["title"],
-                           accent=palette.get("accent"))
+                           accent=palette.get("accent"),
+                           width=width, height=height, fps=fps)
     outro = core.make_card(cards / "outro.mp4",
                            (ir["shots"][-1].get("palette") or {}).get("ground", "#1b2430"),
-                           frames=core.CARD_FRAMES)
+                           frames=core.CARD_FRAMES,
+                           width=width, height=height, fps=fps)
 
     sequence = run_dir / "sequence.mp4"
     core.concat_files([title] + [Path(entry["segment"]) for entry in segments] + [outro],
-                      sequence, reencode_video=True, frames=total)
+                      sequence, reencode_video=True, frames=total,
+                      width=width, height=height, fps=fps)
     probe = core.ffprobe(sequence)
     if probe["frames"] != total:
         raise AssemblyError(
@@ -160,13 +187,14 @@ def assemble(run_dir, ir, inputs_sha_for=None):
     return sequence
 
 
-def check(run_dir, ir, inputs_sha_for=None):
+def check(run_dir, ir, inputs_sha_for=None, width=None, height=None):
     """Return every mismatch between the IR, the approvals, the segments and the sequence."""
     run_dir = Path(run_dir)
     errors = [f"shot {shot_id}: " + "; ".join(problems)
               for shot_id, problems in shot_state.unapproved(
                   run_dir, _approval_pairs(ir, inputs_sha_for))]
     entries, total, fps = plan_frames(ir)
+    width, height = _profile_dimensions(ir, width, height)
     manifest = core._read_json(run_dir / "assembly.json") or {}
     segments = manifest.get("segments") or []
     if manifest.get("total_frames") != total:
@@ -187,7 +215,8 @@ def check(run_dir, ir, inputs_sha_for=None):
             if stored.get("source_sha256") != core._sha256_file(source):
                 errors.append(label + " source bytes changed since assembly")
             if stored.get("identity") != segment_identity(
-                    expected["shot_id"], source, expected["frames"], fps):
+                    expected["shot_id"], source, expected["frames"], fps,
+                    width=width, height=height):
                 errors.append(label + " cache identity does not match the current shot")
         segment = Path(str(stored.get("segment") or ""))
         if not segment.is_absolute():
@@ -208,8 +237,9 @@ def check(run_dir, ir, inputs_sha_for=None):
     probe = core.ffprobe(sequence)
     if probe["frames"] != total:
         errors.append(f"sequence has {probe['frames']} frames, expected {total}")
-    if (probe["width"], probe["height"]) != (core.WIDTH, core.HEIGHT):
-        errors.append(f"sequence is {probe['width']}x{probe['height']}")
+    if (probe["width"], probe["height"]) != (width, height):
+        errors.append(f"sequence is {probe['width']}x{probe['height']}, "
+                      f"expected {width}x{height}")
     if abs(probe["fps"] - fps) > 0.01:
         errors.append(f"sequence is {probe['fps']} fps, expected {fps}")
     return errors

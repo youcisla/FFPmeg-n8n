@@ -105,8 +105,8 @@ class AssemblyCacheTests(unittest.TestCase):
         tmp = target.with_name(target.stem + ".tmp" + target.suffix)
         real = core.normalize_video
 
-        def crash(src, dst, frames=core.SEGMENT_FRAMES):
-            real(src, dst, frames=frames)
+        def crash(src, dst, frames=core.SEGMENT_FRAMES, **kwargs):
+            real(src, dst, frames=frames, **kwargs)
             raise RuntimeError("killed mid-write")
 
         with mock.patch.object(assembly_v2.core, "normalize_video", crash):
