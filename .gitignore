@@ -66,6 +66,10 @@ yarn-error.log*
 # Ruflo/claude-flow runtime state
 .claude-flow/
 
+# Agent worktrees and task-state lock (runtime only)
+.claude/worktrees/
+docs/agent-system/tasks.json.lock
+
 # Claude Code personal project settings (never commit)
 .claude/settings.local.json
 CLAUDE.local.md

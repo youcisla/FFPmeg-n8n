@@ -383,7 +383,7 @@
       "id": "IMP-B1",
       "title": "Dockerfile TLS and pinning",
       "deps": [],
-      "status": "review",
+      "status": "verified",
       "owner": "hardening",
       "allowed_paths": [
         "Dockerfile",
@@ -404,7 +404,8 @@
       "reviewer": "release-reviewer",
       "notes": [
         "commit f88ea7f: HTTPS/cert verification restored, strict-ssl and NODE_TLS_REJECT_UNAUTHORIZED removed; n8n pin blocked (no tested version recorded); docker compose config passes",
-        "Dockerfile scope PASSED reviewer 2026-12-12"
+        "Dockerfile scope PASSED reviewer 2026-12-12",
+        "merged to main 2026-12-12; pin blocked, blocker recorded in Dockerfile"
       ]
     },
     {
@@ -506,7 +507,7 @@
       "id": "IMP-B6",
       "title": "Scheduler state machine",
       "deps": [],
-      "status": "running",
+      "status": "verified",
       "owner": "hardening",
       "allowed_paths": [
         "scripts/agent_tasks.py",
@@ -518,17 +519,20 @@
       "tests": [
         "python -I -B -m unittest discover -s scripts/tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "scripts/tests/test_agent_tasks.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
         "commit f88ea7f: transitions, claim/lease, evidence sha256; 19 new tests; 53 tooling tests OK (1 symlink skip); three fixtures changed pending->ready, assertions unchanged",
         "reviewer REVISE: HIGH lock unlink race (WinError 32, concurrent claim), MEDIUM PID-reuse deadlock, LOW running->ready/transition dep gate; repair round 1 sent",
-        "repair commit 4b0131c: OS advisory lock (msvcrt/fcntl), no unlink; dep gate on set; running->ready; 56 tests x3 OK (1 symlink skip); round-2 review queued"
+        "repair commit 4b0131c: OS advisory lock (msvcrt/fcntl), no unlink; dep gate on set; running->ready; 56 tests x3 OK (1 symlink skip); round-2 review queued",
+        "merged to main 2026-12-12; reviewer round-2 APPROVE; 49 tooling tests OK on main; LOW untracked lock file fixed via .gitignore; LOW heartbeat write outside try remains"
       ]
     },
     {

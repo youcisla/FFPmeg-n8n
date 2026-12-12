@@ -36,3 +36,5 @@
 2026-12-12 MERGE scene 5b41c81, assembly 2431c47
 2026-12-12 TEST integrated pipeline suite -> 313 OK (238.1s)
 2026-12-12 MERGE dashboard b7d1acd; cargo test --locked -> 16 passed (4.74s)
+2026-12-12 MERGE scheduler subset (Dockerfile, agent_tasks.py) excl guard_paths; tooling 49 OK
+2026-12-12 REVIEW scheduler round-2 APPROVE; B1/B6 verified
