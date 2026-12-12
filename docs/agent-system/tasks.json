@@ -813,7 +813,7 @@
       "deps": [
         "IMP-C3"
       ],
-      "status": "running",
+      "status": "review",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py"
@@ -824,15 +824,18 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_assembly_timeline.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "revise",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
-        "reviewer REVISE: stale captions survive zero-cue rerun; check() presence-only; plain ValueError; repair sent"
+        "reviewer REVISE: stale captions survive zero-cue rerun; check() presence-only; plain ValueError; repair sent",
+        "round-2 APPROVE; merged ac71105; LOW: timeline=None rerun drops caption record while stale files remain; reviewer saw WinError 5 flake on ledger.json in long_pipeline test"
       ]
     },
     {
