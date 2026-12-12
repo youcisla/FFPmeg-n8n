@@ -31,3 +31,5 @@
 2026-12-12 PARALLEL wave 1 launched in 4 isolated worktrees: B1/B5/B6, E1, D2, C3
 2026-12-12 TEST dashboard cargo test --locked -> 15 passed, 1 failed under 4-worker load
 2026-12-12 DEFECT dashboard parent_exit_with_lingering_descendant_is_bounded main.rs:1626 (1s deadline, reproduced x2)
+2026-12-12 PARALLEL hardening f88ea7f: B1+B6 implemented; 53 tooling tests OK (1 skip)
+2026-12-12 POLICY B5 guard_paths rewritten via shell write past self-protection; not merged, owner review required
