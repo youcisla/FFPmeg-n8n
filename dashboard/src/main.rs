@@ -25,6 +25,7 @@ use std::{
 };
 
 const INDEX: &str = include_str!("../static/index.html");
+const CAPTION_LIMIT: u64 = 1_048_576;
 const DOC_ALLOWLIST: &[&str] = &[
     "PLAN-8MIN.md",
     "PLAN-SHORT.md",
@@ -1056,19 +1057,288 @@ async fn api_run_state(
     })))
 }
 
-/// Read-only view of runs/<series>/<run>/assembly.json. Nothing is recomputed: the
-/// manifest's own fps/frames/segment/caption values are passed through or nulled.
-fn assembly_view(root: &Path, id: &str, run: &str) -> Result<Value, (StatusCode, String)> {
-    let run_dir =
-        safe_run_path(&pipeline_dir(root), &format!("runs/{id}/{run}"), id).map_err(bad)?;
-    let canonical_root = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
+/// Resolve runs/<id>/<run> under the pipeline root and refuse anything that escapes it.
+fn confined_run_dir(root: &Path, id: &str, run: &str) -> Result<PathBuf, (StatusCode, String)> {
+    let run_dir = safe_run_path(&pipeline_dir(root), &format!("runs/{id}/{run}"), id).map_err(bad)?;
     if run_dir.exists() {
+        let canonical_root = fs::canonicalize(root).unwrap_or_else(|_| root.to_path_buf());
         let canonical_run =
             fs::canonicalize(&run_dir).map_err(|_| bad("run directory does not resolve"))?;
         if !canonical_run.starts_with(&canonical_root) {
             return Err(bad("run directory resolves outside the repository"));
         }
     }
+    Ok(run_dir)
+}
+
+/// Read a fixed-name artifact from the run directory. Missing is None; symlinks and
+/// non-files are refused; an optional byte limit is enforced before reading.
+fn read_run_file(
+    run_dir: &Path,
+    name: &str,
+    limit: Option<u64>,
+) -> Result<Option<Vec<u8>>, (StatusCode, String)> {
+    let path = run_dir.join(name);
+    let metadata = match fs::symlink_metadata(&path) {
+        Ok(metadata) => metadata,
+        Err(_) => return Ok(None),
+    };
+    if metadata.file_type().is_symlink() {
+        return Err(bad(format!("{name} must not be a symlink")));
+    }
+    if !metadata.is_file() {
+        return Err(bad(format!("{name} is not a regular file")));
+    }
+    if let Some(limit) = limit {
+        if metadata.len() > limit {
+            return Err((
+                StatusCode::PAYLOAD_TOO_LARGE,
+                format!("{name} exceeds the {limit}-byte limit"),
+            ));
+        }
+    }
+    fs::read(&path)
+        .map(Some)
+        .map_err(|error| server_error(format!("cannot read {name}: {error}")))
+}
+
+const SHA256_K: [u32; 64] = [
+    0x428a2f98, 0x71374491, 0xb5c0fbcf, 0xe9b5dba5, 0x3956c25b, 0x59f111f1, 0x923f82a4,
+    0xab1c5ed5, 0xd807aa98, 0x12835b01, 0x243185be, 0x550c7dc3, 0x72be5d74, 0x80deb1fe,
+    0x9bdc06a7, 0xc19bf174, 0xe49b69c1, 0xefbe4786, 0x0fc19dc6, 0x240ca1cc, 0x2de92c6f,
+    0x4a7484aa, 0x5cb0a9dc, 0x76f988da, 0x983e5152, 0xa831c66d, 0xb00327c8, 0xbf597fc7,
+    0xc6e00bf3, 0xd5a79147, 0x06ca6351, 0x14292967, 0x27b70a85, 0x2e1b2138, 0x4d2c6dfc,
+    0x53380d13, 0x650a7354, 0x766a0abb, 0x81c2c92e, 0x92722c85, 0xa2bfe8a1, 0xa81a664b,
+    0xc24b8b70, 0xc76c51a3, 0xd192e819, 0xd6990624, 0xf40e3585, 0x106aa070, 0x19a4c116,
+    0x1e376c08, 0x2748774c, 0x34b0bcb5, 0x391c0cb3, 0x4ed8aa4a, 0x5b9cca4f, 0x682e6ff3,
+    0x748f82ee, 0x78a5636f, 0x84c87814, 0x8cc70208, 0x90befffa, 0xa4506ceb, 0xbef9a3f7,
+    0xc67178f2,
+];
+
+/// Incremental SHA-256: the caller feeds chunks, nothing is held whole.
+struct Sha256 {
+    state: [u32; 8],
+    buffer: [u8; 64],
+    buffered: usize,
+    length: u64,
+}
+
+impl Sha256 {
+    fn new() -> Self {
+        Self {
+            state: [
+                0x6a09e667, 0xbb67ae85, 0x3c6ef372, 0xa54ff53a, 0x510e527f, 0x9b05688c,
+                0x1f83d9ab, 0x5be0cd19,
+            ],
+            buffer: [0; 64],
+            buffered: 0,
+            length: 0,
+        }
+    }
+
+    fn compress(&mut self, block: &[u8; 64]) {
+        let mut w = [0u32; 64];
+        for (i, word) in block.chunks(4).enumerate() {
+            w[i] = u32::from_be_bytes([word[0], word[1], word[2], word[3]]);
+        }
+        for i in 16..64 {
+            let s0 = w[i - 15].rotate_right(7) ^ w[i - 15].rotate_right(18) ^ (w[i - 15] >> 3);
+            let s1 = w[i - 2].rotate_right(17) ^ w[i - 2].rotate_right(19) ^ (w[i - 2] >> 10);
+            w[i] = w[i - 16]
+                .wrapping_add(s0)
+                .wrapping_add(w[i - 7])
+                .wrapping_add(s1);
+        }
+        let [mut a, mut b, mut c, mut d, mut e, mut f, mut g, mut hh] = self.state;
+        for i in 0..64 {
+            let s1 = e.rotate_right(6) ^ e.rotate_right(11) ^ e.rotate_right(25);
+            let ch = (e & f) ^ (!e & g);
+            let t1 = hh
+                .wrapping_add(s1)
+                .wrapping_add(ch)
+                .wrapping_add(SHA256_K[i])
+                .wrapping_add(w[i]);
+            let s0 = a.rotate_right(2) ^ a.rotate_right(13) ^ a.rotate_right(22);
+            let maj = (a & b) ^ (a & c) ^ (b & c);
+            let t2 = s0.wrapping_add(maj);
+            hh = g;
+            g = f;
+            f = e;
+            e = d.wrapping_add(t1);
+            d = c;
+            c = b;
+            b = a;
+            a = t1.wrapping_add(t2);
+        }
+        self.state[0] = self.state[0].wrapping_add(a);
+        self.state[1] = self.state[1].wrapping_add(b);
+        self.state[2] = self.state[2].wrapping_add(c);
+        self.state[3] = self.state[3].wrapping_add(d);
+        self.state[4] = self.state[4].wrapping_add(e);
+        self.state[5] = self.state[5].wrapping_add(f);
+        self.state[6] = self.state[6].wrapping_add(g);
+        self.state[7] = self.state[7].wrapping_add(hh);
+    }
+
+    fn update(&mut self, mut data: &[u8]) {
+        self.length = self.length.wrapping_add(data.len() as u64);
+        if self.buffered > 0 {
+            let take = (64 - self.buffered).min(data.len());
+            self.buffer[self.buffered..self.buffered + take].copy_from_slice(&data[..take]);
+            self.buffered += take;
+            data = &data[take..];
+            if self.buffered == 64 {
+                let block = self.buffer;
+                self.compress(&block);
+                self.buffered = 0;
+            }
+        }
+        let mut chunks = data.chunks_exact(64);
+        for block in &mut chunks {
+            let block: &[u8; 64] = block.try_into().expect("64-byte chunk");
+            self.compress(block);
+        }
+        let rest = chunks.remainder();
+        if !rest.is_empty() {
+            self.buffer[..rest.len()].copy_from_slice(rest);
+            self.buffered = rest.len();
+        }
+    }
+
+    fn finish(mut self) -> [u8; 32] {
+        let bit_len = self.length.wrapping_mul(8);
+        let pad_len = if self.buffered < 56 {
+            56 - self.buffered
+        } else {
+            120 - self.buffered
+        };
+        let mut padding = [0u8; 120];
+        padding[0] = 0x80;
+        self.update(&padding[..pad_len]);
+        self.update(&bit_len.to_be_bytes());
+        let mut out = [0u8; 32];
+        for (i, word) in self.state.iter().enumerate() {
+            out[i * 4..i * 4 + 4].copy_from_slice(&word.to_be_bytes());
+        }
+        out
+    }
+}
+
+fn hex(bytes: &[u8]) -> String {
+    bytes.iter().map(|byte| format!("{byte:02x}")).collect()
+}
+
+#[cfg(test)]
+fn sha256_hex(data: &[u8]) -> String {
+    let mut hasher = Sha256::new();
+    hasher.update(data);
+    hex(&hasher.finish())
+}
+
+/// Stream one fixed-name file through SHA-256 in 64 KiB chunks; no size cap and no
+/// full-buffer copy. Missing is null; symlinks and non-files are refused.
+fn hash_run_file(run_dir: &Path, name: &str) -> Result<Value, (StatusCode, String)> {
+    let path = run_dir.join(name);
+    let metadata = match fs::symlink_metadata(&path) {
+        Ok(metadata) => metadata,
+        Err(_) => return Ok(Value::Null),
+    };
+    if metadata.file_type().is_symlink() {
+        return Err(bad(format!("{name} must not be a symlink")));
+    }
+    if !metadata.is_file() {
+        return Err(bad(format!("{name} is not a regular file")));
+    }
+    let mut file =
+        fs::File::open(&path).map_err(|error| server_error(format!("cannot read {name}: {error}")))?;
+    let mut hasher = Sha256::new();
+    let mut chunk = [0u8; 64 * 1024];
+    loop {
+        let read = file
+            .read(&mut chunk)
+            .map_err(|error| server_error(format!("cannot read {name}: {error}")))?;
+        if read == 0 {
+            break;
+        }
+        hasher.update(&chunk[..read]);
+    }
+    Ok(json!(hex(&hasher.finish())))
+}
+
+/// Hashes only: contents are never parsed or returned.
+fn provenance(run_dir: &Path) -> Result<Value, (StatusCode, String)> {
+    Ok(json!({
+        "approval_v2_sha256": hash_run_file(run_dir, "approval_v2.json")?,
+        "series_snapshot_sha256": hash_run_file(run_dir, "series.snapshot.json")?,
+        "captions_srt_sha256": hash_run_file(run_dir, "captions.srt")?,
+        "captions_ass_sha256": hash_run_file(run_dir, "captions.ass")?,
+    }))
+}
+
+/// SRT cue start: `HH:MM:SS,mmm --> HH:MM:SS,mmm`. Arrows inside subtitle text
+/// do not match the timestamp shape.
+fn srt_stamp(value: &str) -> bool {
+    let bytes = value.as_bytes();
+    bytes.len() >= 12
+        && bytes[2] == b':'
+        && bytes[5] == b':'
+        && bytes[8] == b','
+        && bytes[..12]
+            .iter()
+            .enumerate()
+            .all(|(i, byte)| matches!(i, 2 | 5 | 8) || byte.is_ascii_digit())
+}
+
+fn count_srt_cues(text: &str) -> usize {
+    text.lines()
+        .filter(|line| match line.trim().split_once(" --> ") {
+            Some((start, end)) => srt_stamp(start) && srt_stamp(end),
+            None => false,
+        })
+        .count()
+}
+
+fn count_ass_cues(text: &str) -> usize {
+    text.lines()
+        .filter(|line| line.trim_start().starts_with("Dialogue:"))
+        .count()
+}
+
+/// Read-only view of the run's captions.srt / captions.ass, if either exists.
+fn captions_view(root: &Path, id: &str, run: &str) -> Result<Value, (StatusCode, String)> {
+    let run_dir = confined_run_dir(root, id, run)?;
+    let srt = read_run_file(&run_dir, "captions.srt", Some(CAPTION_LIMIT))?;
+    let ass = read_run_file(&run_dir, "captions.ass", Some(CAPTION_LIMIT))?;
+    if srt.is_none() && ass.is_none() {
+        return Ok(json!({"captions": null}));
+    }
+    let srt_text = srt.map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
+    let ass_text = ass.map(|bytes| String::from_utf8_lossy(&bytes).into_owned());
+    let cue_count = srt_text
+        .as_deref()
+        .map(count_srt_cues)
+        .or_else(|| ass_text.as_deref().map(count_ass_cues))
+        .unwrap_or(0);
+    Ok(json!({"captions": {
+        "cue_count": cue_count,
+        "srt": srt_text,
+        "ass": ass_text,
+    }}))
+}
+
+async fn api_captions(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    let run = query.get("run").ok_or_else(|| bad("run is required"))?;
+    captions_view(&state.root, id, run).map(Json)
+}
+
+/// Read-only view of runs/<series>/<run>/assembly.json. Nothing is recomputed: the
+/// manifest's own fps/frames/segment/caption values are passed through or nulled.
+fn assembly_view(root: &Path, id: &str, run: &str) -> Result<Value, (StatusCode, String)> {
+    let run_dir = confined_run_dir(root, id, run)?;
     let manifest_path = run_dir.join("assembly.json");
     let metadata = match fs::symlink_metadata(&manifest_path) {
         Ok(metadata) => metadata,
@@ -1096,14 +1366,17 @@ fn assembly_view(root: &Path, id: &str, run: &str) -> Result<Value, (StatusCode,
                 .collect()
         })
         .unwrap_or_default();
-    Ok(json!({"assembly": json!({
-        "fps": manifest.get("fps").cloned().unwrap_or(Value::Null),
-        "total_frames": manifest.get("total_frames").cloned().unwrap_or(Value::Null),
-        "total_seconds": manifest.get("total_seconds").cloned().unwrap_or(Value::Null),
-        "segment_count": segments.len(),
-        "segments": segments,
-        "captions": manifest.get("captions").cloned().unwrap_or(Value::Null),
-    })}))
+    Ok(json!({
+        "assembly": json!({
+            "fps": manifest.get("fps").cloned().unwrap_or(Value::Null),
+            "total_frames": manifest.get("total_frames").cloned().unwrap_or(Value::Null),
+            "total_seconds": manifest.get("total_seconds").cloned().unwrap_or(Value::Null),
+            "segment_count": segments.len(),
+            "segments": segments,
+            "captions": manifest.get("captions").cloned().unwrap_or(Value::Null),
+        }),
+        "provenance": provenance(&run_dir)?,
+    }))
 }
 
 async fn api_assembly(
@@ -1567,6 +1840,7 @@ async fn main() {
         .route("/api/plan-doc", get(api_plan_doc))
         .route("/api/run-state", get(api_run_state))
         .route("/api/assembly", get(api_assembly))
+        .route("/api/captions", get(api_captions))
         .route("/api/v2/timeline", get(api_v2_timeline))
         .route("/api/v2/action", post(api_v2_action))
         .route("/api/v2/media", get(api_v2_media))
@@ -1888,6 +2162,161 @@ mod tests {
             "unexpected message: {}",
             error.1
         );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn sha256_matches_known_vectors() {
+        assert_eq!(
+            sha256_hex(b""),
+            "e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855"
+        );
+        assert_eq!(
+            sha256_hex(b"abc"),
+            "ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad"
+        );
+    }
+
+    #[test]
+    fn captions_route_returns_null_when_absent() {
+        let root = temp_root("captions-absent");
+        assert_eq!(
+            captions_view(&root, "demo", "r1").unwrap(),
+            json!({"captions": null})
+        );
+        // A run that was never created is also "no captions", not an error.
+        assert_eq!(
+            captions_view(&root, "demo", "ghost").unwrap(),
+            json!({"captions": null})
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn captions_route_returns_text_and_cue_count() {
+        let root = temp_root("captions-valid");
+        let run = root.join("pipelines/blender_kie/runs/demo/r1");
+        let srt = "1\n00:00:01,000 --> 00:00:03,000\nhello\n\n2\n00:00:03,500 --> 00:00:05,000\nworld\n";
+        let ass = "[Events]\nDialogue: 0,0:00:01.00,0:00:03.00,Default,,0,0,0,,hello\n";
+        fs::write(run.join("captions.srt"), srt).unwrap();
+        fs::write(run.join("captions.ass"), ass).unwrap();
+        let value = captions_view(&root, "demo", "r1").unwrap();
+        assert_eq!(value["captions"]["cue_count"], json!(2));
+        assert_eq!(value["captions"]["srt"], json!(srt));
+        assert_eq!(value["captions"]["ass"], json!(ass));
+
+        // SRT only: still returned, with ass present as null.
+        fs::remove_file(run.join("captions.ass")).unwrap();
+        let value = captions_view(&root, "demo", "r1").unwrap();
+        assert_eq!(value["captions"]["cue_count"], json!(2));
+        assert_eq!(value["captions"]["ass"], Value::Null);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn captions_route_rejects_traversal_and_symlinks() {
+        let root = temp_root("captions-escape");
+        for (id, run) in [("demo", "../escape"), ("../demo", "r1"), ("demo", "r1/extra")] {
+            let error = captions_view(&root, id, run).unwrap_err();
+            assert_eq!(error.0, StatusCode::BAD_REQUEST, "{id}/{run} must be refused");
+        }
+
+        // A caption file symlinked out of the run must be refused, not read.
+        let outside = std::env::temp_dir().join(format!("cockpit-caption-outside-{}", now_nanos()));
+        fs::create_dir_all(&outside).unwrap();
+        let target = outside.join("captions.srt");
+        fs::write(&target, "1\n00:00:01,000 --> 00:00:02,000\nx\n").unwrap();
+        let link = root.join("pipelines/blender_kie/runs/demo/r1/captions.srt");
+        #[cfg(windows)]
+        let created = {
+            // A junction needs no privilege and is still refused, so the guard is
+            // exercised on hosts where file symlinks require Developer Mode.
+            let symlinked = std::os::windows::fs::symlink_file(&target, &link).is_ok();
+            let win = |path: &Path| path.to_string_lossy().replace('/', "\\");
+            symlinked
+                || Command::new("cmd")
+                    .args(["/C", "mklink", "/J"])
+                    .arg(win(&link))
+                    .arg(win(&outside))
+                    .output()
+                    .map(|out| out.status.success())
+                    .unwrap_or(false)
+        };
+        #[cfg(not(windows))]
+        let created = std::os::unix::fs::symlink(&target, &link).is_ok();
+        if created {
+            let error = captions_view(&root, "demo", "r1").unwrap_err();
+            assert_eq!(error.0, StatusCode::BAD_REQUEST);
+        } else {
+            // File symlinks need Developer Mode on Windows; traversal checks still apply.
+            eprintln!("caption symlink creation unavailable; skipped symlink check");
+        }
+        let _ = fs::remove_dir_all(&root);
+        let _ = fs::remove_dir_all(&outside);
+    }
+
+    #[test]
+    fn captions_route_rejects_oversized_file() {
+        let root = temp_root("captions-large");
+        let run = root.join("pipelines/blender_kie/runs/demo/r1");
+        fs::write(run.join("captions.srt"), vec![b'.'; (CAPTION_LIMIT + 1) as usize]).unwrap();
+        let error = captions_view(&root, "demo", "r1").unwrap_err();
+        assert_eq!(error.0, StatusCode::PAYLOAD_TOO_LARGE);
+        assert!(
+            error.1.contains("exceeds"),
+            "unexpected message: {}",
+            error.1
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn provenance_streams_large_file_and_matches_known_digest() {
+        let root = temp_root("provenance-large");
+        let run = root.join("pipelines/blender_kie/runs/demo/r1");
+        // NIST vector: one million 'a' bytes, read in 64 KiB chunks (never held whole).
+        fs::write(run.join("series.snapshot.json"), vec![b'a'; 1_000_000]).unwrap();
+        assert_eq!(
+            hash_run_file(&run, "series.snapshot.json").unwrap(),
+            json!("cdc76e5c9914fb9281a1c7e284d73e67f1809a48a497200e046d39ccc7112cd0")
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn captions_cue_count_ignores_arrows_in_text() {
+        assert_eq!(count_srt_cues("a --> b\n"), 0);
+        let srt = "1\n00:00:01,000 --> 00:00:02,000\nuse a --> b here\n\n2\n00:00:03,000 --> 00:00:04,000\nok\n";
+        assert_eq!(count_srt_cues(srt), 2);
+        // ASS fallback still counts Dialogue lines.
+        assert_eq!(
+            count_ass_cues("Dialogue: 0,0:00:01.00,0:00:02.00,Default,,0,0,0,,a --> b\n"),
+            1
+        );
+    }
+
+    #[test]
+    fn assembly_route_reports_provenance_hashes() {
+        let root = temp_root("assembly-provenance");
+        let run = root.join("pipelines/blender_kie/runs/demo/r1");
+        fs::write(run.join("assembly.json"), "{}").unwrap();
+        fs::write(run.join("approval_v2.json"), "abc").unwrap();
+        fs::write(run.join("series.snapshot.json"), "").unwrap();
+        fs::write(run.join("captions.srt"), "abc").unwrap();
+        let value = assembly_view(&root, "demo", "r1").unwrap();
+        assert_eq!(
+            value["provenance"]["approval_v2_sha256"],
+            json!("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        );
+        assert_eq!(
+            value["provenance"]["series_snapshot_sha256"],
+            json!("e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855")
+        );
+        assert_eq!(
+            value["provenance"]["captions_srt_sha256"],
+            json!("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
+        );
+        assert_eq!(value["provenance"]["captions_ass_sha256"], Value::Null);
         let _ = fs::remove_dir_all(&root);
     }
 }
