@@ -20,9 +20,9 @@ RUN apk add --no-cache \
     fontconfig \
     ttf-dejavu
 
-# 2. Install n8n globally
-# shortcut: n8n@latest, no tested version is recorded in this repo yet; pin once one exists.
-RUN npm install -g n8n@latest --legacy-peer-deps
+# 2. Install n8n globally. Pinned to the current stable patch level: 3.5.6
+# fixes GHSA-crff-57pm-j5ph and GHSA-892g-7hjg-m9qv (published 2026-12-10).
+RUN npm install -g n8n@3.5.6 --legacy-peer-deps
 
 # 3. Setup user and directories (matching official n8n uid/gid 1000)
 RUN adduser -D -u 1000 node

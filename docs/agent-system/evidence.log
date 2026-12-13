@@ -55,3 +55,5 @@
 2026-12-12 MERGE scene staging a7a5187; pipeline 395 OK (406.6s); D1 verified
 2026-12-12 MERGE media gate e96bd32; pipeline 406 OK (271.0s); E5 verified
 2026-12-12 MERGE editorial dossier 358f78d; 34 claims (17/16/1); B-04 blocked; C1 verified
+2026-12-13 DOCKERFILE n8n pinned 3.5.6 (patched advisories); compose config exit 0
+2026-12-13 RESEARCH tool register T-14..T-20; FFmpeg 8.1.1 predates CVE fixes in 8.1.2

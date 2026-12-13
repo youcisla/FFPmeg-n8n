@@ -85,12 +85,24 @@ names its evidence type. Nothing here was exercised against a paid provider.
 | T-12 | FFmpeg 8.1.1 options confirmed for `silencedetect` (noise/duration), `blackdetect` (d/pic_th/pix_th), `freezedetect` (n/d), `loudnorm` (I/TP/LRA/measured_*/print_format), `trim`/`atrim` + `setpts`/`asetpts`, `concat` (n/v/a); changelog shows no removal for these | Pinned source `doc/filters.texi` at n8.1.1 | **Verified (source); two-pass command inferred** | raw.githubusercontent.com/FFmpeg/FFmpeg/n8.1.1/doc/filters.texi; .../Changelog |
 | T-13 | YouTube Shorts ≤3 min and AI disclosure required for realistic synthetic content; TikTok Content Posting API up to 10 min, 360-4096 px, 23-60 fps, AI disclosure required | Platform help pages | **Verified (vendor docs); TikTok organic specs blocked** | support.google.com/youtube/answer/10059070; .../14328491; developers.tiktok.com/doc/content-posting-api-media-transfer-guide; seller-us.tiktok.com/university/essay?knowledge_id=491489038501663 |
 
+| T-14 | three 0.187.0 is MIT, current on npm, no published security advisories | Vendor registry/repo | **Verified** | registry.npmjs.org/three/latest; github.com/mrdoob/three.js/security/advisories |
+| T-15 | gsap 3.15 uses the standard no-charge license, not an OSI license; 3.15.1 is current | Vendor license page | **Verified** | gsap.com/standard-license |
+| T-16 | hyperframes 0.10.36 is Apache-2.0 (HeyGen); 0.10.40 current; headless render has open issues (#9774, #9508) | Repo license + issue tracker | **Verified** | github.com/heygen-com/hyperframes/blob/main/LICENSE; .../issues |
+| T-17 | FFmpeg core is LGPL-2.1-or-later, but the gyan full build is GPLv3; 8.1.1 predates fixes for CVE-2026-8461 and CVE-2026-30999 (8.1.2+); 8.1.4 is current in branch | Vendor legal/security pages | **Verified** | ffmpeg.org/legal.html; gyan.dev/ffmpeg/builds; ffmpeg.org/security.html |
+| T-18 | axum 0.8.9 and tokio 1.54.1 are MIT; 1.54.1 is the first patched release for RUSTSEC-2026-0384 | crates.io + RustSec | **Verified** | crates.io/crates/axum; crates.io/crates/tokio; rustsec.org/advisories/RUSTSEC-2026-0384.html |
+| T-19 | n8n stable is 3.5.6; 3.5.6 patches GHSA-crff-57pm-j5ph (High) and GHSA-892g-7hjg-m9qv; license is Sustainable Use (non-OSI) | Vendor release/security pages | **Verified** | github.com/n8n-io/n8n/releases; .../security/advisories/GHSA-crff-57pm-j5ph; .../blob/master/LICENSE.md |
+| T-20 | Brightbean publishes API docs, Bearer auth, 120 writes/300 reads per minute, and public pricing; Higgsfield uses key/secret auth, concurrency limits are account-gated, and model rates are approximate | Vendor docs/OpenAPI | **Verified (docs); rate numbers partly account-gated** | api-platform.brightbean.xyz/api/v1/openapi.json; brightbean.xyz/pricing; docs.higgsfield.ai/docs/authentication; .../docs/concepts/rate-limits |
+
 Blocked on 2026-12-12 (must not be treated as facts): KIE's exact seedance-2-mini credit
 price and flat rate (only "from" pricing published); TikTok organic upload duration/aspect
 and landscape long-form rules (official pages geo-blocked); FFmpeg official two-pass
 loudnorm command (fields documented, command inferred); an n8n instance-wide node-version
 pin (none documented). The repo's 57-credit/$0.285 figure remains an observed receipt, not
 a current quote.
+
+Additional blocked items (2026-12-13): Playwright's exact installed version (not in any
+manifest); Higgsfield numeric concurrency/queue limits (Console-only); Brightbean and
+Higgsfield security advisory lists (none public).
 
 ## E. Rules for future entries
 

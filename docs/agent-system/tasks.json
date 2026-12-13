@@ -405,7 +405,8 @@
       "notes": [
         "commit f88ea7f: HTTPS/cert verification restored, strict-ssl and NODE_TLS_REJECT_UNAUTHORIZED removed; n8n pin blocked (no tested version recorded); docker compose config passes",
         "Dockerfile scope PASSED reviewer 2026-12-12",
-        "merged to main 2026-12-12; pin blocked, blocker recorded in Dockerfile"
+        "merged to main 2026-12-12; pin blocked, blocker recorded in Dockerfile",
+        "2026-12-13 pinned n8n@3.5.6 (patched for GHSA-crff-57pm-j5ph); compose config OK"
       ]
     },
     {
@@ -1074,7 +1075,8 @@
       "reviewer": null,
       "notes": [
         "partial 2026-12-12: three r187, HyperFrames 0.10.36, FFmpeg filter existence verified; ElevenLabs/KIE/n8n/FFmpeg options blocked",
-        "2026-12-12 verified: ElevenLabs timestamps, KIE model limits, n8n pinning/credentials, FFmpeg 8.1 options, disclosure rules"
+        "2026-12-12 verified: ElevenLabs timestamps, KIE model limits, n8n pinning/credentials, FFmpeg 8.1 options, disclosure rules",
+        "2026-12-13 register extended T-14..T-20 (three, gsap, hyperframes, ffmpeg, axum/tokio, n8n, brightbean/higgsfield); blocked: Playwright version, Higgsfield numeric limits, hosted API advisories"
       ]
     }
   ]
