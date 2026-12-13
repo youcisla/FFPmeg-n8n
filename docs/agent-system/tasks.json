@@ -1057,7 +1057,7 @@
       "deps": [
         "IMP-E2"
       ],
-      "status": "pending",
+      "status": "verified",
       "owner": "dashboard",
       "allowed_paths": [
         "docs/audit/"
@@ -1066,15 +1066,18 @@
         "landscape and vertical composed independently; duration/aspect/disclosure verified from current rules"
       ],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "scripts/tests/test_platform_variants.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
-        "2026-12-12 platform docs verified: Shorts <=3min, API 10min/360-4096px, AI disclosure required; composition not implemented"
+        "2026-12-12 platform docs verified: Shorts <=3min, API 10min/360-4096px, AI disclosure required; composition not implemented",
+        "merged b3df170; 16 tests; aspect derived, duration conflicts rejected, TikTok px bounds, advisory limits opt-in; low: exact 1% boundary rejected; empty shots array raises"
       ]
     },
     {

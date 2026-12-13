@@ -63,3 +63,4 @@
 2026-12-13 MERGE selective repair e39062d; pipeline 436 OK (287.9s); E6 verified
 2026-12-13 FIX task state: C2 verified (5daba93); E6 verified (e39062d)
 2026-12-13 COVERAGE refreshed: 539 tracked, 526 hashed, 13 excluded, 10/10 spot check; A1 verified metadata-only
+2026-12-13 MERGE platform variants b3df170; tooling OK; G4 verified
