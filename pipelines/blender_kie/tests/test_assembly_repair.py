@@ -123,6 +123,40 @@ class AssemblyRepairTests(unittest.TestCase):
 
         self.assertEqual(self.approval_bytes(), before)
 
+    def test_manifest_missing_entry_blocks_without_partial_write(self):
+        ir = test_ir(durations=(4, 5))
+        self.approve_all(ir)
+        assembly_v2.assemble(self.run, ir)
+        manifest_path = self.run / "assembly.json"
+        manifest = core._read_json(manifest_path)
+        manifest["segments"].pop(1)  # s02's record is gone, as after an interrupted write
+        core._write_json(manifest_path, manifest)
+        before = manifest_path.read_bytes()
+        self.corrupt("seg-02.mp4")
+
+        plan = assembly_v2.repair(self.run, ir)
+
+        self.assertEqual(plan["rebuilt"], [])
+        self.assertEqual(len(plan["blocked"]), 1)
+        self.assertEqual(plan["blocked"][0]["shot_id"], "s02")
+        self.assertIn("manifest incomplete", plan["blocked"][0]["reason"])
+        self.assertEqual(manifest_path.read_bytes(), before)
+
+    def test_unreadable_sequence_is_invalidated_despite_valid_segments(self):
+        ir = test_ir(durations=(4,))
+        self.approve_all(ir, colors=("red",))
+        assembly_v2.assemble(self.run, ir)
+        sequence = self.run / "sequence.mp4"
+        sequence.write_bytes(sequence.read_bytes()[:1024])  # truncation drops the moov atom
+
+        plan = assembly_v2.repair(self.run, ir)
+
+        self.assertEqual(plan["rebuild"], [])
+        self.assertEqual(plan["valid_segments"], ["s01"])
+        self.assertIn("sequence.mp4", plan["invalidated"])
+        self.assertIn("sequence-captioned.mp4", plan["invalidated"])
+        self.assertNotIn("sequence.mp4", plan["valid_outputs"])
+
 
 if __name__ == "__main__":
     unittest.main()

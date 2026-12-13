@@ -393,7 +393,11 @@ def check(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline=No
     if not sequence.exists():
         errors.append("sequence.mp4 missing")
         return errors
-    probe = core.ffprobe(sequence)
+    try:
+        probe = core.ffprobe(sequence)
+    except (subprocess.CalledProcessError, OSError, ValueError):
+        errors.append("sequence.mp4 cannot be probed")
+        return errors
     if probe["frames"] != total:
         errors.append(f"sequence has {probe['frames']} frames, expected {total}")
     if (probe["width"], probe["height"]) != (width, height):
@@ -409,19 +413,24 @@ MAX_REBUILD_ATTEMPTS = 2
 _DERIVED_OUTPUTS = ("sequence.mp4", "sequence-captioned.mp4", "captions.srt", "captions.ass")
 
 
-def _update_segment_records(manifest, records):
-    """Replace matching manifest entries in place; return True when anything changed."""
+def _manifest_slot(manifest, entry):
+    """The entry's ordinal slot, or None when the manifest cannot hold its record."""
     segments = manifest.get("segments")
-    if not isinstance(segments, list):
-        return False
-    by_key = {(record["ordinal"], record["shot_id"]): record for record in records}
-    changed = False
-    for index, entry in enumerate(segments):
-        key = (entry.get("ordinal"), entry.get("shot_id"))
-        if key in by_key:
-            segments[index] = by_key[key]
-            changed = True
-    return changed
+    slot = entry["ordinal"] - 1
+    if (not isinstance(segments, list) or slot < 0 or slot >= len(segments)
+            or not isinstance(segments[slot], dict)
+            or (segments[slot].get("ordinal"), segments[slot].get("shot_id"))
+            != (entry["ordinal"], entry["shot_id"])):
+        return None
+    return slot
+
+
+def _sequence_error(errors):
+    """True when check() blamed sequence.mp4 itself, not the captioned copy."""
+    return any(error.startswith("sequence.mp4")
+               or error.startswith("sequence has ")
+               or error.startswith("sequence is ")
+               for error in errors)
 
 
 def repair(run_dir, ir, inputs_sha_for=None, timeline=None):
@@ -447,6 +456,7 @@ def repair(run_dir, ir, inputs_sha_for=None, timeline=None):
     (run_dir / "assembly").mkdir(parents=True, exist_ok=True)
 
     rebuild, valid_segments, rebuilt, blocked = [], [], [], []
+    records, manifest_incomplete = [], False
     for entry in entries:
         shot_id = entry["shot_id"]
         source = run_dir / "shots" / shot_id / "candidate.mp4"
@@ -466,12 +476,21 @@ def repair(run_dir, ir, inputs_sha_for=None, timeline=None):
         for attempt in range(1, MAX_REBUILD_ATTEMPTS + 1):
             try:
                 _rebuild(source, target, entry["frames"], width, height, fps)
+                frames = core.ffprobe(target)["frames"]
+                if frames != entry["frames"]:
+                    raise ValueError(f"rebuilt segment has {frames} frames, "
+                                     f"expected {entry['frames']}")
             except (subprocess.CalledProcessError, OSError, ValueError) as exc:
                 last_error = f"attempt {attempt}: {exc}"
                 continue
+            slot = _manifest_slot(manifest, entry)
+            if slot is None:
+                blocked.append({"shot_id": shot_id,
+                                "reason": "manifest incomplete; run assemble"})
+                manifest_incomplete = True
+                break
+            records.append((slot, _segment_record(entry, source, identity, target)))
             rebuilt.append(shot_id)
-            stored_by_slot[(entry["ordinal"], shot_id)] = _segment_record(
-                entry, source, identity, target)
             break
         else:
             blocked.append({
@@ -480,14 +499,13 @@ def repair(run_dir, ir, inputs_sha_for=None, timeline=None):
                           f"{last_error}",
             })
 
-    if rebuilt:
-        records = [stored_by_slot[(entry["ordinal"], entry["shot_id"])]
-                   for entry in entries if entry["shot_id"] in rebuilt]
-        if _update_segment_records(manifest, records):
-            core._write_json(manifest_path, manifest)
+    if records and not manifest_incomplete:
+        for slot, record in records:
+            manifest["segments"][slot] = record
+        core._write_json(manifest_path, manifest)
 
     invalidated, valid_outputs = set(), set()
-    if rebuild:
+    if rebuild or _sequence_error(errors):
         invalidated.update(("sequence.mp4", "sequence-captioned.mp4"))
         if timeline is not None:
             invalidated.update(("captions.srt", "captions.ass"))
