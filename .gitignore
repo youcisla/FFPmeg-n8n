@@ -87,3 +87,4 @@ __pycache__/
 # Cockpit job logs (redacted, runtime only)
 dashboard/.jobs/
 dashboard/.tmp/
+*.csv
