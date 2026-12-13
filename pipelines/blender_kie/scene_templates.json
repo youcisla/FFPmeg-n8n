@@ -2,369 +2,819 @@
   "schema_version": 1,
   "characters": {
     "char.employee": {
-      "aliases": ["employee", "cashier", "clerk"],
+      "aliases": [
+        "employee",
+        "cashier",
+        "clerk"
+      ],
       "palette": "#c9a06a"
     },
     "char.worker": {
-      "aliases": ["worker", "technician"],
+      "aliases": [
+        "worker",
+        "technician"
+      ],
       "palette": "#7d8a9a"
     },
     "char.customer": {
-      "aliases": ["customer", "shopper"],
+      "aliases": [
+        "customer",
+        "shopper"
+      ],
       "palette": "#d8a05a"
     },
     "char.pedestrian": {
-      "aliases": ["pedestrian", "passerby"],
+      "aliases": [
+        "pedestrian",
+        "passerby"
+      ],
       "palette": "#8a9ba8"
     },
     "char.analyst": {
-      "aliases": ["analyst", "presenter"],
+      "aliases": [
+        "analyst",
+        "presenter"
+      ],
       "palette": "#b0a0d0"
     }
   },
   "props": {
     "prop.vhs_tape": {
-      "aliases": ["vhs_tape", "tape", "cassette"],
+      "aliases": [
+        "vhs_tape",
+        "tape",
+        "cassette"
+      ],
       "shape": "box",
-      "scale": [0.25, 0.4, 0.1],
+      "scale": [
+        0.25,
+        0.4,
+        0.1
+      ],
       "palette": "#20242c"
     },
     "prop.shelf_row": {
-      "aliases": ["shelf", "shelf_row"],
+      "aliases": [
+        "shelf",
+        "shelf_row"
+      ],
       "shape": "box",
-      "scale": [0.6, 6.0, 2.0],
+      "scale": [
+        0.6,
+        6.0,
+        2.0
+      ],
       "palette": "#5a4632"
     },
     "prop.counter": {
-      "aliases": ["counter", "register"],
+      "aliases": [
+        "counter",
+        "register"
+      ],
       "shape": "box",
-      "scale": [3.0, 0.8, 1.0],
+      "scale": [
+        3.0,
+        0.8,
+        1.0
+      ],
       "palette": "#6b5540"
     },
     "prop.desk": {
-      "aliases": ["desk", "workstation"],
+      "aliases": [
+        "desk",
+        "workstation"
+      ],
       "shape": "box",
-      "scale": [2.0, 1.0, 0.75],
+      "scale": [
+        2.0,
+        1.0,
+        0.75
+      ],
       "palette": "#7a614a"
     },
     "prop.chair": {
-      "aliases": ["chair", "seat"],
+      "aliases": [
+        "chair",
+        "seat"
+      ],
       "shape": "box",
-      "scale": [0.5, 0.5, 0.9],
+      "scale": [
+        0.5,
+        0.5,
+        0.9
+      ],
       "palette": "#3a4a5a"
     },
     "prop.computer": {
-      "aliases": ["computer", "monitor", "screen"],
+      "aliases": [
+        "computer",
+        "monitor",
+        "screen"
+      ],
       "shape": "box",
-      "scale": [0.7, 0.1, 0.45],
+      "scale": [
+        0.7,
+        0.1,
+        0.45
+      ],
       "palette": "#101820"
     },
     "prop.conveyor": {
-      "aliases": ["conveyor", "belt"],
+      "aliases": [
+        "conveyor",
+        "belt"
+      ],
       "shape": "box",
-      "scale": [6.0, 1.0, 0.8],
+      "scale": [
+        6.0,
+        1.0,
+        0.8
+      ],
       "palette": "#4a4f55"
     },
     "prop.crate": {
-      "aliases": ["crate", "packing_crate"],
+      "aliases": [
+        "crate",
+        "packing_crate"
+      ],
       "shape": "box",
-      "scale": [0.8, 0.8, 0.8],
+      "scale": [
+        0.8,
+        0.8,
+        0.8
+      ],
       "palette": "#8a6a3a"
     },
     "prop.machine": {
-      "aliases": ["machine", "press"],
+      "aliases": [
+        "machine",
+        "press"
+      ],
       "shape": "box",
-      "scale": [2.0, 1.5, 2.4],
+      "scale": [
+        2.0,
+        1.5,
+        2.4
+      ],
       "palette": "#6a7076"
     },
     "prop.storefront": {
-      "aliases": ["storefront", "facade"],
+      "aliases": [
+        "storefront",
+        "facade"
+      ],
       "shape": "box",
-      "scale": [8.0, 0.4, 3.0],
+      "scale": [
+        8.0,
+        0.4,
+        3.0
+      ],
       "palette": "#8a7a62"
     },
     "prop.streetlamp": {
-      "aliases": ["streetlamp", "lamp_post"],
+      "aliases": [
+        "streetlamp",
+        "lamp_post"
+      ],
       "shape": "cylinder",
-      "scale": [0.2, 0.2, 4.0],
+      "scale": [
+        0.2,
+        0.2,
+        4.0
+      ],
       "palette": "#2f3438"
     },
     "prop.bench": {
-      "aliases": ["bench"],
+      "aliases": [
+        "bench"
+      ],
       "shape": "box",
-      "scale": [1.8, 0.5, 0.5],
+      "scale": [
+        1.8,
+        0.5,
+        0.5
+      ],
       "palette": "#5a4632"
     },
     "prop.sofa": {
-      "aliases": ["sofa", "couch"],
+      "aliases": [
+        "sofa",
+        "couch"
+      ],
       "shape": "box",
-      "scale": [2.6, 1.0, 0.8],
+      "scale": [
+        2.6,
+        1.0,
+        0.8
+      ],
       "palette": "#6a4a5a"
     },
     "prop.tv": {
-      "aliases": ["tv", "television"],
+      "aliases": [
+        "tv",
+        "television"
+      ],
       "shape": "box",
-      "scale": [2.4, 0.2, 1.4],
+      "scale": [
+        2.4,
+        0.2,
+        1.4
+      ],
       "palette": "#161a1e"
     },
     "prop.chart_board": {
-      "aliases": ["chart_board", "whiteboard"],
+      "aliases": [
+        "chart_board",
+        "whiteboard"
+      ],
       "shape": "box",
-      "scale": [4.0, 0.2, 2.4],
+      "scale": [
+        4.0,
+        0.2,
+        2.4
+      ],
       "palette": "#e8e4da"
     },
     "prop.map_table": {
-      "aliases": ["map_table", "map_table_top"],
+      "aliases": [
+        "map_table",
+        "map_table_top"
+      ],
       "shape": "box",
-      "scale": [2.5, 1.2, 0.8],
+      "scale": [
+        2.5,
+        1.2,
+        0.8
+      ],
       "palette": "#4a5a4a"
     }
   },
   "templates": {
     "retail_aisle": {
-      "aliases": ["retail", "aisle", "video_store"],
+      "aliases": [
+        "retail",
+        "aisle",
+        "video_store"
+      ],
       "fps": 24,
       "frames": 144,
       "environment": {
-        "kind": "aisle",
+        "kind": "room",
         "location": "loc.retail_aisle",
         "palette": {
-          "wall": "#d8cdb8",
-          "floor": "#8a7a62",
+          "subject": "#d8cdb8",
+          "ground": "#8a7a62",
           "accent": "#c8452f"
         },
         "geometry": [
           {
             "id": "env.floor",
             "shape": "box",
-            "position": [0.0, 0.0, -0.05],
-            "scale": [12.0, 8.0, 0.1]
+            "position": [
+              0.0,
+              0.0,
+              -0.05
+            ],
+            "scale": [
+              12.0,
+              8.0,
+              0.1
+            ]
           },
           {
             "id": "env.wall.back",
             "shape": "box",
-            "position": [0.0, 4.0, 2.0],
-            "scale": [12.0, 0.2, 4.0]
+            "position": [
+              0.0,
+              4.0,
+              2.0
+            ],
+            "scale": [
+              12.0,
+              0.2,
+              4.0
+            ]
           }
         ]
       },
       "camera": {
         "path": "pan",
         "target": "char.employee",
-        "motivations": ["pan along the shelf rows", "push toward the counter"]
+        "motivations": [
+          "pan along the shelf rows",
+          "push toward the counter"
+        ]
       },
       "character_slots": [
-        {"id": "char.employee", "position": [0.0, -1.0, 0.0]}
+        {
+          "id": "char.employee",
+          "position": [
+            0.0,
+            -1.0,
+            0.0
+          ]
+        }
       ],
       "prop_slots": [
-        {"id": "prop.shelf_row.north", "prop": "prop.shelf_row", "position": [-3.0, 2.0, 1.0]},
-        {"id": "prop.shelf_row.south", "prop": "prop.shelf_row", "position": [3.0, 2.0, 1.0]},
-        {"id": "prop.counter", "prop": "prop.counter", "position": [0.0, -2.0, 0.5]},
-        {"id": "prop.vhs_tape", "prop": "prop.vhs_tape", "position": [0.4, -1.4, 1.05]}
+        {
+          "id": "prop.shelf_row.north",
+          "prop": "prop.shelf_row",
+          "position": [
+            -3.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "id": "prop.shelf_row.south",
+          "prop": "prop.shelf_row",
+          "position": [
+            3.0,
+            2.0,
+            1.0
+          ]
+        },
+        {
+          "id": "prop.counter",
+          "prop": "prop.counter",
+          "position": [
+            0.0,
+            -2.0,
+            0.5
+          ]
+        },
+        {
+          "id": "prop.vhs_tape",
+          "prop": "prop.vhs_tape",
+          "position": [
+            0.4,
+            -1.4,
+            1.05
+          ]
+        }
       ]
     },
     "office": {
-      "aliases": ["cubicle", "workplace"],
+      "aliases": [
+        "cubicle",
+        "workplace"
+      ],
       "fps": 24,
       "frames": 120,
       "environment": {
         "kind": "room",
         "location": "loc.office",
         "palette": {
-          "wall": "#d6d9dc",
-          "floor": "#6f7276",
+          "subject": "#d6d9dc",
+          "ground": "#6f7276",
           "accent": "#3d6fa8"
         },
         "geometry": [
           {
             "id": "env.floor",
             "shape": "box",
-            "position": [0.0, 0.0, -0.05],
-            "scale": [10.0, 8.0, 0.1]
+            "position": [
+              0.0,
+              0.0,
+              -0.05
+            ],
+            "scale": [
+              10.0,
+              8.0,
+              0.1
+            ]
           },
           {
             "id": "env.wall.back",
             "shape": "box",
-            "position": [0.0, 4.0, 2.0],
-            "scale": [10.0, 0.2, 4.0]
+            "position": [
+              0.0,
+              4.0,
+              2.0
+            ],
+            "scale": [
+              10.0,
+              0.2,
+              4.0
+            ]
           }
         ]
       },
       "camera": {
         "path": "push",
         "target": "char.employee",
-        "motivations": ["push toward the desk", "hold on the workstation"]
+        "motivations": [
+          "push toward the desk",
+          "hold on the workstation"
+        ]
       },
       "character_slots": [
-        {"id": "char.employee", "position": [0.0, 0.0, 0.0]}
+        {
+          "id": "char.employee",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
       ],
       "prop_slots": [
-        {"id": "prop.desk", "prop": "prop.desk", "position": [0.0, 1.2, 0.4]},
-        {"id": "prop.chair", "prop": "prop.chair", "position": [0.0, 2.0, 0.45]},
-        {"id": "prop.computer", "prop": "prop.computer", "position": [0.0, 1.05, 0.9]}
+        {
+          "id": "prop.desk",
+          "prop": "prop.desk",
+          "position": [
+            0.0,
+            1.2,
+            0.4
+          ]
+        },
+        {
+          "id": "prop.chair",
+          "prop": "prop.chair",
+          "position": [
+            0.0,
+            2.0,
+            0.45
+          ]
+        },
+        {
+          "id": "prop.computer",
+          "prop": "prop.computer",
+          "position": [
+            0.0,
+            1.05,
+            0.9
+          ]
+        }
       ]
     },
     "factory_floor": {
-      "aliases": ["factory", "plant"],
+      "aliases": [
+        "factory",
+        "plant"
+      ],
       "fps": 24,
       "frames": 168,
       "environment": {
         "kind": "room",
         "location": "loc.factory_floor",
         "palette": {
-          "wall": "#8d9297",
-          "floor": "#575c60",
+          "subject": "#8d9297",
+          "ground": "#575c60",
           "accent": "#e0a32a"
         },
         "geometry": [
           {
             "id": "env.floor",
             "shape": "box",
-            "position": [0.0, 0.0, -0.05],
-            "scale": [14.0, 10.0, 0.1]
+            "position": [
+              0.0,
+              0.0,
+              -0.05
+            ],
+            "scale": [
+              14.0,
+              10.0,
+              0.1
+            ]
           },
           {
             "id": "env.wall.back",
             "shape": "box",
-            "position": [0.0, 5.0, 2.5],
-            "scale": [14.0, 0.2, 5.0]
+            "position": [
+              0.0,
+              5.0,
+              2.5
+            ],
+            "scale": [
+              14.0,
+              0.2,
+              5.0
+            ]
           }
         ]
       },
       "camera": {
         "path": "tracking",
         "target": "char.worker",
-        "motivations": ["track the worker along the conveyor", "crane over the machine"]
+        "motivations": [
+          "track the worker along the conveyor",
+          "crane over the machine"
+        ]
       },
       "character_slots": [
-        {"id": "char.worker", "position": [0.0, 0.0, 0.0]}
+        {
+          "id": "char.worker",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
       ],
       "prop_slots": [
-        {"id": "prop.conveyor", "prop": "prop.conveyor", "position": [0.0, 1.0, 0.4]},
-        {"id": "prop.crate", "prop": "prop.crate", "position": [-2.0, 1.0, 0.4]},
-        {"id": "prop.machine", "prop": "prop.machine", "position": [3.0, 2.0, 1.2]}
+        {
+          "id": "prop.conveyor",
+          "prop": "prop.conveyor",
+          "position": [
+            0.0,
+            1.0,
+            0.4
+          ]
+        },
+        {
+          "id": "prop.crate",
+          "prop": "prop.crate",
+          "position": [
+            -2.0,
+            1.0,
+            0.4
+          ]
+        },
+        {
+          "id": "prop.machine",
+          "prop": "prop.machine",
+          "position": [
+            3.0,
+            2.0,
+            1.2
+          ]
+        }
       ]
     },
     "street": {
-      "aliases": ["sidewalk", "storefront_street"],
+      "aliases": [
+        "sidewalk",
+        "storefront_street"
+      ],
       "fps": 24,
       "frames": 132,
       "environment": {
         "kind": "storefront",
         "location": "loc.street",
         "palette": {
-          "wall": "#b9b2a6",
-          "floor": "#5c5a56",
+          "subject": "#b9b2a6",
+          "ground": "#5c5a56",
           "accent": "#a83d2d"
         },
         "geometry": [
           {
             "id": "env.floor",
             "shape": "box",
-            "position": [0.0, 0.0, -0.05],
-            "scale": [16.0, 10.0, 0.1]
+            "position": [
+              0.0,
+              0.0,
+              -0.05
+            ],
+            "scale": [
+              16.0,
+              10.0,
+              0.1
+            ]
           },
           {
             "id": "env.wall.back",
             "shape": "box",
-            "position": [0.0, 5.0, 2.0],
-            "scale": [16.0, 0.2, 4.0]
+            "position": [
+              0.0,
+              5.0,
+              2.0
+            ],
+            "scale": [
+              16.0,
+              0.2,
+              4.0
+            ]
           }
         ]
       },
       "camera": {
         "path": "dolly",
         "target": "char.pedestrian",
-        "motivations": ["dolly past the storefront", "pan along the sidewalk"]
+        "motivations": [
+          "dolly past the storefront",
+          "pan along the sidewalk"
+        ]
       },
       "character_slots": [
-        {"id": "char.pedestrian", "position": [0.0, 0.0, 0.0]}
+        {
+          "id": "char.pedestrian",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
       ],
       "prop_slots": [
-        {"id": "prop.storefront", "prop": "prop.storefront", "position": [0.0, 4.0, 1.5]},
-        {"id": "prop.streetlamp", "prop": "prop.streetlamp", "position": [-3.0, 0.0, 2.0]},
-        {"id": "prop.bench", "prop": "prop.bench", "position": [2.0, 0.0, 0.25]}
+        {
+          "id": "prop.storefront",
+          "prop": "prop.storefront",
+          "position": [
+            0.0,
+            4.0,
+            1.5
+          ]
+        },
+        {
+          "id": "prop.streetlamp",
+          "prop": "prop.streetlamp",
+          "position": [
+            -3.0,
+            0.0,
+            2.0
+          ]
+        },
+        {
+          "id": "prop.bench",
+          "prop": "prop.bench",
+          "position": [
+            2.0,
+            0.0,
+            0.25
+          ]
+        }
       ]
     },
     "living_room": {
-      "aliases": ["lounge", "den"],
+      "aliases": [
+        "lounge",
+        "den"
+      ],
       "fps": 24,
       "frames": 120,
       "environment": {
         "kind": "room",
         "location": "loc.living_room",
         "palette": {
-          "wall": "#d8c8b0",
-          "floor": "#7a5a3a",
+          "subject": "#d8c8b0",
+          "ground": "#7a5a3a",
           "accent": "#4a6a8a"
         },
         "geometry": [
           {
             "id": "env.floor",
             "shape": "box",
-            "position": [0.0, 0.0, -0.05],
-            "scale": [9.0, 8.0, 0.1]
+            "position": [
+              0.0,
+              0.0,
+              -0.05
+            ],
+            "scale": [
+              9.0,
+              8.0,
+              0.1
+            ]
           },
           {
             "id": "env.wall.back",
             "shape": "box",
-            "position": [0.0, 4.0, 2.0],
-            "scale": [9.0, 0.2, 4.0]
+            "position": [
+              0.0,
+              4.0,
+              2.0
+            ],
+            "scale": [
+              9.0,
+              0.2,
+              4.0
+            ]
           }
         ]
       },
       "camera": {
         "path": "static",
         "target": "char.customer",
-        "motivations": ["static two-shot of the sofa and TV", "push toward the tape"]
+        "motivations": [
+          "static two-shot of the sofa and TV",
+          "push toward the tape"
+        ]
       },
       "character_slots": [
-        {"id": "char.customer", "position": [0.0, 0.0, 0.0]}
+        {
+          "id": "char.customer",
+          "position": [
+            0.0,
+            0.0,
+            0.0
+          ]
+        }
       ],
       "prop_slots": [
-        {"id": "prop.sofa", "prop": "prop.sofa", "position": [0.0, 1.6, 0.4]},
-        {"id": "prop.tv", "prop": "prop.tv", "position": [0.0, 3.2, 1.2]},
-        {"id": "prop.vhs_tape", "prop": "prop.vhs_tape", "position": [0.6, -0.6, 0.3]}
+        {
+          "id": "prop.sofa",
+          "prop": "prop.sofa",
+          "position": [
+            0.0,
+            1.6,
+            0.4
+          ]
+        },
+        {
+          "id": "prop.tv",
+          "prop": "prop.tv",
+          "position": [
+            0.0,
+            3.2,
+            1.2
+          ]
+        },
+        {
+          "id": "prop.vhs_tape",
+          "prop": "prop.vhs_tape",
+          "position": [
+            0.6,
+            -0.6,
+            0.3
+          ]
+        }
       ]
     },
     "chart_map_backdrop": {
-      "aliases": ["chart", "map", "chart_map", "backdrop"],
+      "aliases": [
+        "chart",
+        "map",
+        "chart_map",
+        "backdrop"
+      ],
       "fps": 24,
       "frames": 132,
       "environment": {
         "kind": "room",
         "location": "loc.chart_map_backdrop",
         "palette": {
-          "wall": "#dde2e6",
-          "floor": "#6a7076",
+          "subject": "#dde2e6",
+          "ground": "#6a7076",
           "accent": "#2f6f5a"
         },
         "geometry": [
           {
             "id": "env.floor",
             "shape": "box",
-            "position": [0.0, 0.0, -0.05],
-            "scale": [11.0, 8.0, 0.1]
+            "position": [
+              0.0,
+              0.0,
+              -0.05
+            ],
+            "scale": [
+              11.0,
+              8.0,
+              0.1
+            ]
           },
           {
             "id": "env.wall.back",
             "shape": "box",
-            "position": [0.0, 4.0, 2.0],
-            "scale": [11.0, 0.2, 4.0]
+            "position": [
+              0.0,
+              4.0,
+              2.0
+            ],
+            "scale": [
+              11.0,
+              0.2,
+              4.0
+            ]
           }
         ]
       },
       "camera": {
         "path": "push",
         "target": "char.analyst",
-        "motivations": ["push toward the chart board", "orbit the map table"]
+        "motivations": [
+          "push toward the chart board",
+          "orbit the map table"
+        ]
       },
       "character_slots": [
-        {"id": "char.analyst", "position": [0.0, -0.5, 0.0]}
+        {
+          "id": "char.analyst",
+          "position": [
+            0.0,
+            -0.5,
+            0.0
+          ]
+        }
       ],
       "prop_slots": [
-        {"id": "prop.chart_board", "prop": "prop.chart_board", "position": [0.0, 2.4, 1.8]},
-        {"id": "prop.map_table", "prop": "prop.map_table", "position": [0.0, -1.0, 0.6]}
+        {
+          "id": "prop.chart_board",
+          "prop": "prop.chart_board",
+          "position": [
+            0.0,
+            2.4,
+            1.8
+          ]
+        },
+        {
+          "id": "prop.map_table",
+          "prop": "prop.map_table",
+          "position": [
+            0.0,
+            -1.0,
+            0.6
+          ]
+        }
       ]
     }
   }

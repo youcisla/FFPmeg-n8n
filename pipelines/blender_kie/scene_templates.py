@@ -123,8 +123,9 @@ def _validate_registry(registry):
         if not isinstance(environment.get("location"), str) or not environment["location"]:
             raise ValueError("template " + name + ".environment.location must be a string")
         palette = environment.get("palette")
-        if not isinstance(palette, dict) or not palette:
-            raise ValueError("template " + name + ".environment.palette must be an object")
+        if not isinstance(palette, dict) or set(palette) != {"ground", "subject", "accent"}:
+            raise ValueError("template " + name
+                             + ".environment.palette must have ground, subject and accent")
         for key, colour in palette.items():
             if not isinstance(colour, str) or not HEX.fullmatch(colour):
                 raise ValueError("template " + name + ".environment.palette." + key
@@ -457,6 +458,8 @@ def build_from_template(template_id, shot_overrides=None):
             "end": end_frame,
         })
 
+    # retail_aisle declares kind "room" on purpose: bpy_source then emits only its generic
+    # floor, and the template's own shelf/counter objects are the single source of shelves.
     environment = {
         "kind": template["environment"]["kind"],
         "location": template["environment"]["location"],
@@ -467,6 +470,8 @@ def build_from_template(template_id, shot_overrides=None):
         "shot_id": shot_id,
         "fps": fps,
         "frames": frames,
+        "lighting": "",
+        "transition": "cut",
         "environment": environment,
         "objects": objects,
         "camera": camera,

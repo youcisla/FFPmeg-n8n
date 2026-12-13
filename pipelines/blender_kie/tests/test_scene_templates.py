@@ -3,16 +3,20 @@
 import json
 import math
 import sys
+import tempfile
 import unittest
 from pathlib import Path
 
 ROOT = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT))
 
+import scene_builder  # noqa: E402
 import scene_templates  # noqa: E402
 
 REGISTRY = ROOT / "scene_templates.json"
-SCENE_KEYS = {"shot_id", "fps", "frames", "environment", "objects", "camera", "actions"}
+SCENE_KEYS = {"shot_id", "fps", "frames", "lighting", "transition",
+              "environment", "objects", "camera", "actions"}
+PALETTE_KEYS = {"ground", "subject", "accent"}
 
 
 class SceneTemplateTests(unittest.TestCase):
@@ -25,6 +29,9 @@ class SceneTemplateTests(unittest.TestCase):
             with self.subTest(template=name):
                 scene = scene_templates.build_from_template(name)
                 self.assertEqual(set(scene), SCENE_KEYS)
+                self.assertEqual(scene["lighting"], "")
+                self.assertEqual(scene["transition"], "cut")
+                self.assertEqual(set(scene["environment"]["palette"]), PALETTE_KEYS)
                 self.assertTrue(scene["objects"])
                 object_ids = [obj["id"] for obj in scene["objects"]]
                 self.assertEqual(len(object_ids), len(set(object_ids)))
@@ -37,7 +44,7 @@ class SceneTemplateTests(unittest.TestCase):
 
     def test_retail_places_shelves_counter_and_tape(self):
         scene = scene_templates.build_from_template("retail")
-        self.assertEqual(scene["environment"]["kind"], "aisle")
+        self.assertEqual(scene["environment"]["kind"], "room")
         self.assertEqual(scene["environment"]["location"], "loc.retail_aisle")
         props = {obj["id"]: obj for obj in scene["objects"] if obj["kind"] == "prop"}
         shelves = [props[ident] for ident in props if ident.startswith("prop.shelf_row")]
@@ -51,7 +58,7 @@ class SceneTemplateTests(unittest.TestCase):
             "retail_aisle",
             {"shot_id": "factory_floor_shot", "prompt": "factory floor with machines"})
         self.assertEqual(retail["environment"]["location"], "loc.retail_aisle")
-        self.assertEqual(retail["environment"]["kind"], "aisle")
+        self.assertEqual(retail["environment"]["kind"], "room")
         factory = scene_templates.build_from_template("factory_floor")
         self.assertEqual(factory["environment"]["location"], "loc.factory_floor")
         self.assertNotEqual(retail["environment"]["location"],
@@ -115,17 +122,42 @@ class SceneTemplateTests(unittest.TestCase):
                        for alias in entry["aliases"]]
             self.assertEqual(len(aliases), len(set(aliases)))
 
-    def test_registry_json_round_trip_is_byte_stable(self):
-        raw = REGISTRY.read_bytes()
-        first = json.dumps(json.loads(raw), sort_keys=True, separators=(",", ":")).encode()
-        second = json.dumps(json.loads(first), sort_keys=True, separators=(",", ":")).encode()
-        self.assertEqual(first, second)
-        self.assertEqual(json.loads(raw), self.registry)
-        first_load = json.dumps(scene_templates.load_registry(), sort_keys=True,
-                                separators=(",", ":")).encode()
-        second_load = json.dumps(scene_templates.load_registry(), sort_keys=True,
-                                 separators=(",", ":")).encode()
-        self.assertEqual(first_load, second_load)
+    def test_ambiguous_prop_slot_fails(self):
+        with self.assertRaises(ValueError) as caught:
+            scene_templates.build_from_template("retail_aisle", {"staging": {
+                "props": [{"id": "shelf_row", "position": [0.0, 0.0, 0.0]}],
+            }})
+        self.assertIn("ambiguous", str(caught.exception))
+
+    def test_attach_cycle_fails(self):
+        with self.assertRaises(ValueError) as caught:
+            scene_templates.build_from_template("retail_aisle", {"staging": {
+                "props": [
+                    {"id": "counter", "attach_to": "tape"},
+                    {"id": "tape", "attach_to": "counter"},
+                ],
+            }})
+        self.assertIn("cycle", str(caught.exception))
+
+    def test_bpy_source_accepts_every_template_scene(self):
+        for name in sorted(self.registry["templates"]):
+            with self.subTest(template=name):
+                source = scene_builder.bpy_source(
+                    scene_templates.build_from_template(name))
+                self.assertTrue(source.startswith("import bpy"))
+                self.assertIn("bpy.ops.object.camera_add", source)
+
+    def test_registry_json_writes_are_byte_stable(self):
+        self.assertEqual(json.loads(REGISTRY.read_bytes()), self.registry)
+        written = []
+        for _ in range(2):
+            text = json.dumps(scene_templates.load_registry(), sort_keys=True,
+                              separators=(",", ":"))
+            with tempfile.TemporaryDirectory() as temp:
+                path = Path(temp) / "registry.json"
+                path.write_text(text, encoding="utf8")
+                written.append(path.read_bytes())
+        self.assertEqual(written[0], written[1])
 
 
 if __name__ == "__main__":
