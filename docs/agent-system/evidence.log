@@ -66,3 +66,4 @@
 2026-12-13 MERGE platform variants b3df170; tooling OK; G4 verified
 2026-12-13 H1 verified: toolchain smoke tests f7f005c/c342566; T-01..T-20 register
 2026-12-13 MERGE dashboard captions/provenance 81fd25b; cargo 28 passed; G1 partial
+2026-12-13 MERGE dashboard timeline/cost 231545e; cargo 37 passed; G1 verified
