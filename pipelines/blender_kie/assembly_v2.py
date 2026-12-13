@@ -85,6 +85,37 @@ def _rebuild(source, target, frames, width, height, fps):
     os.replace(tmp, target)
 
 
+def _segment_target(run_dir, ordinal):
+    return Path(run_dir) / "assembly" / f"seg-{ordinal:02d}.mp4"
+
+
+def _segment_reusable(target, stored, identity, frames):
+    """True only when the cache entry, the current source and the file bytes all agree."""
+    if not (target.exists()
+            and stored.get("identity") == identity
+            and stored.get("frames") == frames
+            and stored.get("segment_sha256") == core._sha256_file(target)):
+        return False
+    try:
+        return core.ffprobe(target)["frames"] == frames
+    except (subprocess.CalledProcessError, OSError, ValueError):
+        return False
+
+
+def _segment_record(entry, source, identity, target):
+    return {
+        "ordinal": entry["ordinal"],
+        "shot_id": entry["shot_id"],
+        "duration_seconds": entry["duration_seconds"],
+        "frames": entry["frames"],
+        "source": str(source),
+        "source_sha256": identity["source_sha256"],
+        "identity": identity,
+        "segment": str(target),
+        "segment_sha256": core._sha256_file(target),
+    }
+
+
 def plan_frames(ir, width=None, height=None):
     cinematic_ir.validate(ir)
     # Frame counts do not depend on size, but the resolved profile must be valid here too.
@@ -202,30 +233,13 @@ def assemble(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline
         source = run_dir / "shots" / entry["shot_id"] / "candidate.mp4"
         if not source.exists():
             raise AssemblyError("approved candidate is missing for shot " + entry["shot_id"])
-        target = seg_dir / f"seg-{entry['ordinal']:02d}.mp4"
+        target = _segment_target(run_dir, entry["ordinal"])
         identity = segment_identity(entry["shot_id"], source, entry["frames"], fps,
                                     width=width, height=height)
         stored = stored_by_slot.get((entry["ordinal"], entry["shot_id"])) or {}
-        reusable = (
-            target.exists()
-            and stored.get("identity") == identity
-            and stored.get("frames") == entry["frames"]
-            and stored.get("segment_sha256") == core._sha256_file(target)
-            and core.ffprobe(target)["frames"] == entry["frames"]
-        )
-        if not reusable:
+        if not _segment_reusable(target, stored, identity, entry["frames"]):
             _rebuild(source, target, entry["frames"], width, height, fps)
-        segments.append({
-            "ordinal": entry["ordinal"],
-            "shot_id": entry["shot_id"],
-            "duration_seconds": entry["duration_seconds"],
-            "frames": entry["frames"],
-            "source": str(source),
-            "source_sha256": identity["source_sha256"],
-            "identity": identity,
-            "segment": str(target),
-            "segment_sha256": core._sha256_file(target),
-        })
+        segments.append(_segment_record(entry, source, identity, target))
         # Persist right after the swap: the segment is now usable and a later crash must
         # not make the next run rebuild or, worse, reuse it under an older identity.
         core._write_json(manifest_path, manifest)
@@ -379,7 +393,11 @@ def check(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline=No
     if not sequence.exists():
         errors.append("sequence.mp4 missing")
         return errors
-    probe = core.ffprobe(sequence)
+    try:
+        probe = core.ffprobe(sequence)
+    except (subprocess.CalledProcessError, OSError, ValueError):
+        errors.append("sequence.mp4 cannot be probed")
+        return errors
     if probe["frames"] != total:
         errors.append(f"sequence has {probe['frames']} frames, expected {total}")
     if (probe["width"], probe["height"]) != (width, height):
@@ -388,3 +406,126 @@ def check(run_dir, ir, inputs_sha_for=None, width=None, height=None, timeline=No
     if abs(probe["fps"] - fps) > 0.01:
         errors.append(f"sequence is {probe['fps']} fps, expected {fps}")
     return errors
+
+
+# IMP-E6: selective repair. Local segment normalization only; no provider is called.
+MAX_REBUILD_ATTEMPTS = 2
+_DERIVED_OUTPUTS = ("sequence.mp4", "sequence-captioned.mp4", "captions.srt", "captions.ass")
+
+
+def _manifest_slot(manifest, entry):
+    """The entry's ordinal slot, or None when the manifest cannot hold its record."""
+    segments = manifest.get("segments")
+    slot = entry["ordinal"] - 1
+    if (not isinstance(segments, list) or slot < 0 or slot >= len(segments)
+            or not isinstance(segments[slot], dict)
+            or (segments[slot].get("ordinal"), segments[slot].get("shot_id"))
+            != (entry["ordinal"], entry["shot_id"])):
+        return None
+    return slot
+
+
+def _sequence_error(errors):
+    """True when check() blamed sequence.mp4 itself, not the captioned copy."""
+    return any(error.startswith("sequence.mp4")
+               or error.startswith("sequence has ")
+               or error.startswith("sequence is ")
+               for error in errors)
+
+
+def repair(run_dir, ir, inputs_sha_for=None, timeline=None):
+    """Rebuild only the invalid segments and report what else must be regenerated.
+
+    Segment files are normalized locally, at most MAX_REBUILD_ATTEMPTS times each; approvals
+    and the ledger are never touched. Derived outputs are invalidated in the returned plan,
+    not deleted: the caller re-runs assemble to regenerate them.
+    """
+    run_dir = Path(run_dir)
+    entries, _, fps = plan_frames(ir)
+    width, height = _profile_dimensions(ir)
+    if timeline is not None:
+        _validated_timeline(timeline)
+    errors = check(run_dir, ir, inputs_sha_for=inputs_sha_for, timeline=timeline)
+
+    manifest_path = run_dir / "assembly.json"
+    manifest = core._read_json(manifest_path) or {}
+    stored_by_slot = {
+        (entry.get("ordinal"), entry.get("shot_id")): entry
+        for entry in (manifest.get("segments") or [])
+    }
+    (run_dir / "assembly").mkdir(parents=True, exist_ok=True)
+
+    rebuild, valid_segments, rebuilt, blocked = [], [], [], []
+    records, manifest_incomplete = [], False
+    for entry in entries:
+        shot_id = entry["shot_id"]
+        source = run_dir / "shots" / shot_id / "candidate.mp4"
+        target = _segment_target(run_dir, entry["ordinal"])
+        stored = stored_by_slot.get((entry["ordinal"], shot_id)) or {}
+        if source.exists():
+            identity = segment_identity(shot_id, source, entry["frames"], fps,
+                                        width=width, height=height)
+            if _segment_reusable(target, stored, identity, entry["frames"]):
+                valid_segments.append(shot_id)
+                continue
+        rebuild.append(shot_id)
+        if not source.exists():
+            blocked.append({"shot_id": shot_id, "reason": "source is missing"})
+            continue
+        last_error = None
+        for attempt in range(1, MAX_REBUILD_ATTEMPTS + 1):
+            try:
+                _rebuild(source, target, entry["frames"], width, height, fps)
+                frames = core.ffprobe(target)["frames"]
+                if frames != entry["frames"]:
+                    raise ValueError(f"rebuilt segment has {frames} frames, "
+                                     f"expected {entry['frames']}")
+            except (subprocess.CalledProcessError, OSError, ValueError) as exc:
+                last_error = f"attempt {attempt}: {exc}"
+                continue
+            slot = _manifest_slot(manifest, entry)
+            if slot is None:
+                blocked.append({"shot_id": shot_id,
+                                "reason": "manifest incomplete; run assemble"})
+                manifest_incomplete = True
+                break
+            records.append((slot, _segment_record(entry, source, identity, target)))
+            rebuilt.append(shot_id)
+            break
+        else:
+            blocked.append({
+                "shot_id": shot_id,
+                "reason": f"rebuild failed after {MAX_REBUILD_ATTEMPTS} attempts: "
+                          f"{last_error}",
+            })
+
+    if records and not manifest_incomplete:
+        for slot, record in records:
+            manifest["segments"][slot] = record
+        core._write_json(manifest_path, manifest)
+
+    invalidated, valid_outputs = set(), set()
+    if rebuild or _sequence_error(errors):
+        invalidated.update(("sequence.mp4", "sequence-captioned.mp4"))
+        if timeline is not None:
+            invalidated.update(("captions.srt", "captions.ass"))
+    elif (run_dir / "sequence.mp4").exists():
+        valid_outputs.add("sequence.mp4")
+    if timeline is not None:
+        caption_problems = _caption_errors(run_dir, timeline, manifest, width, height)
+        if rebuild or caption_problems:
+            invalidated.update(("sequence-captioned.mp4", "captions.srt", "captions.ass"))
+        else:
+            for name in ("sequence-captioned.mp4", "captions.srt", "captions.ass"):
+                if (run_dir / name).exists():
+                    valid_outputs.add(name)
+
+    return {
+        "rebuild": rebuild,
+        "rebuilt": rebuilt,
+        "valid_segments": valid_segments,
+        "invalidated": [name for name in _DERIVED_OUTPUTS if name in invalidated],
+        "valid_outputs": [name for name in _DERIVED_OUTPUTS if name in valid_outputs],
+        "blocked": blocked,
+        "errors": errors,
+    }
