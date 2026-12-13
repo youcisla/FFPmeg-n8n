@@ -1298,6 +1298,37 @@ fn count_srt_cues(text: &str) -> usize {
         .count()
 }
 
+/// `HH:MM:SS,mmm` to seconds; None when the stamp is not that shape.
+fn srt_seconds(stamp: &str) -> Option<f64> {
+    if !srt_stamp(stamp) {
+        return None;
+    }
+    let (clock, millis) = stamp.split_once(',')?;
+    let mut parts = clock.split(':');
+    let hours: f64 = parts.next()?.parse().ok()?;
+    let minutes: f64 = parts.next()?.parse().ok()?;
+    let seconds: f64 = parts.next()?.parse().ok()?;
+    let millis: f64 = millis.parse().ok()?;
+    Some(hours * 3600.0 + minutes * 60.0 + seconds + millis / 1000.0)
+}
+
+/// Cue spans in file order; `index` is the 1-based cue ordinal.
+fn srt_cues(text: &str) -> Vec<Value> {
+    let mut cues = Vec::new();
+    for line in text.lines() {
+        if let Some((start, end)) = line.trim().split_once(" --> ") {
+            if let (Some(start), Some(end)) = (srt_seconds(start), srt_seconds(end)) {
+                cues.push(json!({
+                    "index": cues.len() + 1,
+                    "start_seconds": start,
+                    "end_seconds": end,
+                }));
+            }
+        }
+    }
+    cues
+}
+
 fn count_ass_cues(text: &str) -> usize {
     text.lines()
         .filter(|line| line.trim_start().starts_with("Dialogue:"))
@@ -1335,22 +1366,167 @@ async fn api_captions(
     captions_view(&state.root, id, run).map(Json)
 }
 
-/// Read-only view of runs/<series>/<run>/assembly.json. Nothing is recomputed: the
-/// manifest's own fps/frames/segment/caption values are passed through or nulled.
-fn assembly_view(root: &Path, id: &str, run: &str) -> Result<Value, (StatusCode, String)> {
+/// Cumulative frame intervals for the manifest's segments plus caption cue spans.
+/// Segment starts are shifted by `card_frames` only when the manifest records it.
+fn timeline_view(root: &Path, id: &str, run: &str) -> Result<Value, (StatusCode, String)> {
     let run_dir = confined_run_dir(root, id, run)?;
+    let manifest = read_assembly_manifest(&run_dir)?;
+    let srt = read_run_file(&run_dir, "captions.srt", Some(CAPTION_LIMIT))?;
+    if manifest.is_none() && srt.is_none() {
+        return Ok(json!({"timeline": null}));
+    }
+    let fps = manifest
+        .as_ref()
+        .and_then(|value| value.get("fps"))
+        .and_then(Value::as_f64)
+        .filter(|fps| fps.is_finite() && *fps > 0.0);
+    let card_frames = manifest
+        .as_ref()
+        .and_then(|value| value.get("card_frames"))
+        .and_then(Value::as_u64);
+    let (origin, mut cursor) = match card_frames {
+        Some(frames) => ("card_offset", frames),
+        None => ("zero", 0),
+    };
+    let segments: Vec<Value> = manifest
+        .as_ref()
+        .and_then(|value| value.get("segments"))
+        .and_then(Value::as_array)
+        .map(|entries| {
+            entries
+                .iter()
+                .map(|entry| {
+                    let frames = entry.get("frames").and_then(Value::as_u64).unwrap_or(0);
+                    let start_frame = cursor;
+                    let end_frame = cursor.saturating_add(frames);
+                    cursor = end_frame;
+                    let seconds = |frame: u64| fps.map(|fps| frame as f64 / fps);
+                    json!({
+                        "ordinal": entry.get("ordinal").cloned().unwrap_or(Value::Null),
+                        "shot_id": entry.get("shot_id").cloned().unwrap_or(Value::Null),
+                        "start_frame": start_frame,
+                        "end_frame": end_frame,
+                        "frames": frames,
+                        "start_seconds": seconds(start_frame),
+                        "end_seconds": seconds(end_frame),
+                    })
+                })
+                .collect()
+        })
+        .unwrap_or_default();
+    let captions = srt.map(|bytes| Value::Array(srt_cues(&String::from_utf8_lossy(&bytes))));
+    Ok(json!({"timeline": {
+        "fps": manifest
+            .as_ref()
+            .and_then(|value| value.get("fps"))
+            .cloned()
+            .unwrap_or(Value::Null),
+        "origin": origin,
+        "segments": segments,
+        "captions": captions,
+    }}))
+}
+
+async fn api_timeline(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    let run = query.get("run").ok_or_else(|| bad("run is required"))?;
+    timeline_view(&state.root, id, run).map(Json)
+}
+
+/// Recorded ledger state only: amounts are read as stored, never repriced.
+fn cost_view(
+    root: &Path,
+    id: &str,
+    run: &str,
+    secrets: &[String],
+) -> Result<Value, (StatusCode, String)> {
+    let run_dir = confined_run_dir(root, id, run)?;
+    let Some(bytes) = read_run_file(&run_dir, "ledger.json", Some(CAPTION_LIMIT))? else {
+        return Ok(json!({"cost": null}));
+    };
+    let ledger: Value = serde_json::from_str(&String::from_utf8_lossy(&bytes))
+        .map_err(|error| server_error(format!("ledger.json is not valid JSON: {error}")))?;
+    let mut totals: HashMap<String, f64> = HashMap::new();
+    let mut entries = Vec::new();
+    for entry in ledger
+        .get("entries")
+        .and_then(Value::as_array)
+        .map(Vec::as_slice)
+        .unwrap_or_default()
+    {
+        let Some(object) = entry.as_object() else {
+            continue;
+        };
+        // The ledger records the amount as `usd`/`actual_usd`; expose it as `amount_usd`.
+        let amount = ["amount_usd", "actual_usd", "usd"]
+            .iter()
+            .find_map(|name| object.get(*name).and_then(Value::as_f64));
+        if let Some(state) = object.get("state").and_then(Value::as_str) {
+            let total = totals.entry(state.to_string()).or_insert(0.0);
+            if let Some(amount) = amount {
+                *total += amount;
+            }
+        }
+        let mut projected = serde_json::Map::new();
+        for name in ["key", "state", "ordinal"] {
+            if let Some(value) = object.get(name) {
+                projected.insert(name.to_string(), value.clone());
+            }
+        }
+        if let Some(amount) = amount {
+            projected.insert("amount_usd".to_string(), json!(amount));
+        }
+        // The ledger calls this `stage`; the surface names it `kind`.
+        if let Some(kind) = object.get("kind").or_else(|| object.get("stage")) {
+            projected.insert("kind".to_string(), kind.clone());
+        }
+        entries.push(Value::Object(projected));
+    }
+    let mut value = json!({"cost": {
+        "entries": entries,
+        "totals_by_state": totals,
+    }});
+    redact_value(&mut value, secrets);
+    Ok(value)
+}
+
+async fn api_cost(
+    State(state): State<Arc<AppState>>,
+    Query(query): Query<HashMap<String, String>>,
+) -> ApiResult {
+    let id = query.get("id").ok_or_else(|| bad("id is required"))?;
+    let run = query.get("run").ok_or_else(|| bad("run is required"))?;
+    cost_view(&state.root, id, run, &state.secrets).map(Json)
+}
+
+/// Parsed assembly.json inside a confined run directory; None when absent.
+fn read_assembly_manifest(run_dir: &Path) -> Result<Option<Value>, (StatusCode, String)> {
     let manifest_path = run_dir.join("assembly.json");
     let metadata = match fs::symlink_metadata(&manifest_path) {
         Ok(metadata) => metadata,
-        Err(_) => return Ok(json!({"assembly": null})),
+        Err(_) => return Ok(None),
     };
     if metadata.file_type().is_symlink() {
         return Err(bad("assembly.json must not be a symlink"));
     }
     let text = fs::read_to_string(&manifest_path)
         .map_err(|error| server_error(format!("cannot read assembly.json: {error}")))?;
-    let manifest: Value = serde_json::from_str(&text)
-        .map_err(|error| server_error(format!("assembly.json is not valid JSON: {error}")))?;
+    serde_json::from_str(&text)
+        .map(Some)
+        .map_err(|error| server_error(format!("assembly.json is not valid JSON: {error}")))
+}
+
+/// Read-only view of runs/<series>/<run>/assembly.json. Nothing is recomputed: the
+/// manifest's own fps/frames/segment/caption values are passed through or nulled.
+fn assembly_view(root: &Path, id: &str, run: &str) -> Result<Value, (StatusCode, String)> {
+    let run_dir = confined_run_dir(root, id, run)?;
+    let manifest = match read_assembly_manifest(&run_dir)? {
+        Some(manifest) => manifest,
+        None => return Ok(json!({"assembly": null})),
+    };
     let segments: Vec<Value> = manifest
         .get("segments")
         .and_then(Value::as_array)
@@ -1841,6 +2017,8 @@ async fn main() {
         .route("/api/run-state", get(api_run_state))
         .route("/api/assembly", get(api_assembly))
         .route("/api/captions", get(api_captions))
+        .route("/api/timeline", get(api_timeline))
+        .route("/api/cost", get(api_cost))
         .route("/api/v2/timeline", get(api_v2_timeline))
         .route("/api/v2/action", post(api_v2_action))
         .route("/api/v2/media", get(api_v2_media))
@@ -2317,6 +2495,227 @@ mod tests {
             json!("ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad")
         );
         assert_eq!(value["provenance"]["captions_ass_sha256"], Value::Null);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn timeline_route_computes_cumulative_intervals_from_card_offset() {
+        let root = temp_root("timeline-valid");
+        let manifest = json!({
+            "fps": 24,
+            "card_frames": 24,
+            "total_frames": 360,
+            "segments": [
+                {"ordinal": 1, "shot_id": "s01", "frames": 120},
+                {"ordinal": 2, "shot_id": "s02", "frames": 192}
+            ]
+        });
+        fs::write(
+            root.join("pipelines/blender_kie/runs/demo/r1/assembly.json"),
+            serde_json::to_string(&manifest).unwrap(),
+        )
+        .unwrap();
+        let value = timeline_view(&root, "demo", "r1").unwrap();
+        let timeline = &value["timeline"];
+        assert_eq!(timeline["origin"], json!("card_offset"));
+        assert_eq!(timeline["fps"], json!(24));
+        assert_eq!(timeline["segments"][0]["ordinal"], json!(1));
+        assert_eq!(timeline["segments"][0]["shot_id"], json!("s01"));
+        assert_eq!(timeline["segments"][0]["start_frame"], json!(24));
+        assert_eq!(timeline["segments"][0]["end_frame"], json!(144));
+        assert_eq!(timeline["segments"][0]["start_seconds"], json!(1.0));
+        assert_eq!(timeline["segments"][0]["end_seconds"], json!(6.0));
+        assert_eq!(timeline["segments"][1]["start_frame"], json!(144));
+        assert_eq!(timeline["segments"][1]["end_frame"], json!(336));
+        assert_eq!(timeline["segments"][1]["start_seconds"], json!(6.0));
+        assert_eq!(timeline["segments"][1]["end_seconds"], json!(14.0));
+        assert_eq!(timeline["captions"], Value::Null);
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn timeline_route_starts_at_zero_without_card_frames() {
+        let root = temp_root("timeline-zero");
+        let manifest = json!({
+            "fps": 25,
+            "segments": [{"ordinal": 1, "shot_id": "s01", "frames": 50}]
+        });
+        fs::write(
+            root.join("pipelines/blender_kie/runs/demo/r1/assembly.json"),
+            serde_json::to_string(&manifest).unwrap(),
+        )
+        .unwrap();
+        let value = timeline_view(&root, "demo", "r1").unwrap();
+        assert_eq!(value["timeline"]["origin"], json!("zero"));
+        assert_eq!(value["timeline"]["segments"][0]["start_frame"], json!(0));
+        assert_eq!(value["timeline"]["segments"][0]["end_frame"], json!(50));
+        assert_eq!(
+            value["timeline"]["segments"][0]["start_seconds"],
+            json!(0.0)
+        );
+        assert_eq!(value["timeline"]["segments"][0]["end_seconds"], json!(2.0));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn timeline_route_parses_caption_cue_spans() {
+        let root = temp_root("timeline-captions");
+        let srt =
+            "1\n00:00:01,000 --> 00:00:03,000\nhello\n\n2\n00:00:03,500 --> 00:00:05,250\nworld\n";
+        fs::write(
+            root.join("pipelines/blender_kie/runs/demo/r1/captions.srt"),
+            srt,
+        )
+        .unwrap();
+        let value = timeline_view(&root, "demo", "r1").unwrap();
+        let timeline = &value["timeline"];
+        assert_eq!(timeline["segments"], json!([]));
+        assert_eq!(timeline["origin"], json!("zero"));
+        assert_eq!(timeline["fps"], Value::Null);
+        assert_eq!(timeline["captions"][0]["index"], json!(1));
+        assert_eq!(timeline["captions"][0]["start_seconds"], json!(1.0));
+        assert_eq!(timeline["captions"][0]["end_seconds"], json!(3.0));
+        assert_eq!(timeline["captions"][1]["index"], json!(2));
+        assert_eq!(timeline["captions"][1]["start_seconds"], json!(3.5));
+        assert_eq!(timeline["captions"][1]["end_seconds"], json!(5.25));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn timeline_and_cost_return_null_when_absent() {
+        let root = temp_root("surfaces-absent");
+        assert_eq!(
+            timeline_view(&root, "demo", "r1").unwrap(),
+            json!({"timeline": null})
+        );
+        assert_eq!(
+            cost_view(&root, "demo", "r1", &[]).unwrap(),
+            json!({"cost": null})
+        );
+        // A run directory that was never created is also "no data", not an error.
+        assert_eq!(
+            timeline_view(&root, "demo", "ghost").unwrap(),
+            json!({"timeline": null})
+        );
+        assert_eq!(
+            cost_view(&root, "demo", "ghost", &[]).unwrap(),
+            json!({"cost": null})
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn timeline_and_cost_reject_traversal() {
+        let root = temp_root("surfaces-escape");
+        for (id, run) in [
+            ("demo", "../escape"),
+            ("../demo", "r1"),
+            ("demo", "r1/extra"),
+        ] {
+            assert_eq!(
+                timeline_view(&root, id, run).unwrap_err().0,
+                StatusCode::BAD_REQUEST,
+                "{id}/{run} must be refused"
+            );
+            assert_eq!(
+                cost_view(&root, id, run, &[]).unwrap_err().0,
+                StatusCode::BAD_REQUEST,
+                "{id}/{run} must be refused"
+            );
+        }
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn cost_route_projects_ledger_entries_and_totals_by_state() {
+        let root = temp_root("cost-valid");
+        let ledger = json!({"entries": [
+            {"key": "kie:s01", "stage": "clips", "ordinal": 1, "state": "committed",
+             "usd": 0.36, "actual_usd": 0.36, "provider_id": "kie", "note": "done"},
+            {"key": "kie:s02", "stage": "clips", "ordinal": 2, "state": "committed",
+             "usd": 0.12},
+            {"key": "tts:s01", "stage": "voice", "ordinal": 1, "state": "intent",
+             "usd": 0.5, "actual_usd": null}
+        ]});
+        fs::write(
+            root.join("pipelines/blender_kie/runs/demo/r1/ledger.json"),
+            serde_json::to_string(&ledger).unwrap(),
+        )
+        .unwrap();
+        let value = cost_view(&root, "demo", "r1", &[]).unwrap();
+        let cost = &value["cost"];
+        assert_eq!(cost["entries"][0]["key"], json!("kie:s01"));
+        assert_eq!(cost["entries"][0]["state"], json!("committed"));
+        assert_eq!(cost["entries"][0]["kind"], json!("clips"));
+        assert_eq!(cost["entries"][0]["ordinal"], json!(1));
+        assert_eq!(cost["entries"][0]["amount_usd"], json!(0.36));
+        assert_eq!(cost["entries"][1]["amount_usd"], json!(0.12));
+        assert_eq!(cost["entries"][2]["amount_usd"], json!(0.5));
+        assert!(cost["entries"][0].get("provider_id").is_none());
+        assert!(cost["entries"][0].get("note").is_none());
+        let committed = cost["totals_by_state"]["committed"].as_f64().unwrap();
+        assert!((committed - 0.48).abs() < 1e-9);
+        assert_eq!(cost["totals_by_state"]["intent"], json!(0.5));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn cost_route_does_not_echo_secret_like_fields() {
+        let root = temp_root("cost-secrets");
+        let ledger = json!({"entries": [{
+            "key": "kie:s01", "state": "committed", "usd": 0.36,
+            "api_key": "SEKRET-abc", "payload": {"token": "SEKRET-abc"},
+            "note": "SEKRET-abc"
+        }]});
+        fs::write(
+            root.join("pipelines/blender_kie/runs/demo/r1/ledger.json"),
+            serde_json::to_string(&ledger).unwrap(),
+        )
+        .unwrap();
+        let value = cost_view(&root, "demo", "r1", &["SEKRET-abc".to_string()]).unwrap();
+        let text = value.to_string();
+        assert!(!text.contains("SEKRET-abc"), "secret echoed: {text}");
+        assert!(!text.contains("api_key"));
+        assert!(!text.contains("payload"));
+        assert_eq!(value["cost"]["entries"][0]["key"], json!("kie:s01"));
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn surfaces_report_malformed_json_without_panicking() {
+        let root = temp_root("surfaces-bad");
+        let run = root.join("pipelines/blender_kie/runs/demo/r1");
+        fs::write(run.join("assembly.json"), "{not json").unwrap();
+        let error = timeline_view(&root, "demo", "r1").unwrap_err();
+        assert_eq!(error.0, StatusCode::INTERNAL_SERVER_ERROR);
+        assert!(
+            error.1.contains("not valid JSON"),
+            "unexpected: {}",
+            error.1
+        );
+
+        fs::write(run.join("ledger.json"), "{not json").unwrap();
+        let error = cost_view(&root, "demo", "r1", &[]).unwrap_err();
+        assert_eq!(error.0, StatusCode::INTERNAL_SERVER_ERROR);
+        assert!(
+            error.1.contains("not valid JSON"),
+            "unexpected: {}",
+            error.1
+        );
+        let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn cost_route_rejects_oversized_ledger() {
+        let root = temp_root("cost-large");
+        fs::write(
+            root.join("pipelines/blender_kie/runs/demo/r1/ledger.json"),
+            vec![b'.'; (CAPTION_LIMIT + 1) as usize],
+        )
+        .unwrap();
+        let error = cost_view(&root, "demo", "r1", &[]).unwrap_err();
+        assert_eq!(error.0, StatusCode::PAYLOAD_TOO_LARGE);
+        assert!(error.1.contains("exceeds"), "unexpected: {}", error.1);
         let _ = fs::remove_dir_all(&root);
     }
 }
