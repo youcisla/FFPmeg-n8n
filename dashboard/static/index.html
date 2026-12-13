@@ -781,6 +781,13 @@ async function loadRun() {
         const captions = a.captions ? 'present (' + a.captions.cue_count + ' cues)' : 'absent';
         return (a.fps ?? '?') + ' fps, ' + (a.total_frames ?? '?') + ' frames, ' + a.segment_count + ' segments, captions ' + captions;
       })()],
+      ['Provenance', (() => {
+        const p = assemblyData && assemblyData.provenance;
+        if (!p) return '-';
+        const short = (key) => p[key] ? p[key].slice(0, 12) : 'missing';
+        return 'approval ' + short('approval_v2_sha256') + ', snapshot ' + short('series_snapshot_sha256')
+          + ', srt ' + short('captions_srt_sha256') + ', ass ' + short('captions_ass_sha256');
+      })()],
     ];
     for (const [label, value] of rows) body.append(el('tr', {}, el('td', { text: label }), el('td', { class: 'mono', text: String(value) })));
     body.append(el('tr', {}, el('td', { text: 'long-run.json' }), el('td', {}, el('pre', { text: JSON.stringify(record, null, 2).slice(0, 4000) }))));
