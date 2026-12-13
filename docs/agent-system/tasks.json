@@ -722,7 +722,7 @@
       "deps": [
         "IMP-D1"
       ],
-      "status": "pending",
+      "status": "verified",
       "owner": "scene",
       "allowed_paths": [
         "pipelines/blender_kie/scene_builder.py",
@@ -734,13 +734,18 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_scene_templates.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
+      "notes": [
+        "merged c58c6de; 12 template tests; pipeline 430 OK (291.8s); low: byte-stability test tautological; docstring key list stale"
+      ]
     },
     {
       "id": "IMP-E1",
