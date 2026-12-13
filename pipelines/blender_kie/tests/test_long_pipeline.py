@@ -967,13 +967,19 @@ class MediaCommandTests(unittest.TestCase):
 
             def fake_run(command, **kwargs):
                 calls.append(command)
+                if command[0] == "ffprobe":
+                    return SimpleNamespace(stdout=json.dumps({"streams": [{
+                        "codec_type": "video", "codec_name": "h264",
+                        "width": lp.WIDTH, "height": lp.HEIGHT,
+                        "pix_fmt": "yuv420p", "r_frame_rate": "24/1"}]}), stderr="")
                 return SimpleNamespace(stdout="", stderr="")
 
             with mock.patch.object(lp.subprocess, "run", side_effect=fake_run):
                 lp.concat_files(parts, Path(tmp) / "video.mp4",
                                 reencode_video=True, frames=lp.TOTAL_FRAMES)
-            self.assertIn("-frames:v", calls[0])
-            self.assertEqual(calls[0][calls[0].index("-frames:v") + 1], "11616")
+            concat = next(command for command in calls if command[0] == "ffmpeg")
+            self.assertIn("-frames:v", concat)
+            self.assertEqual(concat[concat.index("-frames:v") + 1], "11616")
 
     def test_accepted_clip_binding_cannot_be_overwritten_by_local_bytes(self):
         with tempfile.TemporaryDirectory() as tmp:
