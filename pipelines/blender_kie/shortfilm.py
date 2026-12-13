@@ -20,7 +20,7 @@ HERE = Path(__file__).resolve().parent
 VENDOR = HERE / "spikes" / "threejs-previz" / "vendor"
 HYPERFRAMES = "hyperframes@0.10.36"
 FPS = 24
-TOTAL_FRAMES = 1336
+TOTAL_FRAMES = 1372
 
 SHOTS = [
     {
@@ -129,6 +129,7 @@ SHOTS = [
         "camera": [
             {"f": 1194, "pos": [0.40, 2.90, 13.5], "tgt": [0.0, 2.60, 0.0]},
             {"f": 1336, "pos": [0.0, 3.00, 15.5], "tgt": [0.0, 2.50, 0.0]},
+            {"f": TOTAL_FRAMES, "pos": [0.0, 3.00, 15.5], "tgt": [0.0, 2.50, 0.0]},
         ],
     },
 ]
@@ -587,19 +588,16 @@ ENVS.tilted_store = function () {
     scene.add(paper);
     papers.push(paper);
   }
-  const phone = new THREE.Group();
-  box(0.62, 1.06, 0.05, M("#0d1218", { r: 0.4, m: 0.4 }), 0, 0, 0, phone);
-  const phoneScreen = plane(0.54, 0.94, new THREE.MeshStandardMaterial({
-    color: 0x071014, emissive: new THREE.Color("#6fd0b8"), emissiveIntensity: 0, roughness: 0.3
-  }), 0, 0, 0.031);
-  phone.add(phoneScreen);
-  const phoneText = plane(0.46, 0.16, new THREE.MeshBasicMaterial({
-    map: textTexture("ONLINE", 512, 180, "#07100f", "#7fe0c4", 96), transparent: true, opacity: 0
-  }), 0, 0.22, 0.033);
-  phone.add(phoneText);
-  phone.position.set(2.9, 0.9, 3.1);
-  phone.rotation.set(-0.15, -0.55, 0.05);
-  scene.add(phone);
+  // The beat's first clause is "launch its own online service", so the screen sits on the
+  // storefront band itself and is in frame for the whole shot.
+  const online = plane(2.2, 0.72, new THREE.MeshStandardMaterial({
+    color: 0x071014, emissive: new THREE.Color("#6fd0b8"), emissiveIntensity: 0.6, roughness: 0.3
+  }), 0, 3.12, 2.34);
+  block.add(online);
+  const onlineText = plane(1.5, 0.30, new THREE.MeshBasicMaterial({
+    map: textTexture("ONLINE", 512, 140, "#07100f", "#7fe0c4", 96)
+  }), 0, 3.12, 2.36);
+  block.add(onlineText);
   const ev = SHOT.events || {};
   const onFrame = ev.online_frame === undefined ? 0 : ev.online_frame;
   return {
@@ -612,10 +610,7 @@ ENVS.tilted_store = function () {
         p.position.set(d.x + Math.sin(t * 0.7 + d.phase) * 0.18, 0.06 + y, d.z);
         p.rotation.set(Math.sin(t * 0.5 + d.phase) * 0.5, t * d.spin, Math.cos(t * 0.4 + d.phase) * 0.4);
       }
-      const u = smooth(clamp((frame - onFrame) / 26, 0, 1));
-      phoneScreen.material.emissiveIntensity = 1.5 * u;
-      phoneText.material.opacity = u;
-      phone.rotation.y = -0.55 + Math.sin(t * 0.8) * 0.06;
+      online.material.emissiveIntensity = 0.6 + 0.12 * Math.sin(t * 3.1);
     },
   };
 };
@@ -673,7 +668,7 @@ ENVS.paper_numbers = function () {
   ground(30, 30, P.ground, 0.9);
   box(5.4, 0.12, 3.4, M("#2b2620", { r: 0.76 }), 0, 0.06, 0);
   const sheet = plane(3.1, 2.1, new THREE.MeshStandardMaterial({
-    map: textTexture("$320,000,000", 1024, 700, "#20242a", "#f2ead8", 128), roughness: 0.95
+    map: textTexture("$320 MILLION", 1024, 700, "#20242a", "#f2ead8", 120), roughness: 0.95
   }), 0, 0.13, 0);
   sheet.rotation.x = -Math.PI / 2;
   const caption = plane(3.1, 0.5, new THREE.MeshStandardMaterial({
@@ -858,9 +853,9 @@ def build_all(run_dir, width, height):
     return [write_project(shot, run_dir, width, height) for shot in SHOTS]
 
 
-def render_shot(run_dir, shot, quality):
+def render_shot(run_dir, shot, quality, subdir="renders"):
     project_dir = Path(run_dir) / "scenes" / shot["shot_id"]
-    output = Path(run_dir) / "renders" / f"{shot['shot_id']}.mp4"
+    output = Path(run_dir) / subdir / f"{shot['shot_id']}.mp4"
     output.parent.mkdir(parents=True, exist_ok=True)
     npx = shutil.which("npx") or shutil.which("npx.cmd") or "npx"
     cmd = [npx, "--yes", HYPERFRAMES, "render", "-f", str(FPS),
@@ -887,7 +882,8 @@ def main(argv):
             if only and shot["shot_id"] not in only.split(","):
                 continue
             write_project(shot, run_dir, width, height)
-            print(render_shot(run_dir, shot, args.get("quality", "delivery")))
+            print(render_shot(run_dir, shot, args.get("quality", "delivery"),
+                              args.get("subdir", "renders")))
         return 0
     print("unknown command: " + cmd)
     return 2

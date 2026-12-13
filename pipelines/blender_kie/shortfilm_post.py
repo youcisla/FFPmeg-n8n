@@ -57,7 +57,8 @@ def _silence(seconds, path):
             "-c:a", "pcm_s16le", path)
 
 
-def build_narration(run_dir, piper, voice, length_scale=1.06, sentence_silence=0.30, gap=0.60):
+def build_narration(run_dir, piper, voice, length_scale=1.06, sentence_silence=0.30,
+                    gap=0.60, total=None):
     """Synthesize each beat locally and lay them out, keeping existing beat starts."""
     run_dir = Path(run_dir)
     doc = json.loads((run_dir / "script.json").read_text(encoding="utf8"))
@@ -110,7 +111,7 @@ def build_narration(run_dir, piper, voice, length_scale=1.06, sentence_silence=0
                 _silence(gap, path)
                 entries.append(path)
                 clock += gap
-    total_target = previous["total_seconds"] if previous else clock + 0.9
+    total_target = total or (previous["total_seconds"] if previous else clock + 0.9)
     tail = total_target - clock
     if tail <= 0:
         raise SystemExit("no room for the closing tail")
@@ -383,12 +384,16 @@ def build_captions(run_dir):
 
 
 def _concat(run_dir, shot_paths, out_path, expected_frames):
-    listing = run_dir / "renders" / "concat.txt"
-    listing.write_text("".join(f"file '{p.as_posix()}'\n" for p in shot_paths), encoding="utf8")
-    # Stream copy drops one frame at a shot boundary on this build; a CFR re-encode keeps
-    # the count exact, which the caption frame indices depend on.
-    _ffmpeg("-f", "concat", "-safe", "0", "-i", listing,
-            "-vf", f"fps={FPS}", "-c:v", "libx264", "-preset", "medium", "-crf", "16",
+    # The concat demuxer drops a frame at a boundary on some builds; the concat filter
+    # re-bases timestamps and keeps the count exact, which caption frame indices depend on.
+    inputs = []
+    for path in shot_paths:
+        inputs += ["-i", path]
+    graph = "".join(f"[{i}:v]" for i in range(len(shot_paths)))
+    graph += f"concat=n={len(shot_paths)}:v=1:a=0[out]"
+    _ffmpeg(*inputs, "-filter_complex", graph, "-map", "[out]",
+            "-r", str(FPS), "-fps_mode", "cfr",
+            "-c:v", "libx264", "-preset", "medium", "-crf", "16",
             "-pix_fmt", "yuv420p", "-an", out_path)
     got, _w, _h = frame_count(out_path)
     if got != expected_frames:
@@ -447,6 +452,21 @@ def assemble(run_dir):
             "loudness_measured": measured}
 
 
+def build_animatic(run_dir):
+    """Assemble the 540x960 draft renders into the animatic, using the final audio."""
+    run_dir = Path(run_dir)
+    shots = [run_dir / "renders_draft" / f"{sid}.mp4" for sid in SHOT_IDS]
+    missing = [str(p) for p in shots if not p.exists()]
+    if missing:
+        raise SystemExit("missing draft renders: " + ", ".join(missing))
+    counts = [frame_count(p)[0] for p in shots]
+    _concat(run_dir, shots, run_dir / "animatic_video.mp4", sum(counts))
+    _ffmpeg("-i", "animatic_video.mp4", "-i", "narration_norm.wav", "-map", "0:v:0", "-map", "1:a:0",
+            "-af", "apad", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
+            "-t", f"{sum(counts) / FPS:.6f}", "-movflags", "+faststart", "animatic.mp4", cwd=run_dir)
+    return {"shots": counts, "frames": sum(counts), "seconds": round(sum(counts) / FPS, 3)}
+
+
 def manifest(run_dir):
     import hashlib
     run_dir = Path(run_dir)
@@ -474,12 +494,23 @@ def manifest(run_dir):
     doc = {
         "schema": "ffpmeg.render_manifest/v1",
         "toolchain": {"renderer": "hyperframes@0.10.36", "three": "vendored r187",
-                      "gsap": "vendored 3.15.0", "ffmpeg": "8.1.1-full_build"},
+                      "gsap": "vendored 3.15.0",
+                      "ffmpeg_masters": "8.1.1-full_build (build string as it stood when the "
+                                        "masters were encoded; not recorded in the artifacts)",
+                      "ffmpeg_measured_with": "9.1-full_build",
+                      "ffmpeg_note": ("winget replaced 8.1.1 with 9.1 during the run; the claim that "
+                                      "the masters were encoded by 8.1.1 cannot be proven from the "
+                                      "files, only that they decode cleanly under 9.1")},
         "project": {"fps": FPS, "width": shots[0]["width"], "height": shots[0]["height"],
                     "total_frames": total, "duration_seconds": round(total / FPS, 6)},
         "voice": {"engine": "piper", "model": "en_US-ryan-high", "cost_usd": 0},
         "shots": shots,
         "narration": {"file": "narration.wav", "sha256": digest(run_dir / "narration.wav")},
+        "masters": {
+            name: {"sha256": digest(run_dir / name), "bytes": (run_dir / name).stat().st_size}
+            for name in ("final.mp4", "final_captioned.mp4", "animatic.mp4")
+            if (run_dir / name).exists()
+        },
         "captions": {"srt": digest(run_dir / "subtitles.srt"),
                      "ass": digest(run_dir / "subtitles.ass")},
         "media_generation_cost_usd": 0,
@@ -489,12 +520,55 @@ def manifest(run_dir):
     return doc
 
 
+def _short_holds(path, min_seconds=0.5, noise_db=-60):
+    """List holds shorter than the gate's freeze threshold, so 'none' is interpretable."""
+    import re
+    proc = subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-hide_banner", "-nostats",
+                           "-i", str(path), "-vf", f"freezedetect=n={noise_db}dB:d={min_seconds}",
+                           "-f", "null", "-"], capture_output=True, text=True)
+    starts = [float(m) for m in re.findall(r"freeze_start:\s*([0-9.]+)", proc.stderr)]
+    ends = [float(m) for m in re.findall(r"freeze_end:\s*([0-9.]+)", proc.stderr)]
+    holds = []
+    for index, start in enumerate(starts):
+        end = ends[index] if index < len(ends) else None
+        holds.append({"start": round(start, 3), "end": None if end is None else round(end, 3),
+                      "duration": None if end is None else round(end - start, 3)})
+    return holds
+
+
 def gate(run_dir):
     run_dir = Path(run_dir)
     doc = json.loads((run_dir / "cinematic_timeline.json").read_text(encoding="utf8"))
     cues = timeline.build_cues(doc)
     report = media_gate.inspect(run_dir / "final_captioned.mp4", fps=FPS, caption_cues=cues)
-    report["captions"] = {"cues": len(cues), "source": "cinematic_timeline.json"}
+    ass = (run_dir / "subtitles.ass").read_text(encoding="utf8")
+    report["captions"] = {
+        "srt_cues": len(cues), "srt_source": "timeline.build_cues(cinematic_timeline.json)",
+        "burned_cues": sum(1 for line in ass.splitlines() if line.startswith("Dialogue:")),
+        "burn_source": "shortfilm_post.refit_for_burn",
+        "coverage_measured_on": "srt cues",
+    }
+    report["thresholds"] = {
+        "freeze": {"noise_db": media_gate.FREEZE_NOISE_DB,
+                   "min_seconds": media_gate.FREEZE_MIN_SECONDS,
+                   "note": "the freeze list above only contains holds at or above this threshold"},
+        "silence": {"noise_db": media_gate.SILENCE_NOISE_DB,
+                    "min_seconds": media_gate.SILENCE_MIN_SECONDS},
+        "black": {"pixel_threshold": media_gate.BLACK_PIXEL_THRESHOLD,
+                  "picture_threshold": 0.98,
+                  "min_seconds": media_gate.BLACK_MIN_SECONDS},
+        "loudness": {"filter": f"loudnorm=I={media_gate.LOUDNESS_TARGET_LUFS}:"
+                               f"TP={media_gate.TRUE_PEAK_MAX_DBTP}:LRA=11"},
+    }
+    report["caption_coverage_note"] = ("coverage is measured on the SRT cues derived from the "
+                                       "timeline; media_gate names its span field 'speech_frames', "
+                                       "which is the cue span, not an ASR speech count")
+    holds = _short_holds(run_dir / "final_captioned.mp4")
+    report["holds_below_freeze_threshold"] = holds
+    lengths = [h["duration"] for h in holds if h["duration"]]
+    report["holds_note"] = (f"Deliberate near-static compositions hold for "
+                            f"{min(lengths):.2f}-{max(lengths):.2f} s. They are listed here so an "
+                            f"empty freeze list is not read as 'no static stretches'.")
     (run_dir / "media_quality_report.json").write_text(json.dumps(report, indent=1), encoding="utf8")
     return report
 
@@ -512,7 +586,8 @@ def main(argv):
         if not piper or not voice:
             raise SystemExit("set PIPER_BIN and PIPER_VOICE, or pass piper= and voice=")
         print(json.dumps(build_narration(run_dir, piper, voice,
-                                         length_scale=float(args.get("scale", 1.06)))))
+                                         length_scale=float(args.get("scale", 1.06)),
+                                         total=float(args["total"]) if "total" in args else None)))
         return 0
     if cmd == "align":
         doc = align_words(run_dir, args.get("model", "small.en"))
@@ -529,6 +604,9 @@ def main(argv):
         return 0
     if cmd == "assemble":
         print(json.dumps(assemble(run_dir), indent=1))
+        return 0
+    if cmd == "animatic":
+        print(json.dumps(build_animatic(run_dir)))
         return 0
     if cmd == "manifest":
         doc = manifest(run_dir)
