@@ -579,7 +579,7 @@
       "id": "IMP-C2",
       "title": "Narration alignment",
       "deps": [],
-      "status": "pending",
+      "status": "verified",
       "owner": "editorial",
       "allowed_paths": [
         "docs/audit/"
@@ -588,13 +588,19 @@
         "existing audio aligned locally or marked blocked; uncertain words flagged; no invented timing"
       ],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "scripts/narration_align.py",
+        "docs/audit/alignment-2026-12-12.json"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
+      "notes": [
+        "merged 5daba93; 94.05% word match (174/185); 9 tooling tests; no narration-correctness claim"
+      ]
     },
     {
       "id": "IMP-C3",
@@ -911,7 +917,7 @@
       "deps": [
         "IMP-E5"
       ],
-      "status": "pending",
+      "status": "verified",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py",
@@ -923,13 +929,15 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_assembly_repair.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "release-reviewer"
     },
     {
       "id": "IMP-F1",
