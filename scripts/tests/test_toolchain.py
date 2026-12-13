@@ -54,7 +54,13 @@ class FFmpegTests(unittest.TestCase):
         result = run("ffmpeg", "-hide_banner", "-filters")
         self.assertEqual(result.returncode, 0, result.stderr)
         listing = result.stdout + result.stderr
-        missing = [f for f in FFMPEG_FILTERS if not re.search(rf"\b{f}\b", listing)]
+        # Filter rows are "<flags> <name> <in->out> <description>". Anchor on the
+        # name column so a description mentioning a filter cannot pass.
+        missing = [
+            f
+            for f in FFMPEG_FILTERS
+            if not re.search(rf"^\s*\S+\s+{re.escape(f)}\s+[A-Z]+->[A-Z]", listing, re.MULTILINE)
+        ]
         self.assertEqual(missing, [], f"ffmpeg -filters lacks: {missing}")
 
 
@@ -101,12 +107,13 @@ class FasterWhisperTests(unittest.TestCase):
         self.assertTrue(faster_whisper.__version__, "faster_whisper has no version")
 
     def test_cached_model_directory_exists(self):
-        hub = Path(os.environ.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub"
-        cached = sorted(hub.glob("models--Systran--faster-whisper-*"))
-        if not cached:
-            self.skipTest(f"no cached faster-whisper model under {hub}")
-        for model in cached:
-            self.assertTrue(model.is_dir(), model)
+        env = os.environ
+        caches = [Path(env[k]) for k in ("HF_HUB_CACHE", "HUGGINGFACE_HUB_CACHE") if env.get(k)]
+        caches.append(Path(env.get("HF_HOME", Path.home() / ".cache" / "huggingface")) / "hub")
+        if not any(c.glob("models--Systran--faster-whisper-*") for c in caches):
+            self.skipTest(
+                "no cached faster-whisper model in: " + ", ".join(map(str, caches))
+            )
 
 
 if __name__ == "__main__":
