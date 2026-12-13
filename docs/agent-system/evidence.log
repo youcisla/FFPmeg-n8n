@@ -60,3 +60,4 @@
 2026-12-13 MERGE concat a725ae6; pipeline 418 OK (580s); E3 verified
 2026-12-13 TOOLING first run 1F/1E under concurrent E6 suite; immediate rerun 68 OK (transient, cause not captured)
 2026-12-13 MERGE scene templates c58c6de; pipeline 430 OK (291.8s); D3 verified
+2026-12-13 MERGE selective repair e39062d; pipeline 436 OK (287.9s); E6 verified
