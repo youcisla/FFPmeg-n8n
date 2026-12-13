@@ -987,18 +987,22 @@
       "tests": [
         "cargo test --locked"
       ],
-      "evidence": [],
+      "evidence": [
+        "dashboard/src/main.rs",
+        "dashboard/tests/"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null,
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
       "notes": [
         "baseline 2026-12-12: 15/16 under 4-worker load; tests::parent_exit_with_lingering_descendant_is_bounded fails at main.rs:1626 (1s deadline). Reproduced twice; timing-sensitive, not fixed yet.",
         "commit 4a59bf5 test-only: deadline 1s->3s, elapsed 5s->10s; 16/16; 5/5 sequential, 3/3 under load; pending independent review",
         "merge b7d1acd: timeout test deterministic, reviewer APPROVE, cargo 16/16 on main; broad G1 surfaces (timeline/captions/cost/approval UI) remain pending",
-        "merge dea81e0: GET /api/assembly with confinement; reviewer APPROVE; 20 dashboard tests; lows: TOCTOU, unbounded read, UI masks 500; remaining G1 surfaces pending"
+        "merge dea81e0: GET /api/assembly with confinement; reviewer APPROVE; 20 dashboard tests; lows: TOCTOU, unbounded read, UI masks 500; remaining G1 surfaces pending",
+        "merge 81fd25b: /api/captions + provenance, streamed hashes, 28 dashboard tests; reviewer APPROVE; remaining acceptance: timeline and cost surfaces (not built) -> status pending"
       ]
     },
     {

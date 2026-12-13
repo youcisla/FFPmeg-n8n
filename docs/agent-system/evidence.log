@@ -65,3 +65,4 @@
 2026-12-13 COVERAGE refreshed: 539 tracked, 526 hashed, 13 excluded, 10/10 spot check; A1 verified metadata-only
 2026-12-13 MERGE platform variants b3df170; tooling OK; G4 verified
 2026-12-13 H1 verified: toolchain smoke tests f7f005c/c342566; T-01..T-20 register
+2026-12-13 MERGE dashboard captions/provenance 81fd25b; cargo 28 passed; G1 partial
