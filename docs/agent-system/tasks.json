@@ -809,7 +809,7 @@
       "deps": [
         "IMP-E1"
       ],
-      "status": "pending",
+      "status": "verified",
       "owner": "assembly",
       "allowed_paths": [
         "pipelines/blender_kie/assembly_v2.py",
@@ -822,13 +822,18 @@
       "tests": [
         "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
       ],
-      "evidence": [],
+      "evidence": [
+        "pipelines/blender_kie/tests/test_concat.py"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "release-reviewer",
+      "notes": [
+        "merged a725ae6; 12 concat tests; pipeline 418 OK (580s); VFR rejected, per-input CFR normalize, half-up math; low: audio resample path lacks asetpts, latent"
+      ]
     },
     {
       "id": "IMP-E4",
