@@ -26,7 +26,7 @@
 
 Contract: `docs/parallel-implementation-plan.md`. Delivery report:
 `docs/agent-system/DELIVERY-2026-12-12.md`. Task graph: 38 tasks —
-31 verified, 1 pending, 6 blocked; `validate` exit 0.
+32 verified, 0 pending, 6 blocked; `validate` exit 0.
 
 | Lane | State |
 |---|---|
@@ -36,7 +36,7 @@ Contract: `docs/parallel-implementation-plan.md`. Delivery report:
 | D scene | D1, D2, D3 verified |
 | E assembly | E1–E6 verified |
 | F providers | F1 blocked (no account quote; docs verified) |
-| G dashboard/n8n | timeout test, `/api/assembly`, captions/provenance merged; G4 verified; G1 timeline/cost surfaces pending; G2, G3 blocked |
+| G dashboard/n8n | timeout test, `/api/assembly`, captions/provenance, timeline and ledger cost merged; G1, G4 verified; G2, G3 blocked |
 | H tool register | T-01–T-20 verified; local smoke tests verified |
 
 ## Stop the line — open
@@ -54,5 +54,5 @@ rotated. Owner holds rotation, scrub and history rewrite.
 - Concat audio-resample path lacks `asetpts` (latent; not reached by current callers).
 - Repair's partial-write guard is code-reviewed but not regression-pinned by a test.
 
-Tests: 436 pipeline, 93 tooling, 28 dashboard Rust; manifest valid.
-Next: G1 timeline/cost surfaces; owner decisions on B2/B3, C4/F1/G2/G3 blockers.
+Tests: 436 pipeline, 93 tooling, 37 dashboard Rust; manifest valid.
+Next: owner decisions on B2/B3, C4/F1/G2/G3 blockers.
