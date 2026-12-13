@@ -62,3 +62,4 @@
 2026-12-13 MERGE scene templates c58c6de; pipeline 430 OK (291.8s); D3 verified
 2026-12-13 MERGE selective repair e39062d; pipeline 436 OK (287.9s); E6 verified
 2026-12-13 FIX task state: C2 verified (5daba93); E6 verified (e39062d)
+2026-12-13 COVERAGE refreshed: 539 tracked, 526 hashed, 13 excluded, 10/10 spot check; A1 verified metadata-only

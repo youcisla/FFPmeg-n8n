@@ -362,7 +362,7 @@
       "id": "IMP-A1",
       "title": "Whole-tree coverage ledger",
       "deps": [],
-      "status": "pending",
+      "status": "verified",
       "owner": "audit",
       "allowed_paths": [
         "docs/audit/"
@@ -371,13 +371,18 @@
         "every tracked path has SHA256, type, owner, review status and exclusion is explicit"
       ],
       "tests": [],
-      "evidence": [],
+      "evidence": [
+        "docs/audit/coverage.csv"
+      ],
       "attempts": 0,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "passed",
+      "reviewer": "owner",
+      "notes": [
+        "2026-12-13 refresh: 539 tracked, 526 SHA256, 13 sensitive excluded, 3 untracked, 10/10 spot check; per-file semantic review not performed (status=inventoried)"
+      ]
     },
     {
       "id": "IMP-B1",
