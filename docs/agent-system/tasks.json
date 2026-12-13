@@ -909,7 +909,8 @@
       "status": "pending",
       "owner": "assembly",
       "allowed_paths": [
-        "pipelines/blender_kie/assembly_v2.py"
+        "pipelines/blender_kie/assembly_v2.py",
+        "pipelines/blender_kie/tests/"
       ],
       "acceptance": [
         "invalidates only dependent outputs; bounded retries; no paid retry automatically"
