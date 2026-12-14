@@ -1,0 +1,45 @@
+{
+ "shot_id": "s09",
+ "env": "two_numbers",
+ "beat": "b09",
+ "palette": {
+  "ground": "#0a0d12",
+  "subject": "#e8e2d6",
+  "accent": "#d4a017"
+ },
+ "camera_path": "keys",
+ "camera": [
+  {
+   "f": 1194,
+   "pos": [
+    0.4,
+    2.9,
+    13.5
+   ],
+   "tgt": [
+    0.0,
+    2.6,
+    0.0
+   ]
+  },
+  {
+   "f": 1336,
+   "pos": [
+    0.0,
+    3.0,
+    15.5
+   ],
+   "tgt": [
+    0.0,
+    2.5,
+    0.0
+   ]
+  }
+ ],
+ "width": 540,
+ "height": 960,
+ "fps": 24,
+ "frames": 178,
+ "duration": 7.416667,
+ "seed": 71271
+}

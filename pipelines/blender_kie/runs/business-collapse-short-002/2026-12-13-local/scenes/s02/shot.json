@@ -1,0 +1,45 @@
+{
+ "shot_id": "s02",
+ "env": "store_interior",
+ "beat": "b02",
+ "palette": {
+  "ground": "#1a1512",
+  "subject": "#c9a06a",
+  "accent": "#b5533c"
+ },
+ "camera_path": "keys",
+ "camera": [
+  {
+   "f": 201,
+   "pos": [
+    0.0,
+    1.55,
+    5.4
+   ],
+   "tgt": [
+    0.0,
+    1.78,
+    -6.0
+   ]
+  },
+  {
+   "f": 349,
+   "pos": [
+    0.0,
+    1.52,
+    6.6
+   ],
+   "tgt": [
+    0.0,
+    1.72,
+    -6.0
+   ]
+  }
+ ],
+ "width": 540,
+ "height": 960,
+ "fps": 24,
+ "frames": 148,
+ "duration": 6.166667,
+ "seed": 15838
+}

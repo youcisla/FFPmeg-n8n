@@ -1,0 +1,45 @@
+{
+ "shot_id": "s03",
+ "env": "counter_coins",
+ "beat": "b03",
+ "palette": {
+  "ground": "#1d1a17",
+  "subject": "#d9b98a",
+  "accent": "#e0a458"
+ },
+ "camera_path": "keys",
+ "camera": [
+  {
+   "f": 349,
+   "pos": [
+    1.75,
+    1.85,
+    3.6
+   ],
+   "tgt": [
+    0.1,
+    1.15,
+    -0.3
+   ]
+  },
+  {
+   "f": 507,
+   "pos": [
+    0.85,
+    1.55,
+    2.2
+   ],
+   "tgt": [
+    0.15,
+    1.12,
+    -0.3
+   ]
+  }
+ ],
+ "width": 540,
+ "height": 960,
+ "fps": 24,
+ "frames": 158,
+ "duration": 6.583333,
+ "seed": 23757
+}

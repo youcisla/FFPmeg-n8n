@@ -1,0 +1,50 @@
+{
+ "shot_id": "s01",
+ "env": "storefront_row",
+ "beat": "b01",
+ "palette": {
+  "ground": "#0b1018",
+  "subject": "#d8b48a",
+  "accent": "#4a90a4"
+ },
+ "camera_path": "keys",
+ "fov": 52,
+ "camera": [
+  {
+   "f": 0,
+   "pos": [
+    3.1,
+    1.72,
+    2.4
+   ],
+   "tgt": [
+    -1.6,
+    2.35,
+    -3.4
+   ]
+  },
+  {
+   "f": 201,
+   "pos": [
+    0.2,
+    2.2,
+    11.5
+   ],
+   "tgt": [
+    0.0,
+    2.55,
+    -9.0
+   ]
+  }
+ ],
+ "events": {
+  "lights_out_frame": 166,
+  "lights_outlen": 32
+ },
+ "width": 540,
+ "height": 960,
+ "fps": 24,
+ "frames": 201,
+ "duration": 8.375,
+ "seed": 7919
+}

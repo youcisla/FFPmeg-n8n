@@ -1,0 +1,45 @@
+{
+ "shot_id": "s08",
+ "env": "paper_numbers",
+ "beat": "b08",
+ "palette": {
+  "ground": "#101418",
+  "subject": "#e8e2d6",
+  "accent": "#d4a017"
+ },
+ "camera_path": "keys",
+ "camera": [
+  {
+   "f": 1075,
+   "pos": [
+    1.3,
+    3.4,
+    5.1
+   ],
+   "tgt": [
+    0.0,
+    0.15,
+    0.0
+   ]
+  },
+  {
+   "f": 1194,
+   "pos": [
+    -0.55,
+    1.3,
+    1.65
+   ],
+   "tgt": [
+    0.0,
+    0.1,
+    0.0
+   ]
+  }
+ ],
+ "width": 540,
+ "height": 960,
+ "fps": 24,
+ "frames": 119,
+ "duration": 4.958333,
+ "seed": 63352
+}

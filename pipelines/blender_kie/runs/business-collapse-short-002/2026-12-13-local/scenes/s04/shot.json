@@ -1,0 +1,31 @@
+{
+ "shot_id": "s04",
+ "env": "shelves_moat",
+ "beat": "b04",
+ "palette": {
+  "ground": "#141a20",
+  "subject": "#b9c2cc",
+  "accent": "#4a90a4"
+ },
+ "camera_path": "orbit",
+ "orbit": {
+  "center": [
+   0.0,
+   0.0,
+   0.0
+  ],
+  "r0": 11.5,
+  "r1": 13.5,
+  "a0": -0.55,
+  "a1": 0.55,
+  "y0": 5.2,
+  "y1": 7.4,
+  "tgt_y": 1.2
+ },
+ "width": 540,
+ "height": 960,
+ "fps": 24,
+ "frames": 136,
+ "duration": 5.666667,
+ "seed": 31676
+}

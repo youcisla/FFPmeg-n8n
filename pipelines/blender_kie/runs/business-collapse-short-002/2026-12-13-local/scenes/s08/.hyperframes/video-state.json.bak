@@ -1,0 +1,164 @@
+{
+  "version": 1,
+  "historyId": "0c1d810c-a994-4901-92ce-3576a0213394",
+  "currentRevision": "326f108e-338c-40f3-b231-fcbf25f960e4",
+  "pendingChanges": false,
+  "files": {
+    "index.html": {
+      "hash": "abd8c5627936b4b8115662dfe3f050ab83071fb6bd4e1bb9295e9fbe72ab4382",
+      "content": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\ab\\abd8c5627936b4b8115662dfe3f050ab83071fb6bd4e1bb9295e9fbe72ab4382"
+    },
+    "shot.json": {
+      "hash": "f5eae32a141a7e2e72b52e268f056405e80adda7a6a439329444fc6948d90ba3",
+      "content": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\f5\\f5eae32a141a7e2e72b52e268f056405e80adda7a6a439329444fc6948d90ba3"
+    },
+    "vendor/gsap.min.js": {
+      "hash": "92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb",
+      "content": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\92\\92bb9a96476f983d212a2bc4f54c889039c1696dd4461d40a736860938570fbb"
+    },
+    "vendor/three.module.js": {
+      "hash": "104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341",
+      "content": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\10\\104f56145899722094556490d787aae0617cc2fc3382f31df02d724ea1aee341"
+    },
+    "vendor/three.core.js": {
+      "hash": "613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578",
+      "content": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\61\\613e370f76638fdef83926642bf256dc9615684922de1ce1f63a8583e5d78578"
+    }
+  },
+  "revisions": {
+    "75edf755-7811-4370-ac64-3128d6f75719": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797162235535,
+      "endedAt": 1797162235581,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\d5\\d5c895142d7e00b1c0c968b6e815f9c2db3c30cda88a034bdad9fcdbd03d9582",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\0e\\0e77871994207472e7aaabaa6d9b5d2ac61356484415becfe93b1726f470ab7d"
+        },
+        "shot.json": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\5a\\5ad71c7694e9b35fed94a614a5dff034ccf53a268aed4fbeec9dcf2785285734",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\02\\025243b290e8544cf17787cd429a795a019e97468b5a0fbe605009bf9587f8df"
+        }
+      }
+    },
+    "cd8b9169-bbba-41d0-953e-32522aec459a": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797164343761,
+      "endedAt": 1797164343784,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\0e\\0e77871994207472e7aaabaa6d9b5d2ac61356484415becfe93b1726f470ab7d",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\57\\577a9b866df98baeff810ece95c2e8e8aec3aed476db76d643f2552efc86fbcf"
+        },
+        "shot.json": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\02\\025243b290e8544cf17787cd429a795a019e97468b5a0fbe605009bf9587f8df",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\29\\2920902e5410a6c59acdd3e3be4d6eb1c16511592dd39e52739546da1f795da7"
+        }
+      }
+    },
+    "bf20221a-339a-4398-8260-100169eb9898": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797164783657,
+      "endedAt": 1797164783670,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\57\\577a9b866df98baeff810ece95c2e8e8aec3aed476db76d643f2552efc86fbcf",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\3a\\3afb65fb09099d728837c4aa9d9008e1f0215e20006d7ef38324617f01a102fa"
+        }
+      }
+    },
+    "6a0df77f-0e59-4e64-aa50-34ef533b8e4e": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797168155208,
+      "endedAt": 1797168155245,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\3a\\3afb65fb09099d728837c4aa9d9008e1f0215e20006d7ef38324617f01a102fa",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\b1\\b11adeafc6447d113795a9aeb12f6fd9e9b9730a24cf1220725ba3b82407d035"
+        },
+        "shot.json": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\29\\2920902e5410a6c59acdd3e3be4d6eb1c16511592dd39e52739546da1f795da7",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\f5\\f5eae32a141a7e2e72b52e268f056405e80adda7a6a439329444fc6948d90ba3"
+        }
+      }
+    },
+    "3ca05005-6d0d-4b95-882c-c4ca99660523": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797173465049,
+      "endedAt": 1797173465071,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\b1\\b11adeafc6447d113795a9aeb12f6fd9e9b9730a24cf1220725ba3b82407d035",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\9f\\9fac885b8b37009bbfb4b6e0325e09e3baada69b3310b8f06b63771bbcc84ac1"
+        },
+        "shot.json": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\f5\\f5eae32a141a7e2e72b52e268f056405e80adda7a6a439329444fc6948d90ba3",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\29\\2920902e5410a6c59acdd3e3be4d6eb1c16511592dd39e52739546da1f795da7"
+        }
+      }
+    },
+    "326f108e-338c-40f3-b231-fcbf25f960e4": {
+      "actor": {
+        "kind": "outside",
+        "name": "Outside"
+      },
+      "label": "Changed outside the app",
+      "startedAt": 1797173533318,
+      "endedAt": 1797173533340,
+      "files": {
+        "index.html": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\9f\\9fac885b8b37009bbfb4b6e0325e09e3baada69b3310b8f06b63771bbcc84ac1",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\ab\\abd8c5627936b4b8115662dfe3f050ab83071fb6bd4e1bb9295e9fbe72ab4382"
+        },
+        "shot.json": {
+          "before": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\29\\2920902e5410a6c59acdd3e3be4d6eb1c16511592dd39e52739546da1f795da7",
+          "after": "C:\\Users\\Y.CHEHBOUB\\.cache\\hyperframes\\history\\0c1d810c-a994-4901-92ce-3576a0213394\\blobs\\f5\\f5eae32a141a7e2e72b52e268f056405e80adda7a6a439329444fc6948d90ba3"
+        }
+      }
+    }
+  },
+  "checks": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "snapshots": {
+    "latest": null,
+    "revisions": {},
+    "unversioned": []
+  },
+  "renders": {
+    "latest": {
+      "id": "38e21f2b-efad-4aa7-8941-72c3e179d39d",
+      "completedAt": 1797173552032,
+      "output": "C:\\Users\\Y.CHEHBOUB\\PERSONAL__DO_NOT_TOUCH\\FFPmeg-n8n\\pipelines\\blender_kie\\runs\\business-collapse-short-002\\2026-12-13-local\\renders_draft\\s08.mp4",
+      "status": "completed",
+      "revision": "326f108e-338c-40f3-b231-fcbf25f960e4"
+    },
+    "retainedRevisions": [
+      "326f108e-338c-40f3-b231-fcbf25f960e4",
+      "3ca05005-6d0d-4b95-882c-c4ca99660523"
+    ]
+  },
+  "pendingArtifactCleanup": []
+}
