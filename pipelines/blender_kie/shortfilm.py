@@ -770,12 +770,16 @@ __ENVS__
           return;
         }
         const k = SHOT.camera;
+        // Keys written in episode-global frames (first key past the local range) are
+        // rebased to the shot's local 0..frames-1 clock; local keys are untouched.
+        const offset = (k.length && k[0].f > framesInShot - 1) ? k[0].f : 0;
+        const f = frame + offset;
         let a = k[0], b = k[k.length - 1];
         for (let i = 0; i < k.length - 1; i += 1) {
-          if (frame >= k[i].f && frame <= k[i + 1].f) { a = k[i]; b = k[i + 1]; break; }
+          if (f >= k[i].f && f <= k[i + 1].f) { a = k[i]; b = k[i + 1]; break; }
         }
         const span = Math.max(1, b.f - a.f);
-        const u = smooth(clamp((frame - a.f) / span, 0, 1));
+        const u = smooth(clamp((f - a.f) / span, 0, 1));
         camera.position.set(
           a.pos[0] + (b.pos[0] - a.pos[0]) * u,
           a.pos[1] + (b.pos[1] - a.pos[1]) * u,

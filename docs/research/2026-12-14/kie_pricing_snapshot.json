@@ -1,0 +1,267 @@
+{
+ "schema": "kie.pricing-snapshot/v1",
+ "as_of": "2026-12-14",
+ "credit_usd": 0.005,
+ "access": "public pages via read-only worker; no login, no paid call",
+ "terms": {
+  "failed_tasks_charged": false,
+  "credits_expire": false,
+  "rate_limit": "20 new requests / 10 s / account, excess 429 not queued",
+  "refund_policy": "https://kie.ai/refund-policy"
+ },
+ "notes": [
+  "prices change often; re-check before any paid run",
+  "null omitted rather than guessed",
+  "KIE's claim of 10-84% below official prices was not verified by this run"
+ ],
+ "models": [
+  {
+   "id": "happywan/video",
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p"
+   ],
+   "duration_s": "2-45",
+   "native_audio": "optional",
+   "billing": "per_second",
+   "usd_per_s": {
+    "480p": 0.05,
+    "720p": 0.1,
+    "1080p": 0.2
+   },
+   "source": "https://kie.ai/pricing"
+  },
+  {
+   "id": "happywan/video-prime",
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p"
+   ],
+   "duration_s": "2-45",
+   "native_audio": "optional",
+   "billing": "per_second",
+   "usd_per_s": {
+    "480p": 0.068,
+    "720p": 0.14,
+    "1080p": 0.28
+   },
+   "source": "https://docs.kie.ai/market/happywan/video"
+  },
+  {
+   "id": "wan/3-0-video",
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p"
+   ],
+   "duration_s": "2-30",
+   "native_audio": "optional",
+   "billing": "per_second",
+   "usd_per_s": {
+    "480p": 0.04,
+    "720p": 0.08,
+    "1080p": 0.16
+   },
+   "source": "https://docs.kie.ai/market/wan/3-0-video"
+  },
+  {
+   "id": "bytedance/seedance-2-5",
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p",
+    "4K"
+   ],
+   "duration_s": "4-30",
+   "native_audio": "optional",
+   "billing": "per_second",
+   "usd_per_s_no_video": {
+    "480p": 0.085,
+    "720p": 0.19,
+    "1080p": 0.475,
+    "4K": 0.775
+   },
+   "usd_per_s_with_video": {
+    "480p": 0.14,
+    "720p": 0.315,
+    "1080p": 0.79,
+    "4K": 1.255
+   },
+   "source": "https://kie.ai/pricing"
+  },
+  {
+   "id": "bytedance/seedance-2-5-flash",
+   "resolutions": [
+    "480p",
+    "720p"
+   ],
+   "duration_s": "4-30",
+   "usd_per_s_no_video": {
+    "480p": 0.0575,
+    "720p": 0.1275
+   },
+   "usd_per_s_with_video": {
+    "480p": 0.0925,
+    "720p": 0.205
+   },
+   "billing": "per_second",
+   "source": "https://docs.kie.ai/market/bytedance/seedance-2-5-flash"
+  },
+  {
+   "id": "bytedance/seedance-2",
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p",
+    "4K"
+   ],
+   "duration_s": "4-15",
+   "usd_per_s_no_video": {
+    "480p": 0.057,
+    "720p": 0.125,
+    "1080p": 0.31,
+    "4K": 0.64
+   },
+   "usd_per_s_with_video": {
+    "480p": 0.095,
+    "720p": 0.205,
+    "1080p": 0.51,
+    "4K": 1.04
+   },
+   "billing": "per_second",
+   "source": "https://kie.ai/pricing"
+  },
+  {
+   "id": "kling-4.0/keyframe-to-video",
+   "resolutions": [
+    "720p",
+    "1080p",
+    "4K"
+   ],
+   "duration_s": "3-30",
+   "native_audio": "yes",
+   "usd_per_s": {
+    "720p": 0.1425,
+    "1080p": 0.2125,
+    "4K": 0.495
+   },
+   "billing": "per_second",
+   "source": "https://docs.kie.ai/market/kling/v4-keyframe-to-video"
+  },
+  {
+   "id": "kling-4.0/reference-to-video",
+   "resolutions": [
+    "720p",
+    "1080p",
+    "4K"
+   ],
+   "duration_s": "3-30",
+   "native_audio": "yes",
+   "usd_per_s_no_video": {
+    "720p": 0.1425,
+    "1080p": 0.2125,
+    "4K": 0.495
+   },
+   "usd_per_s_with_video": {
+    "720p": 0.085,
+    "1080p": 0.1275,
+    "4K": 0.295
+   },
+   "billing": "per_second",
+   "source": "https://docs.kie.ai/market/kling/v4-keyframe-to-video"
+  },
+  {
+   "id": "kling-4.0/flash-keyframe-to-video",
+   "resolutions": [
+    "720p"
+   ],
+   "duration_s": "3-20",
+   "usd_per_s": {
+    "720p": 0.085
+   },
+   "billing": "per_second",
+   "source": "https://docs.kie.ai/market/kling/v4-flash-keyframe-to-video"
+  },
+  {
+   "id": "veo-3-1",
+   "resolutions": [
+    "720p",
+    "1080p",
+    "4K"
+   ],
+   "duration_s": "4/6/8",
+   "native_audio": "yes",
+   "billing": "per_video",
+   "usd_per_video_lite": {
+    "720p": 0.15,
+    "1080p": 0.175
+   },
+   "usd_per_video_get4k": 0.6,
+   "usd_per_video_4k": 0.75,
+   "source": "https://docs.kie.ai/veo3-api/generate-veo-3-video"
+  },
+  {
+   "id": "grok-imagine/text-to-video",
+   "resolutions": [
+    "480p",
+    "720p",
+    "1080p"
+   ],
+   "duration_s": "6-30",
+   "usd_per_s": {
+    "480p": 0.012,
+    "720p": 0.0225,
+    "1080p": 0.04
+   },
+   "billing": "per_second",
+   "source": "https://kie.ai/grok-imagine"
+  },
+  {
+   "id": "minimax-h3/text-to-video",
+   "resolutions": [
+    "768P",
+    "2K"
+   ],
+   "duration_s": "4-15",
+   "usd_per_s": {
+    "768P": 0.04,
+    "2K": 0.065
+   },
+   "reference_image_usd": 0.02,
+   "billing": "per_second",
+   "source": "https://docs.kie.ai/market/minimax-h3/text-to-video"
+  },
+  {
+   "id": "hailuo/2-3-image-to-video-standard",
+   "resolutions": [
+    "768P",
+    "1080P"
+   ],
+   "duration_s": "6/10",
+   "billing": "per_video",
+   "usd_per_video": {
+    "768P_6s": 0.15,
+    "768P_10s": 0.25,
+    "1080P_6s": 0.25
+   },
+   "source": "https://kie.ai/hailuo-2-3"
+  },
+  {
+   "id": "hailuo/2-3-image-to-video-pro",
+   "resolutions": [
+    "768P",
+    "1080P"
+   ],
+   "duration_s": "6/10",
+   "billing": "per_video",
+   "usd_per_video": {
+    "768P_6s": 0.225,
+    "768P_10s": 0.45,
+    "1080P_6s": 0.4
+   },
+   "source": "https://kie.ai/hailuo-2-3"
+  }
+ ]
+}

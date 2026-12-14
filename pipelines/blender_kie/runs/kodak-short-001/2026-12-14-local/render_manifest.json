@@ -1,0 +1,182 @@
+{
+ "schema": "ffpmeg.render_manifest/v1",
+ "toolchain": {
+  "renderer": "hyperframes@0.10.36",
+  "three": "vendored r187",
+  "gsap": "vendored 3.15.0",
+  "ffmpeg_masters": "8.1.1-full_build (build string as it stood when the masters were encoded; not recorded in the artifacts)",
+  "ffmpeg_measured_with": "9.1-full_build",
+  "ffmpeg_note": "winget replaced 8.1.1 with 9.1 during the run; the claim that the masters were encoded by 8.1.1 cannot be proven from the files, only that they decode cleanly under 9.1"
+ },
+ "project": {
+  "fps": 24,
+  "width": 1080,
+  "height": 1920,
+  "total_frames": 1466,
+  "duration_seconds": 61.083333
+ },
+ "voice": {
+  "engine": "kokoro",
+  "model": "Kokoro-82M via kokoro-onnx",
+  "voice_id": "am_adam",
+  "speed": 1.0,
+  "local": true,
+  "cost_usd": 0
+ },
+ "shots": [
+  {
+   "shot_id": "k01",
+   "env": "cam_lab_1975",
+   "beat": "b01",
+   "start_frame": 0,
+   "end_frame": 206,
+   "frames": 206,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k01.mp4",
+   "bytes": 1851031,
+   "sha256": "3ac462faf604b45fe7cf62d09938a82584571417ab1e8895d5ee079ea6af7367"
+  },
+  {
+   "shot_id": "k02",
+   "env": "eastman_1888",
+   "beat": "b02",
+   "start_frame": 206,
+   "end_frame": 323,
+   "frames": 117,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k02.mp4",
+   "bytes": 1367171,
+   "sha256": "580700f87ad9a34515e7629d4b3f07a8673f1f2556054f78ef41d48efc5b0e65"
+  },
+  {
+   "shot_id": "k03",
+   "env": "film_factory",
+   "beat": "b03",
+   "start_frame": 323,
+   "end_frame": 482,
+   "frames": 159,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k03.mp4",
+   "bytes": 1606643,
+   "sha256": "5ab14011327aa9e0b2317f4e58574f0f5fb84dba9ab6c7b06be1119a5eb620e7"
+  },
+  {
+   "shot_id": "k04",
+   "env": "film_decline",
+   "beat": "b04",
+   "start_frame": 482,
+   "end_frame": 599,
+   "frames": 117,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k04.mp4",
+   "bytes": 585348,
+   "sha256": "cf3d901ebe1b95f7291d2eb54b660fb2961abf30b0279873168f184bba3b6d62"
+  },
+  {
+   "shot_id": "k05",
+   "env": "easy_share",
+   "beat": "b05",
+   "start_frame": 599,
+   "end_frame": 748,
+   "frames": 149,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k05.mp4",
+   "bytes": 1478455,
+   "sha256": "f48d9c424fec3a3179b34b039268e54d5bf3ac29087a6ad0d4efafd198b3a83e"
+  },
+  {
+   "shot_id": "k06",
+   "env": "pocket_cameras",
+   "beat": "b06",
+   "start_frame": 748,
+   "end_frame": 855,
+   "frames": 107,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k06.mp4",
+   "bytes": 1189826,
+   "sha256": "ff0e27e9f09dca66b16a4fac6ccbae09c53ee371dd98ac0894703e981717c6cd"
+  },
+  {
+   "shot_id": "k07",
+   "env": "patents",
+   "beat": "b07",
+   "start_frame": 855,
+   "end_frame": 995,
+   "frames": 140,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k07.mp4",
+   "bytes": 1503761,
+   "sha256": "ad55258c666ac87107c1fe648edb90f7ba347774766f23a9897d8d53ff9f36a2"
+  },
+  {
+   "shot_id": "k08",
+   "env": "chapter_11",
+   "beat": "b08",
+   "start_frame": 995,
+   "end_frame": 1157,
+   "frames": 162,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k08.mp4",
+   "bytes": 1317391,
+   "sha256": "2a2eba127d75bc7e214034ed6f4dff45db9ee2dc3c7b748a78eb8decc99c33e5"
+  },
+  {
+   "shot_id": "k09",
+   "env": "patent_sale",
+   "beat": "b09",
+   "start_frame": 1157,
+   "end_frame": 1300,
+   "frames": 143,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k09.mp4",
+   "bytes": 1482639,
+   "sha256": "910aaceab47f8676485187f7b5e6c3331e657b87a291b2ed39a66d409b289887"
+  },
+  {
+   "shot_id": "k10",
+   "env": "still_alive",
+   "beat": "b10",
+   "start_frame": 1300,
+   "end_frame": 1466,
+   "frames": 166,
+   "width": 1080,
+   "height": 1920,
+   "file": "renders/k10.mp4",
+   "bytes": 1498952,
+   "sha256": "bbdc55c26e0f700ade2189d3a786860ad8afbd963e00c0a1ae0ffbfd3fd3d613"
+  }
+ ],
+ "narration": {
+  "file": "narration.wav",
+  "sha256": "d38c09ad462f7e5846151905b505bcbbd940f6f7fab2fd7e074f1045d076580c"
+ },
+ "masters": {
+  "final.mp4": {
+   "sha256": "209622e38324781cb7efbcd0a18631aa1260902510c1621eac11d0a101cf12fc",
+   "bytes": 12216452
+  },
+  "final_captioned.mp4": {
+   "sha256": "e2b5b4670048da1f14f3db63e406e90c419ed4250759953f2a506a8225f7a923",
+   "bytes": 10616774
+  },
+  "animatic.mp4": {
+   "sha256": "a154c9684046dea9361d3284658850709ac4e73559686150ad253a5d0acfe3bd",
+   "bytes": 7250291
+  }
+ },
+ "captions": {
+  "srt": "b084577ed04f9b7af9d34c187f83b2390f105a4875fd1f12644dd02a40e1b8ff",
+  "ass": "eb71e4f87e306710896a00c86c0ec50261a700484eb236a913dd31cd9444c4e3"
+ },
+ "media_generation_cost_usd": 0,
+ "cloud_rendering_cost_usd": 0
+}

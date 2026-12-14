@@ -1,0 +1,150 @@
+{
+  "series_id": "kodak-short-001",
+  "run_id": "2026-12-14-local",
+  "title": "The Kodak collapse",
+  "fps": 24,
+  "width": 1080,
+  "height": 1920,
+  "voice": {
+    "engine": "kokoro",
+    "model": "Kokoro-82M via kokoro-onnx",
+    "voice_id": "am_adam",
+    "speed": 1.0,
+    "local": true,
+    "cost_usd": 0
+  },
+  "beats": [
+    {
+      "beat_id": "b01",
+      "claim_id": "c01",
+      "shot": "cam_lab_1975",
+      "text": "In 1975, a Kodak engineer built a digital camera. In 2012, Kodak filed for bankruptcy."
+    },
+    {
+      "beat_id": "b02",
+      "claim_id": "c02",
+      "shot": "eastman_1888",
+      "text": "Since 1888: you press the button, we do the rest."
+    },
+    {
+      "beat_id": "b03",
+      "claim_id": "c03",
+      "shot": "film_factory",
+      "text": "Film paid for factories, pensions, research, and reportedly one hundred forty-five thousand workers."
+    },
+    {
+      "beat_id": "b04",
+      "claim_id": "c04",
+      "shot": "film_decline",
+      "text": "Then film sales fell, year after year, and Kodak kept restructuring."
+    },
+    {
+      "beat_id": "b05",
+      "claim_id": "c05",
+      "shot": "easy_share",
+      "text": "Kodak built digital cameras. In 2006, EasyShare led U.S. unit share."
+    },
+    {
+      "beat_id": "b06",
+      "claim_id": "c06",
+      "shot": "pocket_cameras",
+      "text": "Then prices fell, and the iPhone put a camera in every pocket."
+    },
+    {
+      "beat_id": "b07",
+      "claim_id": "c07",
+      "shot": "patents",
+      "text": "One asset kept paying: patents. Licensing brought roughly three billion dollars."
+    },
+    {
+      "beat_id": "b08",
+      "claim_id": "c08",
+      "shot": "chapter_11",
+      "text": "It was not enough. In 2011, operations burned nine hundred ninety-eight million dollars."
+    },
+    {
+      "beat_id": "b09",
+      "claim_id": "c09",
+      "shot": "patent_sale",
+      "text": "It sold its patents for about five hundred twenty-five million dollars, and emerged smaller."
+    },
+    {
+      "beat_id": "b10",
+      "claim_id": "c10",
+      "shot": "still_alive",
+      "text": "The company that invented the digital camera still exists, making motion picture film."
+    }
+  ],
+  "claims": {
+    "c01": {
+      "text": "In 1975 a Kodak engineer (Steven Sasson) built a digital camera prototype recording on cassette tape; on 2012-01-19 Kodak filed Chapter 11.",
+      "confidence": "high",
+      "source": "docs/audit/source-dossier-2026-12-12.md K-01 (S-01, S-03, S-05), K-18 (S-06, S-07, S-08)",
+      "evidence_id": "K-01+K-18"
+    },
+    "c02": {
+      "text": "George Eastman introduced the Kodak camera in 1888 with the promise 'you press the button, we do the rest'.",
+      "confidence": "high",
+      "source": "dossier K-05 (S-02, S-04)",
+      "evidence_id": "K-05"
+    },
+    "c03": {
+      "text": "Film funded factories, pensions and research (K-12, with dividends excluded after 2009); 1988 workforce of ~145,300 is reported, spoken with 'reportedly' (K-03).",
+      "confidence": "reported",
+      "source": "dossier K-12 (S-06, S-16), K-03 (S-31); 'dividends' deliberately not spoken",
+      "evidence_id": "K-12+K-03"
+    },
+    "c04": {
+      "text": "Consumer film volumes declined year after year and Kodak restructured repeatedly.",
+      "confidence": "high",
+      "source": "dossier K-14a (S-06, S-16)",
+      "evidence_id": "K-14a"
+    },
+    "c05": {
+      "text": "Kodak's FY2006 10-K reports EasyShare as number one in U.S. unit share; phrased as company-reported.",
+      "confidence": "reported",
+      "source": "dossier K-08 note (S-06); cumulative 'millions' claim not spoken",
+      "evidence_id": "K-08",
+      "note": "In 2006, EasyShare led U.S. unit share (FY2006 10-K, per dossier K-08 note)."
+    },
+    "c06": {
+      "text": "Digital camera prices fell (K-09, reported); iPhone announced Jan 2007 and shipped 2007-06-29 (K-13a, verified); compact camera market contraction is reported, not verified, so spoken with 'reportedly' (K-13b).",
+      "confidence": "reported",
+      "source": "dossier K-09, K-13a (S-29), K-13b (S-28 blocked)",
+      "evidence_id": "K-09+K-13a+K-13b",
+      "note": "Spoken: prices fell (K-09 reported) and iPhone in every pocket (K-13a iPhone 2007; phrasing is framing). Compact-shipment collapse dropped for length."
+    },
+    "c07": {
+      "text": "Kodak's January 2012 press release states roughly $3 billion in licensing revenue from digital-capture patents since 2003; spoken with 'roughly'.",
+      "confidence": "high",
+      "source": "dossier K-16 (S-08, S-06); litigation contribution not spoken",
+      "evidence_id": "K-16"
+    },
+    "c08": {
+      "text": "FY2011 10-K: net cash used in operating activities $(998) million; 8-K: voluntary Chapter 11 petitions filed 2012-01-19, S.D.N.Y. Case 12-10202.",
+      "confidence": "high",
+      "source": "dossier K-18 (S-06, S-07, S-08)",
+      "evidence_id": "K-18"
+    },
+    "c09": {
+      "text": "Digital-imaging patent transaction ~$525 million (Dec 2012 8-K); plan effective and emergence 2013-09-03; about 8,800 employees after emergence.",
+      "confidence": "high",
+      "source": "dossier K-20, K-21 (S-09, S-10, S-11, S-14); 'about 8,800 employees' not spoken to keep pace",
+      "evidence_id": "K-20+K-21"
+    },
+    "c10": {
+      "text": "Kodak still exists (FY2025 10-K): commercial print, motion picture film within Advanced Materials and Chemicals, and IP licensing.",
+      "confidence": "high",
+      "source": "dossier K-27 (S-15)",
+      "evidence_id": "K-27"
+    }
+  },
+  "word_target": {
+    "min": 150,
+    "max": 170,
+    "runtime_seconds": [
+      60,
+      65
+    ]
+  }
+}

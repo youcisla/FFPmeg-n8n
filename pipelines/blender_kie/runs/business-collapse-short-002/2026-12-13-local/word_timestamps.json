@@ -1278,5 +1278,6 @@
    "end_frame": 1342,
    "match": "exact"
   }
- ]
+ ],
+ "matched_note": "matched_words counts script tokens covered by an alignment; an ASR number token such as $50 expands to several script tokens, so matched_words can exceed asr_words"
 }

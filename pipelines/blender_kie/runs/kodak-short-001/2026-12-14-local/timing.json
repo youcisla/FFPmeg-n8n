@@ -1,0 +1,77 @@
+{
+  "fps": 24,
+  "total_seconds": 61.082,
+  "frames": 1466,
+  "beats": {
+    "b01": {
+      "start": 0.0,
+      "end": 7.979,
+      "text": "In 1975, a Kodak engineer built a digital camera. In 2012, Kodak filed for bankruptcy.",
+      "claim_id": "c01",
+      "shot": "cam_lab_1975"
+    },
+    "b02": {
+      "start": 8.579,
+      "end": 12.867,
+      "text": "Since 1888: you press the button, we do the rest.",
+      "claim_id": "c02",
+      "shot": "eastman_1888"
+    },
+    "b03": {
+      "start": 13.467,
+      "end": 19.483,
+      "text": "Film paid for factories, pensions, research, and reportedly one hundred forty-five thousand workers.",
+      "claim_id": "c03",
+      "shot": "film_factory"
+    },
+    "b04": {
+      "start": 20.083,
+      "end": 24.35,
+      "text": "Then film sales fell, year after year, and Kodak kept restructuring.",
+      "claim_id": "c04",
+      "shot": "film_decline"
+    },
+    "b05": {
+      "start": 24.949,
+      "end": 30.56,
+      "text": "Kodak built digital cameras. In 2006, EasyShare led U.S. unit share.",
+      "claim_id": "c05",
+      "shot": "easy_share"
+    },
+    "b06": {
+      "start": 31.16,
+      "end": 35.021,
+      "text": "Then prices fell, and the iPhone put a camera in every pocket.",
+      "claim_id": "c06",
+      "shot": "pocket_cameras"
+    },
+    "b07": {
+      "start": 35.621,
+      "end": 40.848,
+      "text": "One asset kept paying: patents. Licensing brought roughly three billion dollars.",
+      "claim_id": "c07",
+      "shot": "patents"
+    },
+    "b08": {
+      "start": 41.448,
+      "end": 47.613,
+      "text": "It was not enough. In 2011, operations burned nine hundred ninety-eight million dollars.",
+      "claim_id": "c08",
+      "shot": "chapter_11"
+    },
+    "b09": {
+      "start": 48.213,
+      "end": 53.568,
+      "text": "It sold its patents for about five hundred twenty-five million dollars, and emerged smaller.",
+      "claim_id": "c09",
+      "shot": "patent_sale"
+    },
+    "b10": {
+      "start": 54.168,
+      "end": 59.331,
+      "text": "The company that invented the digital camera still exists, making motion picture film.",
+      "claim_id": "c10",
+      "shot": "still_alive"
+    }
+  }
+}

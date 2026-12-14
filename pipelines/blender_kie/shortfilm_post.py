@@ -101,8 +101,14 @@ def build_narration(run_dir, piper=None, voice=None, length_scale=1.06, sentence
     sil.mkdir(exist_ok=True)
     durations = {}
     npx = shutil.which("npx") or shutil.which("npx.cmd") or "npx"
+    cache_path = run_dir / "narration_cache.json"
+    cache = json.loads(cache_path.read_text(encoding="utf8")) if cache_path.exists() else {}
     for beat in doc["beats"]:
         wav = out / f"{beat['beat_id']}.wav"
+        key = {"text": beat["text"], "backend": backend, "voice": voice, "speed": speed}
+        if wav.exists() and cache.get(beat["beat_id"]) == key:
+            durations[beat["beat_id"]] = _duration(wav)
+            continue
         if backend == "kokoro":
             _kokoro_tts(beat["text"], wav, voice, speed, npx)
         else:
@@ -110,6 +116,8 @@ def build_narration(run_dir, piper=None, voice=None, length_scale=1.06, sentence
                             "--sentence_silence", str(sentence_silence), "--output_file", str(wav)],
                            input=beat["text"].encode("utf8"), check=True,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        cache[beat["beat_id"]] = key
+        cache_path.write_text(json.dumps(cache, indent=1), encoding="utf8")
         durations[beat["beat_id"]] = _duration(wav)
     rate = _sample_rate(out / f"{doc['beats'][0]['beat_id']}.wav")
     timing_path = run_dir / "timing.json"
@@ -318,6 +326,9 @@ def align_words(run_dir, model_name="small.en"):
            "asr_language": info.language,
            "script_words": len(script), "asr_words": len(asr), "matched_words": matched,
            "matched_fraction": round(matched / len(script), 4) if script else 0.0,
+           "matched_note": ("matched_words counts script tokens covered by an alignment; an ASR "
+                            "number token such as $50 expands to several script tokens, so "
+                            "matched_words can exceed asr_words"),
            "missing": [w["word"] for w in words if w["match"] == "unmatched"],
            "extra_asr": extra, "words": words}
     (run_dir / "word_timestamps.json").write_text(json.dumps(doc, indent=1), encoding="utf8")
@@ -465,9 +476,18 @@ def _loudnorm(src, dst):
     return measured
 
 
+def _episode_shots(run_dir):
+    """Shot specs from episode.json when a run has one, else the Blockbuster SHOTS."""
+    episode = Path(run_dir) / "episode.json"
+    if episode.exists():
+        return json.loads(episode.read_text(encoding="utf8"))["shots"]
+    import shortfilm
+    return shortfilm.SHOTS
+
+
 def assemble(run_dir):
     run_dir = Path(run_dir)
-    shots = [run_dir / "renders" / f"{sid}.mp4" for sid in SHOT_IDS]
+    shots = [run_dir / "renders" / f"{s['shot_id']}.mp4" for s in _episode_shots(run_dir)]
     missing = [str(p) for p in shots if not p.exists()]
     if missing:
         raise SystemExit("missing shot renders: " + ", ".join(missing))
@@ -503,7 +523,7 @@ def assemble(run_dir):
 def build_animatic(run_dir):
     """Assemble the 540x960 draft renders into the animatic, using the final audio."""
     run_dir = Path(run_dir)
-    shots = [run_dir / "renders_draft" / f"{sid}.mp4" for sid in SHOT_IDS]
+    shots = [run_dir / "renders_draft" / f"{s['shot_id']}.mp4" for s in _episode_shots(run_dir)]
     missing = [str(p) for p in shots if not p.exists()]
     if missing:
         raise SystemExit("missing draft renders: " + ", ".join(missing))
@@ -528,7 +548,7 @@ def manifest(run_dir):
 
     import shortfilm
     shots = []
-    for shot in shortfilm.SHOTS:
+    for shot in _episode_shots(run_dir):
         path = run_dir / "renders" / f"{shot['shot_id']}.mp4"
         frames, width, height = frame_count(path)
         shots.append({
@@ -539,6 +559,9 @@ def manifest(run_dir):
             "bytes": path.stat().st_size, "sha256": digest(path),
         })
     total = sum(s["frames"] for s in shots)
+    script_path = run_dir / "script.json"
+    script_doc = json.loads(script_path.read_text(encoding="utf8")) if script_path.exists() else {}
+    voice = script_doc.get("voice") or {"engine": "piper", "model": "en_US-ryan-high", "cost_usd": 0}
     doc = {
         "schema": "ffpmeg.render_manifest/v1",
         "toolchain": {"renderer": "hyperframes@0.10.36", "three": "vendored r187",
@@ -551,7 +574,7 @@ def manifest(run_dir):
                                       "files, only that they decode cleanly under 9.1")},
         "project": {"fps": FPS, "width": shots[0]["width"], "height": shots[0]["height"],
                     "total_frames": total, "duration_seconds": round(total / FPS, 6)},
-        "voice": {"engine": "piper", "model": "en_US-ryan-high", "cost_usd": 0},
+        "voice": voice,
         "shots": shots,
         "narration": {"file": "narration.wav", "sha256": digest(run_dir / "narration.wav")},
         "masters": {

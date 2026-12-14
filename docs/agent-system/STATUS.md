@@ -65,6 +65,17 @@ Delivery report: `docs/agent-system/DELIVERY-2026-12-13-VIDEO.md`. Builders:
 Independent round-2 review returned ACCEPT WITH MINOR FIXES; the owner accepted the cut
 on 2026-12-13. Publish, deploy and credential rotation remain unauthorized and undone.
 
-Tests: 444 pipeline (436 + 8 for the film builders), 93 tooling, 37 dashboard Rust;
+## Video lane 2 (2026-12-14)
+
+Second short (`kodak-short-001`, subject: Kodak) built through the new episode-driven
+`film_builder.py` at 0 USD: 1080x1920, 24 fps, 1466 frames, 61.08 s. Delivery record:
+`docs/agent-system/DELIVERY-2026-12-14-KODAK.md`. Blockbuster Kokoro master independently
+requalified (media audit passed, editorial verdict REVISE on the closing comparison); a
+separately versioned candidate lives in `runs/business-collapse-short-002/2026-12-14-candidate/`
+and the accepted master is untouched. Assessments: `docs/research/2026-12-14/`. FFmpeg 9.1 is
+resolved at OS level (user PATH correct; only long-running shells held a stale entry). Rust
+title-card still blocked on FFmpeg development files (exact error recorded).
+
+Tests: 448 pipeline, 93 tooling, 37 dashboard Rust;
 manifest valid.
 Next: owner decisions on B2/B3, C4/F1/G2/G3 blockers, and whether to publish the short.
