@@ -141,25 +141,25 @@
  ],
  "narration": {
   "file": "narration.wav",
-  "sha256": "2bf5e15c36106bab8a13faec777152cf50537d239498f9c7833df4c15639ad06"
+  "sha256": "10e78e53a1ad8838af8a64cbb1a6d1e35382107973f19ed3befc93040401e8b0"
  },
  "masters": {
   "final.mp4": {
-   "sha256": "82d1a5b681f3e50e236d14344f9b39e5cdbd5b141d6372715d670e55bf702fce",
-   "bytes": 13092942
+   "sha256": "619da249ca1a5042857e7826f819028d7e7fa50be94beb070832a0737d36c963",
+   "bytes": 13163496
   },
   "final_captioned.mp4": {
-   "sha256": "a642fe00b7715d327ab213edf90d9deaf394ea99316697cd9fa44d747cb2d1e2",
-   "bytes": 11128999
+   "sha256": "973f350ec93f55fadbdb0c59b34bd3388fabaad0fb47652cbeaf6ace1445f2ff",
+   "bytes": 11183679
   },
   "animatic.mp4": {
-   "sha256": "339c9b17ba5e45c7c336144c22bd43a80b1ebf83d54114ec1bffd3b0909168d9",
-   "bytes": 5841984
+   "sha256": "fbcc604a89db2166eab0c7e7e4e54af29b484199a1ffccfb0319014a14b87b2e",
+   "bytes": 5896055
   }
  },
  "captions": {
-  "srt": "99040e29c3eb1c4a4d287a47896d235d23e4a1f8e15d28d02ec71fac82a0ff13",
-  "ass": "af6df2dd19980bbbf18ca667eb45795e39b86f0d91efc311de9f415e6b34c1b2"
+  "srt": "98a3eb60f28aeed7015df0cfd50ae29b82d536e5afbf4965d44190abb6d0ba08",
+  "ass": "f5ea1119aa73aeaaa127939207776e0929b3775d4d60aba692d0b04de8f2d14c"
  },
  "media_generation_cost_usd": 0,
  "cloud_rendering_cost_usd": 0

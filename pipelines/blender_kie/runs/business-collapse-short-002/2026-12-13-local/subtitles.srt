@@ -1,77 +1,77 @@
 1
-00:00:00,208 --> 00:00:04,125
+00:00:00,208 --> 00:00:03,875
 In 1985, Blockbuster entered the
 video-rental business. Twenty-five years
 
 2
-00:00:04,125 --> 00:00:08,042
+00:00:03,875 --> 00:00:07,500
 later, that idea was bankrupt.
 
 3
-00:00:08,375 --> 00:00:10,833
+00:00:08,375 --> 00:00:10,792
 It had grown to thousands of stores on one
 promise: the new release, in your hand,
 
 4
-00:00:10,833 --> 00:00:13,292
+00:00:10,792 --> 00:00:13,167
 tonight.
 
 5
-00:00:14,542 --> 00:00:17,625
+00:00:14,542 --> 00:00:17,375
 It also had late fees. Small charges,
 collected at every counter, that quietly
 
 6
-00:00:17,625 --> 00:00:20,667
+00:00:17,375 --> 00:00:20,208
 added up.
 
 7
-00:00:21,125 --> 00:00:23,583
+00:00:21,125 --> 00:00:23,417
 For a while, that was enough. The stores
 were the moat, and the moat looked
 
 8
-00:00:23,583 --> 00:00:26,042
+00:00:23,417 --> 00:00:25,708
 unbreakable.
 
 9
-00:00:26,792 --> 00:00:29,250
+00:00:26,792 --> 00:00:29,042
 Then mail-order and broadband began
 turning a trip to the store into a click
 
 10
-00:00:29,250 --> 00:00:31,708
+00:00:29,042 --> 00:00:31,292
 at home.
 
 11
-00:00:31,875 --> 00:00:35,208
+00:00:31,875 --> 00:00:35,292
 Blockbuster did launch its own online
 service. But it arrived late, and
 
 12
-00:00:35,208 --> 00:00:38,500
+00:00:35,292 --> 00:00:38,667
 thousands of storefronts kept billing
 rent.
 
 13
-00:00:39,083 --> 00:00:44,208
+00:00:39,083 --> 00:00:44,583
 By 2010 the company could no longer carry
 its debts. It filed for bankruptcy.
 
 14
-00:00:44,792 --> 00:00:46,875
+00:00:44,792 --> 00:00:46,833
 Dish Network bought what remained for
 about three hundred twenty million
 
 15
-00:00:46,875 --> 00:00:48,917
+00:00:46,833 --> 00:00:48,875
 dollars.
 
 16
-00:00:49,750 --> 00:00:53,000
+00:00:49,750 --> 00:00:52,958
 In 2000, Netflix reportedly offered itself
 for fifty million. That is the gap, in two
 
 17
-00:00:53,000 --> 00:00:56,208
+00:00:52,958 --> 00:00:56,125
 numbers.

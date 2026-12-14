@@ -52,13 +52,46 @@ def _duration(path):
     return float(out.strip())
 
 
-def _silence(seconds, path):
-    _ffmpeg("-f", "lavfi", "-i", "anullsrc=r=22050:cl=mono", "-t", f"{seconds:.3f}",
+def _silence(seconds, path, rate=22050):
+    _ffmpeg("-f", "lavfi", "-i", f"anullsrc=r={rate}:cl=mono", "-t", f"{seconds:.3f}",
             "-c:a", "pcm_s16le", path)
 
 
-def build_narration(run_dir, piper, voice, length_scale=1.06, sentence_silence=0.30,
-                    gap=0.60, total=None):
+def _sample_rate(path):
+    exe = shutil.which("ffprobe") or "ffprobe"
+    out = subprocess.check_output([exe, "-v", "error", "-select_streams", "a:0",
+                                   "-show_entries", "stream=sample_rate", "-of", "csv=p=0", str(path)])
+    return int(out.strip())
+
+
+_KOKORO_SCRIPT = (
+    "import sys, kokoro_onnx, soundfile as sf\n"
+    "text, voice, speed, out, model, voices = sys.argv[1:7]\n"
+    "k = kokoro_onnx.Kokoro(model, voices)\n"
+    "samples, sr = k.create(text, voice=voice, speed=float(speed), lang='en-us')\n"
+    "sf.write(out, samples, sr)\n"
+)
+
+
+def _kokoro_tts(text, wav, voice, speed, npx=None):
+    # HyperFrames' tts bridge stopped resolving its own venv, so call kokoro-onnx directly
+    # with the models it downloaded into the hyperframes cache.
+    cache = Path.home() / ".cache" / "hyperframes" / "tts"
+    python = (os.environ.get("KOKORO_PYTHON") or os.environ.get("HYPERFRAMES_PYTHON")
+              or str(Path(os.environ.get("LOCALAPPDATA", "")) / "ffpmeg-kokoro-venv" / "Scripts" / "python.exe"))
+    model = os.environ.get("KOKORO_MODEL") or str(cache / "models" / "kokoro-v1.0.onnx")
+    voices = os.environ.get("KOKORO_VOICES") or str(cache / "voices" / "voices-v1.0.bin")
+    for path in (python, model, voices):
+        if not Path(path).exists():
+            raise SystemExit(f"kokoro backend missing file: {path}")
+    result = subprocess.run([python, "-c", _KOKORO_SCRIPT, text, voice, str(speed), str(wav), model, voices],
+                            capture_output=True, text=True)
+    if result.returncode != 0:
+        raise SystemExit(f"kokoro tts failed: {result.stderr[-400:]}")
+
+
+def build_narration(run_dir, piper=None, voice=None, length_scale=1.06, sentence_silence=0.30,
+                    gap=0.60, total=None, backend="piper", speed=1.0):
     """Synthesize each beat locally and lay them out, keeping existing beat starts."""
     run_dir = Path(run_dir)
     doc = json.loads((run_dir / "script.json").read_text(encoding="utf8"))
@@ -67,13 +100,18 @@ def build_narration(run_dir, piper, voice, length_scale=1.06, sentence_silence=0
     sil = out / "silence"
     sil.mkdir(exist_ok=True)
     durations = {}
+    npx = shutil.which("npx") or shutil.which("npx.cmd") or "npx"
     for beat in doc["beats"]:
         wav = out / f"{beat['beat_id']}.wav"
-        subprocess.run([str(piper), "--model", str(voice), "--length_scale", str(length_scale),
-                        "--sentence_silence", str(sentence_silence), "--output_file", str(wav)],
-                       input=beat["text"].encode("utf8"), check=True,
-                       stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
+        if backend == "kokoro":
+            _kokoro_tts(beat["text"], wav, voice, speed, npx)
+        else:
+            subprocess.run([str(piper), "--model", str(voice), "--length_scale", str(length_scale),
+                            "--sentence_silence", str(sentence_silence), "--output_file", str(wav)],
+                           input=beat["text"].encode("utf8"), check=True,
+                           stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         durations[beat["beat_id"]] = _duration(wav)
+    rate = _sample_rate(out / f"{doc['beats'][0]['beat_id']}.wav")
     timing_path = run_dir / "timing.json"
     previous = json.loads(timing_path.read_text(encoding="utf8")) if timing_path.exists() else None
     entries, beats = [], {}
@@ -87,7 +125,7 @@ def build_narration(run_dir, piper, voice, length_scale=1.06, sentence_silence=0
         pad = start - clock
         if pad > 0.001:
             path = sil / f"pad_{beat_id}.wav"
-            _silence(pad, path)
+            _silence(pad, path, rate)
             entries.append(path)
         elif pad < -0.001:
             raise SystemExit(f"{beat_id} overlaps the previous beat")
@@ -103,12 +141,12 @@ def build_narration(run_dir, piper, voice, length_scale=1.06, sentence_silence=0
                 if silence_seconds <= 0:
                     raise SystemExit(f"no room for the pause before {order[index + 1]}")
                 path = sil / f"gap_{beat_id}.wav"
-                _silence(silence_seconds, path)
+                _silence(silence_seconds, path, rate)
                 entries.append(path)
                 clock += silence_seconds
             else:
                 path = sil / f"gap_{beat_id}.wav"
-                _silence(gap, path)
+                _silence(gap, path, rate)
                 entries.append(path)
                 clock += gap
     total_target = total or (previous["total_seconds"] if previous else clock + 0.9)
@@ -116,7 +154,7 @@ def build_narration(run_dir, piper, voice, length_scale=1.06, sentence_silence=0
     if tail <= 0:
         raise SystemExit("no room for the closing tail")
     path = sil / "tail.wav"
-    _silence(tail, path)
+    _silence(tail, path, rate)
     entries.append(path)
     listing = sil / "list.txt"
     listing.write_text("".join(f"file '{p.as_posix()}'\n" for p in entries), encoding="utf8")
@@ -401,19 +439,29 @@ def _concat(run_dir, shot_paths, out_path, expected_frames):
     return out_path
 
 
-def _loudnorm(src, dst):
+def _loudnorm_json(path):
     probe = subprocess.run([shutil.which("ffmpeg") or "ffmpeg", "-hide_banner", "-nostats",
-                            "-i", str(src), "-af", "loudnorm=print_format=json",
+                            "-i", str(path), "-af", "loudnorm=print_format=json",
                             "-f", "null", "-"], capture_output=True, text=True, check=True)
     text = probe.stderr
-    start = text.rfind("{")
-    end = text.rfind("}")
-    measured = json.loads(text[start:end + 1])
-    filt = (f"loudnorm=I={LOUDNESS_TARGET}:TP={TRUE_PEAK}:LRA=11:"
+    return json.loads(text[text.rfind("{"):text.rfind("}") + 1])
+
+
+def _loudnorm(src, dst):
+    measured = _loudnorm_json(src)
+    # Kokoro peaks sit high relative to loudness; a gentle compressor keeps the linear
+    # loudnorm pass able to reach the target without breaching the true-peak ceiling.
+    pre = "acompressor=threshold=-20dB:ratio=3:attack=8:release=140:makeup=2,"
+    filt = (pre + f"loudnorm=I={LOUDNESS_TARGET}:TP={TRUE_PEAK}:LRA=11:"
             f"measured_I={measured['input_i']}:measured_TP={measured['input_tp']}:"
             f"measured_LRA={measured['input_lra']}:measured_thresh={measured['input_thresh']}:"
             f"offset={measured['target_offset']}:linear=true")
     _ffmpeg("-i", src, "-af", filt, "-ar", "48000", dst)
+    result = _loudnorm_json(dst)
+    if abs(float(result["input_i"]) - LOUDNESS_TARGET) > 0.5:
+        dyn = pre + f"loudnorm=I={LOUDNESS_TARGET}:TP={TRUE_PEAK}:LRA=11"
+        _ffmpeg("-i", src, "-af", dyn, "-ar", "48000", dst)
+        measured["fallback"] = "dynamic"
     return measured
 
 
@@ -581,13 +629,17 @@ def main(argv):
     args = dict(a.split("=", 1) for a in argv[2:] if "=" in a)
     run_dir = Path(args.get("run", ".")).resolve()
     if cmd == "narration":
+        backend = args.get("backend", "piper")
         piper = args.get("piper") or os.environ.get("PIPER_BIN")
-        voice = args.get("voice") or os.environ.get("PIPER_VOICE")
-        if not piper or not voice:
+        voice = args.get("voice") or (None if backend == "kokoro" else os.environ.get("PIPER_VOICE"))
+        if backend == "kokoro":
+            voice = voice or "am_adam"
+        elif not piper or not voice:
             raise SystemExit("set PIPER_BIN and PIPER_VOICE, or pass piper= and voice=")
         print(json.dumps(build_narration(run_dir, piper, voice,
                                          length_scale=float(args.get("scale", 1.06)),
-                                         total=float(args["total"]) if "total" in args else None)))
+                                         total=float(args["total"]) if "total" in args else None,
+                                         backend=backend, speed=float(args.get("speed", 1.0)))))
         return 0
     if cmd == "align":
         doc = align_words(run_dir, args.get("model", "small.en"))

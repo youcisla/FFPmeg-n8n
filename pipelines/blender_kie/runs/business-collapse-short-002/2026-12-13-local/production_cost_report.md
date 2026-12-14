@@ -4,7 +4,7 @@
 
 | Item | Provider | Cost |
 |---|---|---|
-| Narration (local Piper, `en_US-ryan-high`) | none, local CPU | 0.00 USD |
+| Narration (local Kokoro `am_adam` via kokoro-onnx) | none, local CPU | 0.00 USD |
 | Word alignment (faster-whisper small/medium.en, local) | none, local CPU | 0.00 USD |
 | Scene rendering (Three.js via HyperFrames CLI, local GPU) | none, local | 0.00 USD |
 | Assembly, captions, encoding (FFmpeg 8.1.1, local) | none, local | 0.00 USD |
@@ -20,7 +20,7 @@ provider credential was even loaded into the render process.
 
 | Stage | Wall clock |
 |---|---|
-| Piper narration, 9 beats + layout | ~1 min |
+| Kokoro narration, 9 beats + layout (Piper build before it) | ~2 min |
 | faster-whisper alignment (small.en, then medium.en) | ~4 min |
 | Draft renders, 9 shots at 540x960 | ~3.5 min |
 | Delivery renders, 9 shots at 1080x1920 | 10 min 13 s (first pass, sum of per-shot timings) |

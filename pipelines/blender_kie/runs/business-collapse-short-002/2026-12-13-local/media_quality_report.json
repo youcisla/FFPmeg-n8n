@@ -26,94 +26,124 @@
  "freeze": [],
  "silence": [
   {
-   "start": 7.729,
-   "end": 8.369,
-   "duration": 0.64
+   "start": 4.124,
+   "end": 4.667,
+   "duration": 0.544
   },
   {
-   "start": 12.978,
-   "end": 14.54,
-   "duration": 1.562
+   "start": 7.434,
+   "end": 8.402,
+   "duration": 0.969
   },
   {
-   "start": 20.368,
-   "end": 21.148,
-   "duration": 0.781
+   "start": 10.966,
+   "end": 11.367,
+   "duration": 0.401
   },
   {
-   "start": 25.756,
-   "end": 26.788,
-   "duration": 1.032
+   "start": 13.079,
+   "end": 14.568,
+   "duration": 1.489
   },
   {
-   "start": 31.401,
-   "end": 31.864,
-   "duration": 0.463
+   "start": 16.053,
+   "end": 16.526,
+   "duration": 0.472
   },
   {
-   "start": 38.183,
-   "end": 39.094,
-   "duration": 0.911
+   "start": 20.125,
+   "end": 21.181,
+   "duration": 1.056
   },
   {
-   "start": 43.921,
-   "end": 44.779,
-   "duration": 0.858
+   "start": 22.643,
+   "end": 23.081,
+   "duration": 0.438
   },
   {
-   "start": 48.612,
-   "end": 49.742,
-   "duration": 1.129
+   "start": 25.657,
+   "end": 26.819,
+   "duration": 1.161
   },
   {
-   "start": 55.923,
+   "start": 31.241,
+   "end": 31.893,
+   "duration": 0.652
+  },
+  {
+   "start": 34.535,
+   "end": 35.039,
+   "duration": 0.504
+  },
+  {
+   "start": 38.583,
+   "end": 39.135,
+   "duration": 0.552
+  },
+  {
+   "start": 42.61,
+   "end": 43.069,
+   "duration": 0.459
+  },
+  {
+   "start": 48.83,
+   "end": 49.778,
+   "duration": 0.948
+  },
+  {
+   "start": 53.691,
+   "end": 54.19,
+   "duration": 0.499
+  },
+  {
+   "start": 56.063,
    "end": 57.167,
-   "duration": 1.244
+   "duration": 1.104
   }
  ],
  "loudness": {
-  "integrated_lufs": -15.32,
-  "lra": 3.5,
-  "true_peak_dbtp": -1.43
+  "integrated_lufs": -15.22,
+  "lra": 2.4,
+  "true_peak_dbtp": -1.31
  },
  "av_drift_ms": 0.0,
  "caption_coverage": {
-  "fraction": 0.9115,
+  "fraction": 0.8867,
   "coverage_scope": "cue_span",
-  "video_coverage": 0.8929,
-  "covered_frames": 1225,
-  "speech_frames": 1344,
+  "video_coverage": 0.8673,
+  "covered_frames": 1190,
+  "speech_frames": 1342,
   "uncovered_ranges": [
    {
-    "start_frame": 193,
+    "start_frame": 180,
     "end_frame": 201
    },
    {
-    "start_frame": 319,
+    "start_frame": 316,
     "end_frame": 349
    },
    {
-    "start_frame": 496,
+    "start_frame": 485,
     "end_frame": 507
    },
    {
-    "start_frame": 625,
+    "start_frame": 617,
     "end_frame": 643
    },
    {
-    "start_frame": 761,
+    "start_frame": 751,
     "end_frame": 765
    },
    {
-    "start_frame": 924,
+    "start_frame": 928,
     "end_frame": 938
    },
    {
-    "start_frame": 1061,
+    "start_frame": 1070,
     "end_frame": 1075
    },
    {
-    "start_frame": 1174,
+    "start_frame": 1173,
     "end_frame": 1194
    }
   ]
@@ -122,87 +152,117 @@
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 7.729-8.369 s (0.640 s)"
+   "detail": "silence 4.124-4.667 s (0.544 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 12.978-14.540 s (1.562 s)"
+   "detail": "silence 7.434-8.402 s (0.969 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 20.368-21.148 s (0.781 s)"
+   "detail": "silence 10.966-11.367 s (0.401 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 25.756-26.788 s (1.032 s)"
+   "detail": "silence 13.079-14.568 s (1.489 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 31.401-31.864 s (0.463 s)"
+   "detail": "silence 16.053-16.526 s (0.472 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 38.183-39.094 s (0.911 s)"
+   "detail": "silence 20.125-21.181 s (1.056 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 43.921-44.779 s (0.858 s)"
+   "detail": "silence 22.643-23.081 s (0.438 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 48.612-49.742 s (1.129 s)"
+   "detail": "silence 25.657-26.819 s (1.161 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 55.923-57.167 s (1.244 s)"
+   "detail": "silence 31.241-31.893 s (0.652 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 34.535-35.039 s (0.504 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 38.583-39.135 s (0.552 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 42.610-43.069 s (0.459 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 48.830-49.778 s (0.948 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 53.691-54.190 s (0.499 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 56.063-57.167 s (1.104 s)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 193..201 (8 frames)"
+   "detail": "caption gap frames 180..201 (21 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 319..349 (30 frames)"
+   "detail": "caption gap frames 316..349 (33 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 496..507 (11 frames)"
+   "detail": "caption gap frames 485..507 (22 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 625..643 (18 frames)"
+   "detail": "caption gap frames 617..643 (26 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 761..765 (4 frames)"
+   "detail": "caption gap frames 751..765 (14 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 924..938 (14 frames)"
+   "detail": "caption gap frames 928..938 (10 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 1061..1075 (14 frames)"
+   "detail": "caption gap frames 1070..1075 (5 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 1174..1194 (20 frames)"
+   "detail": "caption gap frames 1173..1194 (21 frames)"
   }
  ],
  "captions": {
@@ -239,29 +299,19 @@
    "duration": 1.5
   },
   {
-   "start": 10.708,
-   "end": 11.792,
-   "duration": 1.083
-  },
-  {
-   "start": 12.083,
-   "end": 12.792,
-   "duration": 0.708
-  },
-  {
-   "start": 12.792,
-   "end": 13.292,
+   "start": 10.667,
+   "end": 11.167,
    "duration": 0.5
   },
   {
-   "start": 13.292,
-   "end": 13.958,
-   "duration": 0.667
+   "start": 11.583,
+   "end": 12.125,
+   "duration": 0.542
   },
   {
-   "start": 13.958,
-   "end": 14.5,
-   "duration": 0.542
+   "start": 12.125,
+   "end": 12.75,
+   "duration": 0.625
   },
   {
    "start": 14.542,
@@ -274,29 +324,19 @@
    "duration": 1.375
   },
   {
-   "start": 17.208,
-   "end": 18.333,
-   "duration": 1.125
+   "start": 17.0,
+   "end": 18.458,
+   "duration": 1.458
   },
   {
-   "start": 18.75,
-   "end": 19.292,
-   "duration": 0.542
-  },
-  {
-   "start": 19.292,
-   "end": 20.208,
-   "duration": 0.917
+   "start": 18.875,
+   "end": 20.25,
+   "duration": 1.375
   },
   {
    "start": 31.917,
    "end": 32.458,
    "duration": 0.542
-  },
-  {
-   "start": 38.5,
-   "end": 39.083,
-   "duration": 0.583
   },
   {
    "start": 49.75,
@@ -319,9 +359,9 @@
    "duration": 0.917
   },
   {
-   "start": 53.0,
+   "start": 52.958,
    "end": 54.083,
-   "duration": 1.083
+   "duration": 1.125
   },
   {
    "start": 54.083,
@@ -339,8 +379,8 @@
    "duration": 0.542
   },
   {
-   "start": 56.25,
-   "end": 56.75,
+   "start": 56.167,
+   "end": 56.667,
    "duration": 0.5
   }
  ],

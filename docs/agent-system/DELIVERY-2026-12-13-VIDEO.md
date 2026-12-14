@@ -16,17 +16,25 @@ no cloud render, no publishing. Cost 0 USD.
 | `final.mp4` | same picture and audio, no captions |
 | `animatic.mp4` | 540x960 draft, same cut and audio |
 
-Measured by an independent reviewer, not by the builder: −15.32 LUFS integrated,
-LRA 3.5 LU, true peak −1.43 dBTP, 0 decode errors, 0 black frames, 9 silence intervals
-totalling 8.62 s (all at beat boundaries), A/V end drift 0.0 ms, concat frame count
+Current masters (Kokoro voice): −15.22 LUFS integrated, LRA 2.4 LU, true peak −1.31
+dBTP, 0 decode errors, 0 black frames, 15 silence intervals totalling 11.25 s (8 beat
+turns plus 7 sentence pauses of 0.41–0.55 s), concat frame count
 201+148+158+136+122+173+137+119+178 = 1372 exactly.
+The independent reviewer's measurements were on the 2026-12-13 Piper build
+(−15.32 LUFS, LRA 3.5, −1.43 dBTP, 9 silences 8.62 s, A/V end drift 0.0 ms); the Kokoro
+rebuild was re-checked by the builder only.
 
 ## How it was built
 
-- Narration first, locally: Piper `en_US-ryan-high`, `length_scale` 1.06, one WAV per beat.
-- Alignment: faster-whisper `medium.en` on CPU; 141/141 script tokens matched, no missing
-  speech. The single "extra" ASR token is a decoder artifact on the plosive onset of
-  "Blockbuster" (reproduced on an isolated synth of the same phrase).
+- Narration first, locally: Kokoro `am_adam` via kokoro-onnx (speed 0.92), one WAV per beat.
+  The 2026-12-13 masters used Piper `en_US-ryan-high`; the voice was swapped at owner request
+  on 2026-12-14 with the same beats and shot starts. HyperFrames' own `tts` bridge stopped
+  resolving the venv, so the backend calls `kokoro-onnx` directly with the models in
+  `~/.cache/hyperframes/tts/`.
+- Alignment: faster-whisper `medium.en` on CPU; 141/141 script tokens matched. On the
+  Kokoro master there were no missing and no extra tokens; on the earlier Piper build
+  one extra token appeared at the plosive onset of "Blockbuster" (reproduced on an
+  isolated synth of the same phrase).
 - Timeline: `cinematic_timeline.json` under the frozen `timeline-v1` contract; 9 beats,
   integer frames, no overlaps.
 - Picture: nine Three.js compositions (`shortfilm.py`), one per beat — storefront street,

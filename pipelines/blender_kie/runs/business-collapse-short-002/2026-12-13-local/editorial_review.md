@@ -77,3 +77,15 @@ addressed in the report.
 Accepted as delivered on 2026-12-13 by the repository owner, after round-2 review
 (ACCEPT WITH MINOR FIXES). The two accepted residuals stay as they are: b05 carries no
 explicit attribution word, and the closing hold runs 1.24 s. No further render was made.
+
+
+## Voice swap — 2026-12-14 (after acceptance)
+
+At owner request the narration was re-synthesized with Kokoro `am_adam` (local, speed 0.92)
+instead of Piper `en_US-ryan-high`. Script, beats, shot starts, picture and captions are
+unchanged; only the voice and the audio gaps moved. The two independent reviewers did not
+re-run on this voice; their verdicts cover the Piper master. Builder re-checks on the Kokoro
+master: 1372 frames, 57.167 s, medium.en alignment 141/141 tokens with no missing or extra
+speech, captions identical to the 138-word script, decode 0 errors, 0 black frames,
+−15.22 LUFS, −1.31 dBTP, 15 silence intervals totalling 11.25 s (8 beat turns + 7 sentence
+pauses of 0.41–0.55 s).

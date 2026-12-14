@@ -2,7 +2,7 @@
 
 Title: The Blockbuster collapse
 Runtime: 57.17 s · 1080x1920 · 24 fps · 1372 frames · 138 spoken words
-Voice: Piper `en_US-ryan-high`, local, length_scale 1.06, cost 0 USD.
+Voice: Kokoro `am_adam` via kokoro-onnx, local, speed 0.92, cost 0 USD (was Piper `en_US-ryan-high` until 2026-12-14).
 
 ## Hook selection
 
@@ -40,9 +40,9 @@ machine-readable copy in `script.json`.
 - Narration was generated before any picture and is the timing source; the timeline
   is derived from measured audio, never from assumed shot lengths.
 - No fixed 15 s segments, no `apad,atrim` normalisation, no word truncation.
-- Pauses are deliberate: 0.54–1.56 s at beat turns, 0.94 s closing tail. Total silence
-  8.62 s in 57.17 s, all at sentence boundaries.
-- Pace: 138 words in 51.1 s of speech ≈ 162 wpm, slowed to 1.06x by `length_scale`
+- Pauses are deliberate: 0.57–1.5 s at beat turns, 1.05 s closing tail, plus 7 short
+  sentence pauses of 0.41–0.55 s inside beats. Total silence 11.25 s in 57.17 s.
+- Pace: 138 words in 49.6 s of speech ≈ 167 wpm, slowed to 0.92x by Kokoro `speed`
   for documentary delivery.
 
 ## What was not done

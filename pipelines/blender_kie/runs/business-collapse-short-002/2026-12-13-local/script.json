@@ -6,10 +6,14 @@
   "width": 1080,
   "height": 1920,
   "voice": {
-    "engine": "piper",
-    "model": "en_US-ryan-high",
-    "license": "piper MIT; voice model CC BY-NC-SA 4.0 (rhasspy/piper-voices)",
-    "cost_usd": 0
+    "engine": "kokoro",
+    "model": "Kokoro-82M via kokoro-onnx",
+    "voice_id": "am_adam",
+    "speed": 0.92,
+    "license": "Kokoro-82M Apache-2.0; kokoro-onnx MIT; phonemizer espeak-ng",
+    "local": true,
+    "cost_usd": 0,
+    "note": "Switched from Piper en_US-ryan-high on 2026-12-14 at owner request; same beat starts, same script."
   },
   "beats": [
     {
