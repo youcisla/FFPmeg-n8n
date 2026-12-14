@@ -1,0 +1,30 @@
+[Script Info]
+ScriptType: v4.00+
+PlayResX: 1080
+PlayResY: 1920
+WrapStyle: 0
+
+[V4+ Styles]
+Format: Name, Fontname, Fontsize, PrimaryColour, SecondaryColour, OutlineColour, BackColour, Bold, Italic, Underline, StrikeOut, ScaleX, ScaleY, Spacing, Angle, BorderStyle, Outline, Shadow, Alignment, MarginL, MarginR, MarginV, Encoding
+Style: Default,Arial,54,&H00FFFFFF,&H000000FF,&H00000000,&H64000000,-1,0,0,0,100,100,0,0,3,0,0,2,60,60,220,1
+
+[Events]
+Format: Layer, Start, End, Style, Name, MarginL, MarginR, MarginV, Effect, Text
+Dialogue: 0,0:00:00.21,0:00:03.63,Default,,0,0,0,,In 1985, Blockbuster entered\Nthe video-rental
+Dialogue: 0,0:00:03.63,0:00:08.04,Default,,0,0,0,,business. Twenty-five years\Nlater, that idea was bankrupt.
+Dialogue: 0,0:00:08.38,0:00:10.67,Default,,0,0,0,,It had grown to thousands of\Nstores on one
+Dialogue: 0,0:00:10.67,0:00:13.29,Default,,0,0,0,,promise: the new release, in\Nyour hand, tonight.
+Dialogue: 0,0:00:14.54,0:00:17.17,Default,,0,0,0,,It also had late fees. Small\Ncharges,
+Dialogue: 0,0:00:17.17,0:00:20.67,Default,,0,0,0,,collected at every counter,\Nthat quietly added up.
+Dialogue: 0,0:00:21.13,0:00:23.38,Default,,0,0,0,,For a while, that was enough.\NThe stores
+Dialogue: 0,0:00:23.38,0:00:26.04,Default,,0,0,0,,were the moat, and the moat\Nlooked unbreakable.
+Dialogue: 0,0:00:26.79,0:00:29.29,Default,,0,0,0,,Then mail-order and broadband\Nbegan turning
+Dialogue: 0,0:00:29.29,0:00:31.71,Default,,0,0,0,,a trip to the store into a\Nclick at home.
+Dialogue: 0,0:00:31.88,0:00:34.96,Default,,0,0,0,,Blockbuster did launch its own\Nonline service. But it
+Dialogue: 0,0:00:34.96,0:00:38.50,Default,,0,0,0,,arrived late, and thousands of\Nstorefronts kept billing rent.
+Dialogue: 0,0:00:39.08,0:00:41.46,Default,,0,0,0,,By 2010 the company could no\Nlonger
+Dialogue: 0,0:00:41.46,0:00:44.21,Default,,0,0,0,,carry its debts. It filed for\Nbankruptcy.
+Dialogue: 0,0:00:44.79,0:00:46.71,Default,,0,0,0,,Dish Network bought what\Nremained for
+Dialogue: 0,0:00:46.71,0:00:48.92,Default,,0,0,0,,about three hundred twenty\Nmillion dollars.
+Dialogue: 0,0:00:49.75,0:00:52.96,Default,,0,0,0,,In 2000, Netflix reportedly\Noffered itself for
+Dialogue: 0,0:00:52.96,0:00:56.21,Default,,0,0,0,,fifty million. That is the\Ngap, in two numbers.

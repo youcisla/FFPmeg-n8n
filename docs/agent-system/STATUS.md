@@ -48,11 +48,23 @@ rotated. Owner holds rotation, scrub and history rewrite.
 ## Known limitations
 
 - Shell writes to `.claude/hooks/` still bypass the Edit/Write guard (defense in depth only).
-- FFmpeg 8.1.1 predates CVE-2026-8461/CVE-2026-30999 fixed in 8.1.2; upgrade pending.
+- FFmpeg is now 9.1-full_build: winget replaced 8.1.1 during the 2026-12-13 video run,
+  which clears the 8.1.1 CVE note. The PATH entry still points at the deleted 8.1.1
+  folder, so bare `ffmpeg` fails until PATH is repaired.
 - `title_card` cannot build without an FFmpeg development tree (`FFMPEG_DIR`).
 - No browser raster check for Three.js previz; no semantic frame review of the 94 s master.
 - Concat audio-resample path lacks `asetpts` (latent; not reached by current callers).
 - Repair's partial-write guard is code-reviewed but not regression-pinned by a test.
 
-Tests: 436 pipeline, 93 tooling, 37 dashboard Rust; manifest valid.
-Next: owner decisions on B2/B3, C4/F1/G2/G3 blockers.
+## Video lane (2026-12-13)
+
+First film produced end to end by the local Three.js + HyperFrames path, at 0 USD:
+`business-collapse-short-002` local cut, 1080x1920, 24 fps, 1372 frames, 57.17 s.
+Delivery report: `docs/agent-system/DELIVERY-2026-12-13-VIDEO.md`. Builders:
+`pipelines/blender_kie/shortfilm.py`, `shortfilm_post.py` (commits `5a4f4cd`, `85cfa6c`).
+Independent round-2 review returned ACCEPT WITH MINOR FIXES; the owner accepted the cut
+on 2026-12-13. Publish, deploy and credential rotation remain unauthorized and undone.
+
+Tests: 444 pipeline (436 + 8 for the film builders), 93 tooling, 37 dashboard Rust;
+manifest valid.
+Next: owner decisions on B2/B3, C4/F1/G2/G3 blockers, and whether to publish the short.

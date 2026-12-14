@@ -1,0 +1,1284 @@
+{
+ "engine": "faster-whisper medium.en int8, local, 0 USD",
+ "fps": 24,
+ "asr_language": "en",
+ "script_words": 141,
+ "asr_words": 138,
+ "matched_words": 141,
+ "matched_fraction": 1.0,
+ "missing": [],
+ "extra_asr": [
+  "A"
+ ],
+ "words": [
+  {
+   "beat_id": "b01",
+   "word": "In",
+   "start": 0.0,
+   "end": 0.38,
+   "start_frame": 0,
+   "end_frame": 9,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "1985",
+   "start": 0.38,
+   "end": 1.62,
+   "start_frame": 9,
+   "end_frame": 39,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b01",
+   "word": "Blockbuster",
+   "start": 2.2,
+   "end": 2.66,
+   "start_frame": 53,
+   "end_frame": 64,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "entered",
+   "start": 2.66,
+   "end": 3.04,
+   "start_frame": 64,
+   "end_frame": 73,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "the",
+   "start": 3.04,
+   "end": 3.3,
+   "start_frame": 73,
+   "end_frame": 79,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "video",
+   "start": 3.3,
+   "end": 3.52,
+   "start_frame": 79,
+   "end_frame": 84,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "rental",
+   "start": 3.52,
+   "end": 3.8,
+   "start_frame": 84,
+   "end_frame": 91,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "business",
+   "start": 3.8,
+   "end": 4.36,
+   "start_frame": 91,
+   "end_frame": 105,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "Twenty",
+   "start": 4.78,
+   "end": 4.98,
+   "start_frame": 115,
+   "end_frame": 120,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b01",
+   "word": "five",
+   "start": 4.98,
+   "end": 5.18,
+   "start_frame": 120,
+   "end_frame": 124,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b01",
+   "word": "years",
+   "start": 5.18,
+   "end": 5.52,
+   "start_frame": 124,
+   "end_frame": 132,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "later",
+   "start": 5.52,
+   "end": 5.96,
+   "start_frame": 132,
+   "end_frame": 143,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "that",
+   "start": 6.32,
+   "end": 6.42,
+   "start_frame": 152,
+   "end_frame": 154,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "idea",
+   "start": 6.42,
+   "end": 6.78,
+   "start_frame": 154,
+   "end_frame": 163,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "was",
+   "start": 6.78,
+   "end": 7.08,
+   "start_frame": 163,
+   "end_frame": 170,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b01",
+   "word": "bankrupt",
+   "start": 7.08,
+   "end": 7.5,
+   "start_frame": 170,
+   "end_frame": 180,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "It",
+   "start": 8.28,
+   "end": 8.48,
+   "start_frame": 199,
+   "end_frame": 204,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "had",
+   "start": 8.48,
+   "end": 8.7,
+   "start_frame": 204,
+   "end_frame": 209,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "grown",
+   "start": 8.7,
+   "end": 8.98,
+   "start_frame": 209,
+   "end_frame": 216,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "to",
+   "start": 8.98,
+   "end": 9.2,
+   "start_frame": 216,
+   "end_frame": 221,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "thousands",
+   "start": 9.2,
+   "end": 9.54,
+   "start_frame": 221,
+   "end_frame": 229,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "of",
+   "start": 9.54,
+   "end": 9.76,
+   "start_frame": 229,
+   "end_frame": 234,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "stores",
+   "start": 9.76,
+   "end": 10.1,
+   "start_frame": 234,
+   "end_frame": 242,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "on",
+   "start": 10.1,
+   "end": 10.3,
+   "start_frame": 242,
+   "end_frame": 247,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "one",
+   "start": 10.3,
+   "end": 10.52,
+   "start_frame": 247,
+   "end_frame": 252,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b02",
+   "word": "promise",
+   "start": 10.52,
+   "end": 10.94,
+   "start_frame": 252,
+   "end_frame": 263,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "the",
+   "start": 11.14,
+   "end": 11.2,
+   "start_frame": 267,
+   "end_frame": 269,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "new",
+   "start": 11.2,
+   "end": 11.42,
+   "start_frame": 269,
+   "end_frame": 274,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "release",
+   "start": 11.42,
+   "end": 11.84,
+   "start_frame": 274,
+   "end_frame": 284,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "in",
+   "start": 11.84,
+   "end": 12.14,
+   "start_frame": 284,
+   "end_frame": 291,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "your",
+   "start": 12.14,
+   "end": 12.32,
+   "start_frame": 291,
+   "end_frame": 296,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "hand",
+   "start": 12.32,
+   "end": 12.64,
+   "start_frame": 296,
+   "end_frame": 303,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b02",
+   "word": "tonight",
+   "start": 12.64,
+   "end": 13.1,
+   "start_frame": 303,
+   "end_frame": 314,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "It",
+   "start": 14.36,
+   "end": 14.66,
+   "start_frame": 345,
+   "end_frame": 352,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "also",
+   "start": 14.66,
+   "end": 15.0,
+   "start_frame": 352,
+   "end_frame": 360,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "had",
+   "start": 15.0,
+   "end": 15.32,
+   "start_frame": 360,
+   "end_frame": 368,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "late",
+   "start": 15.32,
+   "end": 15.56,
+   "start_frame": 368,
+   "end_frame": 373,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "fees",
+   "start": 15.56,
+   "end": 15.9,
+   "start_frame": 373,
+   "end_frame": 382,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "Small",
+   "start": 16.42,
+   "end": 16.68,
+   "start_frame": 394,
+   "end_frame": 400,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "charges",
+   "start": 16.68,
+   "end": 17.18,
+   "start_frame": 400,
+   "end_frame": 412,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "collected",
+   "start": 17.56,
+   "end": 17.92,
+   "start_frame": 421,
+   "end_frame": 430,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "at",
+   "start": 17.92,
+   "end": 18.22,
+   "start_frame": 430,
+   "end_frame": 437,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "every",
+   "start": 18.22,
+   "end": 18.5,
+   "start_frame": 437,
+   "end_frame": 444,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "counter",
+   "start": 18.5,
+   "end": 18.92,
+   "start_frame": 444,
+   "end_frame": 454,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "that",
+   "start": 19.24,
+   "end": 19.38,
+   "start_frame": 462,
+   "end_frame": 465,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "quietly",
+   "start": 19.38,
+   "end": 19.82,
+   "start_frame": 465,
+   "end_frame": 476,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "added",
+   "start": 19.82,
+   "end": 20.12,
+   "start_frame": 476,
+   "end_frame": 483,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b03",
+   "word": "up",
+   "start": 20.12,
+   "end": 20.48,
+   "start_frame": 483,
+   "end_frame": 492,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "For",
+   "start": 21.04,
+   "end": 21.36,
+   "start_frame": 505,
+   "end_frame": 513,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "a",
+   "start": 21.36,
+   "end": 21.56,
+   "start_frame": 513,
+   "end_frame": 517,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "while",
+   "start": 21.56,
+   "end": 21.78,
+   "start_frame": 517,
+   "end_frame": 523,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "that",
+   "start": 22.1,
+   "end": 22.28,
+   "start_frame": 530,
+   "end_frame": 535,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "was",
+   "start": 22.28,
+   "end": 22.44,
+   "start_frame": 535,
+   "end_frame": 539,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "enough",
+   "start": 22.44,
+   "end": 22.76,
+   "start_frame": 539,
+   "end_frame": 546,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "The",
+   "start": 23.16,
+   "end": 23.3,
+   "start_frame": 556,
+   "end_frame": 559,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "stores",
+   "start": 23.3,
+   "end": 23.6,
+   "start_frame": 559,
+   "end_frame": 566,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "were",
+   "start": 23.6,
+   "end": 23.78,
+   "start_frame": 566,
+   "end_frame": 571,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "the",
+   "start": 23.78,
+   "end": 23.96,
+   "start_frame": 571,
+   "end_frame": 575,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "moat",
+   "start": 23.96,
+   "end": 24.22,
+   "start_frame": 575,
+   "end_frame": 581,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "and",
+   "start": 24.4,
+   "end": 24.56,
+   "start_frame": 586,
+   "end_frame": 589,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "the",
+   "start": 24.56,
+   "end": 24.7,
+   "start_frame": 589,
+   "end_frame": 593,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "moat",
+   "start": 24.7,
+   "end": 24.88,
+   "start_frame": 593,
+   "end_frame": 597,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "looked",
+   "start": 24.88,
+   "end": 25.1,
+   "start_frame": 597,
+   "end_frame": 602,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b04",
+   "word": "unbreakable",
+   "start": 25.1,
+   "end": 25.76,
+   "start_frame": 602,
+   "end_frame": 618,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "Then",
+   "start": 26.4,
+   "end": 27.0,
+   "start_frame": 634,
+   "end_frame": 648,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "mail",
+   "start": 27.0,
+   "end": 27.28,
+   "start_frame": 648,
+   "end_frame": 655,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "order",
+   "start": 27.28,
+   "end": 27.58,
+   "start_frame": 655,
+   "end_frame": 662,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "and",
+   "start": 27.58,
+   "end": 27.9,
+   "start_frame": 662,
+   "end_frame": 670,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "broadband",
+   "start": 27.9,
+   "end": 28.36,
+   "start_frame": 670,
+   "end_frame": 681,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "began",
+   "start": 28.36,
+   "end": 28.78,
+   "start_frame": 681,
+   "end_frame": 691,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "turning",
+   "start": 28.78,
+   "end": 29.22,
+   "start_frame": 691,
+   "end_frame": 701,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "a",
+   "start": 29.22,
+   "end": 29.44,
+   "start_frame": 701,
+   "end_frame": 707,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "trip",
+   "start": 29.44,
+   "end": 29.6,
+   "start_frame": 707,
+   "end_frame": 710,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "to",
+   "start": 29.6,
+   "end": 29.82,
+   "start_frame": 710,
+   "end_frame": 716,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "the",
+   "start": 29.82,
+   "end": 29.96,
+   "start_frame": 716,
+   "end_frame": 719,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "store",
+   "start": 29.96,
+   "end": 30.28,
+   "start_frame": 719,
+   "end_frame": 727,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "into",
+   "start": 30.28,
+   "end": 30.52,
+   "start_frame": 727,
+   "end_frame": 732,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "a",
+   "start": 30.52,
+   "end": 30.72,
+   "start_frame": 732,
+   "end_frame": 737,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "click",
+   "start": 30.72,
+   "end": 30.86,
+   "start_frame": 737,
+   "end_frame": 741,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "at",
+   "start": 30.86,
+   "end": 31.04,
+   "start_frame": 741,
+   "end_frame": 745,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b05",
+   "word": "home",
+   "start": 31.04,
+   "end": 31.3,
+   "start_frame": 745,
+   "end_frame": 751,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "Blockbuster",
+   "start": 32.02,
+   "end": 32.5,
+   "start_frame": 768,
+   "end_frame": 780,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "did",
+   "start": 32.5,
+   "end": 32.74,
+   "start_frame": 780,
+   "end_frame": 786,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "launch",
+   "start": 32.74,
+   "end": 33.06,
+   "start_frame": 786,
+   "end_frame": 793,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "its",
+   "start": 33.06,
+   "end": 33.24,
+   "start_frame": 793,
+   "end_frame": 798,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "own",
+   "start": 33.24,
+   "end": 33.52,
+   "start_frame": 798,
+   "end_frame": 804,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "online",
+   "start": 33.52,
+   "end": 34.04,
+   "start_frame": 804,
+   "end_frame": 817,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "service",
+   "start": 34.04,
+   "end": 34.58,
+   "start_frame": 817,
+   "end_frame": 830,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "But",
+   "start": 34.84,
+   "end": 35.06,
+   "start_frame": 836,
+   "end_frame": 841,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "it",
+   "start": 35.06,
+   "end": 35.16,
+   "start_frame": 841,
+   "end_frame": 844,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "arrived",
+   "start": 35.16,
+   "end": 35.5,
+   "start_frame": 844,
+   "end_frame": 852,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "late",
+   "start": 35.5,
+   "end": 35.84,
+   "start_frame": 852,
+   "end_frame": 860,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "and",
+   "start": 36.08,
+   "end": 36.22,
+   "start_frame": 866,
+   "end_frame": 869,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "thousands",
+   "start": 36.22,
+   "end": 36.54,
+   "start_frame": 869,
+   "end_frame": 877,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "of",
+   "start": 36.54,
+   "end": 36.82,
+   "start_frame": 877,
+   "end_frame": 884,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "storefronts",
+   "start": 36.82,
+   "end": 37.36,
+   "start_frame": 884,
+   "end_frame": 897,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "kept",
+   "start": 37.36,
+   "end": 37.52,
+   "start_frame": 897,
+   "end_frame": 900,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "billing",
+   "start": 37.52,
+   "end": 37.92,
+   "start_frame": 900,
+   "end_frame": 910,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b06",
+   "word": "rent",
+   "start": 37.92,
+   "end": 38.22,
+   "start_frame": 910,
+   "end_frame": 917,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "By",
+   "start": 39.0,
+   "end": 39.24,
+   "start_frame": 936,
+   "end_frame": 942,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "2010",
+   "start": 39.24,
+   "end": 39.88,
+   "start_frame": 942,
+   "end_frame": 957,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b07",
+   "word": "the",
+   "start": 39.88,
+   "end": 40.26,
+   "start_frame": 957,
+   "end_frame": 966,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "company",
+   "start": 40.26,
+   "end": 40.56,
+   "start_frame": 966,
+   "end_frame": 973,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "could",
+   "start": 40.56,
+   "end": 40.76,
+   "start_frame": 973,
+   "end_frame": 978,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "no",
+   "start": 40.76,
+   "end": 40.92,
+   "start_frame": 978,
+   "end_frame": 982,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "longer",
+   "start": 40.92,
+   "end": 41.22,
+   "start_frame": 982,
+   "end_frame": 989,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "carry",
+   "start": 41.22,
+   "end": 41.52,
+   "start_frame": 989,
+   "end_frame": 996,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "its",
+   "start": 41.52,
+   "end": 41.76,
+   "start_frame": 996,
+   "end_frame": 1002,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "debts",
+   "start": 41.76,
+   "end": 42.08,
+   "start_frame": 1002,
+   "end_frame": 1010,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "It",
+   "start": 42.5,
+   "end": 42.64,
+   "start_frame": 1020,
+   "end_frame": 1023,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "filed",
+   "start": 42.64,
+   "end": 42.92,
+   "start_frame": 1023,
+   "end_frame": 1030,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "for",
+   "start": 42.92,
+   "end": 43.2,
+   "start_frame": 1030,
+   "end_frame": 1037,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b07",
+   "word": "bankruptcy",
+   "start": 43.2,
+   "end": 43.78,
+   "start_frame": 1037,
+   "end_frame": 1051,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b08",
+   "word": "Dish",
+   "start": 44.94,
+   "end": 45.12,
+   "start_frame": 1079,
+   "end_frame": 1083,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b08",
+   "word": "Network",
+   "start": 45.12,
+   "end": 45.38,
+   "start_frame": 1083,
+   "end_frame": 1089,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b08",
+   "word": "bought",
+   "start": 45.38,
+   "end": 45.82,
+   "start_frame": 1089,
+   "end_frame": 1100,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b08",
+   "word": "what",
+   "start": 45.82,
+   "end": 46.02,
+   "start_frame": 1100,
+   "end_frame": 1104,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b08",
+   "word": "remained",
+   "start": 46.02,
+   "end": 46.34,
+   "start_frame": 1104,
+   "end_frame": 1112,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b08",
+   "word": "for",
+   "start": 46.34,
+   "end": 46.64,
+   "start_frame": 1112,
+   "end_frame": 1119,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b08",
+   "word": "about",
+   "start": 46.64,
+   "end": 46.88,
+   "start_frame": 1119,
+   "end_frame": 1125,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b08",
+   "word": "three",
+   "start": 46.88,
+   "end": 47.112,
+   "start_frame": 1125,
+   "end_frame": 1131,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b08",
+   "word": "hundred",
+   "start": 47.112,
+   "end": 47.344,
+   "start_frame": 1131,
+   "end_frame": 1136,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b08",
+   "word": "twenty",
+   "start": 47.344,
+   "end": 47.576,
+   "start_frame": 1136,
+   "end_frame": 1142,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b08",
+   "word": "million",
+   "start": 47.576,
+   "end": 47.808,
+   "start_frame": 1142,
+   "end_frame": 1147,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b08",
+   "word": "dollars",
+   "start": 47.808,
+   "end": 48.04,
+   "start_frame": 1147,
+   "end_frame": 1153,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b09",
+   "word": "In",
+   "start": 49.42,
+   "end": 50.02,
+   "start_frame": 1186,
+   "end_frame": 1200,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "2000",
+   "start": 50.02,
+   "end": 50.62,
+   "start_frame": 1200,
+   "end_frame": 1215,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b09",
+   "word": "Netflix",
+   "start": 50.98,
+   "end": 51.3,
+   "start_frame": 1224,
+   "end_frame": 1231,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "reportedly",
+   "start": 51.3,
+   "end": 51.92,
+   "start_frame": 1231,
+   "end_frame": 1246,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "offered",
+   "start": 51.92,
+   "end": 52.36,
+   "start_frame": 1246,
+   "end_frame": 1257,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "itself",
+   "start": 52.36,
+   "end": 52.84,
+   "start_frame": 1257,
+   "end_frame": 1268,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "for",
+   "start": 52.84,
+   "end": 53.06,
+   "start_frame": 1268,
+   "end_frame": 1273,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "fifty",
+   "start": 53.06,
+   "end": 53.43,
+   "start_frame": 1273,
+   "end_frame": 1282,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b09",
+   "word": "million",
+   "start": 53.43,
+   "end": 53.8,
+   "start_frame": 1282,
+   "end_frame": 1291,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b09",
+   "word": "That",
+   "start": 53.8,
+   "end": 54.34,
+   "start_frame": 1291,
+   "end_frame": 1304,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "is",
+   "start": 54.34,
+   "end": 54.46,
+   "start_frame": 1304,
+   "end_frame": 1307,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "the",
+   "start": 54.46,
+   "end": 54.6,
+   "start_frame": 1307,
+   "end_frame": 1310,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "gap",
+   "start": 54.6,
+   "end": 54.88,
+   "start_frame": 1310,
+   "end_frame": 1317,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "in",
+   "start": 54.88,
+   "end": 55.26,
+   "start_frame": 1317,
+   "end_frame": 1326,
+   "match": "exact"
+  },
+  {
+   "beat_id": "b09",
+   "word": "two",
+   "start": 55.26,
+   "end": 55.44,
+   "start_frame": 1326,
+   "end_frame": 1331,
+   "match": "number_equivalent"
+  },
+  {
+   "beat_id": "b09",
+   "word": "numbers",
+   "start": 55.44,
+   "end": 55.76,
+   "start_frame": 1331,
+   "end_frame": 1338,
+   "match": "exact"
+  }
+ ]
+}

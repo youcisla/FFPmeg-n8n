@@ -1,0 +1,348 @@
+{
+ "path": "C:\\Users\\Y.CHEHBOUB\\PERSONAL__DO_NOT_TOUCH\\FFPmeg-n8n\\pipelines\\blender_kie\\runs\\business-collapse-short-002\\2026-12-13-local\\final_captioned.mp4",
+ "streams": {
+  "video": {
+   "codec": "h264",
+   "width": 1080,
+   "height": 1920,
+   "fps": 24.0,
+   "frames": 1372,
+   "duration": 57.167,
+   "pix_fmt": "yuv420p"
+  },
+  "audio": {
+   "codec": "aac",
+   "sample_rate": 48000,
+   "channels": 1,
+   "duration": 57.167
+  }
+ },
+ "decode_errors": {
+  "count": 0,
+  "first_lines": [],
+  "exit_code": 0
+ },
+ "black": [],
+ "freeze": [],
+ "silence": [
+  {
+   "start": 7.729,
+   "end": 8.369,
+   "duration": 0.64
+  },
+  {
+   "start": 12.978,
+   "end": 14.54,
+   "duration": 1.562
+  },
+  {
+   "start": 20.368,
+   "end": 21.148,
+   "duration": 0.781
+  },
+  {
+   "start": 25.756,
+   "end": 26.788,
+   "duration": 1.032
+  },
+  {
+   "start": 31.401,
+   "end": 31.864,
+   "duration": 0.463
+  },
+  {
+   "start": 38.183,
+   "end": 39.094,
+   "duration": 0.911
+  },
+  {
+   "start": 43.921,
+   "end": 44.779,
+   "duration": 0.858
+  },
+  {
+   "start": 48.612,
+   "end": 49.742,
+   "duration": 1.129
+  },
+  {
+   "start": 55.923,
+   "end": 57.167,
+   "duration": 1.244
+  }
+ ],
+ "loudness": {
+  "integrated_lufs": -15.32,
+  "lra": 3.5,
+  "true_peak_dbtp": -1.43
+ },
+ "av_drift_ms": 0.0,
+ "caption_coverage": {
+  "fraction": 0.9115,
+  "coverage_scope": "cue_span",
+  "video_coverage": 0.8929,
+  "covered_frames": 1225,
+  "speech_frames": 1344,
+  "uncovered_ranges": [
+   {
+    "start_frame": 193,
+    "end_frame": 201
+   },
+   {
+    "start_frame": 319,
+    "end_frame": 349
+   },
+   {
+    "start_frame": 496,
+    "end_frame": 507
+   },
+   {
+    "start_frame": 625,
+    "end_frame": 643
+   },
+   {
+    "start_frame": 761,
+    "end_frame": 765
+   },
+   {
+    "start_frame": 924,
+    "end_frame": 938
+   },
+   {
+    "start_frame": 1061,
+    "end_frame": 1075
+   },
+   {
+    "start_frame": 1174,
+    "end_frame": 1194
+   }
+  ]
+ },
+ "findings": [
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 7.729-8.369 s (0.640 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 12.978-14.540 s (1.562 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 20.368-21.148 s (0.781 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 25.756-26.788 s (1.032 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 31.401-31.864 s (0.463 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 38.183-39.094 s (0.911 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 43.921-44.779 s (0.858 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 48.612-49.742 s (1.129 s)"
+  },
+  {
+   "code": "silence_gap",
+   "severity": "warning",
+   "detail": "silence 55.923-57.167 s (1.244 s)"
+  },
+  {
+   "code": "caption_gap",
+   "severity": "warning",
+   "detail": "caption gap frames 193..201 (8 frames)"
+  },
+  {
+   "code": "caption_gap",
+   "severity": "warning",
+   "detail": "caption gap frames 319..349 (30 frames)"
+  },
+  {
+   "code": "caption_gap",
+   "severity": "warning",
+   "detail": "caption gap frames 496..507 (11 frames)"
+  },
+  {
+   "code": "caption_gap",
+   "severity": "warning",
+   "detail": "caption gap frames 625..643 (18 frames)"
+  },
+  {
+   "code": "caption_gap",
+   "severity": "warning",
+   "detail": "caption gap frames 761..765 (4 frames)"
+  },
+  {
+   "code": "caption_gap",
+   "severity": "warning",
+   "detail": "caption gap frames 924..938 (14 frames)"
+  },
+  {
+   "code": "caption_gap",
+   "severity": "warning",
+   "detail": "caption gap frames 1061..1075 (14 frames)"
+  },
+  {
+   "code": "caption_gap",
+   "severity": "warning",
+   "detail": "caption gap frames 1174..1194 (20 frames)"
+  }
+ ],
+ "captions": {
+  "srt_cues": 17,
+  "srt_source": "timeline.build_cues(cinematic_timeline.json)",
+  "burned_cues": 18,
+  "burn_source": "shortfilm_post.refit_for_burn",
+  "coverage_measured_on": "srt cues"
+ },
+ "thresholds": {
+  "freeze": {
+   "noise_db": -60,
+   "min_seconds": 2.0,
+   "note": "the freeze list above only contains holds at or above this threshold"
+  },
+  "silence": {
+   "noise_db": -35,
+   "min_seconds": 0.4
+  },
+  "black": {
+   "pixel_threshold": 0.1,
+   "picture_threshold": 0.98,
+   "min_seconds": 0.5
+  },
+  "loudness": {
+   "filter": "loudnorm=I=-14.0:TP=-1.0:LRA=11"
+  }
+ },
+ "caption_coverage_note": "coverage is measured on the SRT cues derived from the timeline; media_gate names its span field 'speech_frames', which is the cue span, not an ASR speech count",
+ "holds_below_freeze_threshold": [
+  {
+   "start": 8.417,
+   "end": 9.917,
+   "duration": 1.5
+  },
+  {
+   "start": 10.708,
+   "end": 11.792,
+   "duration": 1.083
+  },
+  {
+   "start": 12.083,
+   "end": 12.792,
+   "duration": 0.708
+  },
+  {
+   "start": 12.792,
+   "end": 13.292,
+   "duration": 0.5
+  },
+  {
+   "start": 13.292,
+   "end": 13.958,
+   "duration": 0.667
+  },
+  {
+   "start": 13.958,
+   "end": 14.5,
+   "duration": 0.542
+  },
+  {
+   "start": 14.542,
+   "end": 15.042,
+   "duration": 0.5
+  },
+  {
+   "start": 15.042,
+   "end": 16.417,
+   "duration": 1.375
+  },
+  {
+   "start": 17.208,
+   "end": 18.333,
+   "duration": 1.125
+  },
+  {
+   "start": 18.75,
+   "end": 19.292,
+   "duration": 0.542
+  },
+  {
+   "start": 19.292,
+   "end": 20.208,
+   "duration": 0.917
+  },
+  {
+   "start": 31.917,
+   "end": 32.458,
+   "duration": 0.542
+  },
+  {
+   "start": 38.5,
+   "end": 39.083,
+   "duration": 0.583
+  },
+  {
+   "start": 49.75,
+   "end": 50.292,
+   "duration": 0.542
+  },
+  {
+   "start": 50.292,
+   "end": 50.958,
+   "duration": 0.667
+  },
+  {
+   "start": 50.958,
+   "end": 51.667,
+   "duration": 0.708
+  },
+  {
+   "start": 51.667,
+   "end": 52.583,
+   "duration": 0.917
+  },
+  {
+   "start": 53.0,
+   "end": 54.083,
+   "duration": 1.083
+  },
+  {
+   "start": 54.083,
+   "end": 54.792,
+   "duration": 0.708
+  },
+  {
+   "start": 54.792,
+   "end": 55.458,
+   "duration": 0.667
+  },
+  {
+   "start": 55.458,
+   "end": 56.0,
+   "duration": 0.542
+  },
+  {
+   "start": 56.25,
+   "end": 56.75,
+   "duration": 0.5
+  }
+ ],
+ "holds_note": "Deliberate near-static compositions hold for 0.50-1.50 s. They are listed here so an empty freeze list is not read as 'no static stretches'."
+}
