@@ -139,6 +139,10 @@ def main():
             entry = dict(entry)
             entry["bounds"] = gltf_bounds(target)
             assets[asset_id] = entry
+        elif entry["kind"] == "texture":
+            items = {f["path"]: f for f in entry.get("files", [])}
+            files = file_entries([ASSETS / rel for rel in sorted(items)], ASSETS)
+            assets["texture_" + asset_id] = dict(entry, files=files)
         else:
             assets["hdri_" + asset_id] = dict(entry, hdri_id=asset_id)
     extra_path = ASSETS / "extra_sources.json"

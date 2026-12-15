@@ -8,19 +8,52 @@
    "metalness": 0.02
   },
   "floor_parquet": {
-   "color": "#4f3b2a",
+   "color": "#6b543c",
    "roughness": 0.64,
-   "metalness": 0.03
+   "metalness": 0.03,
+   "textures": {
+    "map": "textures/herringbone_parquet/herringbone_parquet_diff_1k.jpg",
+    "normal_map": "textures/herringbone_parquet/herringbone_parquet_nor_gl_1k.jpg",
+    "roughness_map": "textures/herringbone_parquet/herringbone_parquet_arm_1k.jpg",
+    "metalness_map": "textures/herringbone_parquet/herringbone_parquet_arm_1k.jpg"
+   },
+   "repeat": [
+    5,
+    5
+   ],
+   "normal_scale": 1.0
   },
   "floor_concrete": {
-   "color": "#5e5f5c",
+   "color": "#777874",
    "roughness": 0.9,
-   "metalness": 0.02
+   "metalness": 0.02,
+   "textures": {
+    "map": "textures/concrete_floor_worn_001/concrete_floor_worn_001_diff_1k.jpg",
+    "normal_map": "textures/concrete_floor_worn_001/concrete_floor_worn_001_nor_gl_1k.jpg",
+    "roughness_map": "textures/concrete_floor_worn_001/concrete_floor_worn_001_arm_1k.jpg",
+    "metalness_map": "textures/concrete_floor_worn_001/concrete_floor_worn_001_arm_1k.jpg"
+   },
+   "repeat": [
+    9,
+    9
+   ],
+   "normal_scale": 1.1
   },
   "floor_office": {
-   "color": "#343940",
+   "color": "#555b63",
    "roughness": 0.95,
-   "metalness": 0.0
+   "metalness": 0.0,
+   "textures": {
+    "map": "textures/dirty_carpet/dirty_carpet_diff_1k.jpg",
+    "normal_map": "textures/dirty_carpet/dirty_carpet_nor_gl_1k.jpg",
+    "roughness_map": "textures/dirty_carpet/dirty_carpet_arm_1k.jpg",
+    "metalness_map": "textures/dirty_carpet/dirty_carpet_arm_1k.jpg"
+   },
+   "repeat": [
+    8,
+    8
+   ],
+   "normal_scale": 0.6
   },
   "floor_dark": {
    "color": "#23282f",
@@ -28,9 +61,20 @@
    "metalness": 0.04
   },
   "plaster_warm": {
-   "color": "#96846c",
+   "color": "#b8a68b",
    "roughness": 0.94,
-   "metalness": 0.0
+   "metalness": 0.0,
+   "textures": {
+    "map": "textures/painted_plaster_wall/painted_plaster_wall_diff_1k.jpg",
+    "normal_map": "textures/painted_plaster_wall/painted_plaster_wall_nor_gl_1k.jpg",
+    "roughness_map": "textures/painted_plaster_wall/painted_plaster_wall_arm_1k.jpg",
+    "metalness_map": "textures/painted_plaster_wall/painted_plaster_wall_arm_1k.jpg"
+   },
+   "repeat": [
+    4,
+    1.2
+   ],
+   "normal_scale": 0.8
   },
   "plaster_cream": {
    "color": "#b3a48c",
@@ -43,19 +87,52 @@
    "metalness": 0.0
   },
   "plaster_industrial": {
-   "color": "#6c6e6b",
+   "color": "#8a8b86",
    "roughness": 0.95,
-   "metalness": 0.0
+   "metalness": 0.0,
+   "textures": {
+    "map": "textures/damaged_plaster/damaged_plaster_diff_1k.jpg",
+    "normal_map": "textures/damaged_plaster/damaged_plaster_nor_gl_1k.jpg",
+    "roughness_map": "textures/damaged_plaster/damaged_plaster_arm_1k.jpg",
+    "metalness_map": "textures/damaged_plaster/damaged_plaster_arm_1k.jpg"
+   },
+   "repeat": [
+    8,
+    2
+   ],
+   "normal_scale": 1.0
   },
   "brick_dim": {
-   "color": "#44342b",
+   "color": "#6d574a",
    "roughness": 0.95,
-   "metalness": 0.0
+   "metalness": 0.0,
+   "textures": {
+    "map": "textures/brick_wall_006/brick_wall_006_diff_1k.jpg",
+    "normal_map": "textures/brick_wall_006/brick_wall_006_nor_gl_1k.jpg",
+    "roughness_map": "textures/brick_wall_006/brick_wall_006_arm_1k.jpg",
+    "metalness_map": "textures/brick_wall_006/brick_wall_006_arm_1k.jpg"
+   },
+   "repeat": [
+    7,
+    2.2
+   ],
+   "normal_scale": 1.0
   },
   "office_panel": {
-   "color": "#2a343d",
+   "color": "#48505a",
    "roughness": 0.88,
-   "metalness": 0.0
+   "metalness": 0.0,
+   "textures": {
+    "map": "textures/wooden_panels/wooden_panels_diff_1k.jpg",
+    "normal_map": "textures/wooden_panels/wooden_panels_nor_gl_1k.jpg",
+    "roughness_map": "textures/wooden_panels/wooden_panels_arm_1k.jpg",
+    "metalness_map": "textures/wooden_panels/wooden_panels_arm_1k.jpg"
+   },
+   "repeat": [
+    5,
+    1.4
+   ],
+   "normal_scale": 0.8
   },
   "shop_green": {
    "color": "#2c443b",
@@ -88,9 +165,20 @@
    "metalness": 0.03
   },
   "table_dark": {
-   "color": "#3a2a1e",
+   "color": "#4a3626",
    "roughness": 0.6,
-   "metalness": 0.04
+   "metalness": 0.04,
+   "textures": {
+    "map": "textures/dark_paneled_wood/dark_paneled_wood_diff_1k.jpg",
+    "normal_map": "textures/dark_paneled_wood/dark_paneled_wood_nor_gl_1k.jpg",
+    "roughness_map": "textures/dark_paneled_wood/dark_paneled_wood_arm_1k.jpg",
+    "metalness_map": "textures/dark_paneled_wood/dark_paneled_wood_arm_1k.jpg"
+   },
+   "repeat": [
+    1.5,
+    1.5
+   ],
+   "normal_scale": 0.9
   },
   "ceiling_dark": {
    "color": "#1c2025",
@@ -106,8 +194,8 @@
  "lighting": {
   "lab_warm": {
    "hdri": "hdri_brown_photostudio_02",
-   "hdri_intensity": 0.5,
-   "exposure": 0.98,
+   "hdri_intensity": 0.36,
+   "exposure": 1.06,
    "lights": [
     {
      "type": "directional",
@@ -153,13 +241,58 @@
       1.2,
       0
      ]
+    },
+    {
+     "type": "hemisphere",
+     "sky": "#ffdcb4",
+     "ground": "#2a1c12",
+     "intensity": 0.22
+    },
+    {
+     "type": "point",
+     "color": "#ffb45e",
+     "intensity": 12,
+     "pos": [
+      -0.9,
+      1.35,
+      -0.55
+     ],
+     "distance": 5,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ff9a4d",
+     "intensity": 10,
+     "pos": [
+      2.2,
+      2.6,
+      -2.4
+     ],
+     "distance": 8,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#9dbfe6",
+     "intensity": 0.5,
+     "pos": [
+      4,
+      3.2,
+      -4
+     ],
+     "target": [
+      0,
+      1,
+      -0.5
+     ]
     }
    ]
   },
   "factory_industrial": {
    "hdri": "hdri_empty_workshop",
-   "hdri_intensity": 0.45,
-   "exposure": 1.02,
+   "hdri_intensity": 0.34,
+   "exposure": 0.98,
    "lights": [
     {
      "type": "directional",
@@ -217,13 +350,58 @@
       1,
       0
      ]
+    },
+    {
+     "type": "hemisphere",
+     "sky": "#b9c8d6",
+     "ground": "#1d1a16",
+     "intensity": 0.18
+    },
+    {
+     "type": "directional",
+     "color": "#a9c8e6",
+     "intensity": 0.9,
+     "pos": [
+      5,
+      5,
+      -9
+     ],
+     "target": [
+      0,
+      1.4,
+      -1.5
+     ]
+    },
+    {
+     "type": "point",
+     "color": "#ffb066",
+     "intensity": 18,
+     "pos": [
+      -0.8,
+      2.4,
+      -2.0
+     ],
+     "distance": 8,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ffd08a",
+     "intensity": 30,
+     "pos": [
+      0,
+      3.4,
+      -5.5
+     ],
+     "distance": 14,
+     "decay": 2
     }
    ]
   },
   "office_cool": {
    "hdri": "hdri_brown_photostudio_02",
-   "hdri_intensity": 0.42,
-   "exposure": 1.0,
+   "hdri_intensity": 0.32,
+   "exposure": 1.02,
    "lights": [
     {
      "type": "directional",
@@ -269,6 +447,51 @@
       1.2,
       0
      ]
+    },
+    {
+     "type": "hemisphere",
+     "sky": "#dfe8f5",
+     "ground": "#1a1d22",
+     "intensity": 0.2
+    },
+    {
+     "type": "directional",
+     "color": "#9dc4ff",
+     "intensity": 1.0,
+     "pos": [
+      3.5,
+      3.4,
+      -5.5
+     ],
+     "target": [
+      0,
+      1.1,
+      -0.8
+     ]
+    },
+    {
+     "type": "point",
+     "color": "#cfe4ff",
+     "intensity": 5,
+     "pos": [
+      1.02,
+      1.05,
+      -0.48
+     ],
+     "distance": 2.5,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ffe0b0",
+     "intensity": 8,
+     "pos": [
+      0,
+      2.2,
+      -0.55
+     ],
+     "distance": 6,
+     "decay": 2
     }
    ]
   },
@@ -377,12 +600,12 @@
  "environments": {
   "cam_lab_1975": {
    "hdri": "hdri_brown_photostudio_02",
-   "hdri_intensity": 0.48,
+   "hdri_intensity": 0.36,
    "background": "#14110d",
    "fog": {
-    "color": "#14110d",
-    "near": 9,
-    "far": 44
+    "color": "#1a1510",
+    "near": 7,
+    "far": 36
    },
    "shell": [
     {
@@ -462,6 +685,19 @@
       -2.7
      ],
      "material": "metal_dark"
+    },
+    {
+     "size": [
+      14,
+      1.05,
+      0.08
+     ],
+     "pos": [
+      0,
+      0.525,
+      -2.88
+     ],
+     "material": "table_dark"
     }
    ],
    "labels": [
@@ -631,6 +867,235 @@
       0
      ],
      "fit_height": 0.5
+    },
+    {
+     "id": "lab_clipboard",
+     "asset": "clipboard",
+     "pos": [
+      -0.15,
+      0.792,
+      -0.42
+     ],
+     "rot": [
+      0,
+      6,
+      0
+     ],
+     "fit_width": 0.24,
+     "cast_shadow": false
+    },
+    {
+     "id": "lab_vintage_microscope",
+     "asset": "vintage_microscope",
+     "pos": [
+      -0.24,
+      0.79,
+      -1.02
+     ],
+     "rot": [
+      0,
+      14,
+      0
+     ],
+     "fit_height": 0.34,
+     "cast_shadow": false
+    },
+    {
+     "id": "lab_bunsen_burner",
+     "asset": "bunsen_burner",
+     "pos": [
+      -0.82,
+      0.79,
+      -1.04
+     ],
+     "rot": [
+      0,
+      -10,
+      0
+     ],
+     "fit_height": 0.3,
+     "cast_shadow": false
+    },
+    {
+     "id": "lab_spectacles",
+     "asset": "round_spectacles",
+     "pos": [
+      0.34,
+      0.792,
+      -0.62
+     ],
+     "rot": [
+      0,
+      18,
+      0
+     ],
+     "fit_width": 0.14,
+     "cast_shadow": false
+    },
+    {
+     "id": "lab_boombox",
+     "asset": "boombox",
+     "pos": [
+      1.75,
+      0,
+      -2.45
+     ],
+     "rot": [
+      0,
+      -18,
+      0
+     ],
+     "fit_width": 0.55
+    },
+    {
+     "id": "lab_wall_phone",
+     "asset": "vintage_telephone_wall_clock",
+     "pos": [
+      -3.1,
+      1.65,
+      -2.84
+     ],
+     "fit_height": 0.5,
+     "cast_shadow": false
+    },
+    {
+     "id": "lab_shelving",
+     "asset": "steel_frame_shelves_01",
+     "pos": [
+      -3.7,
+      0,
+      -2.62
+     ],
+     "rot": [
+      0,
+      8,
+      0
+     ],
+     "fit_height": 1.95
+    },
+    {
+     "id": "lab_cardboard_box",
+     "asset": "cardboard_box_01",
+     "pos": [
+      -3.65,
+      0,
+      -2.15
+     ],
+     "rot": [
+      0,
+      22,
+      0
+     ],
+     "fit_width": 0.46,
+     "cast_shadow": false
+    },
+    {
+     "id": "lab_suitcase",
+     "asset": "vintage_suitcase",
+     "pos": [
+      1.95,
+      0,
+      -2.15
+     ],
+     "rot": [
+      0,
+      -12,
+      0
+     ],
+     "fit_width": 0.55
+    }
+   ],
+   "exposure": 1.06,
+   "lights": [
+    {
+     "type": "directional",
+     "color": "#ffe2b8",
+     "intensity": 2.4,
+     "pos": [
+      -4,
+      6,
+      5
+     ],
+     "target": [
+      0,
+      1,
+      0
+     ],
+     "cast_shadow": true,
+     "shadow_size": 1024,
+     "shadow_extent": 8
+    },
+    {
+     "type": "point",
+     "color": "#ffd9a0",
+     "intensity": 22,
+     "pos": [
+      1.4,
+      2.3,
+      2.2
+     ],
+     "distance": 10,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#9fc4e8",
+     "intensity": 0.8,
+     "pos": [
+      5,
+      4,
+      -6
+     ],
+     "target": [
+      0,
+      1.2,
+      0
+     ]
+    },
+    {
+     "type": "hemisphere",
+     "sky": "#ffdcb4",
+     "ground": "#2a1c12",
+     "intensity": 0.22
+    },
+    {
+     "type": "point",
+     "color": "#ffb45e",
+     "intensity": 12,
+     "pos": [
+      -0.9,
+      1.35,
+      -0.55
+     ],
+     "distance": 5,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ff9a4d",
+     "intensity": 10,
+     "pos": [
+      2.2,
+      2.6,
+      -2.4
+     ],
+     "distance": 8,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#9dbfe6",
+     "intensity": 0.5,
+     "pos": [
+      4,
+      3.2,
+      -4
+     ],
+     "target": [
+      0,
+      1,
+      -0.5
+     ]
     }
    ]
   },
@@ -858,12 +1323,12 @@
   },
   "film_factory": {
    "hdri": "hdri_empty_workshop",
-   "hdri_intensity": 0.42,
+   "hdri_intensity": 0.34,
    "background": "#11151a",
    "fog": {
-    "color": "#11151a",
-    "near": 14,
-    "far": 50
+    "color": "#10161c",
+    "near": 10,
+    "far": 40
    },
    "shell": [
     {
@@ -1130,6 +1595,252 @@
      ],
      "fit_width": 2.2,
      "cast_shadow": false
+    },
+    {
+     "id": "fac_bench_vice",
+     "asset": "bench_vice_01",
+     "pos": [
+      0.62,
+      0.95,
+      -1.55
+     ],
+     "rot": [
+      0,
+      -15,
+      0
+     ],
+     "fit_width": 0.3,
+     "cast_shadow": false
+    },
+    {
+     "id": "fac_sconce_left",
+     "asset": "industrial_caged_sconce",
+     "pos": [
+      -3.2,
+      3.4,
+      -6.35
+     ],
+     "fit_height": 0.45,
+     "cast_shadow": false
+    },
+    {
+     "id": "fac_sconce_right",
+     "asset": "industrial_caged_sconce",
+     "pos": [
+      3.2,
+      3.4,
+      -6.35
+     ],
+     "fit_height": 0.45,
+     "cast_shadow": false
+    },
+    {
+     "id": "fac_pipe_lamp",
+     "asset": "industrial_pipe_lamp",
+     "pos": [
+      -1.95,
+      0,
+      -3.35
+     ],
+     "rot": [
+      0,
+      22,
+      0
+     ],
+     "fit_height": 1.7
+    },
+    {
+     "id": "fac_barrel_extra",
+     "asset": "barrel_03",
+     "pos": [
+      -1.58,
+      0,
+      -2.2
+     ],
+     "rot": [
+      0,
+      32,
+      0
+     ],
+     "fit_height": 0.95
+    },
+    {
+     "id": "fac_crate_stack",
+     "asset": "plastic_crate_03",
+     "pos": [
+      -1.28,
+      0,
+      -3.0
+     ],
+     "rot": [
+      0,
+      24,
+      0
+     ],
+     "fit_width": 0.5,
+     "cast_shadow": false
+    },
+    {
+     "id": "fac_shelves_left",
+     "asset": "steel_frame_shelves_01",
+     "pos": [
+      -5.0,
+      0,
+      -6.1
+     ],
+     "rot": [
+      0,
+      10,
+      0
+     ],
+     "fit_height": 2.4
+    },
+    {
+     "id": "fac_shelves_right",
+     "asset": "wooden_display_shelves_01",
+     "pos": [
+      5.2,
+      0,
+      -6.0
+     ],
+     "rot": [
+      0,
+      -12,
+      0
+     ],
+     "fit_height": 2.2
+    },
+    {
+     "id": "fac_shutter",
+     "asset": "rollershutter_door",
+     "pos": [
+      -6.4,
+      0,
+      -6.7
+     ],
+     "fit_height": 3.2,
+     "cast_shadow": false
+    },
+    {
+     "id": "fac_cardboard_extra",
+     "asset": "cardboard_box_01",
+     "pos": [
+      -2.45,
+      0,
+      -1.62
+     ],
+     "rot": [
+      0,
+      -20,
+      0
+     ],
+     "fit_width": 0.48,
+     "cast_shadow": false
+    }
+   ],
+   "exposure": 0.98,
+   "lights": [
+    {
+     "type": "directional",
+     "color": "#ffe6c4",
+     "intensity": 2.0,
+     "pos": [
+      -3,
+      9,
+      6
+     ],
+     "target": [
+      0,
+      1,
+      -2
+     ],
+     "cast_shadow": true,
+     "shadow_size": 1024,
+     "shadow_extent": 11
+    },
+    {
+     "type": "point",
+     "color": "#ffcf8a",
+     "intensity": 55,
+     "pos": [
+      0,
+      4.6,
+      0
+     ],
+     "distance": 16,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ffd9a8",
+     "intensity": 35,
+     "pos": [
+      -3,
+      4.2,
+      -3
+     ],
+     "distance": 14,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#8fb6dd",
+     "intensity": 0.65,
+     "pos": [
+      6,
+      5,
+      -8
+     ],
+     "target": [
+      0,
+      1,
+      0
+     ]
+    },
+    {
+     "type": "hemisphere",
+     "sky": "#b9c8d6",
+     "ground": "#1d1a16",
+     "intensity": 0.18
+    },
+    {
+     "type": "directional",
+     "color": "#a9c8e6",
+     "intensity": 0.9,
+     "pos": [
+      5,
+      5,
+      -9
+     ],
+     "target": [
+      0,
+      1.4,
+      -1.5
+     ]
+    },
+    {
+     "type": "point",
+     "color": "#ffb066",
+     "intensity": 18,
+     "pos": [
+      -0.8,
+      2.4,
+      -2.0
+     ],
+     "distance": 8,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ffd08a",
+     "intensity": 30,
+     "pos": [
+      0,
+      3.4,
+      -5.5
+     ],
+     "distance": 14,
+     "decay": 2
     }
    ]
   },
@@ -2209,12 +2920,12 @@
   },
   "chapter_11": {
    "hdri": "hdri_brown_photostudio_02",
-   "hdri_intensity": 0.4,
+   "hdri_intensity": 0.32,
    "background": "#0c0f13",
    "fog": {
-    "color": "#0c0f13",
-    "near": 9,
-    "far": 36
+    "color": "#0d1218",
+    "near": 8,
+    "far": 32
    },
    "shell": [
     {
@@ -2434,6 +3145,213 @@
       -2.45
      ],
      "fit_height": 1.9
+    },
+    {
+     "id": "table_right",
+     "asset": "metal_office_desk",
+     "pos": [
+      1.0,
+      0,
+      -0.55
+     ],
+     "fit_width": 2.0
+    },
+    {
+     "id": "off_lamp",
+     "asset": "desk_lamp_arm_01",
+     "pos": [
+      -1.72,
+      0.792,
+      -0.52
+     ],
+     "rot": [
+      0,
+      22,
+      0
+     ],
+     "fit_height": 0.5,
+     "cast_shadow": false
+    },
+    {
+     "id": "off_books",
+     "asset": "book_encyclopedia_set_01",
+     "pos": [
+      -1.5,
+      0.792,
+      -0.74
+     ],
+     "rot": [
+      0,
+      -6,
+      0
+     ],
+     "fit_width": 0.4,
+     "cast_shadow": false
+    },
+    {
+     "id": "off_stapler",
+     "asset": "vintage_stapler",
+     "pos": [
+      0.55,
+      0.792,
+      -0.72
+     ],
+     "rot": [
+      0,
+      10,
+      0
+     ],
+     "fit_width": 0.14,
+     "cast_shadow": false
+    },
+    {
+     "id": "off_wall_phone",
+     "asset": "vintage_telephone_wall_clock",
+     "pos": [
+      -3.25,
+      1.7,
+      -2.78
+     ],
+     "fit_height": 0.5,
+     "cast_shadow": false
+    },
+    {
+     "id": "off_shelves",
+     "asset": "wooden_display_shelves_01",
+     "pos": [
+      3.55,
+      0,
+      -2.65
+     ],
+     "rot": [
+      0,
+      -8,
+      0
+     ],
+     "fit_height": 2.05
+    },
+    {
+     "id": "off_suitcase",
+     "asset": "vintage_suitcase",
+     "pos": [
+      -3.45,
+      0,
+      -2.45
+     ],
+     "rot": [
+      0,
+      16,
+      0
+     ],
+     "fit_width": 0.56
+    },
+    {
+     "id": "off_visitor_chair",
+     "asset": "mid_century_lounge_chair",
+     "pos": [
+      -3.55,
+      0,
+      -1.55
+     ],
+     "rot": [
+      0,
+      68,
+      0
+     ],
+     "fit_height": 0.9
+    }
+   ],
+   "exposure": 1.02,
+   "lights": [
+    {
+     "type": "directional",
+     "color": "#eaf0ff",
+     "intensity": 2.2,
+     "pos": [
+      -4,
+      6,
+      5
+     ],
+     "target": [
+      0,
+      1,
+      0
+     ],
+     "cast_shadow": true,
+     "shadow_size": 1024,
+     "shadow_extent": 8
+    },
+    {
+     "type": "point",
+     "color": "#cfe0f2",
+     "intensity": 20,
+     "pos": [
+      1.6,
+      2.4,
+      2.0
+     ],
+     "distance": 10,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#8fb6dd",
+     "intensity": 0.8,
+     "pos": [
+      5,
+      4,
+      -6
+     ],
+     "target": [
+      0,
+      1.2,
+      0
+     ]
+    },
+    {
+     "type": "hemisphere",
+     "sky": "#dfe8f5",
+     "ground": "#1a1d22",
+     "intensity": 0.2
+    },
+    {
+     "type": "directional",
+     "color": "#9dc4ff",
+     "intensity": 1.0,
+     "pos": [
+      3.5,
+      3.4,
+      -5.5
+     ],
+     "target": [
+      0,
+      1.1,
+      -0.8
+     ]
+    },
+    {
+     "type": "point",
+     "color": "#cfe4ff",
+     "intensity": 5,
+     "pos": [
+      1.02,
+      1.05,
+      -0.48
+     ],
+     "distance": 2.5,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ffe0b0",
+     "intensity": 8,
+     "pos": [
+      0,
+      2.2,
+      -0.55
+     ],
+     "distance": 6,
+     "decay": 2
     }
    ]
   },
