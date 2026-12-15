@@ -10,6 +10,7 @@ CLI:
     python asset_compiler.py build    run=<run dir> [only=k01,k02] [width=1080] [height=1920]
     python asset_compiler.py render   run=<run dir> [only=k01] [quality=delivery]
                                       [subdir=renders] [force=1] [width=1080] [height=1920]
+                                      [workers=6]
 
 Reads:  assets/library.json, asset_prefabs.json, asset_runtime.js, episode.json
 Writes: <run>/scenes/<shot>/{index.html,shot.json,vendor/,assets/}
@@ -164,6 +165,46 @@ def _resolve_character(char, library, where, used_files, prefab_world):
     return out
 
 
+TEXTURE_KEYS = ("map", "normal_map", "roughness_map", "metalness_map")
+
+
+def _resolve_material_textures(mat, where, used):
+    if not isinstance(mat, dict) or "textures" not in mat:
+        return
+    tex = mat["textures"]
+    if not isinstance(tex, dict) or not tex:
+        raise ValueError(where + ".textures must be a non-empty object")
+    unknown = set(tex) - set(TEXTURE_KEYS)
+    if unknown:
+        raise ValueError(where + ".textures has unknown keys: " + ", ".join(sorted(unknown)))
+    assets_root = ASSETS.resolve()
+    out = {}
+    for key, rel in tex.items():
+        if not isinstance(rel, str) or not rel:
+            raise ValueError(f"{where}.textures.{key} must be a path string")
+        if Path(rel).is_absolute():
+            raise ValueError(f"{where}.textures.{key} must be relative to assets/")
+        path = (ASSETS / rel).resolve()
+        try:
+            path.relative_to(assets_root)
+        except ValueError:
+            raise ValueError(f"{where}.textures.{key} escapes assets/: {rel}")
+        if not path.is_file():
+            raise ValueError(f"{where}.textures.{key} missing asset file: {rel}")
+        norm = Path(rel).as_posix()
+        out[key] = "assets/" + norm
+        used.add(norm)
+    mat["textures"] = out
+    if "repeat" in mat:
+        rep = mat["repeat"]
+        if (not isinstance(rep, list) or len(rep) != 2 or
+                not all(isinstance(v, (int, float)) and not isinstance(v, bool) for v in rep)):
+            raise ValueError(where + ".repeat must be a two-number array")
+    if "normal_scale" in mat and not (
+            isinstance(mat["normal_scale"], (int, float)) and not isinstance(mat["normal_scale"], bool)):
+        raise ValueError(where + ".normal_scale must be a number")
+
+
 def resolve_scene(shot, library=None, prefabs=None):
     """Merge prefab + lighting preset + shot asset_scene into a runtime spec.
 
@@ -249,6 +290,8 @@ def resolve_scene(shot, library=None, prefabs=None):
             if mat is None:
                 raise ValueError(f"{sw}: unknown material '{s['material']}'")
             s["material"] = copy.deepcopy(mat)
+        if isinstance(s.get("material"), dict):
+            _resolve_material_textures(s["material"], sw + ".material", used)
     for i, lab in enumerate(resolved["labels"]):
         lw = f"labels[{i}]"
         lab["pos"] = _vec3(lab.get("pos", [0, 1.5, 0]), lw + ".pos")
@@ -356,8 +399,32 @@ def scene_hash(shot, width, height, fps, quality, library=None, prefabs=None):
             if entry:
                 break
         h.update(rel.encode("utf8"))
-        h.update((entry["sha256"] if entry else "").encode("utf8"))
+        if entry:
+            h.update(entry["sha256"].encode("utf8"))
+        else:
+            path = ASSETS / rel
+            h.update(hashlib.sha256(path.read_bytes()).hexdigest().encode("utf8") if path.is_file() else b"")
     return h.hexdigest()[:16]
+
+
+MEMORY_ROLES = ("driver", "browser", "gpu", "renderer", "other")
+
+
+def _memory_role(proc):
+    try:
+        name = (proc.name() or "").lower()
+        cmdline = " ".join(proc.cmdline() or []).lower()
+    except Exception:  # noqa: BLE001
+        return "other"
+    if any(t in name for t in ("chrome", "chromium", "msedge", "brave")):
+        if "--type=gpu-process" in cmdline:
+            return "gpu"
+        if "--type=renderer" in cmdline or "--type=utility" in cmdline:
+            return "renderer"
+        return "browser"
+    if any(t in name for t in ("node", "npx", "npm")) or "hyperframes" in cmdline:
+        return "driver"
+    return "other"
 
 
 def _peak_memory_sampler(pid, stop_event, result):
@@ -369,21 +436,88 @@ def _peak_memory_sampler(pid, stop_event, result):
         root = psutil.Process(pid)
     except Exception:  # noqa: BLE001
         return
+    start = time.monotonic()
+    roles = {}
+    for role in MEMORY_ROLES:
+        roles[role] = {"peak_rss_bytes": 0, "peak_private_bytes": 0, "peak_count": 0}
+    result["roles"] = roles
+    result["samples"] = []
+    private_seen = False
     while not stop_event.is_set():
-        total = 0
+        procs = {}
         try:
-            for proc in [root] + root.children(recursive=True):
-                try:
-                    total += proc.memory_info().rss
-                except Exception:  # noqa: BLE001
-                    pass
+            procs[root.pid] = root
+            for child in root.children(recursive=True):
+                procs[child.pid] = child
         except Exception:  # noqa: BLE001
             pass
-        result["peak_rss_bytes"] = max(result.get("peak_rss_bytes", 0), total)
+        total_rss = 0
+        total_private = 0
+        counts = {role: 0 for role in MEMORY_ROLES}
+        role_rss = {role: 0 for role in MEMORY_ROLES}
+        role_private = {role: 0 for role in MEMORY_ROLES}
+        for proc in procs.values():
+            try:
+                info = proc.memory_info()
+                rss = int(getattr(info, "rss", 0) or 0)
+                private = getattr(info, "private", None)
+            except Exception:  # noqa: BLE001
+                continue
+            role = _memory_role(proc)
+            counts[role] += 1
+            total_rss += rss
+            role_rss[role] += rss
+            if private is not None:
+                private_seen = True
+                total_private += int(private)
+                role_private[role] += int(private)
+        result["peak_rss_bytes"] = max(result.get("peak_rss_bytes", 0), total_rss)
+        if private_seen:
+            result["peak_private_bytes"] = max(result.get("peak_private_bytes", 0), total_private)
+        for role in MEMORY_ROLES:
+            entry = roles[role]
+            entry["peak_rss_bytes"] = max(entry["peak_rss_bytes"], role_rss[role])
+            entry["peak_private_bytes"] = max(entry["peak_private_bytes"], role_private[role])
+            entry["peak_count"] = max(entry["peak_count"], counts[role])
+        result["samples"].append({
+            "t": round(time.monotonic() - start, 2),
+            "rss_mb": round(total_rss / (1024 * 1024), 1),
+            "private_mb": round(total_private / (1024 * 1024), 1) if private_seen else None,
+            "counts": dict(counts),
+            "role_rss_mb": {r: round(role_rss[r] / (1024 * 1024), 1) for r in MEMORY_ROLES},
+        })
         stop_event.wait(1.0)
 
 
-def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", force=False):
+def _mb(value):
+    return round(value / (1024 * 1024), 1) if value else None
+
+
+def _memory_profile(shot_id, key, mem, requested_workers, actual_workers):
+    roles = {}
+    for role in MEMORY_ROLES:
+        entry = (mem.get("roles") or {}).get(role, {})
+        roles[role] = {
+            "peak_rss_mb": _mb(entry.get("peak_rss_bytes", 0)) or 0.0,
+            "peak_private_mb": _mb(entry.get("peak_private_bytes", 0)) or 0.0,
+            "peak_count": entry.get("peak_count", 0),
+        }
+    return {
+        "schema": "ffpmeg.asset-memory-profile/v1",
+        "shot_id": shot_id,
+        "hash": key,
+        "requested_workers": requested_workers,
+        "actual_workers": actual_workers,
+        "peak_rss_mb": _mb(mem.get("peak_rss_bytes", 0)),
+        "peak_private_mb": _mb(mem.get("peak_private_bytes", 0)),
+        "private_metric": "psutil memory_info().private (Windows commit); summed process-tree values overcount shared pages",
+        "roles": roles,
+        "sample_count": len(mem.get("samples") or []),
+        "samples": mem.get("samples") or [],
+    }
+
+
+def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", force=False, workers=None):
     import threading
     run_dir = Path(run_dir)
     width = int(episode.get("width", 1080))
@@ -407,6 +541,7 @@ def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", fo
             "hash": key, "cache_hit": True, "output": str(output.relative_to(run_dir)).replace("\\", "/"),
             "has_subdir": subdir, "render_seconds": 0, "link_seconds": seconds,
             "asset_count": len(used), "peak_rss_mb": record.get("peak_rss_mb"),
+            "peak_private_mb": record.get("peak_private_mb"),
             "first_render_seconds": record.get("first_render_seconds", record.get("render_seconds")),
         }
         state_path.write_text(json.dumps(state, indent=1, sort_keys=True), encoding="utf8")
@@ -416,8 +551,10 @@ def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", fo
     project_dir = run_dir / "scenes" / shot["shot_id"]
     npx = shutil.which("npx") or shutil.which("npx.cmd") or "npx"
     cmd = [npx, "--yes", HYPERFRAMES, "render", "-f", str(fps),
-           "-o", str(output), "-q", quality, "--format", "mp4", "--browser-gpu",
-           str(project_dir)]
+           "-o", str(output), "-q", quality, "--format", "mp4", "--browser-gpu"]
+    if workers:
+        cmd.extend(["--workers", str(workers)])
+    cmd.append(str(project_dir))
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     mem = {}
     stop_event = threading.Event()
@@ -447,16 +584,25 @@ def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", fo
     hf_workers = re.search(r"\((\d+) workers?\)", text)
     hf_capture = re.search(r"capture (?:(\d+)m )?([0-9.]+)s", text)
     hf_setup = re.search(r"setup (?:(\d+)m )?([0-9.]+)s", text)
+    actual_workers = int(hf_workers.group(1)) if hf_workers else None
+    profile = _memory_profile(shot["shot_id"], key, mem, workers, actual_workers)
+    if mem:
+        profile_path = run_dir / "memory_profile.json"
+        profiles = json.loads(profile_path.read_text(encoding="utf8")) if profile_path.exists() else {}
+        profiles[shot["shot_id"]] = profile
+        profile_path.write_text(json.dumps(profiles, indent=1, sort_keys=True), encoding="utf8")
     state[shot["shot_id"]] = {
         "hash": key, "cache_hit": False, "output": str(output.relative_to(run_dir)).replace("\\", "/"),
         "has_subdir": subdir, "render_seconds": seconds,
         "first_render_seconds": record.get("first_render_seconds") if record.get("hash") == key and record.get("first_render_seconds") else seconds,
-        "asset_count": len(used), "peak_rss_mb": round(mem.get("peak_rss_bytes", 0) / (1024 * 1024), 1) or None,
+        "asset_count": len(used), "peak_rss_mb": profile["peak_rss_mb"] or None,
+        "peak_private_mb": profile["peak_private_mb"],
+        "memory_roles": profile["roles"] if mem else None,
         "frame_count": shot["end"] - shot["start"],
         "hyperframes_rendered_seconds": (round(int(hf_rendered.group(1) or 0) * 60 + float(hf_rendered.group(2)), 1) if hf_rendered else None),
         "hyperframes_capture_seconds": (round(int(hf_capture.group(1) or 0) * 60 + float(hf_capture.group(2)), 1) if hf_capture else None),
         "hyperframes_setup_seconds": (round(int(hf_setup.group(1) or 0) * 60 + float(hf_setup.group(2)), 1) if hf_setup else None),
-        "workers": int(hf_workers.group(1)) if hf_workers else None,
+        "workers": actual_workers,
     }
     state_path.write_text(json.dumps(state, indent=1, sort_keys=True), encoding="utf8")
     print(f"rendered {output} in {seconds}s ({key})")
@@ -498,7 +644,8 @@ def main(argv):
             if not shot.get("asset_scene"):
                 continue
             render_shot(run_dir, episode, shot, args.get("quality", "delivery"),
-                        args.get("subdir", "renders"), force=args.get("force") == "1")
+                        args.get("subdir", "renders"), force=args.get("force") == "1",
+                        workers=int(args["workers"]) if "workers" in args else None)
         return 0
     print("unknown command: " + cmd)
     return 2
