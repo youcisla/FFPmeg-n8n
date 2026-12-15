@@ -33,6 +33,8 @@ dashboard/target/
 dashboard/.tmp/
 .playwright-mcp/
 !dashboard/evidence/*.png
+!pipelines/blender_kie/assets/models/**/*.jpg
+!pipelines/blender_kie/assets/textures/**/*.jpg
 
 # Node modules
 **/node_modules/

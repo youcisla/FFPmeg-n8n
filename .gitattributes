@@ -15,3 +15,7 @@
 *.mp4 binary
 *.mp3 binary
 *.png binary
+pipelines/blender_kie/assets/models/** -text
+pipelines/blender_kie/assets/textures/** -text
+pipelines/blender_kie/assets/hdri/** -text
+pipelines/blender_kie/assets/characters/** -text
