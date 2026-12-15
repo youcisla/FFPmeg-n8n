@@ -46,6 +46,14 @@ MODEL_IDS = [
     "rollershutter_window_01", "covered_car",
 ]
 HDRI_IDS = ["empty_workshop", "machine_shop_01", "brown_photostudio_02"]
+TEXTURE_IDS = [
+    # cam_lab_1975: parquet floor, warm plaster wall, dark wood
+    "herringbone_parquet", "painted_plaster_wall", "dark_paneled_wood",
+    # film_factory: worn concrete floor, weathered plaster, brick
+    "concrete_floor_worn_001", "damaged_plaster", "brick_wall_006",
+    # chapter_11: office carpet, dark office wall panels
+    "dirty_carpet", "wooden_panels",
+]
 
 
 def _get(url, binary=False):
@@ -147,6 +155,44 @@ def fetch_hdri(asset_id):
     }
 
 
+def fetch_texture(asset_id):
+    """1k CC0 PBR maps as JPG: Diffuse, nor_gl (OpenGL normal), and arm (AO/Rough/Metal)."""
+    info = _get(f"{API}/info/{asset_id}")
+    files = _get(f"{API}/files/{asset_id}")
+    out_dir = ASSETS / "textures" / asset_id
+    maps = {}
+    for key in ("Diffuse", "nor_gl", "arm"):
+        slot = files.get(key, {}).get("1k", {})
+        fmt = "jpg" if "jpg" in slot else ("png" if "png" in slot else None)
+        if not fmt:
+            continue
+        meta = slot[fmt]
+        name = meta["url"].rsplit("/", 1)[1]
+        target = out_dir / name
+        _download(meta["url"], target)
+        maps[key] = str(target.relative_to(ASSETS)).replace("\\", "/")
+    if "Diffuse" not in maps:
+        raise RuntimeError(f"texture {asset_id}: no 1k Diffuse map")
+    return {
+        "kind": "texture",
+        "category": "polyhaven-texture",
+        "file": maps["Diffuse"],
+        "maps": maps,
+        "source": f"https://polyhaven.com/a/{asset_id}",
+        "name": info.get("name", asset_id),
+        "authors": list(info.get("authors", {}).keys()),
+        "license": LICENSE,
+        "license_url": LICENSE_URL,
+        "attribution_required": False,
+        "tags": sorted(set(info.get("categories", []) + info.get("tags", []))),
+        "files": [{
+            "path": rel,
+            "bytes": (ASSETS / rel).stat().st_size,
+            "sha256": _sha256(ASSETS / rel),
+        } for rel in sorted(maps.values())],
+    }
+
+
 def main(argv):
     args = dict(a.split("=", 1) for a in argv[1:] if "=" in a)
     only = set(args["only"].split(",")) if "only" in args else None
@@ -155,10 +201,13 @@ def main(argv):
     manifest.setdefault("schema", "ffpmeg.asset-source-manifest/v1")
     manifest.setdefault("polyhaven", {})
     ids = ([i for i in MODEL_IDS if not only or i in only] +
-           [i for i in HDRI_IDS if not only or i in only])
+           [i for i in HDRI_IDS if not only or i in only] +
+           [i for i in TEXTURE_IDS if not only or i in only])
     for asset_id in ids:
         if asset_id in HDRI_IDS:
             entry = fetch_hdri(asset_id)
+        elif asset_id in TEXTURE_IDS:
+            entry = fetch_texture(asset_id)
         else:
             entry = fetch_model(asset_id)
         manifest["polyhaven"][asset_id] = entry
