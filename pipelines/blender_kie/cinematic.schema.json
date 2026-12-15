@@ -107,6 +107,7 @@
               }
             }
           },
+          "asset_scene": {"type": "object"},
           "staging": {
             "type": "object",
             "additionalProperties": false,

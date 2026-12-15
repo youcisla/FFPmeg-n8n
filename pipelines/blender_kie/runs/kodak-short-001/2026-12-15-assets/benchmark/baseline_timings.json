@@ -1,0 +1,31 @@
+{
+ "note": "Fresh primitive-scene renders of the accepted Kodak episode shots with the same HyperFrames 0.10.36, 24fps, delivery quality, --browser-gpu, 6 workers. Measured 2026-12-15 on this machine; wall seconds include npx startup.",
+ "shots": {
+  "k01": {
+   "frames": 206,
+   "hyperframes_rendered_s": 31.2,
+   "wall_s": 44,
+   "setup_s": 5.8,
+   "capture_s": 23.3,
+   "workers": 6,
+   "peak_rss_mb": 5566.1,
+   "peak_rss_note": "separate sampled run of baseline k01 with same process-tree RSS sampler"
+  },
+  "k03": {
+   "frames": 159,
+   "hyperframes_rendered_s": 41.3,
+   "wall_s": 54,
+   "setup_s": 9.0,
+   "capture_s": 26.3,
+   "workers": 6
+  },
+  "k08": {
+   "frames": 162,
+   "hyperframes_rendered_s": 47.6,
+   "wall_s": 66,
+   "setup_s": 7.6,
+   "capture_s": 22.4,
+   "workers": 6
+  }
+ }
+}

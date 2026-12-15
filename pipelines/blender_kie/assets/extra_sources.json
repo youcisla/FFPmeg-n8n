@@ -1,0 +1,30 @@
+{
+ "antique_camera": {
+  "kind": "model",
+  "category": "khronos-sample-asset",
+  "file": "models/antique_camera/antique_camera.glb",
+  "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera",
+  "name": "Antique Camera",
+  "authors": [
+   "UX3D",
+   "Maximillan Kamps"
+  ],
+  "license": "CC0-1.0",
+  "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+  "attribution_required": false,
+  "tags": [
+   "historical",
+   "camera",
+   "1888",
+   "reconstruction"
+  ],
+  "notes": "Static old wooden bellows camera on tripod (CC0, UX3D); contains a non-copyrightable UX3D logo on one tripod leg.",
+  "files": [
+   {
+    "path": "models/antique_camera/antique_camera.glb",
+    "bytes": 17540348,
+    "sha256": "ae89695479ad997f09ebea8060a5ad01312ad8fe7ffb92f73b4e895109feecd2"
+   }
+  ]
+ }
+}

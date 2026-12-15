@@ -79,3 +79,20 @@ title-card still blocked on FFmpeg development files (exact error recorded).
 Tests: 448 pipeline, 93 tooling, 37 dashboard Rust;
 manifest valid.
 Next: owner decisions on B2/B3, C4/F1/G2/G3 blockers, and whether to publish the short.
+
+## Realistic asset lane (2026-12-15)
+
+Kodak `kodak-short-001` re-rendered through the new reusable asset-driven compiler
+at 0 USD: 54 CC0 models (53 Poly Haven + Khronos AntiqueCamera), 3 HDRIs, 4 MIT
+Rocketbox characters (original recurring investigator with thin glasses), 38
+skeletal clips, 10 data-only prefab environments; JSON-only `asset_scene` blocks
+on the existing cinematic IR. Delivery run:
+`runs/kodak-short-001/2026-12-15-assets/` (1466 frames, 61.083 s, 1080x1920,
+-15.29 LUFS, 0 decode/black/freeze; narration identical to 2026-12-14-local;
+accepted master untouched). Benchmark vs primitive scenes: asset renders are
+1.10x-2.90x baseline HyperFrames time; cached shots relink in <=1 ms; new
+JSON-only scene compiles in 0.31 s. Record:
+`docs/agent-system/DELIVERY-2026-12-15-ASSETS.md`; instructions:
+`pipelines/blender_kie/assets/README.md`. Independent visual review round 1
+REVISE -> repaired/re-rendered -> round 2 PASS; technical audit round 2 PASS.
+Tests: 457 pipeline (9 new asset tests), 93 tooling, 37 dashboard Rust baseline.

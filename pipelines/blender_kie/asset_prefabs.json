@@ -1,0 +1,2918 @@
+{
+ "schema": "ffpmeg.asset-prefabs/v1",
+ "notes": "Data-only scene presets for asset_compiler.py. Positions are metres, rotations are degrees, assets are ids from assets/library.json. Add an environment here to reuse or remix it with no renderer code.",
+ "materials": {
+  "floor_wood": {
+   "color": "#5c4530",
+   "roughness": 0.74,
+   "metalness": 0.02
+  },
+  "floor_parquet": {
+   "color": "#4f3b2a",
+   "roughness": 0.64,
+   "metalness": 0.03
+  },
+  "floor_concrete": {
+   "color": "#5e5f5c",
+   "roughness": 0.9,
+   "metalness": 0.02
+  },
+  "floor_office": {
+   "color": "#343940",
+   "roughness": 0.95,
+   "metalness": 0.0
+  },
+  "floor_dark": {
+   "color": "#23282f",
+   "roughness": 0.88,
+   "metalness": 0.04
+  },
+  "plaster_warm": {
+   "color": "#96846c",
+   "roughness": 0.94,
+   "metalness": 0.0
+  },
+  "plaster_cream": {
+   "color": "#b3a48c",
+   "roughness": 0.93,
+   "metalness": 0.0
+  },
+  "plaster_dark": {
+   "color": "#262c34",
+   "roughness": 0.92,
+   "metalness": 0.0
+  },
+  "plaster_industrial": {
+   "color": "#6c6e6b",
+   "roughness": 0.95,
+   "metalness": 0.0
+  },
+  "brick_dim": {
+   "color": "#44342b",
+   "roughness": 0.95,
+   "metalness": 0.0
+  },
+  "office_panel": {
+   "color": "#2a343d",
+   "roughness": 0.88,
+   "metalness": 0.0
+  },
+  "shop_green": {
+   "color": "#2c443b",
+   "roughness": 0.9,
+   "metalness": 0.0
+  },
+  "metal_dark": {
+   "color": "#2a3038",
+   "roughness": 0.55,
+   "metalness": 0.6
+  },
+  "metal_light": {
+   "color": "#c4c9cd",
+   "roughness": 0.38,
+   "metalness": 0.45
+  },
+  "counter_light": {
+   "color": "#9ba1a4",
+   "roughness": 0.5,
+   "metalness": 0.25
+  },
+  "wood_counter": {
+   "color": "#4d371f",
+   "roughness": 0.72,
+   "metalness": 0.02
+  },
+  "wood_top": {
+   "color": "#6b4d2c",
+   "roughness": 0.55,
+   "metalness": 0.03
+  },
+  "table_dark": {
+   "color": "#3a2a1e",
+   "roughness": 0.6,
+   "metalness": 0.04
+  },
+  "ceiling_dark": {
+   "color": "#1c2025",
+   "roughness": 0.92,
+   "metalness": 0.0
+  },
+  "cardboard": {
+   "color": "#a3835a",
+   "roughness": 0.88,
+   "metalness": 0.0
+  }
+ },
+ "lighting": {
+  "lab_warm": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.5,
+   "exposure": 0.98,
+   "lights": [
+    {
+     "type": "directional",
+     "color": "#ffe2b8",
+     "intensity": 2.4,
+     "pos": [
+      -4,
+      6,
+      5
+     ],
+     "target": [
+      0,
+      1,
+      0
+     ],
+     "cast_shadow": true,
+     "shadow_size": 1024,
+     "shadow_extent": 8
+    },
+    {
+     "type": "point",
+     "color": "#ffd9a0",
+     "intensity": 22,
+     "pos": [
+      1.4,
+      2.3,
+      2.2
+     ],
+     "distance": 10,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#9fc4e8",
+     "intensity": 0.8,
+     "pos": [
+      5,
+      4,
+      -6
+     ],
+     "target": [
+      0,
+      1.2,
+      0
+     ]
+    }
+   ]
+  },
+  "factory_industrial": {
+   "hdri": "hdri_empty_workshop",
+   "hdri_intensity": 0.45,
+   "exposure": 1.02,
+   "lights": [
+    {
+     "type": "directional",
+     "color": "#ffe6c4",
+     "intensity": 2.0,
+     "pos": [
+      -3,
+      9,
+      6
+     ],
+     "target": [
+      0,
+      1,
+      -2
+     ],
+     "cast_shadow": true,
+     "shadow_size": 1024,
+     "shadow_extent": 11
+    },
+    {
+     "type": "point",
+     "color": "#ffcf8a",
+     "intensity": 55,
+     "pos": [
+      0,
+      4.6,
+      0
+     ],
+     "distance": 16,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ffd9a8",
+     "intensity": 35,
+     "pos": [
+      -3,
+      4.2,
+      -3
+     ],
+     "distance": 14,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#8fb6dd",
+     "intensity": 0.65,
+     "pos": [
+      6,
+      5,
+      -8
+     ],
+     "target": [
+      0,
+      1,
+      0
+     ]
+    }
+   ]
+  },
+  "office_cool": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.42,
+   "exposure": 1.0,
+   "lights": [
+    {
+     "type": "directional",
+     "color": "#eaf0ff",
+     "intensity": 2.2,
+     "pos": [
+      -4,
+      6,
+      5
+     ],
+     "target": [
+      0,
+      1,
+      0
+     ],
+     "cast_shadow": true,
+     "shadow_size": 1024,
+     "shadow_extent": 8
+    },
+    {
+     "type": "point",
+     "color": "#cfe0f2",
+     "intensity": 20,
+     "pos": [
+      1.6,
+      2.4,
+      2.0
+     ],
+     "distance": 10,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#8fb6dd",
+     "intensity": 0.8,
+     "pos": [
+      5,
+      4,
+      -6
+     ],
+     "target": [
+      0,
+      1.2,
+      0
+     ]
+    }
+   ]
+  },
+  "archive_dim": {
+   "hdri": "hdri_machine_shop_01",
+   "hdri_intensity": 0.36,
+   "exposure": 1.02,
+   "lights": [
+    {
+     "type": "directional",
+     "color": "#ffd8a8",
+     "intensity": 2.0,
+     "pos": [
+      3,
+      5,
+      4
+     ],
+     "target": [
+      0.4,
+      1,
+      2
+     ],
+     "cast_shadow": true,
+     "shadow_size": 1024,
+     "shadow_extent": 8
+    },
+    {
+     "type": "point",
+     "color": "#ffcf8a",
+     "intensity": 20,
+     "pos": [
+      0.6,
+      2.2,
+      2.4
+     ],
+     "distance": 9,
+     "decay": 2
+    },
+    {
+     "type": "directional",
+     "color": "#93b7d8",
+     "intensity": 0.65,
+     "pos": [
+      -5,
+      4,
+      -5
+     ],
+     "target": [
+      0,
+      1.2,
+      0
+     ]
+    }
+   ]
+  },
+  "shop_light": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.5,
+   "exposure": 1.02,
+   "lights": [
+    {
+     "type": "directional",
+     "color": "#e8f2ff",
+     "intensity": 2.3,
+     "pos": [
+      -3,
+      6,
+      5
+     ],
+     "target": [
+      0,
+      1,
+      0
+     ],
+     "cast_shadow": true,
+     "shadow_size": 1024,
+     "shadow_extent": 8
+    },
+    {
+     "type": "point",
+     "color": "#bfe4ff",
+     "intensity": 24,
+     "pos": [
+      1.8,
+      2.5,
+      2.2
+     ],
+     "distance": 10,
+     "decay": 2
+    },
+    {
+     "type": "point",
+     "color": "#ffffff",
+     "intensity": 14,
+     "pos": [
+      -1.8,
+      2.6,
+      1.8
+     ],
+     "distance": 9,
+     "decay": 2
+    }
+   ]
+  }
+ },
+ "environments": {
+  "cam_lab_1975": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.48,
+   "background": "#14110d",
+   "fog": {
+    "color": "#14110d",
+    "near": 9,
+    "far": 44
+   },
+   "shell": [
+    {
+     "size": [
+      14,
+      0.1,
+      14
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_parquet"
+    },
+    {
+     "size": [
+      14,
+      3.8,
+      0.2
+     ],
+     "pos": [
+      0,
+      1.9,
+      -3.0
+     ],
+     "material": "plaster_warm"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      -5.0,
+      1.9,
+      0
+     ],
+     "material": "plaster_warm"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      5.0,
+      1.9,
+      0
+     ],
+     "material": "plaster_cream"
+    },
+    {
+     "size": [
+      14,
+      0.15,
+      14
+     ],
+     "pos": [
+      0,
+      3.85,
+      0
+     ],
+     "material": "ceiling_dark"
+    },
+    {
+     "size": [
+      7.2,
+      0.16,
+      0.5
+     ],
+     "pos": [
+      0,
+      0.08,
+      -2.7
+     ],
+     "material": "metal_dark"
+    }
+   ],
+   "labels": [
+    {
+     "text": "1975  \u00b7  LAB RECONSTRUCTION",
+     "pos": [
+      -1.55,
+      3.05,
+      -2.89
+     ],
+     "size": [
+      2.3,
+      0.4
+     ],
+     "fg": "#f0e2c8",
+     "bg": "#2a2118",
+     "font_px": 88,
+     "res": [
+      1400,
+      280
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "desk",
+     "asset": "metal_office_desk",
+     "pos": [
+      0,
+      0,
+      -0.85
+     ],
+     "fit_width": 2.1
+    },
+    {
+     "id": "camera_prop",
+     "asset": "vintage_video_camera",
+     "pos": [
+      0.15,
+      0.79,
+      -0.55
+     ],
+     "rot": [
+      0,
+      -18,
+      0
+     ],
+     "fit_height": 0.44
+    },
+    {
+     "asset": "industrial_microscope",
+     "pos": [
+      -0.62,
+      0.79,
+      -0.72
+     ],
+     "rot": [
+      0,
+      24,
+      0
+     ],
+     "fit_height": 0.46,
+     "cast_shadow": false
+    },
+    {
+     "asset": "chemistry_set",
+     "pos": [
+      -0.55,
+      0.79,
+      -1.08
+     ],
+     "fit_width": 0.5,
+     "cast_shadow": false
+    },
+    {
+     "asset": "office_notepads",
+     "pos": [
+      0.58,
+      0.79,
+      -0.42
+     ],
+     "rot": [
+      0,
+      12,
+      0
+     ],
+     "fit_width": 0.46,
+     "cast_shadow": false
+    },
+    {
+     "asset": "binder_notebook",
+     "pos": [
+      0.62,
+      0.792,
+      -0.72
+     ],
+     "rot": [
+      0,
+      -8,
+      0
+     ],
+     "fit_width": 0.3,
+     "cast_shadow": false
+    },
+    {
+     "asset": "desk_lamp_arm_01",
+     "pos": [
+      -0.9,
+      0.79,
+      -0.62
+     ],
+     "rot": [
+      0,
+      28,
+      0
+     ],
+     "fit_height": 0.62,
+     "cast_shadow": false
+    },
+    {
+     "asset": "vintage_cabinet_01",
+     "pos": [
+      -2.5,
+      0,
+      -2.45
+     ],
+     "fit_height": 2.15
+    },
+    {
+     "asset": "drawer_cabinet",
+     "pos": [
+      2.35,
+      0,
+      -2.4
+     ],
+     "fit_height": 1.9
+    },
+    {
+     "asset": "Shelf_01",
+     "pos": [
+      1.05,
+      0,
+      -2.72
+     ],
+     "fit_height": 2.2
+    },
+    {
+     "asset": "book_encyclopedia_set_01",
+     "pos": [
+      0.75,
+      1.52,
+      -2.7
+     ],
+     "fit_width": 0.5,
+     "cast_shadow": false
+    },
+    {
+     "asset": "vintage_radio_transceiver",
+     "pos": [
+      -1.55,
+      0,
+      -2.45
+     ],
+     "rot": [
+      0,
+      15,
+      0
+     ],
+     "fit_height": 0.5
+    }
+   ]
+  },
+  "eastman_1888": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.42,
+   "background": "#17110b",
+   "fog": {
+    "color": "#17110b",
+    "near": 9,
+    "far": 42
+   },
+   "shell": [
+    {
+     "size": [
+      14,
+      0.1,
+      14
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_wood"
+    },
+    {
+     "size": [
+      14,
+      3.8,
+      0.2
+     ],
+     "pos": [
+      0,
+      1.9,
+      -2.8
+     ],
+     "material": "plaster_warm"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      -4.6,
+      1.9,
+      0
+     ],
+     "material": "plaster_warm"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      4.6,
+      1.9,
+      0
+     ],
+     "material": "plaster_warm"
+    },
+    {
+     "size": [
+      14,
+      0.15,
+      14
+     ],
+     "pos": [
+      0,
+      3.85,
+      0
+     ],
+     "material": "ceiling_dark"
+    },
+    {
+     "size": [
+      3.0,
+      0.92,
+      0.95
+     ],
+     "pos": [
+      0,
+      0.46,
+      -0.75
+     ],
+     "material": "wood_counter"
+    },
+    {
+     "size": [
+      3.3,
+      0.08,
+      1.1
+     ],
+     "pos": [
+      0,
+      0.92,
+      -0.75
+     ],
+     "material": "wood_top"
+    }
+   ],
+   "labels": [
+    {
+     "text": "1888\nSTORE COUNTER\nRECONSTRUCTION",
+     "pos": [
+      0,
+      2.9,
+      -2.69
+     ],
+     "size": [
+      1.6,
+      0.78
+     ],
+     "fg": "#f0dcae",
+     "bg": "#2a1d10",
+     "font_px": 72,
+     "res": [
+      1024,
+      512
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "antique_camera",
+     "asset": "antique_camera",
+     "pos": [
+      0.75,
+      0,
+      0.55
+     ],
+     "rot": [
+      0,
+      -24,
+      0
+     ],
+     "fit_height": 1.35
+    },
+    {
+     "asset": "vintage_suitcase",
+     "pos": [
+      -1.35,
+      0,
+      0.35
+     ],
+     "rot": [
+      0,
+      24,
+      0
+     ],
+     "fit_width": 0.78
+    },
+    {
+     "asset": "vintage_cabinet_01",
+     "pos": [
+      1.75,
+      0,
+      -2.1
+     ],
+     "fit_height": 2.05
+    },
+    {
+     "asset": "wooden_display_shelves_01",
+     "pos": [
+      -1.6,
+      0,
+      -2.15
+     ],
+     "fit_height": 1.9
+    },
+    {
+     "asset": "book_encyclopedia_set_01",
+     "pos": [
+      0.8,
+      0.96,
+      -0.5
+     ],
+     "rot": [
+      0,
+      10,
+      0
+     ],
+     "fit_width": 0.42,
+     "cast_shadow": false
+    },
+    {
+     "asset": "round_spectacles",
+     "pos": [
+      -0.35,
+      0.96,
+      -0.45
+     ],
+     "fit_width": 0.18,
+     "cast_shadow": false
+    },
+    {
+     "asset": "drawer_cabinet",
+     "pos": [
+      2.55,
+      0,
+      -2.25
+     ],
+     "fit_height": 1.85
+    },
+    {
+     "asset": "book_encyclopedia_set_01",
+     "pos": [
+      0.15,
+      0.962,
+      -0.85
+     ],
+     "rot": [
+      0,
+      -8,
+      0
+     ],
+     "fit_width": 0.36,
+     "cast_shadow": false
+    }
+   ]
+  },
+  "film_factory": {
+   "hdri": "hdri_empty_workshop",
+   "hdri_intensity": 0.42,
+   "background": "#11151a",
+   "fog": {
+    "color": "#11151a",
+    "near": 14,
+    "far": 50
+   },
+   "shell": [
+    {
+     "size": [
+      36,
+      0.1,
+      36
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_concrete"
+    },
+    {
+     "size": [
+      36,
+      9,
+      0.3
+     ],
+     "pos": [
+      0,
+      4.5,
+      -7.0
+     ],
+     "material": "plaster_industrial"
+    },
+    {
+     "size": [
+      0.3,
+      9,
+      30
+     ],
+     "pos": [
+      -9.5,
+      4.5,
+      0
+     ],
+     "material": "plaster_industrial"
+    },
+    {
+     "size": [
+      0.3,
+      9,
+      30
+     ],
+     "pos": [
+      9.5,
+      4.5,
+      0
+     ],
+     "material": "plaster_industrial"
+    },
+    {
+     "size": [
+      36,
+      0.2,
+      36
+     ],
+     "pos": [
+      0,
+      8.6,
+      0
+     ],
+     "material": "ceiling_dark"
+    }
+   ],
+   "labels": [
+    {
+     "text": "FILM FACTORY  \u00b7  RECONSTRUCTION",
+     "pos": [
+      0,
+      4.5,
+      -6.15
+     ],
+     "size": [
+      3.8,
+      0.5
+     ],
+     "fg": "#ffe2b8",
+     "bg": "#1a1f25",
+     "font_px": 78,
+     "res": [
+      1600,
+      260
+     ]
+    }
+   ],
+   "props": [
+    {
+     "asset": "modular_factory_facade",
+     "pos": [
+      0,
+      0,
+      -6.7
+     ],
+     "fit_height": 3.9,
+     "cast_shadow": false
+    },
+    {
+     "asset": "overhead_crane",
+     "pos": [
+      0,
+      4.2,
+      -2.8
+     ],
+     "fit_width": 8,
+     "anchor": "center"
+    },
+    {
+     "asset": "drill_press_01",
+     "pos": [
+      -0.78,
+      0,
+      -2.1
+     ],
+     "rot": [
+      0,
+      25,
+      0
+     ],
+     "fit_height": 1.65
+    },
+    {
+     "asset": "old_drill_press",
+     "pos": [
+      0.72,
+      0,
+      -2.45
+     ],
+     "rot": [
+      0,
+      -15,
+      0
+     ],
+     "fit_height": 1.55
+    },
+    {
+     "asset": "tool_cart",
+     "pos": [
+      0.62,
+      0,
+      -1.55
+     ],
+     "rot": [
+      0,
+      -15,
+      0
+     ],
+     "fit_height": 0.95
+    },
+    {
+     "asset": "industrial_storage_cart",
+     "pos": [
+      1.05,
+      0,
+      -2.95
+     ],
+     "rot": [
+      0,
+      -20,
+      0
+     ],
+     "fit_height": 1.35
+    },
+    {
+     "asset": "Barrel_01",
+     "pos": [
+      -1.05,
+      0,
+      -1.35
+     ],
+     "fit_height": 0.88
+    },
+    {
+     "asset": "barrel_03",
+     "pos": [
+      1.02,
+      0,
+      -0.95
+     ],
+     "fit_height": 0.93
+    },
+    {
+     "asset": "plastic_crate_03",
+     "pos": [
+      0.25,
+      0,
+      -1.0
+     ],
+     "fit_width": 0.48,
+     "cast_shadow": false
+    },
+    {
+     "asset": "cardboard_box_01",
+     "pos": [
+      -0.3,
+      0,
+      -0.95
+     ],
+     "rot": [
+      0,
+      18,
+      0
+     ],
+     "fit_width": 0.42,
+     "cast_shadow": false
+    },
+    {
+     "asset": "hand_truck",
+     "pos": [
+      1.25,
+      0,
+      -2.3
+     ],
+     "rot": [
+      0,
+      -30,
+      0
+     ],
+     "fit_height": 1.4
+    },
+    {
+     "asset": "portable_generator",
+     "pos": [
+      -1.1,
+      0,
+      -2.55
+     ],
+     "rot": [
+      0,
+      20,
+      0
+     ],
+     "fit_height": 0.72
+    },
+    {
+     "asset": "mounted_fluorescent_lights",
+     "pos": [
+      0,
+      3.9,
+      -1.2
+     ],
+     "fit_width": 2.2,
+     "cast_shadow": false
+    },
+    {
+     "asset": "mounted_fluorescent_lights",
+     "pos": [
+      -2.5,
+      3.9,
+      -4.0
+     ],
+     "fit_width": 2.2,
+     "cast_shadow": false
+    },
+    {
+     "asset": "mounted_fluorescent_lights",
+     "pos": [
+      2.5,
+      3.9,
+      -4.0
+     ],
+     "fit_width": 2.2,
+     "cast_shadow": false
+    }
+   ]
+  },
+  "film_decline": {
+   "hdri": "hdri_machine_shop_01",
+   "hdri_intensity": 0.32,
+   "background": "#0f1317",
+   "fog": {
+    "color": "#0f1317",
+    "near": 10,
+    "far": 40
+   },
+   "shell": [
+    {
+     "size": [
+      30,
+      0.1,
+      30
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_concrete"
+    },
+    {
+     "size": [
+      30,
+      5.2,
+      0.3
+     ],
+     "pos": [
+      0,
+      2.6,
+      -4.0
+     ],
+     "material": "brick_dim"
+    },
+    {
+     "size": [
+      0.3,
+      5.2,
+      20
+     ],
+     "pos": [
+      -8.0,
+      2.6,
+      0
+     ],
+     "material": "brick_dim"
+    },
+    {
+     "size": [
+      0.3,
+      5.2,
+      20
+     ],
+     "pos": [
+      8.0,
+      2.6,
+      0
+     ],
+     "material": "brick_dim"
+    },
+    {
+     "size": [
+      30,
+      0.2,
+      30
+     ],
+     "pos": [
+      0,
+      5.1,
+      0
+     ],
+     "material": "ceiling_dark"
+    }
+   ],
+   "labels": [
+    {
+     "text": "FILM DECLINE  \u00b7  RECONSTRUCTION",
+     "pos": [
+      0.05,
+      3.1,
+      -3.82
+     ],
+     "size": [
+      2.15,
+      0.32
+     ],
+     "fg": "#cfd6de",
+     "bg": "#1a1f25",
+     "font_px": 70,
+     "res": [
+      1500,
+      260
+     ]
+    }
+   ],
+   "props": [
+    {
+     "asset": "steel_frame_shelves_01",
+     "pos": [
+      -1.05,
+      0,
+      -2.65
+     ],
+     "fit_height": 2.6
+    },
+    {
+     "asset": "steel_frame_shelves_01",
+     "pos": [
+      0.95,
+      0,
+      -2.85
+     ],
+     "fit_height": 2.6
+    },
+    {
+     "asset": "Shelf_01",
+     "pos": [
+      -0.05,
+      0,
+      -3.05
+     ],
+     "fit_height": 2.0
+    },
+    {
+     "asset": "cardboard_box_01",
+     "pos": [
+      -0.65,
+      0,
+      -1.1
+     ],
+     "rot": [
+      0,
+      15,
+      0
+     ],
+     "fit_width": 0.48
+    },
+    {
+     "asset": "cardboard_box_01",
+     "pos": [
+      0.55,
+      0,
+      -1.35
+     ],
+     "rot": [
+      0,
+      -22,
+      0
+     ],
+     "fit_width": 0.44
+    },
+    {
+     "asset": "cardboard_box_01",
+     "pos": [
+      0.05,
+      0,
+      -1.65
+     ],
+     "rot": [
+      0,
+      40,
+      0
+     ],
+     "fit_width": 0.4,
+     "cast_shadow": false
+    },
+    {
+     "asset": "cardboard_box_01",
+     "pos": [
+      -1.15,
+      0,
+      -0.75
+     ],
+     "rot": [
+      0,
+      -12,
+      0
+     ],
+     "fit_width": 0.46
+    },
+    {
+     "asset": "plastic_crate_03",
+     "pos": [
+      0.45,
+      0,
+      -0.85
+     ],
+     "fit_width": 0.48,
+     "cast_shadow": false
+    },
+    {
+     "asset": "Barrel_01",
+     "pos": [
+      1.15,
+      0,
+      -1.25
+     ],
+     "fit_height": 0.88
+    },
+    {
+     "asset": "barrel_03",
+     "pos": [
+      -1.25,
+      0,
+      -1.4
+     ],
+     "fit_height": 0.93
+    },
+    {
+     "asset": "tool_cart",
+     "pos": [
+      1.2,
+      0,
+      -2.2
+     ],
+     "rot": [
+      0,
+      -25,
+      0
+     ],
+     "fit_height": 0.95
+    },
+    {
+     "asset": "hand_truck",
+     "pos": [
+      -0.9,
+      0,
+      -2.2
+     ],
+     "rot": [
+      0,
+      18,
+      0
+     ],
+     "fit_height": 1.4
+    }
+   ]
+  },
+  "easy_share": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.48,
+   "background": "#0c1117",
+   "fog": {
+    "color": "#0c1117",
+    "near": 8,
+    "far": 34
+   },
+   "shell": [
+    {
+     "size": [
+      12,
+      0.1,
+      12
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_dark"
+    },
+    {
+     "size": [
+      12,
+      3.6,
+      0.2
+     ],
+     "pos": [
+      0,
+      1.8,
+      -1.75
+     ],
+     "material": "shop_green"
+    },
+    {
+     "size": [
+      0.2,
+      3.6,
+      10
+     ],
+     "pos": [
+      -4.2,
+      1.8,
+      0
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      0.2,
+      3.6,
+      10
+     ],
+     "pos": [
+      4.2,
+      1.8,
+      0
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      12,
+      0.15,
+      12
+     ],
+     "pos": [
+      0,
+      3.65,
+      0
+     ],
+     "material": "ceiling_dark"
+    },
+    {
+     "size": [
+      3.4,
+      0.9,
+      0.75
+     ],
+     "pos": [
+      0,
+      0.45,
+      -0.15
+     ],
+     "material": "counter_light"
+    },
+    {
+     "size": [
+      3.6,
+      0.06,
+      0.9
+     ],
+     "pos": [
+      0,
+      0.93,
+      -0.15
+     ],
+     "material": "metal_light"
+    }
+   ],
+   "labels": [
+    {
+     "text": "EasyShare  \u00b7  2006",
+     "pos": [
+      -0.75,
+      2.62,
+      -1.63
+     ],
+     "size": [
+      2.2,
+      0.44
+     ],
+     "fg": "#9fd8ea",
+     "bg": "#0e1418",
+     "font_px": 104,
+     "res": [
+      1600,
+      300
+     ]
+    },
+    {
+     "text": "RETAIL DISPLAY RECONSTRUCTION",
+     "pos": [
+      -0.75,
+      2.12,
+      -1.63
+     ],
+     "size": [
+      1.8,
+      0.2
+     ],
+     "fg": "#cfe4f2",
+     "bg": "#0e1418",
+     "font_px": 60,
+     "res": [
+      1500,
+      180
+     ]
+    }
+   ],
+   "props": [
+    {
+     "asset": "Shelf_01",
+     "pos": [
+      -1.15,
+      0,
+      -1.45
+     ],
+     "fit_height": 2.15
+    },
+    {
+     "asset": "Shelf_01",
+     "pos": [
+      1.15,
+      0,
+      -1.45
+     ],
+     "fit_height": 2.15
+    },
+    {
+     "asset": "CashRegister_01",
+     "pos": [
+      -1.15,
+      0.96,
+      -0.1
+     ],
+     "rot": [
+      0,
+      18,
+      0
+     ],
+     "fit_height": 0.42
+    },
+    {
+     "asset": "Camera_01",
+     "pos": [
+      -0.35,
+      0.96,
+      -0.05
+     ],
+     "rot": [
+      0,
+      20,
+      0
+     ],
+     "fit_width": 0.48
+    },
+    {
+     "asset": "Camera_01",
+     "pos": [
+      0.25,
+      0.96,
+      -0.3
+     ],
+     "rot": [
+      0,
+      4,
+      0
+     ],
+     "fit_width": 0.36,
+     "cast_shadow": false
+    },
+    {
+     "asset": "classic_laptop",
+     "pos": [
+      0.98,
+      0.96,
+      -0.12
+     ],
+     "rot": [
+      0,
+      -22,
+      0
+     ],
+     "fit_width": 0.62
+    },
+    {
+     "asset": "portable_cassette_player",
+     "pos": [
+      -0.82,
+      0.962,
+      0.1
+     ],
+     "rot": [
+      0,
+      15,
+      0
+     ],
+     "fit_width": 0.2,
+     "cast_shadow": false
+    },
+    {
+     "asset": "boombox",
+     "pos": [
+      1.5,
+      0.96,
+      0.16
+     ],
+     "rot": [
+      0,
+      -25,
+      0
+     ],
+     "fit_width": 0.5
+    },
+    {
+     "asset": "office_notepads",
+     "pos": [
+      0.55,
+      0.962,
+      0.2
+     ],
+     "rot": [
+      0,
+      -10,
+      0
+     ],
+     "fit_width": 0.3,
+     "cast_shadow": false
+    }
+   ]
+  },
+  "pocket_cameras": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.46,
+   "background": "#0b1017",
+   "fog": {
+    "color": "#0b1017",
+    "near": 8,
+    "far": 34
+   },
+   "shell": [
+    {
+     "size": [
+      12,
+      0.1,
+      12
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_dark"
+    },
+    {
+     "size": [
+      12,
+      3.6,
+      0.2
+     ],
+     "pos": [
+      0,
+      1.8,
+      -1.9
+     ],
+     "material": "office_panel"
+    },
+    {
+     "size": [
+      0.2,
+      3.6,
+      10
+     ],
+     "pos": [
+      -4.2,
+      1.8,
+      0
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      0.2,
+      3.6,
+      10
+     ],
+     "pos": [
+      4.2,
+      1.8,
+      0
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      12,
+      0.15,
+      12
+     ],
+     "pos": [
+      0,
+      3.65,
+      0
+     ],
+     "material": "ceiling_dark"
+    },
+    {
+     "size": [
+      1.35,
+      0.9,
+      0.7
+     ],
+     "pos": [
+      0.45,
+      0.45,
+      0.15
+     ],
+     "material": "metal_dark"
+    },
+    {
+     "size": [
+      1.55,
+      0.06,
+      0.85
+     ],
+     "pos": [
+      0.45,
+      0.93,
+      0.15
+     ],
+     "material": "metal_light"
+    }
+   ],
+   "labels": [
+    {
+     "text": "POCKET CAMERA ERA  \u00b7  2007\u20132012",
+     "pos": [
+      0,
+      2.6,
+      -1.78
+     ],
+     "size": [
+      2.35,
+      0.36
+     ],
+     "fg": "#cfe4f2",
+     "bg": "#0d141b",
+     "font_px": 76,
+     "res": [
+      1500,
+      230
+     ]
+    },
+    {
+     "text": "RECONSTRUCTION",
+     "pos": [
+      0,
+      2.18,
+      -1.78
+     ],
+     "size": [
+      1.35,
+      0.18
+     ],
+     "fg": "#8ecfe0",
+     "bg": "#0d141b",
+     "font_px": 56,
+     "res": [
+      1200,
+      160
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "camera_prop",
+     "asset": "Camera_01",
+     "pos": [
+      0.25,
+      0.97,
+      0.1
+     ],
+     "rot": [
+      0,
+      -18,
+      0
+     ],
+     "fit_width": 0.54
+    },
+    {
+     "asset": "Camera_01",
+     "pos": [
+      -0.35,
+      0.97,
+      -0.1
+     ],
+     "rot": [
+      0,
+      22,
+      0
+     ],
+     "fit_width": 0.42
+    },
+    {
+     "asset": "round_spectacles",
+     "pos": [
+      -0.65,
+      0.97,
+      0.42
+     ],
+     "fit_width": 0.17,
+     "cast_shadow": false
+    },
+    {
+     "asset": "circuit_board",
+     "pos": [
+      0.05,
+      0.962,
+      0.42
+     ],
+     "rot": [
+      0,
+      8,
+      0
+     ],
+     "fit_width": 0.26,
+     "cast_shadow": false
+    },
+    {
+     "asset": "boombox",
+     "pos": [
+      -0.75,
+      0,
+      -1.35
+     ],
+     "rot": [
+      0,
+      20,
+      0
+     ],
+     "fit_height": 0.45
+    },
+    {
+     "asset": "Shelf_01",
+     "pos": [
+      -0.8,
+      0,
+      -1.72
+     ],
+     "fit_height": 2.0
+    },
+    {
+     "asset": "vintage_radio_transceiver",
+     "pos": [
+      -0.55,
+      0.5,
+      -1.72
+     ],
+     "rot": [
+      0,
+      15,
+      0
+     ],
+     "fit_height": 0.34,
+     "cast_shadow": false
+    }
+   ]
+  },
+  "patents": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.4,
+   "background": "#0d1116",
+   "fog": {
+    "color": "#0d1116",
+    "near": 9,
+    "far": 38
+   },
+   "shell": [
+    {
+     "size": [
+      14,
+      0.1,
+      14
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_office"
+    },
+    {
+     "size": [
+      14,
+      4,
+      0.2
+     ],
+     "pos": [
+      0,
+      2,
+      -2.8
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      0.2,
+      4,
+      12
+     ],
+     "pos": [
+      -4.6,
+      2,
+      0
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      0.2,
+      4,
+      12
+     ],
+     "pos": [
+      4.6,
+      2,
+      0
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      14,
+      0.15,
+      14
+     ],
+     "pos": [
+      0,
+      3.95,
+      0
+     ],
+     "material": "ceiling_dark"
+    }
+   ],
+   "labels": [
+    {
+     "text": "PATENTS  \u00b7  LICENSING",
+     "pos": [
+      -0.1,
+      3.25,
+      -2.68
+     ],
+     "size": [
+      2.1,
+      0.32
+     ],
+     "fg": "#e6b64c",
+     "bg": "#141a21",
+     "font_px": 76,
+     "res": [
+      1300,
+      220
+     ]
+    },
+    {
+     "text": "RECONSTRUCTION",
+     "pos": [
+      -0.1,
+      2.88,
+      -2.68
+     ],
+     "size": [
+      1.25,
+      0.17
+     ],
+     "fg": "#b7a488",
+     "bg": "#141a21",
+     "font_px": 54,
+     "res": [
+      1100,
+      150
+     ]
+    },
+    {
+     "text": "PATENT\nFILM PROCESS",
+     "pos": [
+      -1.25,
+      2.45,
+      -2.66
+     ],
+     "size": [
+      0.95,
+      0.72
+     ],
+     "fg": "#2a2a26",
+     "bg": "#e8e2d2",
+     "font_px": 64,
+     "res": [
+      512,
+      384
+     ]
+    },
+    {
+     "text": "PATENT\nDIGITAL SENSOR",
+     "pos": [
+      0.0,
+      2.45,
+      -2.66
+     ],
+     "size": [
+      0.95,
+      0.72
+     ],
+     "fg": "#2a2a26",
+     "bg": "#e8e2d2",
+     "font_px": 60,
+     "res": [
+      512,
+      384
+     ]
+    },
+    {
+     "text": "PATENT\nCOLOR CHEMISTRY",
+     "pos": [
+      1.25,
+      2.45,
+      -2.66
+     ],
+     "size": [
+      0.95,
+      0.72
+     ],
+     "fg": "#2a2a26",
+     "bg": "#e8e2d2",
+     "font_px": 56,
+     "res": [
+      512,
+      384
+     ]
+    },
+    {
+     "text": "PATENT\nOPTICS",
+     "pos": [
+      -1.25,
+      1.55,
+      -2.66
+     ],
+     "size": [
+      0.95,
+      0.72
+     ],
+     "fg": "#2a2a26",
+     "bg": "#e8e2d2",
+     "font_px": 64,
+     "res": [
+      512,
+      384
+     ]
+    },
+    {
+     "text": "PATENT\nCOATING",
+     "pos": [
+      0.0,
+      1.55,
+      -2.66
+     ],
+     "size": [
+      0.95,
+      0.72
+     ],
+     "fg": "#2a2a26",
+     "bg": "#e8e2d2",
+     "font_px": 64,
+     "res": [
+      512,
+      384
+     ]
+    },
+    {
+     "text": "PATENT\nIMAGING",
+     "pos": [
+      1.25,
+      1.55,
+      -2.66
+     ],
+     "size": [
+      0.95,
+      0.72
+     ],
+     "fg": "#2a2a26",
+     "bg": "#e8e2d2",
+     "font_px": 64,
+     "res": [
+      512,
+      384
+     ]
+    }
+   ],
+   "props": [
+    {
+     "asset": "metal_office_desk",
+     "pos": [
+      0,
+      0,
+      -0.9
+     ],
+     "fit_width": 2.1
+    },
+    {
+     "asset": "desk_lamp_arm_01",
+     "pos": [
+      -0.85,
+      0.79,
+      -0.7
+     ],
+     "rot": [
+      0,
+      28,
+      0
+     ],
+     "fit_height": 0.6,
+     "cast_shadow": false
+    },
+    {
+     "asset": "book_encyclopedia_set_01",
+     "pos": [
+      0.55,
+      0.792,
+      -0.72
+     ],
+     "fit_width": 0.42,
+     "cast_shadow": false
+    },
+    {
+     "asset": "binder_notebook",
+     "pos": [
+      -0.35,
+      0.792,
+      -0.45
+     ],
+     "rot": [
+      0,
+      12,
+      0
+     ],
+     "fit_width": 0.32,
+     "cast_shadow": false
+    },
+    {
+     "asset": "clipboard",
+     "pos": [
+      0.2,
+      0.792,
+      -0.4
+     ],
+     "rot": [
+      0,
+      15,
+      0
+     ],
+     "fit_width": 0.24,
+     "cast_shadow": false
+    },
+    {
+     "asset": "vintage_cabinet_01",
+     "pos": [
+      -3.1,
+      0,
+      -2.35
+     ],
+     "fit_height": 2.05
+    },
+    {
+     "asset": "Shelf_01",
+     "pos": [
+      1.95,
+      0,
+      -2.55
+     ],
+     "fit_height": 2.2
+    },
+    {
+     "asset": "Shelf_01",
+     "pos": [
+      3.05,
+      0,
+      -2.55
+     ],
+     "fit_height": 2.2
+    },
+    {
+     "asset": "drawer_cabinet",
+     "pos": [
+      3.95,
+      0,
+      -2.3
+     ],
+     "fit_height": 1.85
+    }
+   ]
+  },
+  "chapter_11": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.4,
+   "background": "#0c0f13",
+   "fog": {
+    "color": "#0c0f13",
+    "near": 9,
+    "far": 36
+   },
+   "shell": [
+    {
+     "size": [
+      14,
+      0.1,
+      14
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_office"
+    },
+    {
+     "size": [
+      14,
+      3.8,
+      0.2
+     ],
+     "pos": [
+      0,
+      1.9,
+      -2.9
+     ],
+     "material": "office_panel"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      -4.6,
+      1.9,
+      0
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      4.6,
+      1.9,
+      0
+     ],
+     "material": "plaster_dark"
+    },
+    {
+     "size": [
+      14,
+      0.15,
+      14
+     ],
+     "pos": [
+      0,
+      3.85,
+      0
+     ],
+     "material": "ceiling_dark"
+    }
+   ],
+   "labels": [
+    {
+     "text": "CHAPTER 11  \u00b7  BOARDROOM RECONSTRUCTION",
+     "pos": [
+      0,
+      2.45,
+      -2.79
+     ],
+     "size": [
+      2.6,
+      0.32
+     ],
+     "fg": "#efe7d6",
+     "bg": "#14181e",
+     "font_px": 62,
+     "res": [
+      1800,
+      260
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "table_left",
+     "asset": "metal_office_desk",
+     "pos": [
+      -1.0,
+      0,
+      -0.55
+     ],
+     "fit_width": 2.0
+    },
+    {
+     "asset": "modern_arm_chair_01",
+     "pos": [
+      -1.25,
+      0,
+      -1.28
+     ],
+     "fit_height": 1.02
+    },
+    {
+     "asset": "modern_arm_chair_01",
+     "pos": [
+      0,
+      0,
+      -1.28
+     ],
+     "fit_height": 1.02
+    },
+    {
+     "asset": "modern_arm_chair_01",
+     "pos": [
+      1.25,
+      0,
+      -1.28
+     ],
+     "fit_height": 1.02
+    },
+    {
+     "id": "laptop",
+     "asset": "classic_laptop",
+     "pos": [
+      1.02,
+      0.792,
+      -0.48
+     ],
+     "rot": [
+      0,
+      0,
+      0
+     ],
+     "fit_width": 0.52
+    },
+    {
+     "asset": "binder_notebook",
+     "pos": [
+      -0.4,
+      0.792,
+      -0.35
+     ],
+     "rot": [
+      0,
+      10,
+      0
+     ],
+     "fit_width": 0.34,
+     "cast_shadow": false
+    },
+    {
+     "asset": "office_notepads",
+     "pos": [
+      -0.95,
+      0.792,
+      -0.55
+     ],
+     "rot": [
+      0,
+      -8,
+      0
+     ],
+     "fit_width": 0.4,
+     "cast_shadow": false
+    },
+    {
+     "asset": "clipboard",
+     "pos": [
+      0.35,
+      0.792,
+      -0.4
+     ],
+     "rot": [
+      0,
+      12,
+      0
+     ],
+     "fit_width": 0.24,
+     "cast_shadow": false
+    },
+    {
+     "asset": "projector_screen",
+     "pos": [
+      1.95,
+      0,
+      -2.62
+     ],
+     "rot": [
+      0,
+      -15,
+      0
+     ],
+     "fit_height": 1.95
+    },
+    {
+     "asset": "wall_clock",
+     "pos": [
+      -2.1,
+      2.5,
+      -2.78
+     ],
+     "fit_height": 0.36,
+     "cast_shadow": false
+    },
+    {
+     "asset": "drawer_cabinet",
+     "pos": [
+      -2.6,
+      0,
+      -2.45
+     ],
+     "fit_height": 1.9
+    }
+   ]
+  },
+  "patent_sale": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.42,
+   "background": "#0c1016",
+   "fog": {
+    "color": "#0c1016",
+    "near": 9,
+    "far": 36
+   },
+   "shell": [
+    {
+     "size": [
+      14,
+      0.1,
+      14
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_parquet"
+    },
+    {
+     "size": [
+      14,
+      3.8,
+      0.2
+     ],
+     "pos": [
+      0,
+      1.9,
+      -2.6
+     ],
+     "material": "plaster_warm"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      -4.6,
+      1.9,
+      0
+     ],
+     "material": "plaster_warm"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      4.6,
+      1.9,
+      0
+     ],
+     "material": "plaster_cream"
+    },
+    {
+     "size": [
+      14,
+      0.15,
+      14
+     ],
+     "pos": [
+      0,
+      3.85,
+      0
+     ],
+     "material": "ceiling_dark"
+    }
+   ],
+   "labels": [
+    {
+     "text": "PATENT SALE  \u00b7  RECONSTRUCTION",
+     "pos": [
+      0,
+      3.1,
+      -2.49
+     ],
+     "size": [
+      2.45,
+      0.34
+     ],
+     "fg": "#e8e2d6",
+     "bg": "#161b22",
+     "font_px": 80,
+     "res": [
+      1500,
+      230
+     ]
+    },
+    {
+     "text": "525M",
+     "pos": [
+      -0.78,
+      2.05,
+      -2.49
+     ],
+     "size": [
+      1.3,
+      0.72
+     ],
+     "fg": "#f0d9a0",
+     "bg": "#141a21",
+     "font_px": 190,
+     "res": [
+      900,
+      480
+     ]
+    },
+    {
+     "text": "2013",
+     "pos": [
+      0.78,
+      2.05,
+      -2.49
+     ],
+     "size": [
+      1.3,
+      0.72
+     ],
+     "fg": "#cfd6de",
+     "bg": "#141a21",
+     "font_px": 190,
+     "res": [
+      900,
+      480
+     ]
+    }
+   ],
+   "props": [
+    {
+     "asset": "metal_office_desk",
+     "pos": [
+      0,
+      0,
+      -0.1
+     ],
+     "fit_width": 2.2
+    },
+    {
+     "asset": "modern_arm_chair_01",
+     "pos": [
+      -1.85,
+      0,
+      0.55
+     ],
+     "rot": [
+      0,
+      90,
+      0
+     ],
+     "fit_height": 1.02
+    },
+    {
+     "asset": "modern_arm_chair_01",
+     "pos": [
+      1.85,
+      0,
+      0.55
+     ],
+     "rot": [
+      0,
+      -90,
+      0
+     ],
+     "fit_height": 1.02
+    },
+    {
+     "asset": "binder_notebook",
+     "pos": [
+      0,
+      0.792,
+      -0.02
+     ],
+     "rot": [
+      0,
+      15,
+      0
+     ],
+     "fit_width": 0.36,
+     "cast_shadow": false
+    },
+    {
+     "asset": "clipboard",
+     "pos": [
+      0.4,
+      0.792,
+      0.0
+     ],
+     "rot": [
+      0,
+      10,
+      0
+     ],
+     "fit_width": 0.24,
+     "cast_shadow": false
+    },
+    {
+     "asset": "desk_lamp_arm_01",
+     "pos": [
+      -0.78,
+      0.792,
+      -0.45
+     ],
+     "rot": [
+      0,
+      24,
+      0
+     ],
+     "fit_height": 0.55,
+     "cast_shadow": false
+    },
+    {
+     "asset": "drawer_cabinet",
+     "pos": [
+      -2.45,
+      0,
+      -2.25
+     ],
+     "fit_height": 1.85
+    },
+    {
+     "asset": "vintage_cabinet_01",
+     "pos": [
+      2.45,
+      0,
+      -2.25
+     ],
+     "fit_height": 2.0
+    }
+   ]
+  },
+  "still_alive": {
+   "hdri": "hdri_brown_photostudio_02",
+   "hdri_intensity": 0.42,
+   "background": "#0e1319",
+   "fog": {
+    "color": "#0e1319",
+    "near": 8,
+    "far": 36
+   },
+   "shell": [
+    {
+     "size": [
+      14,
+      0.1,
+      14
+     ],
+     "pos": [
+      0,
+      -0.05,
+      0
+     ],
+     "material": "floor_concrete"
+    },
+    {
+     "size": [
+      14,
+      3.8,
+      0.2
+     ],
+     "pos": [
+      0,
+      1.9,
+      -2.9
+     ],
+     "material": "plaster_industrial"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      -4.6,
+      1.9,
+      0
+     ],
+     "material": "plaster_industrial"
+    },
+    {
+     "size": [
+      0.2,
+      3.8,
+      12
+     ],
+     "pos": [
+      4.6,
+      1.9,
+      0
+     ],
+     "material": "plaster_industrial"
+    },
+    {
+     "size": [
+      14,
+      0.15,
+      14
+     ],
+     "pos": [
+      0,
+      3.85,
+      0
+     ],
+     "material": "ceiling_dark"
+    }
+   ],
+   "labels": [
+    {
+     "text": "MOTION PICTURE FILM  \u00b7  TODAY",
+     "pos": [
+      0,
+      2.95,
+      -2.79
+     ],
+     "size": [
+      2.6,
+      0.38
+     ],
+     "fg": "#e8c07a",
+     "bg": "#12161c",
+     "font_px": 88,
+     "res": [
+      1500,
+      250
+     ]
+    },
+    {
+     "text": "RECONSTRUCTION",
+     "pos": [
+      0,
+      2.45,
+      -2.79
+     ],
+     "size": [
+      1.3,
+      0.18
+     ],
+     "fg": "#b7a488",
+     "bg": "#12161c",
+     "font_px": 56,
+     "res": [
+      1200,
+      160
+     ]
+    }
+   ],
+   "props": [
+    {
+     "id": "projector",
+     "asset": "filmstrip_projector_8mm",
+     "pos": [
+      0.05,
+      0.79,
+      -0.65
+     ],
+     "rot": [
+      0,
+      18,
+      0
+     ],
+     "fit_height": 0.56
+    },
+    {
+     "asset": "metal_office_desk",
+     "pos": [
+      0,
+      0,
+      -0.85
+     ],
+     "fit_width": 2.0
+    },
+    {
+     "asset": "office_notepads",
+     "pos": [
+      0.65,
+      0.79,
+      -0.4
+     ],
+     "rot": [
+      0,
+      -10,
+      0
+     ],
+     "fit_width": 0.36,
+     "cast_shadow": false
+    },
+    {
+     "asset": "binder_notebook",
+     "pos": [
+      -0.5,
+      0.792,
+      -0.45
+     ],
+     "rot": [
+      0,
+      12,
+      0
+     ],
+     "fit_width": 0.28,
+     "cast_shadow": false
+    },
+    {
+     "asset": "desk_lamp_arm_01",
+     "pos": [
+      -0.85,
+      0.79,
+      -0.65
+     ],
+     "rot": [
+      0,
+      28,
+      0
+     ],
+     "fit_height": 0.58,
+     "cast_shadow": false
+    },
+    {
+     "asset": "Shelf_01",
+     "pos": [
+      1.35,
+      0,
+      -2.65
+     ],
+     "fit_height": 2.1
+    },
+    {
+     "asset": "industrial_caged_sconce",
+     "pos": [
+      -1.8,
+      2.1,
+      -2.78
+     ],
+     "fit_width": 0.55,
+     "cast_shadow": false
+    },
+    {
+     "asset": "vintage_cabinet_01",
+     "pos": [
+      -2.25,
+      0,
+      -2.4
+     ],
+     "fit_height": 2.0
+    },
+    {
+     "asset": "drawer_cabinet",
+     "pos": [
+      2.25,
+      0,
+      -2.4
+     ],
+     "fit_height": 1.8
+    },
+    {
+     "asset": "cardboard_box_01",
+     "pos": [
+      -1.6,
+      0,
+      -1.4
+     ],
+     "rot": [
+      0,
+      18,
+      0
+     ],
+     "fit_width": 0.45
+    }
+   ]
+  }
+ }
+}

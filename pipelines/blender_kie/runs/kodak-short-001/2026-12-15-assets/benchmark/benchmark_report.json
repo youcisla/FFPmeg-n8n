@@ -1,0 +1,194 @@
+{
+ "schema": "ffpmeg.asset-benchmark/v1",
+ "date": "2026-12-15",
+ "renderer": "HyperFrames 0.10.36, 24 fps, 1080x1920, delivery quality, --browser-gpu, auto workers (3-6 Chrome workers on this 14-core host)",
+ "note": "Asset timings are from the final repaired renders (after independent visual review fixes).",
+ "comparison": {
+  "k01": {
+   "frames": 206,
+   "baseline_hf_s": 31.2,
+   "asset_hf_s": 74.3,
+   "overhead_ratio": 2.38,
+   "baseline_capture_s": 23.3,
+   "asset_capture_s": 54.6,
+   "baseline_peak_rss_mb": 5566.1,
+   "asset_peak_rss_mb": 8801.6
+  },
+  "k03": {
+   "frames": 159,
+   "baseline_hf_s": 41.3,
+   "asset_hf_s": 119.6,
+   "overhead_ratio": 2.9,
+   "baseline_capture_s": 26.3,
+   "asset_capture_s": 67.1,
+   "baseline_peak_rss_mb": null,
+   "asset_peak_rss_mb": 9513.0
+  },
+  "k08": {
+   "frames": 162,
+   "baseline_hf_s": 47.6,
+   "asset_hf_s": 52.2,
+   "overhead_ratio": 1.1,
+   "baseline_capture_s": 22.4,
+   "asset_capture_s": 37.1,
+   "baseline_peak_rss_mb": null,
+   "asset_peak_rss_mb": 7602.1
+  }
+ },
+ "all_asset_shots": {
+  "k01": {
+   "frames": 206,
+   "first_render_wall_s": 103.44,
+   "peak_rss_mb_summed": 8801.6,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 74.3,
+    "hyperframes_capture_seconds": 54.6,
+    "hyperframes_setup_seconds": 12.3,
+    "workers": 6
+   },
+   "asset_files_copied": 73
+  },
+  "k02": {
+   "frames": 117,
+   "first_render_wall_s": 123.114,
+   "peak_rss_mb_summed": 5951.0,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 50.1,
+    "hyperframes_capture_seconds": 31.5,
+    "hyperframes_setup_seconds": 16.4,
+    "workers": 3
+   },
+   "asset_files_copied": 46
+  },
+  "k03": {
+   "frames": 159,
+   "first_render_wall_s": 132.444,
+   "peak_rss_mb_summed": 9513.0,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 119.6,
+    "hyperframes_capture_seconds": 67.1,
+    "hyperframes_setup_seconds": 23.8,
+    "workers": 5
+   },
+   "asset_files_copied": 87
+  },
+  "k04": {
+   "frames": 117,
+   "first_render_wall_s": 48.534,
+   "peak_rss_mb_summed": 4487.0,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 33.9,
+    "hyperframes_capture_seconds": 23.5,
+    "hyperframes_setup_seconds": 8.3,
+    "workers": 3
+   },
+   "asset_files_copied": 45
+  },
+  "k05": {
+   "frames": 149,
+   "first_render_wall_s": 56.943,
+   "peak_rss_mb_summed": 6034.0,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 42.8,
+    "hyperframes_capture_seconds": 31.0,
+    "hyperframes_setup_seconds": 10.3,
+    "workers": 4
+   },
+   "asset_files_copied": 51
+  },
+  "k06": {
+   "frames": 107,
+   "first_render_wall_s": 55.465,
+   "peak_rss_mb_summed": 4890.6,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 41.1,
+    "hyperframes_capture_seconds": 28.7,
+    "hyperframes_setup_seconds": 10.6,
+    "workers": 3
+   },
+   "asset_files_copied": 48
+  },
+  "k07": {
+   "frames": 140,
+   "first_render_wall_s": 89.712,
+   "peak_rss_mb_summed": 5786.8,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 74.0,
+    "hyperframes_capture_seconds": 34.7,
+    "hyperframes_setup_seconds": 17.4,
+    "workers": 4
+   },
+   "asset_files_copied": 54
+  },
+  "k08": {
+   "frames": 162,
+   "first_render_wall_s": 77.001,
+   "peak_rss_mb_summed": 7602.1,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 52.2,
+    "hyperframes_capture_seconds": 37.1,
+    "hyperframes_setup_seconds": 12.3,
+    "workers": 5
+   },
+   "asset_files_copied": 61
+  },
+  "k09": {
+   "frames": 143,
+   "first_render_wall_s": 56.089,
+   "peak_rss_mb_summed": 5875.3,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 41.4,
+    "hyperframes_capture_seconds": 30.2,
+    "hyperframes_setup_seconds": 8.8,
+    "workers": 4
+   },
+   "asset_files_copied": 49
+  },
+  "k10": {
+   "frames": 166,
+   "first_render_wall_s": 96.545,
+   "peak_rss_mb_summed": 7239.6,
+   "hyperframes": {
+    "hyperframes_rendered_seconds": 79.9,
+    "hyperframes_capture_seconds": 43.2,
+    "hyperframes_setup_seconds": 17.2,
+    "workers": 5
+   },
+   "asset_files_copied": 60
+  }
+ },
+ "cache": {
+  "cached_relink_seconds": {
+   "k01": 0.001,
+   "k02": 0.0,
+   "k03": 0.001,
+   "k08": 0.0
+  },
+  "note": "cache-hit relink timing from render_shot"
+ },
+ "json_only_scene": {
+  "new_json_only_scene": {
+   "compile_and_build_seconds": 0.3087,
+   "assets_copied": 55,
+   "hash": "16efcb5a751b69cd",
+   "runtime_js_unchanged": true
+  }
+ },
+ "asset_preload_probe_ms": {
+  "method": "headless Chrome probe, local http, GPU (Intel D3D11), cold page load incl. GLB/HDR fetch+parse+PMREM+first render; measured with earlier instrumented runtime before instrumentation removal for the HyperFrames determinism lint",
+  "k01": 1628,
+  "k02": 3181,
+  "k03": 2471,
+  "k04": 2259,
+  "k05": 2216,
+  "k06": 3843,
+  "k07": 2342,
+  "k08": 2125,
+  "k09": 2245,
+  "k10": 2180
+ },
+ "not_measured": [
+  "Historical AI code-writing time, scene-preparation time, debugging time, narration/alignment time and revision time from earlier sessions were never instrumented, so no numbers are claimed or estimated for them.",
+  "Rendering, peak memory, asset preload and cached relink times were measured fresh on this machine on 2026-12-15."
+ ]
+}

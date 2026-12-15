@@ -48,7 +48,7 @@ PROJECT = {"id", "title", "fps", "creative_direction"}
 ENTITY = {"id", "name", "description", "reference_asset"}
 CHARACTER = ENTITY | {"palette"}
 SHOT = {"id", "legacy_id", "legacy_fields", "duration_seconds", "location", "characters",
-        "props", "prompt", "staging",
+        "props", "prompt", "staging", "asset_scene",
         "action_text", "sound", "palette", "camera", "actions", "transforms", "lighting",
         "transition", "dialogue", "audio", "negative", "references"}
 CAMERA = {"path", "detail", "target", "keyframes", "lens_mm"}
@@ -60,6 +60,165 @@ REFERENCE = {"asset", "role", "legacy_role", "entity", "name", "kind", "url"}
 STAGING = {"characters", "props", "actions", "safe_areas", "reference_assets"}
 STAGING_CHARACTER = {"id", "position", "rotation", "beat_id"}
 STAGING_PROP = {"id", "position", "attach_to"}
+ASSET_SCENE = {"environment", "lighting", "hdri", "hdri_intensity", "background", "fog",
+               "exposure", "props", "characters", "shell", "labels", "lights"}
+ASSET_ID = re.compile(r"^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$")
+ASSET_CLIP = {"clip", "start", "loop", "speed", "in_place"}
+ASSET_MOVE = {"from", "to", "start", "end", "ease", "face_move"}
+ASSET_LOOK = {"target", "weight"}
+ASSET_CHAR_FIELDS = {"id", "asset", "pos", "rot", "scale", "clips", "move", "look_at",
+                     "visible", "recolor", "env_intensity", "ground"}
+ASSET_PROP_FIELDS = {"id", "asset", "pos", "rot", "scale", "fit_height", "fit_width",
+                     "fit_depth", "anchor", "motion", "y_offset", "visible", "recolor",
+                     "env_intensity", "cast_shadow"}
+SHELL_FIELDS = {"shape", "size", "pos", "rot", "material", "cast_shadow"}
+LABEL_FIELDS = {"text", "pos", "rot", "size", "fg", "bg", "font_px", "res", "emissive",
+                "emissive_intensity", "transparent"}
+LIGHT_FIELDS = {"type", "color", "sky", "ground", "intensity", "pos", "target", "distance",
+                "decay", "cast_shadow", "shadow_size", "shadow_extent", "shadow_far",
+                "shadow_bias", "pulse"}
+
+
+def _hex_color(value, where):
+    if not isinstance(value, str) or not HEX.fullmatch(value):
+        raise ValueError(where + " must be a #rrggbb colour")
+
+
+def _asset_ref(value, where):
+    if not isinstance(value, str) or not ASSET_ID.fullmatch(value):
+        raise ValueError(where + " must be an asset id ([A-Za-z0-9_.-])")
+
+
+def _asset_vec(value, where):
+    _vector3(value, where)
+
+
+def validate_asset_scene(scene, where="asset_scene"):
+    """Validate the optional asset-driven scene block (additive to schema_version 2).
+
+    Asset-pipeline fields reference environment prefabs, lighting presets, character
+    and prop asset ids, animation clip ids, positions, moves and narrative timeline
+    events. The validator is renderer-free and storage-free; asset_compiler.py
+    resolves the referenced ids against assets/library.json and asset_prefabs.json.
+    """
+    _keys(scene, ASSET_SCENE, {"environment"}, where)
+    if not isinstance(scene["environment"], str) or not ID.fullmatch(scene["environment"]):
+        raise ValueError(where + ".environment must be an environment prefab id")
+    if "lighting" in scene:
+        if not isinstance(scene["lighting"], str) or not ID.fullmatch(scene["lighting"]):
+            raise ValueError(where + ".lighting must be a lighting preset id")
+    if "hdri" in scene and scene["hdri"] is not None:
+        _asset_ref(scene["hdri"], where + ".hdri")
+    if "hdri_intensity" in scene:
+        _number(scene["hdri_intensity"], where + ".hdri_intensity", 0, 4)
+    if "background" in scene:
+        _hex_color(scene["background"], where + ".background")
+    if "exposure" in scene:
+        _number(scene["exposure"], where + ".exposure", 0.1, 4)
+    if "fog" in scene and scene["fog"] is not None:
+        _keys(scene["fog"], {"color", "near", "far"}, {"color", "near", "far"}, where + ".fog")
+        _hex_color(scene["fog"]["color"], where + ".fog.color")
+        _number(scene["fog"]["near"], where + ".fog.near", 0, 500)
+        _number(scene["fog"]["far"], where + ".fog.far", 0, 500)
+    for i, shell in enumerate(_list(scene.get("shell", []), where + ".shell")):
+        sw = f"{where}.shell[{i}]"
+        _keys(shell, SHELL_FIELDS, {"size"}, sw)
+        if shell.get("shape", "box") != "box":
+            raise ValueError(sw + ".shape must be box")
+        _asset_vec(shell["size"], sw + ".size")
+        for key in ("pos", "rot"):
+            if key in shell:
+                _asset_vec(shell[key], sw + "." + key)
+        if "material" in shell and not isinstance(shell["material"], str):
+            if not isinstance(shell["material"], dict):
+                raise ValueError(sw + ".material must be a material id or object")
+    for i, label in enumerate(_list(scene.get("labels", []), where + ".labels")):
+        lw = f"{where}.labels[{i}]"
+        _keys(label, LABEL_FIELDS, {"text", "pos", "size"}, lw)
+        _text(label["text"], lw + ".text")
+        _asset_vec(label["pos"], lw + ".pos")
+        if "rot" in label:
+            _asset_vec(label["rot"], lw + ".rot")
+        size = _list(label["size"], lw + ".size")
+        if len(size) != 2:
+            raise ValueError(lw + ".size must be [w, h]")
+    for i, light in enumerate(_list(scene.get("lights", []), where + ".lights")):
+        lw = f"{where}.lights[{i}]"
+        _keys(light, LIGHT_FIELDS, {"type"}, lw)
+        _enum(light["type"], {"directional", "point", "hemisphere", "ambient"}, lw + ".type")
+        if "intensity" in light:
+            _number(light["intensity"], lw + ".intensity", 0, 10000)
+        if "pos" in light:
+            _asset_vec(light["pos"], lw + ".pos")
+        if "target" in light:
+            _asset_vec(light["target"], lw + ".target")
+        for key in ("color", "sky", "ground"):
+            if key in light:
+                _hex_color(light[key], lw + "." + key)
+    ids = set()
+    for i, prop in enumerate(_list(scene.get("props", []), where + ".props")):
+        pw = f"{where}.props[{i}]"
+        _keys(prop, ASSET_PROP_FIELDS, {"asset"}, pw)
+        _asset_ref(prop["asset"], pw + ".asset")
+        if "id" in prop:
+            _asset_ref(prop["id"], pw + ".id")
+            if prop["id"] in ids:
+                raise ValueError(pw + ".id duplicates an earlier staging id")
+            ids.add(prop["id"])
+        for key in ("pos", "rot"):
+            if key in prop:
+                _asset_vec(prop[key], pw + "." + key)
+        for key in ("scale", "fit_height", "fit_width", "fit_depth"):
+            if key in prop:
+                _number(prop[key], pw + "." + key, 0.0001, 1000)
+        if prop.get("anchor") not in (None, "bottom", "center"):
+            raise ValueError(pw + ".anchor must be bottom or center")
+        if "motion" in prop and not isinstance(prop["motion"], dict):
+            raise ValueError(pw + ".motion must be an object")
+        if "recolor" in prop:
+            _hex_color(prop["recolor"], pw + ".recolor")
+    for i, char in enumerate(_list(scene.get("characters", []), where + ".characters")):
+        cw = f"{where}.characters[{i}]"
+        _keys(char, ASSET_CHAR_FIELDS, {"asset", "pos"}, cw)
+        _asset_ref(char["asset"], cw + ".asset")
+        if "id" in char:
+            _asset_ref(char["id"], cw + ".id")
+            if char["id"] in ids:
+                raise ValueError(cw + ".id duplicates an earlier staging id")
+            ids.add(char["id"])
+        _asset_vec(char["pos"], cw + ".pos")
+        if "rot" in char:
+            _asset_vec(char["rot"], cw + ".rot")
+        if "scale" in char:
+            _number(char["scale"], cw + ".scale", 0.01, 100)
+        for j, clip in enumerate(_list(char.get("clips", []), cw + ".clips")):
+            kw = f"{cw}.clips[{j}]"
+            _keys(clip, ASSET_CLIP, {"clip"}, kw)
+            _asset_ref(clip["clip"], kw + ".clip")
+            if "start" in clip:
+                _integer(clip["start"], kw + ".start", 0, 100000)
+            if "speed" in clip:
+                _number(clip["speed"], kw + ".speed", 0.01, 20)
+            for key in ("loop", "in_place"):
+                if key in clip and not isinstance(clip[key], bool):
+                    raise ValueError(kw + "." + key + " must be boolean")
+        if "move" in char:
+            mw = cw + ".move"
+            _keys(char["move"], ASSET_MOVE, {"from", "to"}, mw)
+            _asset_vec(char["move"]["from"], mw + ".from")
+            _asset_vec(char["move"]["to"], mw + ".to")
+            if char["move"].get("ease") not in (None, "linear", "smooth"):
+                raise ValueError(mw + ".ease must be linear or smooth")
+        if "look_at" in char:
+            lw = cw + ".look_at"
+            _keys(char["look_at"], ASSET_LOOK, {"target"}, lw)
+            if isinstance(char["look_at"]["target"], list):
+                _asset_vec(char["look_at"]["target"], lw + ".target")
+            else:
+                _asset_ref(char["look_at"]["target"], lw + ".target")
+            if "weight" in char["look_at"]:
+                _number(char["look_at"]["weight"], lw + ".weight", 0, 1)
+    return scene
 SAFE_AREAS = {"top", "bottom", "left", "right"}
 SAFE_AREA_MAX = 49
 LENS_MM_MIN = 8.0
@@ -462,6 +621,8 @@ def validate(ir):
             if "url" in reference:
                 _text(reference["url"], rw + ".url", allow_empty=True)
         _staging(shot, where, characters, props, frames)
+        if "asset_scene" in shot:
+            validate_asset_scene(shot["asset_scene"], where + ".asset_scene")
     return ir
 
 

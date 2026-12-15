@@ -455,6 +455,9 @@ def shot_doc(shot, width, height, fps):
 
 
 def html_for(shot, width, height, fps):
+    if shot.get("asset_scene"):
+        import asset_compiler
+        return asset_compiler.html_for(shot, width, height, fps)
     doc = shot_doc(shot, width, height, fps)
     return (shortfilm.TEMPLATE
             .replace("__KIT__", shortfilm.KIT_JS.replace("/*__SHOT__*/", json.dumps(doc, sort_keys=True)))
@@ -467,6 +470,10 @@ def html_for(shot, width, height, fps):
 
 
 def write_project(run_dir, episode, shot, width, height):
+    if shot.get("asset_scene"):
+        import asset_compiler
+        return asset_compiler.write_project(run_dir, shot, width, height,
+                                            int(episode.get("fps", FPS)))
     out = Path(run_dir) / "scenes" / shot["shot_id"]
     (out / "vendor").mkdir(parents=True, exist_ok=True)
     for name in ("three.module.js", "three.core.js", "gsap.min.js"):
@@ -482,6 +489,9 @@ def write_project(run_dir, episode, shot, width, height):
 
 
 def render_shot(run_dir, episode, shot, quality, subdir="renders"):
+    if shot.get("asset_scene"):
+        import asset_compiler
+        return asset_compiler.render_shot(run_dir, episode, shot, quality, subdir)
     project_dir = Path(run_dir) / "scenes" / shot["shot_id"]
     output = Path(run_dir) / subdir / f"{shot['shot_id']}.mp4"
     output.parent.mkdir(parents=True, exist_ok=True)

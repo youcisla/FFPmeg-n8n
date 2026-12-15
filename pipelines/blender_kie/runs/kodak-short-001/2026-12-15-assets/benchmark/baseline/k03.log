@@ -1,0 +1,136 @@
+
+◆  Rendering k03 → C:\Users\Y.CHEHBOUB\AppData\Local\Temp\asset_bench\baseline\k03.mp4
+   24fps · delivery · auto workers (14 cores usable)
+   GPU: browser GPU (forced)
+
+
+  Lint: 0 error(s), 1 warning(s) — run `hyperframes lint` for full output.
+  Continuing render despite lint issues. Use --strict to block errors.
+
+Checking browser...
+Browser: cache
+  █░░░░░░░░░░░░░░░░░░░░░░░░  5%  Compiling composition
+@hf-progress {"code":"compile","pct":5}
+  ██░░░░░░░░░░░░░░░░░░░░░░░  10%  Extracting video frames
+@hf-progress {"code":"extract_video","pct":10}
+  █████░░░░░░░░░░░░░░░░░░░░  20%  Processing audio tracks
+@hf-progress {"code":"process_audio","pct":20}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Checking browser GPU
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Measuring capture speed
+@hf-progress {"code":"start_browsers","pct":25}
+[Browser:WARN] THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[INFO] streaming-encode gate {"renderJobId":"318e282c-2a1c-4c3d-9b22-954f6da77dff","enabled":false,"reason":"multi_worker","configFlag":true,"durationCapEnabled":false,"outputFormat":"mp4","workerCount":5,"durationSeconds":6.625,"maxDurationSeconds":240}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting frame capture
+@hf-progress {"code":"start_browsers","pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (0/5 ready)
+@hf-progress {"code":"start_browsers","done":0,"total":5,"pct":25}
+[Browser:WARN] THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Starting browsers (1/5 ready)
+@hf-progress {"code":"start_browsers","done":1,"total":5,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  25%  Capturing frame 1/159 (5 workers)
+@hf-progress {"code":"capture","done":1,"total":159,"pct":25}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Capturing frame 3/159 (5 workers)
+@hf-progress {"code":"capture","done":3,"total":159,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  26%  Capturing frame 4/159 (5 workers)
+@hf-progress {"code":"capture","done":4,"total":159,"pct":26}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Capturing frame 6/159 (5 workers)
+@hf-progress {"code":"capture","done":6,"total":159,"pct":27}
+  ██████░░░░░░░░░░░░░░░░░░░  27%  Capturing frame 8/159 (5 workers)
+@hf-progress {"code":"capture","done":8,"total":159,"pct":27}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Capturing frame 10/159 (5 workers)
+@hf-progress {"code":"capture","done":10,"total":159,"pct":28}
+  ███████░░░░░░░░░░░░░░░░░░  28%  Capturing frame 12/159 (5 workers)
+@hf-progress {"code":"capture","done":12,"total":159,"pct":28}
+[Browser:WARN] THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[Browser:WARN] THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+  ███████░░░░░░░░░░░░░░░░░░  29%  Capturing frame 14/159 (5 workers)
+@hf-progress {"code":"capture","done":14,"total":159,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  29%  Capturing frame 15/159 (5 workers)
+@hf-progress {"code":"capture","done":15,"total":159,"pct":29}
+  ███████░░░░░░░░░░░░░░░░░░  30%  Capturing frame 18/159 (5 workers)
+@hf-progress {"code":"capture","done":18,"total":159,"pct":30}
+  ████████░░░░░░░░░░░░░░░░░  32%  Capturing frame 24/159 (5 workers)
+@hf-progress {"code":"capture","done":24,"total":159,"pct":32}
+[Browser:WARN] THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+[Browser:WARN] THREE.WebGLShadowMap: PCFSoftShadowMap has been removed. Using PCFShadowMap instead.
+  ████████░░░░░░░░░░░░░░░░░  33%  Capturing frame 29/159 (5 workers)
+@hf-progress {"code":"capture","done":29,"total":159,"pct":33}
+  ████████░░░░░░░░░░░░░░░░░  35%  Capturing frame 36/159 (5 workers)
+@hf-progress {"code":"capture","done":36,"total":159,"pct":35}
+  █████████░░░░░░░░░░░░░░░░  37%  Capturing frame 44/159 (5 workers)
+@hf-progress {"code":"capture","done":44,"total":159,"pct":37}
+  ██████████░░░░░░░░░░░░░░░  40%  Capturing frame 54/159 (5 workers)
+@hf-progress {"code":"capture","done":54,"total":159,"pct":40}
+  ███████████░░░░░░░░░░░░░░  44%  Capturing frame 67/159 (5 workers)
+@hf-progress {"code":"capture","done":67,"total":159,"pct":44}
+  ███████████░░░░░░░░░░░░░░  47%  Capturing frame 77/159 (5 workers)
+@hf-progress {"code":"capture","done":77,"total":159,"pct":47}
+  ████████████░░░░░░░░░░░░░  50%  Capturing frame 88/159 (5 workers)
+@hf-progress {"code":"capture","done":88,"total":159,"pct":50}
+  █████████████░░░░░░░░░░░░  52%  Capturing frame 96/159 (5 workers)
+@hf-progress {"code":"capture","done":96,"total":159,"pct":52}
+  █████████████░░░░░░░░░░░░  55%  Capturing frame 105/159 (5 workers)
+@hf-progress {"code":"capture","done":105,"total":159,"pct":55}
+  ██████████████░░░░░░░░░░░  56%  Capturing frame 109/159 (5 workers)
+@hf-progress {"code":"capture","done":109,"total":159,"pct":56}
+  ██████████████░░░░░░░░░░░  58%  Capturing frame 115/159 (5 workers)
+@hf-progress {"code":"capture","done":115,"total":159,"pct":58}
+  ██████████████░░░░░░░░░░░  59%  Capturing frame 121/159 (5 workers)
+@hf-progress {"code":"capture","done":121,"total":159,"pct":59}
+  ███████████████░░░░░░░░░░  62%  Capturing frame 129/159 (5 workers)
+@hf-progress {"code":"capture","done":129,"total":159,"pct":62}
+  ████████████████░░░░░░░░░  64%  Capturing frame 137/159 (5 workers)
+@hf-progress {"code":"capture","done":137,"total":159,"pct":64}
+  ████████████████░░░░░░░░░  65%  Capturing frame 142/159 (5 workers)
+@hf-progress {"code":"capture","done":142,"total":159,"pct":65}
+  ████████████████░░░░░░░░░  66%  Capturing frame 145/159 (5 workers)
+@hf-progress {"code":"capture","done":145,"total":159,"pct":66}
+  ████████████████░░░░░░░░░  67%  Capturing frame 149/159 (5 workers)
+@hf-progress {"code":"capture","done":149,"total":159,"pct":67}
+  █████████████████░░░░░░░░  68%  Capturing frame 153/159 (5 workers)
+@hf-progress {"code":"capture","done":153,"total":159,"pct":68}
+  █████████████████░░░░░░░░  69%  Capturing frame 157/159 (5 workers)
+@hf-progress {"code":"capture","done":157,"total":159,"pct":69}
+  █████████████████░░░░░░░░  70%  Capturing frame 159/159 (5 workers)
+@hf-progress {"code":"capture","done":159,"total":159,"pct":70}
+  ██████████████████░░░░░░░  75%  Encoding video
+@hf-progress {"code":"encode","done":0,"total":159,"pct":75}
+  ████████████████████░░░░░  81%  Encoding frame 61/159
+@hf-progress {"code":"encode","done":61,"total":159,"pct":81}
+  ████████████████████░░░░░  82%  Encoding frame 74/159
+@hf-progress {"code":"encode","done":74,"total":159,"pct":82}
+  █████████████████████░░░░  84%  Encoding frame 91/159
+@hf-progress {"code":"encode","done":91,"total":159,"pct":84}
+  █████████████████████░░░░  85%  Encoding frame 107/159
+@hf-progress {"code":"encode","done":107,"total":159,"pct":85}
+  █████████████████████░░░░  86%  Encoding frame 118/159
+@hf-progress {"code":"encode","done":118,"total":159,"pct":86}
+  █████████████████████░░░░  87%  Encoding frame 125/159
+@hf-progress {"code":"encode","done":125,"total":159,"pct":87}
+  ██████████████████████░░░  88%  Encoding frame 135/159
+@hf-progress {"code":"encode","done":135,"total":159,"pct":88}
+  ██████████████████████░░░  89%  Encoding frame 145/159
+@hf-progress {"code":"encode","done":145,"total":159,"pct":89}
+  ██████████████████████░░░  90%  Encoding frame 156/159
+@hf-progress {"code":"encode","done":156,"total":159,"pct":90}
+  ██████████████████████░░░  90%  Encoding frame 159/159
+@hf-progress {"code":"encode","done":159,"total":159,"pct":90}
+  ██████████████████████░░░  90%  Assembling final video
+@hf-progress {"code":"assemble","done":0,"total":6.625,"pct":90}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":6.62,"total":6.625,"pct":99}
+  ████████████████████████░  99%  Assembling final video
+@hf-progress {"code":"assemble","done":6.625,"total":6.625,"pct":99}
+  █████████████████████████  100%  Render complete
+
+◇  C:\Users\Y.CHEHBOUB\AppData\Local\Temp\asset_bench\baseline\k03.mp4
+   1.5 MB · 6.6s video · rendered in 41.3s
+   screenshot capture · hardware gpu · compile 0.1s · extract 0.0s · audio 0.0s · probe 0.0s · setup 9.0s · capture 26.3s · encode 4.0s · assemble 0.3s
+   Keep editing by chatting with Framey in the HyperFrames desktop app → https://hyperframes.studio/studio/download?os=windows&src=cli
+  [hyperframes] Agent feedback: hyperframes feedback --rating <0-10> --comment "..."
+@hf-result {"version":1,"operation":"render","reference_background":{"kind":"solid","rgb":[19,25,32]}}

@@ -1,0 +1,388 @@
+{
+ "clips": {
+  "check_documents": {
+   "file": "characters/animations/check_documents.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    484.0
+   ],
+   "seconds": 16.1,
+   "take": "m_documents_check"
+  },
+  "hand_in": {
+   "file": "characters/animations/hand_in.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    111.0
+   ],
+   "seconds": 3.667,
+   "take": "m_documents_in"
+  },
+  "hand_out": {
+   "file": "characters/animations/hand_out.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    121.0
+   ],
+   "seconds": 4.0,
+   "take": "m_documents_out"
+  },
+  "idle_breathe": {
+   "file": "characters/animations/idle_breathe.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    83.0
+   ],
+   "seconds": 2.733,
+   "take": "m_idle_breathe_01"
+  },
+  "idle_look_around": {
+   "file": "characters/animations/idle_look_around.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    140.0
+   ],
+   "seconds": 4.633,
+   "take": "m_idle_look_around_01"
+  },
+  "idle_look_around_2": {
+   "file": "characters/animations/idle_look_around_2.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    136.0
+   ],
+   "seconds": 4.5,
+   "take": "m_idle_look_around_02"
+  },
+  "idle_neutral": {
+   "file": "characters/animations/idle_neutral.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    351.0
+   ],
+   "seconds": 11.667,
+   "take": "m_idle_neutral_01"
+  },
+  "idle_roll_head": {
+   "file": "characters/animations/idle_roll_head.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    231.0
+   ],
+   "seconds": 7.667,
+   "take": "m_idle_roll_head_01"
+  },
+  "note_documents": {
+   "file": "characters/animations/note_documents.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    303.0
+   ],
+   "seconds": 10.067,
+   "take": "m_documents_note"
+  },
+  "phone_listen": {
+   "file": "characters/animations/phone_listen.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    1129.0
+   ],
+   "seconds": 37.6,
+   "take": "m_cell_phone_listen_01"
+  },
+  "phone_talk": {
+   "file": "characters/animations/phone_talk.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    958.0
+   ],
+   "seconds": 31.9,
+   "take": "m_cell_phone_talk_01"
+  },
+  "pick_up": {
+   "file": "characters/animations/pick_up.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    151.0
+   ],
+   "seconds": 5.0,
+   "take": "m_documents_take"
+  },
+  "present_left": {
+   "file": "characters/animations/present_left.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    672.0
+   ],
+   "seconds": 22.367,
+   "take": "m_gestic_presentation_left_01"
+  },
+  "present_left_2": {
+   "file": "characters/animations/present_left_2.glb",
+   "folder": "xyz",
+   "frames": [
+    1.0,
+    841.0
+   ],
+   "seconds": 28.0,
+   "take": "m_gestic_presentation_left_02"
+  },
+  "present_right": {
+   "file": "characters/animations/present_right.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    754.0
+   ],
+   "seconds": 25.1,
+   "take": "m_gestic_presentation_right_01"
+  },
+  "read_documents": {
+   "file": "characters/animations/read_documents.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    808.0
+   ],
+   "seconds": 26.9,
+   "take": "m_documents_idle"
+  },
+  "read_file": {
+   "file": "characters/animations/read_file.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    1021.0
+   ],
+   "seconds": 34.0,
+   "take": "m_documentfile_idle"
+  },
+  "read_newspaper": {
+   "file": "characters/animations/read_newspaper.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    943.0
+   ],
+   "seconds": 31.4,
+   "take": "m_newspaper_hand_idle"
+  },
+  "shrug": {
+   "file": "characters/animations/shrug.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    56.0
+   ],
+   "seconds": 1.833,
+   "take": "m_gestic_shrug_01"
+  },
+  "sit_down": {
+   "file": "characters/animations/sit_down.glb",
+   "folder": "xyz",
+   "frames": [
+    1.0,
+    88.0
+   ],
+   "seconds": 2.9,
+   "take": "m_sit_down_chair_01"
+  },
+  "sit_idle": {
+   "file": "characters/animations/sit_idle.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    1084.0
+   ],
+   "seconds": 36.1,
+   "take": "m_sit_chair_idle_neutral_01"
+  },
+  "sit_look_around": {
+   "file": "characters/animations/sit_look_around.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    261.0
+   ],
+   "seconds": 8.667,
+   "take": "m_sit_chair_idle_look_around"
+  },
+  "sit_think": {
+   "file": "characters/animations/sit_think.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    491.0
+   ],
+   "seconds": 16.333,
+   "take": "m_sit_chair_gestic_thoughtful"
+  },
+  "stand_up": {
+   "file": "characters/animations/stand_up.glb",
+   "folder": "xyz",
+   "frames": [
+    1.0,
+    76.0
+   ],
+   "seconds": 2.5,
+   "take": "m_sit_stand_up_chair_01"
+  },
+  "talk_assured": {
+   "file": "characters/animations/talk_assured.glb",
+   "folder": "xyz",
+   "frames": [
+    1.0,
+    1726.0
+   ],
+   "seconds": 57.5,
+   "take": "m_gestic_talk_self_assured_01"
+  },
+  "talk_neutral": {
+   "file": "characters/animations/talk_neutral.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    1068.0
+   ],
+   "seconds": 35.567,
+   "take": "m_gestic_talk_neutral_01"
+  },
+  "talk_neutral_2": {
+   "file": "characters/animations/talk_neutral_2.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    1333.0
+   ],
+   "seconds": 44.4,
+   "take": "m_gestic_talk_neutral_02"
+  },
+  "talk_relaxed": {
+   "file": "characters/animations/talk_relaxed.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    971.0
+   ],
+   "seconds": 32.333,
+   "take": "m_gestic_talk_relaxed_01"
+  },
+  "think": {
+   "file": "characters/animations/think.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    406.0
+   ],
+   "seconds": 13.5,
+   "take": "m_gestic_thoughtful_01"
+  },
+  "turn_left": {
+   "file": "characters/animations/turn_left.glb",
+   "folder": "xyz",
+   "frames": [
+    1.0,
+    71.0
+   ],
+   "seconds": 2.333,
+   "take": "m_turn_left_90"
+  },
+  "turn_right": {
+   "file": "characters/animations/turn_right.glb",
+   "folder": "xyz",
+   "frames": [
+    1.0,
+    66.0
+   ],
+   "seconds": 2.167,
+   "take": "m_turn_right_90"
+  },
+  "walk": {
+   "file": "characters/animations/walk.glb",
+   "folder": "xy",
+   "frames": [
+    1.0,
+    33.0
+   ],
+   "seconds": 1.067,
+   "take": "m_walk_neutral"
+  },
+  "walk_slow": {
+   "file": "characters/animations/walk_slow.glb",
+   "folder": "xy",
+   "frames": [
+    1.0,
+    45.0
+   ],
+   "seconds": 1.467,
+   "take": "m_walk_slow_01"
+  },
+  "walk_start": {
+   "file": "characters/animations/walk_start.glb",
+   "folder": "xy",
+   "frames": [
+    1.0,
+    30.0
+   ],
+   "seconds": 0.967,
+   "take": "m_walk_start"
+  },
+  "walk_stop": {
+   "file": "characters/animations/walk_stop.glb",
+   "folder": "xy",
+   "frames": [
+    1.0,
+    61.0
+   ],
+   "seconds": 2.0,
+   "take": "m_walk_stop"
+  },
+  "walk_stroll": {
+   "file": "characters/animations/walk_stroll.glb",
+   "folder": "xy",
+   "frames": [
+    1.0,
+    48.0
+   ],
+   "seconds": 1.567,
+   "take": "m_walk_stroll_01"
+  },
+  "work_mid": {
+   "file": "characters/animations/work_mid.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    350.0
+   ],
+   "seconds": 11.633,
+   "take": "m_work_mid"
+  },
+  "work_table": {
+   "file": "characters/animations/work_table.glb",
+   "folder": "static",
+   "frames": [
+    1.0,
+    340.0
+   ],
+   "seconds": 11.3,
+   "take": "m_work_table"
+  }
+ },
+ "fps": 30,
+ "license": "MIT",
+ "schema": "ffpmeg.animation-library/v1",
+ "source": "https://github.com/microsoft/Microsoft-Rocketbox"
+}

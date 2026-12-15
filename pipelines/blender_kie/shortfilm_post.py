@@ -637,9 +637,13 @@ def gate(run_dir):
     holds = _short_holds(run_dir / "final_captioned.mp4")
     report["holds_below_freeze_threshold"] = holds
     lengths = [h["duration"] for h in holds if h["duration"]]
-    report["holds_note"] = (f"Deliberate near-static compositions hold for "
-                            f"{min(lengths):.2f}-{max(lengths):.2f} s. They are listed here so an "
-                            f"empty freeze list is not read as 'no static stretches'.")
+    if lengths:
+        report["holds_note"] = (f"Deliberate near-static compositions hold for "
+                                f"{min(lengths):.2f}-{max(lengths):.2f} s. They are listed here so an "
+                                f"empty freeze list is not read as 'no static stretches'.")
+    else:
+        report["holds_note"] = ("No near-static holds below the freeze threshold were detected; "
+                                "the picture keeps moving between cuts.")
     (run_dir / "media_quality_report.json").write_text(json.dumps(report, indent=1), encoding="utf8")
     return report
 

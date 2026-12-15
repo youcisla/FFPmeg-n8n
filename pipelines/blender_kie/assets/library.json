@@ -1,0 +1,5834 @@
+{
+ "assets": {
+  "Barrel_01": {
+   "attribution_required": false,
+   "authors": [
+    "Jorge Camacho"
+   ],
+   "bounds": {
+    "max": [
+     0.282,
+     0.873,
+     0.282
+    ],
+    "min": [
+     -0.282,
+     -0.007,
+     -0.282
+    ],
+    "size": {
+     "x": 0.563,
+     "y": 0.88,
+     "z": 0.563
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    563.0351305007935,
+    563.0352199077606,
+    880.0000050105155
+   ],
+   "file": "models/Barrel_01/Barrel_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 2711,
+     "path": "models/Barrel_01/Barrel_01_1k.gltf",
+     "sha256": "e084945dedd6a3379c6f3e97842cac89df7169797707e123a5e5b42c135d6888"
+    },
+    {
+     "bytes": 81756,
+     "path": "models/Barrel_01/Barrel_01.bin",
+     "sha256": "fe8369c1ac796059b62a091c0db7367dc420aa2cee212672e48f991f4208da98"
+    },
+    {
+     "bytes": 243594,
+     "path": "models/Barrel_01/textures/Barrel_01_explosive_arm_1k.jpg",
+     "sha256": "eab507df7719f0e7a3615bd22bb7bc0c09fed83bfc44e72a51451f8069c2d374"
+    },
+    {
+     "bytes": 179308,
+     "path": "models/Barrel_01/textures/Barrel_01_explosive_diff_1k.jpg",
+     "sha256": "a7e5a7b03bbe0c9c56bf1ac09b24121a5d19148428e9e6eac326c803fc297098"
+    },
+    {
+     "bytes": 185578,
+     "path": "models/Barrel_01/textures/Barrel_01_explosive_nor_gl_1k.jpg",
+     "sha256": "fa4750d64c6f568c8de3e36bc631348710329cf2d6d9c8c87bd2e47a96bc4fcb"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Barrel_01",
+   "polycount": 2682,
+   "source": "https://polyhaven.com/a/Barrel_01",
+   "tags": [
+    "barrel",
+    "containers",
+    "drums",
+    "explosive",
+    "explosive barrel",
+    "fuel barrel",
+    "industrial",
+    "metal",
+    "oil",
+    "oil barrel",
+    "radioactive",
+    "red barrel"
+   ]
+  },
+  "Camera_01": {
+   "attribution_required": false,
+   "authors": [
+    "Rajil Jose Macatangay"
+   ],
+   "bounds": {
+    "max": [
+     0.078,
+     0.078,
+     0.202
+    ],
+    "min": [
+     -0.136,
+     0.0,
+     -0.061
+    ],
+    "size": {
+     "x": 0.214,
+     "y": 0.078,
+     "z": 0.263
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    213.90153467655182,
+    262.82382383942604,
+    77.84665003418922
+   ],
+   "file": "models/Camera_01/Camera_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 9886,
+     "path": "models/Camera_01/Camera_01_1k.gltf",
+     "sha256": "9c5ca3104579c84ffcebdee5c6e5e09821fe8d4a5cd9ce95ed32d81507450ee3"
+    },
+    {
+     "bytes": 845028,
+     "path": "models/Camera_01/Camera_01.bin",
+     "sha256": "d3d2c78458a4823bc9821c2ba3994c95d15b044c7a1444ba089b163f74c3fcf2"
+    },
+    {
+     "bytes": 228449,
+     "path": "models/Camera_01/textures/Camera_01_body_arm_1k.jpg",
+     "sha256": "a3b1928d258fdb23687fb005a3d764b008475abb13b47a2bb87ed81200274635"
+    },
+    {
+     "bytes": 175778,
+     "path": "models/Camera_01/textures/Camera_01_body_diff_1k.jpg",
+     "sha256": "89b77ec525e933f9f2702e2ccb0c8ba32ecef31dac241bc034e3eddc9481f4f7"
+    },
+    {
+     "bytes": 271892,
+     "path": "models/Camera_01/textures/Camera_01_body_nor_gl_1k.jpg",
+     "sha256": "c7ec0d96ae9b5f16559069f1a4c9a006f3ec1d49a7707269a280fe23786db144"
+    },
+    {
+     "bytes": 163109,
+     "path": "models/Camera_01/textures/Camera_01_lens_body_arm_1k.jpg",
+     "sha256": "6fef8a44334428a8f095315fa8043678994abcc671473cf43f7ca63ec10eb98f"
+    },
+    {
+     "bytes": 106198,
+     "path": "models/Camera_01/textures/Camera_01_lens_body_diff_1k.jpg",
+     "sha256": "aafa05c5b106b960b21547ef9d4662083dfc7138261cbab1f10e143afe046b68"
+    },
+    {
+     "bytes": 147816,
+     "path": "models/Camera_01/textures/Camera_01_lens_body_nor_gl_1k.jpg",
+     "sha256": "3d5e695a57ce38f0e35558f43f30497fff2f8cc844c903c95462d105b58cb333"
+    },
+    {
+     "bytes": 159433,
+     "path": "models/Camera_01/textures/Camera_01_strap_arm_1k.jpg",
+     "sha256": "17beca6e0542a1a28146b52cff06aad2e404541359e452deca83b74d01505c50"
+    },
+    {
+     "bytes": 132449,
+     "path": "models/Camera_01/textures/Camera_01_strap_diff_1k.jpg",
+     "sha256": "3d4c9cb463b330b7ea4fc713f6dc90a0c5e6d9d3ba707b6921fe0a2d1f9ab146"
+    },
+    {
+     "bytes": 199844,
+     "path": "models/Camera_01/textures/Camera_01_strap_nor_gl_1k.jpg",
+     "sha256": "5d4d99d5b1640d5a4d3c2227c264c232279773b5c92e4a6c50d2f34217880202"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Camera 01",
+   "polycount": 26987,
+   "source": "https://polyhaven.com/a/Camera_01",
+   "tags": [
+    "analog",
+    "antique",
+    "camera",
+    "classic",
+    "electronics",
+    "lens",
+    "ornate",
+    "photography",
+    "props",
+    "retro",
+    "vintage"
+   ]
+  },
+  "CashRegister_01": {
+   "attribution_required": false,
+   "authors": [
+    "Joe Seabuhr"
+   ],
+   "bounds": {
+    "max": [
+     0.375,
+     0.624,
+     0.451
+    ],
+    "min": [
+     -0.225,
+     0.002,
+     -0.173
+    ],
+    "size": {
+     "x": 0.6,
+     "y": 0.621,
+     "z": 0.624
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    600.4907041788101,
+    624.2051124572754,
+    621.3557496666908
+   ],
+   "file": "models/CashRegister_01/CashRegister_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 6300,
+     "path": "models/CashRegister_01/CashRegister_01_1k.gltf",
+     "sha256": "323992ca49ac5527e62029ec8e554d2bd74b618784209b5abdf2abf50b941559"
+    },
+    {
+     "bytes": 356396,
+     "path": "models/CashRegister_01/CashRegister_01.bin",
+     "sha256": "51cfd1329ae1700faaf4d1ce6116f73e795b6a31af7e86fbbb1047b57aa0fe3f"
+    },
+    {
+     "bytes": 207527,
+     "path": "models/CashRegister_01/textures/CashRegister_01_arm_1k.jpg",
+     "sha256": "b2d66b5fcb70ebba6803265936302889fe9d952dca904fb4a8dcd8d884af6d53"
+    },
+    {
+     "bytes": 133109,
+     "path": "models/CashRegister_01/textures/CashRegister_01_diff_1k.jpg",
+     "sha256": "0f048e68054f480d773a6d997a5a853610fde80ecb5bae1c3994ed434c02ce84"
+    },
+    {
+     "bytes": 72642,
+     "path": "models/CashRegister_01/textures/CashRegister_01_glass_arm_1k.jpg",
+     "sha256": "bba4ed60cc9cf3df8862fc4ce6ed18d911013545b0928f3f8c20319819c14497"
+    },
+    {
+     "bytes": 99676,
+     "path": "models/CashRegister_01/textures/CashRegister_01_glass_diff_1k.jpg",
+     "sha256": "25607764f4956a2c59657b0eb4384a1623040ff7fa55acf18d69b2d6facfc1ec"
+    },
+    {
+     "bytes": 17077,
+     "path": "models/CashRegister_01/textures/CashRegister_01_glass_nor_gl_1k.jpg",
+     "sha256": "312e24f0f5d025a82bfb2fbc989ac239099ff8b4c46d3cd0125f07da18bd228a"
+    },
+    {
+     "bytes": 146745,
+     "path": "models/CashRegister_01/textures/CashRegister_01_nor_gl_1k.jpg",
+     "sha256": "80e75c35d47e2eb4910932866e66e921d38cd8fc88753eaca4b70f86252c8638"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Cash Register 01",
+   "polycount": 9927,
+   "source": "https://polyhaven.com/a/CashRegister_01",
+   "tags": [
+    "appliances",
+    "business",
+    "cash",
+    "cashier",
+    "commercial",
+    "convenience store",
+    "money",
+    "props",
+    "register",
+    "retail",
+    "sales",
+    "store",
+    "transaction",
+    "vintage"
+   ]
+  },
+  "Shelf_01": {
+   "attribution_required": false,
+   "authors": [
+    "Gabriel Radi\u0107"
+   ],
+   "bounds": {
+    "max": [
+     0.502,
+     2.08,
+     0.257
+    ],
+    "min": [
+     -0.502,
+     0.0,
+     -0.0
+    ],
+    "size": {
+     "x": 1.003,
+     "y": 2.08,
+     "z": 0.257
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1003.443717956543,
+    256.9795063869833,
+    2080.310344696045
+   ],
+   "file": "models/Shelf_01/Shelf_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 2617,
+     "path": "models/Shelf_01/Shelf_01_1k.gltf",
+     "sha256": "715bce6ff1886eccdd43d558f5cf9242a24396e0eb9e8ae391905186bb339e52"
+    },
+    {
+     "bytes": 12676,
+     "path": "models/Shelf_01/Shelf_01.bin",
+     "sha256": "21ee76dda6320ba423e76d192cfd38885e334ae394c03978d092f96b508f175b"
+    },
+    {
+     "bytes": 205542,
+     "path": "models/Shelf_01/textures/Shelf_01_arm_1k.jpg",
+     "sha256": "d5d180b15c48ed6ab7b27a663de8f399f813ed0c32ff2706520d677a1e387cdc"
+    },
+    {
+     "bytes": 153220,
+     "path": "models/Shelf_01/textures/Shelf_01_diff_1k.jpg",
+     "sha256": "875bb8110dec4f409d9127cba95f7c0ead02bdfeef6dd47232df939e4de35a5c"
+    },
+    {
+     "bytes": 231393,
+     "path": "models/Shelf_01/textures/Shelf_01_nor_gl_1k.jpg",
+     "sha256": "c817d7966974be2da13e4b0a57918e8e142edc50eb41d438229c3bad70df0f91"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Shelf 01",
+   "polycount": 182,
+   "source": "https://polyhaven.com/a/Shelf_01",
+   "tags": [
+    "aged",
+    "bookcase",
+    "bookshelf",
+    "dirty",
+    "display",
+    "distressed",
+    "furniture",
+    "home",
+    "organization",
+    "shelf",
+    "shelves",
+    "simple",
+    "storage",
+    "weathered",
+    "wood",
+    "wooden"
+   ]
+  },
+  "analyst": {
+   "animations": [
+    "check_documents",
+    "hand_in",
+    "hand_out",
+    "idle_breathe",
+    "idle_look_around",
+    "idle_look_around_2",
+    "idle_neutral",
+    "idle_roll_head",
+    "note_documents",
+    "phone_listen",
+    "phone_talk",
+    "pick_up",
+    "present_left",
+    "present_left_2",
+    "present_right",
+    "read_documents",
+    "read_file",
+    "read_newspaper",
+    "shrug",
+    "sit_down",
+    "sit_idle",
+    "sit_look_around",
+    "sit_think",
+    "stand_up",
+    "talk_assured",
+    "talk_neutral",
+    "talk_neutral_2",
+    "talk_relaxed",
+    "think",
+    "turn_left",
+    "turn_right",
+    "walk",
+    "walk_slow",
+    "walk_start",
+    "walk_stop",
+    "walk_stroll",
+    "work_mid",
+    "work_table"
+   ],
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "bounds": {
+    "max": [
+     0.002,
+     0.941,
+     0.006
+    ],
+    "min": [
+     -0.001,
+     0.923,
+     -0.006
+    ],
+    "size": {
+     "x": 0.003,
+     "y": 0.017,
+     "z": 0.012
+    }
+   },
+   "category": "rocketbox-avatar",
+   "derived_from": "Business_Female_01",
+   "description": "Reusable business character for offices, laboratories and boardrooms.",
+   "file": "characters/analyst/analyst.glb",
+   "files": [
+    {
+     "bytes": 1506392,
+     "path": "characters/analyst/analyst.glb",
+     "sha256": "67bc4e57e5496971588642eda5e3dfcf5605bf2951c6441a1c618e85c835884b"
+    }
+   ],
+   "kind": "character",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "modifications": "1024px JPEG/PNG textures; converted FBX to GLB; glasses added for investigator",
+   "name": "Capital Unmade analyst",
+   "skinned": true,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Avatars/Professions/Business_Female_01"
+  },
+  "anim_check_documents": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "check_documents",
+   "file": "characters/animations/check_documents.glb",
+   "files": [
+    {
+     "bytes": 461640,
+     "path": "characters/animations/check_documents.glb",
+     "sha256": "afbcc6323f17f48246299e509b1afdebbc014d84eb749b7782592c84e88f54c9"
+    }
+   ],
+   "frames": [
+    1.0,
+    484.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_documents_check",
+   "seconds": 16.1,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_documents_check"
+  },
+  "anim_hand_in": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "hand_in",
+   "file": "characters/animations/hand_in.glb",
+   "files": [
+    {
+     "bytes": 192440,
+     "path": "characters/animations/hand_in.glb",
+     "sha256": "0fcabf6ddb8c85187f3573af208fb5c87e4a0ade12464b4510325f99c2e348d9"
+    }
+   ],
+   "frames": [
+    1.0,
+    111.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_documents_in",
+   "seconds": 3.667,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_documents_in"
+  },
+  "anim_hand_out": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "hand_out",
+   "file": "characters/animations/hand_out.glb",
+   "files": [
+    {
+     "bytes": 202656,
+     "path": "characters/animations/hand_out.glb",
+     "sha256": "ea67a76166ba335fb9013c0291a5afb6b6ce8fddc3d71cee1351b6cb0fbcbf06"
+    }
+   ],
+   "frames": [
+    1.0,
+    121.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_documents_out",
+   "seconds": 4.0,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_documents_out"
+  },
+  "anim_idle_breathe": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "idle_breathe",
+   "file": "characters/animations/idle_breathe.glb",
+   "files": [
+    {
+     "bytes": 154504,
+     "path": "characters/animations/idle_breathe.glb",
+     "sha256": "5ed0772d77772d758bdccd6a6b4418e6a37b696b7b3e47610cfce85a9c55fdcb"
+    }
+   ],
+   "frames": [
+    1.0,
+    83.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_idle_breathe_01",
+   "seconds": 2.733,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_idle_breathe_01"
+  },
+  "anim_idle_look_around": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "idle_look_around",
+   "file": "characters/animations/idle_look_around.glb",
+   "files": [
+    {
+     "bytes": 216832,
+     "path": "characters/animations/idle_look_around.glb",
+     "sha256": "5f92045c3f067a467dd399d48775a747aa234003ff9500a5fee64aae78d14127"
+    }
+   ],
+   "frames": [
+    1.0,
+    140.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_idle_look_around_01",
+   "seconds": 4.633,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_idle_look_around_01"
+  },
+  "anim_idle_look_around_2": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "idle_look_around_2",
+   "file": "characters/animations/idle_look_around_2.glb",
+   "files": [
+    {
+     "bytes": 187144,
+     "path": "characters/animations/idle_look_around_2.glb",
+     "sha256": "7d42eed9090952e2b3f6ba5515f90d456b7caac34961e94a7673186cef472fe7"
+    }
+   ],
+   "frames": [
+    1.0,
+    136.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_idle_look_around_02",
+   "seconds": 4.5,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_idle_look_around_02"
+  },
+  "anim_idle_neutral": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "idle_neutral",
+   "file": "characters/animations/idle_neutral.glb",
+   "files": [
+    {
+     "bytes": 413700,
+     "path": "characters/animations/idle_neutral.glb",
+     "sha256": "4765d57135e8ed9c625a7cb0032063f55d73c43e732ce2d9eaf99a77ccb7459d"
+    }
+   ],
+   "frames": [
+    1.0,
+    351.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_idle_neutral_01",
+   "seconds": 11.667,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_idle_neutral_01"
+  },
+  "anim_idle_roll_head": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "idle_roll_head",
+   "file": "characters/animations/idle_roll_head.glb",
+   "files": [
+    {
+     "bytes": 322496,
+     "path": "characters/animations/idle_roll_head.glb",
+     "sha256": "689d3bb5cd7661b63f8c6ae804407587f4a56e2507799af675f8da7f107486c6"
+    }
+   ],
+   "frames": [
+    1.0,
+    231.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_idle_roll_head_01",
+   "seconds": 7.667,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_idle_roll_head_01"
+  },
+  "anim_note_documents": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "note_documents",
+   "file": "characters/animations/note_documents.glb",
+   "files": [
+    {
+     "bytes": 387692,
+     "path": "characters/animations/note_documents.glb",
+     "sha256": "63217c8f504819d09dc6732ab0d55a88f1385c348e151b231fcd61e491f30ca4"
+    }
+   ],
+   "frames": [
+    1.0,
+    303.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_documents_note",
+   "seconds": 10.067,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_documents_note"
+  },
+  "anim_phone_listen": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "phone_listen",
+   "file": "characters/animations/phone_listen.glb",
+   "files": [
+    {
+     "bytes": 1238132,
+     "path": "characters/animations/phone_listen.glb",
+     "sha256": "6159d2dd06a202ad2cadfcfa71af33a01ad61ccb4c9553132c702f710a017f74"
+    }
+   ],
+   "frames": [
+    1.0,
+    1129.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_cell_phone_listen_01",
+   "seconds": 37.6,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_cell_phone_listen_01"
+  },
+  "anim_phone_talk": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "phone_talk",
+   "file": "characters/animations/phone_talk.glb",
+   "files": [
+    {
+     "bytes": 1063304,
+     "path": "characters/animations/phone_talk.glb",
+     "sha256": "8251636c2a35d1a0e15e9c84e04dcc29c67e05f669a318431c75d6627fb53d19"
+    }
+   ],
+   "frames": [
+    1.0,
+    958.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_cell_phone_talk_01",
+   "seconds": 31.9,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_cell_phone_talk_01"
+  },
+  "anim_pick_up": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "pick_up",
+   "file": "characters/animations/pick_up.glb",
+   "files": [
+    {
+     "bytes": 229508,
+     "path": "characters/animations/pick_up.glb",
+     "sha256": "242465efcd68dc18e9d8862ce6ef8041ce0f370b69e46ca201ac4bfcd05c87a9"
+    }
+   ],
+   "frames": [
+    1.0,
+    151.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_documents_take",
+   "seconds": 5.0,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_documents_take"
+  },
+  "anim_present_left": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "present_left",
+   "file": "characters/animations/present_left.glb",
+   "files": [
+    {
+     "bytes": 824452,
+     "path": "characters/animations/present_left.glb",
+     "sha256": "53e1160ee4014c7024f72f85247c723ccb29cbdb76b1ae825935c87bad409ced"
+    }
+   ],
+   "frames": [
+    1.0,
+    672.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_presentation_left_01",
+   "seconds": 22.367,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_presentation_left_01"
+  },
+  "anim_present_left_2": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "present_left_2",
+   "file": "characters/animations/present_left_2.glb",
+   "files": [
+    {
+     "bytes": 970220,
+     "path": "characters/animations/present_left_2.glb",
+     "sha256": "4ca4b69c142222cb3e56dfe4c2b7ed88e2dbcba5283fe5ea9886fac0f52a5835"
+    }
+   ],
+   "frames": [
+    1.0,
+    841.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_presentation_left_02",
+   "seconds": 28.0,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_presentation_left_02"
+  },
+  "anim_present_right": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "present_right",
+   "file": "characters/animations/present_right.glb",
+   "files": [
+    {
+     "bytes": 854408,
+     "path": "characters/animations/present_right.glb",
+     "sha256": "7f55f8021569451161b40450d7a40c877c064050d3a00e332cc20087235286f7"
+    }
+   ],
+   "frames": [
+    1.0,
+    754.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_presentation_right_01",
+   "seconds": 25.1,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_presentation_right_01"
+  },
+  "anim_read_documents": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "read_documents",
+   "file": "characters/animations/read_documents.glb",
+   "files": [
+    {
+     "bytes": 910788,
+     "path": "characters/animations/read_documents.glb",
+     "sha256": "e95ed9be13830b0a9bf8ae87841ecc1e9d28e0d4a05beca046d714ad77c34fa9"
+    }
+   ],
+   "frames": [
+    1.0,
+    808.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_documents_idle",
+   "seconds": 26.9,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_documents_idle"
+  },
+  "anim_read_file": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "read_file",
+   "file": "characters/animations/read_file.glb",
+   "files": [
+    {
+     "bytes": 882648,
+     "path": "characters/animations/read_file.glb",
+     "sha256": "671fe017a923dd09277a2f9b939f26b2ca436fedb1235c479469c97583cb0960"
+    }
+   ],
+   "frames": [
+    1.0,
+    1021.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_documentfile_idle",
+   "seconds": 34.0,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_documentfile_idle"
+  },
+  "anim_read_newspaper": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "read_newspaper",
+   "file": "characters/animations/read_newspaper.glb",
+   "files": [
+    {
+     "bytes": 1003196,
+     "path": "characters/animations/read_newspaper.glb",
+     "sha256": "137f2448afbee0d5104bd5c04b1119498d724353e63d2c62c7940ee9ce6f664d"
+    }
+   ],
+   "frames": [
+    1.0,
+    943.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_newspaper_hand_idle",
+   "seconds": 31.4,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_newspaper_hand_idle"
+  },
+  "anim_shrug": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "shrug",
+   "file": "characters/animations/shrug.glb",
+   "files": [
+    {
+     "bytes": 129912,
+     "path": "characters/animations/shrug.glb",
+     "sha256": "bbc9345ac12a870cba7e41c58a2909ad75ff4e75e60b4b9d5b4d3c23a41a3dc7"
+    }
+   ],
+   "frames": [
+    1.0,
+    56.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_shrug_01",
+   "seconds": 1.833,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_shrug_01"
+  },
+  "anim_sit_down": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "sit_down",
+   "file": "characters/animations/sit_down.glb",
+   "files": [
+    {
+     "bytes": 168564,
+     "path": "characters/animations/sit_down.glb",
+     "sha256": "7138ee3a23ffa91ef0754552d350606cab0a01983d501a61d451b876335c4b51"
+    }
+   ],
+   "frames": [
+    1.0,
+    88.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_sit_down_chair_01",
+   "seconds": 2.9,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_sit_down_chair_01"
+  },
+  "anim_sit_idle": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "sit_idle",
+   "file": "characters/animations/sit_idle.glb",
+   "files": [
+    {
+     "bytes": 1139964,
+     "path": "characters/animations/sit_idle.glb",
+     "sha256": "f76a9ea12f80db5afe728c803df76d1c2695da2638cf816dfab49f56c5679f2f"
+    }
+   ],
+   "frames": [
+    1.0,
+    1084.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_sit_chair_idle_neutral_01",
+   "seconds": 36.1,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_sit_chair_idle_neutral_01"
+  },
+  "anim_sit_look_around": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "sit_look_around",
+   "file": "characters/animations/sit_look_around.glb",
+   "files": [
+    {
+     "bytes": 275544,
+     "path": "characters/animations/sit_look_around.glb",
+     "sha256": "0e92c5c9250ae1b3f98750030e2969c6e5c06e2aebfeb0a26b76a1822084e1bb"
+    }
+   ],
+   "frames": [
+    1.0,
+    261.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_sit_chair_idle_look_around",
+   "seconds": 8.667,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_sit_chair_idle_look_around"
+  },
+  "anim_sit_think": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "sit_think",
+   "file": "characters/animations/sit_think.glb",
+   "files": [
+    {
+     "bytes": 561592,
+     "path": "characters/animations/sit_think.glb",
+     "sha256": "fe87ea7f6cddb457daff39fa5748226bba4cc140487ac191855ba2b70c18c843"
+    }
+   ],
+   "frames": [
+    1.0,
+    491.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_sit_chair_gestic_thoughtful",
+   "seconds": 16.333,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_sit_chair_gestic_thoughtful"
+  },
+  "anim_stand_up": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "stand_up",
+   "file": "characters/animations/stand_up.glb",
+   "files": [
+    {
+     "bytes": 151132,
+     "path": "characters/animations/stand_up.glb",
+     "sha256": "bd53194fb4d9156e8bbd30b26aa67d21bef5ce2c602cd53b9d333ffaa5dcb7e7"
+    }
+   ],
+   "frames": [
+    1.0,
+    76.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_sit_stand_up_chair_01",
+   "seconds": 2.5,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_sit_stand_up_chair_01"
+  },
+  "anim_talk_assured": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "talk_assured",
+   "file": "characters/animations/talk_assured.glb",
+   "files": [
+    {
+     "bytes": 1905220,
+     "path": "characters/animations/talk_assured.glb",
+     "sha256": "b0c7663b3478dcae61d7bf722024fb9a8d41777cf63297406eecfea90cf80dcc"
+    }
+   ],
+   "frames": [
+    1.0,
+    1726.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_talk_self_assured_01",
+   "seconds": 57.5,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_talk_self_assured_01"
+  },
+  "anim_talk_neutral": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "talk_neutral",
+   "file": "characters/animations/talk_neutral.glb",
+   "files": [
+    {
+     "bytes": 1176180,
+     "path": "characters/animations/talk_neutral.glb",
+     "sha256": "fb8913c07daff40b00a1ec240da513e5bb1e904ef8d761b8bd81189595af9206"
+    }
+   ],
+   "frames": [
+    1.0,
+    1068.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_talk_neutral_01",
+   "seconds": 35.567,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_talk_neutral_01"
+  },
+  "anim_talk_neutral_2": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "talk_neutral_2",
+   "file": "characters/animations/talk_neutral_2.glb",
+   "files": [
+    {
+     "bytes": 1446988,
+     "path": "characters/animations/talk_neutral_2.glb",
+     "sha256": "06606250c4b6640cbb245ef5f4469197d9f9f4033f7654dbea56a975d3d6b534"
+    }
+   ],
+   "frames": [
+    1.0,
+    1333.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_talk_neutral_02",
+   "seconds": 44.4,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_talk_neutral_02"
+  },
+  "anim_talk_relaxed": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "talk_relaxed",
+   "file": "characters/animations/talk_relaxed.glb",
+   "files": [
+    {
+     "bytes": 1072468,
+     "path": "characters/animations/talk_relaxed.glb",
+     "sha256": "4e289d759c4b1ea4393666db8e771cd495b35c6f2b64cee6227d00252e29f0e5"
+    }
+   ],
+   "frames": [
+    1.0,
+    971.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_talk_relaxed_01",
+   "seconds": 32.333,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_talk_relaxed_01"
+  },
+  "anim_think": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "think",
+   "file": "characters/animations/think.glb",
+   "files": [
+    {
+     "bytes": 481000,
+     "path": "characters/animations/think.glb",
+     "sha256": "9da618f498bfdc918205e6d6a58132b97a9125dd8fe9af8de997f14a68241603"
+    }
+   ],
+   "frames": [
+    1.0,
+    406.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_gestic_thoughtful_01",
+   "seconds": 13.5,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_gestic_thoughtful_01"
+  },
+  "anim_turn_left": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "turn_left",
+   "file": "characters/animations/turn_left.glb",
+   "files": [
+    {
+     "bytes": 144744,
+     "path": "characters/animations/turn_left.glb",
+     "sha256": "ef28d201412c68408b5ff21b7f2b965aba874131d6310c7892e3efbc941105e4"
+    }
+   ],
+   "frames": [
+    1.0,
+    71.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_turn_left_90",
+   "seconds": 2.333,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_turn_left_90"
+  },
+  "anim_turn_right": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "turn_right",
+   "file": "characters/animations/turn_right.glb",
+   "files": [
+    {
+     "bytes": 111364,
+     "path": "characters/animations/turn_right.glb",
+     "sha256": "5f4926671d252c05cdb97aa30eb674a6482853ce1bd89fea6a17dde31de0bb5a"
+    }
+   ],
+   "frames": [
+    1.0,
+    66.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_turn_right_90",
+   "seconds": 2.167,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_turn_right_90"
+  },
+  "anim_walk": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "walk",
+   "file": "characters/animations/walk.glb",
+   "files": [
+    {
+     "bytes": 111512,
+     "path": "characters/animations/walk.glb",
+     "sha256": "7a784cb75326eff8ed29a5ad7249b58d86baca5bfd42f042076f5365bfed4944"
+    }
+   ],
+   "frames": [
+    1.0,
+    33.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_walk_neutral",
+   "seconds": 1.067,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_walk_neutral"
+  },
+  "anim_walk_slow": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "walk_slow",
+   "file": "characters/animations/walk_slow.glb",
+   "files": [
+    {
+     "bytes": 99816,
+     "path": "characters/animations/walk_slow.glb",
+     "sha256": "c4969b58cc29b2d757147e96898f5b5efbd0abf748d1091c19944b712ff8da75"
+    }
+   ],
+   "frames": [
+    1.0,
+    45.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_walk_slow_01",
+   "seconds": 1.467,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_walk_slow_01"
+  },
+  "anim_walk_start": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "walk_start",
+   "file": "characters/animations/walk_start.glb",
+   "files": [
+    {
+     "bytes": 96064,
+     "path": "characters/animations/walk_start.glb",
+     "sha256": "278b8eee1f1e1616153968487371a78453928ed98678afe8c6e28f55da1ea94c"
+    }
+   ],
+   "frames": [
+    1.0,
+    30.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_walk_start",
+   "seconds": 0.967,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_walk_start"
+  },
+  "anim_walk_stop": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "walk_stop",
+   "file": "characters/animations/walk_stop.glb",
+   "files": [
+    {
+     "bytes": 110060,
+     "path": "characters/animations/walk_stop.glb",
+     "sha256": "af1a1c22097eb7941491b8203ed78615778569cf54087f3a12d0c6239e6025b1"
+    }
+   ],
+   "frames": [
+    1.0,
+    61.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_walk_stop",
+   "seconds": 2.0,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_walk_stop"
+  },
+  "anim_walk_stroll": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "walk_stroll",
+   "file": "characters/animations/walk_stroll.glb",
+   "files": [
+    {
+     "bytes": 111996,
+     "path": "characters/animations/walk_stroll.glb",
+     "sha256": "de58a79c7e050ffb9cf4bdf238db556f9ba8b9bdfc7749dde9c2879d4f98b2fb"
+    }
+   ],
+   "frames": [
+    1.0,
+    48.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_walk_stroll_01",
+   "seconds": 1.567,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_walk_stroll_01"
+  },
+  "anim_work_mid": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "work_mid",
+   "file": "characters/animations/work_mid.glb",
+   "files": [
+    {
+     "bytes": 440792,
+     "path": "characters/animations/work_mid.glb",
+     "sha256": "5c712caf2c86d53650b592c1d881fbe002891bde275596a6baf0d62d0632ae3c"
+    }
+   ],
+   "frames": [
+    1.0,
+    350.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_work_mid",
+   "seconds": 11.633,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_work_mid"
+  },
+  "anim_work_table": {
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "category": "rocketbox-animation",
+   "clip_id": "work_table",
+   "file": "characters/animations/work_table.glb",
+   "files": [
+    {
+     "bytes": 414832,
+     "path": "characters/animations/work_table.glb",
+     "sha256": "121e8fd17173ad2aea051404ea3397a8c6f3f6ce2b754051dc6c98187ae177e4"
+    }
+   ],
+   "frames": [
+    1.0,
+    340.0
+   ],
+   "kind": "animation",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "name": "m_work_table",
+   "seconds": 11.3,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Animations",
+   "take": "m_work_table"
+  },
+  "antique_camera": {
+   "attribution_required": false,
+   "authors": [
+    "UX3D",
+    "Maximillan Kamps"
+   ],
+   "bounds": {
+    "max": [
+     0.971,
+     7.208,
+     1.5
+    ],
+    "min": [
+     -1.626,
+     -0.001,
+     -1.895
+    ],
+    "size": {
+     "x": 2.597,
+     "y": 7.209,
+     "z": 3.395
+    }
+   },
+   "category": "khronos-sample-asset",
+   "file": "models/antique_camera/antique_camera.glb",
+   "files": [
+    {
+     "bytes": 17540348,
+     "path": "models/antique_camera/antique_camera.glb",
+     "sha256": "ae89695479ad997f09ebea8060a5ad01312ad8fe7ffb92f73b4e895109feecd2"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Antique Camera",
+   "notes": "Static old wooden bellows camera on tripod (CC0, UX3D); contains a non-copyrightable UX3D logo on one tripod leg.",
+   "source": "https://github.com/KhronosGroup/glTF-Sample-Assets/tree/main/Models/AntiqueCamera",
+   "tags": [
+    "historical",
+    "camera",
+    "1888",
+    "reconstruction"
+   ]
+  },
+  "barrel_03": {
+   "attribution_required": false,
+   "authors": [
+    "Serhii Khromov"
+   ],
+   "bounds": {
+    "max": [
+     0.317,
+     0.93,
+     0.319
+    ],
+    "min": [
+     -0.317,
+     -0.0,
+     -0.319
+    ],
+    "size": {
+     "x": 0.634,
+     "y": 0.93,
+     "z": 0.639
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    633.943498134613,
+    638.5995149612427,
+    930.4736243899824
+   ],
+   "file": "models/barrel_03/barrel_03_1k.gltf",
+   "files": [
+    {
+     "bytes": 2638,
+     "path": "models/barrel_03/barrel_03_1k.gltf",
+     "sha256": "80e2faf48b7423bb522b573e459d99c5656a16763285ec8268e957fc7d41f9b8"
+    },
+    {
+     "bytes": 44872,
+     "path": "models/barrel_03/barrel_03.bin",
+     "sha256": "10f3202e9ac9acf8dd896f1562c64db58311ffef89efb402d8433e03ad486427"
+    },
+    {
+     "bytes": 249922,
+     "path": "models/barrel_03/textures/barrel_03_arm_1k.jpg",
+     "sha256": "2cec2338b36d7322bef55e6a1d0884b223c5ed383cf986a58bfa461478c64c7e"
+    },
+    {
+     "bytes": 149997,
+     "path": "models/barrel_03/textures/barrel_03_diff_1k.jpg",
+     "sha256": "62feb27dfa9a0daf3f323fdc1ddc2d8e4a5996cf2c72fe50197b55c2b9cba7f3"
+    },
+    {
+     "bytes": 126707,
+     "path": "models/barrel_03/textures/barrel_03_nor_gl_1k.jpg",
+     "sha256": "ade97c52985047858a4f38226a9b8a888e3a766ba0434700b4618fb25424c4b6"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Barrel 03",
+   "polycount": 1473,
+   "source": "https://polyhaven.com/a/barrel_03",
+   "tags": [
+    "barrel",
+    "blue",
+    "containers",
+    "fuel",
+    "industrial",
+    "oil",
+    "painted",
+    "truck"
+   ]
+  },
+  "bench_vice_01": {
+   "attribution_required": false,
+   "authors": [
+    "Yann Kervran",
+    "Antanas Kep"
+   ],
+   "bounds": {
+    "max": [
+     0.1,
+     0.2,
+     0.214
+    ],
+    "min": [
+     -0.1,
+     -0.086,
+     -0.181
+    ],
+    "size": {
+     "x": 0.2,
+     "y": 0.285,
+     "z": 0.396
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    200.48236846923828,
+    395.7868218421936,
+    271.6780751943588
+   ],
+   "file": "models/bench_vice_01/bench_vice_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 13222,
+     "path": "models/bench_vice_01/bench_vice_01_1k.gltf",
+     "sha256": "52e61b473f1a7840ddbdabf024cca8dd32e07f694bd247e3a74e8ef5d9a101e2"
+    },
+    {
+     "bytes": 131404,
+     "path": "models/bench_vice_01/bench_vice_01.bin",
+     "sha256": "47b80c649a7791a7f3ea95d3dca929506a8c2e89506d3982a1a3380dcd3333ee"
+    },
+    {
+     "bytes": 704241,
+     "path": "models/bench_vice_01/textures/bench_vice_01_arm_1k.jpg",
+     "sha256": "49d396c052622c12864e3cbfa7dc982e0bb4117bc37fccc15703a97af1b9f24c"
+    },
+    {
+     "bytes": 724482,
+     "path": "models/bench_vice_01/textures/bench_vice_01_diff_1k.jpg",
+     "sha256": "e453c1bc7c283fb6a9c8da0638173809dfafb8310f5e81112705f5ecf88b5ab7"
+    },
+    {
+     "bytes": 866287,
+     "path": "models/bench_vice_01/textures/bench_vice_01_nor_gl_1k.jpg",
+     "sha256": "691b3a3888e689785bdd792522769839cd662d841071e2ea11184b70c012a65e"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Bench Vice 01",
+   "polycount": 2864,
+   "source": "https://polyhaven.com/a/bench_vice_01",
+   "tags": [
+    "collection: the_shed",
+    "garage",
+    "industrial",
+    "metal",
+    "old",
+    "rigged",
+    "shed",
+    "tools",
+    "used",
+    "woodwork",
+    "workshop"
+   ]
+  },
+  "binder_notebook": {
+   "attribution_required": false,
+   "authors": [
+    "DaDrood"
+   ],
+   "bounds": {
+    "max": [
+     0.427,
+     0.023,
+     0.1
+    ],
+    "min": [
+     -0.157,
+     -0.002,
+     -0.1
+    ],
+    "size": {
+     "x": 0.584,
+     "y": 0.025,
+     "z": 0.2
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    584.0288400650024,
+    199.95832443237305,
+    25.289426557719707
+   ],
+   "file": "models/binder_notebook/binder_notebook_1k.gltf",
+   "files": [
+    {
+     "bytes": 4309,
+     "path": "models/binder_notebook/binder_notebook_1k.gltf",
+     "sha256": "714596552fad383ae3ca76d42038b03a20b6864d6ef5bc6d12620ac21fef1b1e"
+    },
+    {
+     "bytes": 525488,
+     "path": "models/binder_notebook/binder_notebook.bin",
+     "sha256": "68e28e6fac708a6e172230c42debd990e48819566fa07f222415467b1034b9c0"
+    },
+    {
+     "bytes": 507028,
+     "path": "models/binder_notebook/textures/binder_notebook_arm_1k.jpg",
+     "sha256": "c0bc38cd13e5ada9552c3a9b60f88c36acf9e672011d97d066a6c0148f01898a"
+    },
+    {
+     "bytes": 533256,
+     "path": "models/binder_notebook/textures/binder_notebook_diff_1k.jpg",
+     "sha256": "8591cce815138bd737c252dc12a4d9bf41bceb499ace7dbfef0725e64dadda2d"
+    },
+    {
+     "bytes": 319694,
+     "path": "models/binder_notebook/textures/binder_notebook_nor_gl_1k.jpg",
+     "sha256": "24b18d9792c3816337d7d09b30aed400a887747ea6beb04b23612b6e1210a29e"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Binder Notebook",
+   "polycount": 18077,
+   "source": "https://polyhaven.com/a/binder_notebook",
+   "tags": [
+    "books",
+    "collection: project_lighthouse",
+    "journal",
+    "leather",
+    "old",
+    "paper",
+    "pen",
+    "pencil",
+    "props",
+    "vintage",
+    "worn"
+   ]
+  },
+  "book_encyclopedia_set_01": {
+   "attribution_required": false,
+   "authors": [
+    "John Malcolm"
+   ],
+   "bounds": {
+    "max": [
+     0.532,
+     0.237,
+     0.101
+    ],
+    "min": [
+     -0.019,
+     -0.0,
+     -0.062
+    ],
+    "size": {
+     "x": 0.551,
+     "y": 0.237,
+     "z": 0.163
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    551.2974057346582,
+    163.06233406066895,
+    237.41818653931634
+   ],
+   "file": "models/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 55011,
+     "path": "models/book_encyclopedia_set_01/book_encyclopedia_set_01_1k.gltf",
+     "sha256": "89eb80fffd619ebbe5043d632bd8cf25b2d68a3614aee2f356e850c69ae498ba"
+    },
+    {
+     "bytes": 2547932,
+     "path": "models/book_encyclopedia_set_01/book_encyclopedia_set_01.bin",
+     "sha256": "bbc726698b6e40ab5537b73e082f7bb4db97b9e6f978f52cdaf763dddc85d9ba"
+    },
+    {
+     "bytes": 189997,
+     "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_arm_1k.jpg",
+     "sha256": "ab19b627092da77770de2212a04785940feb2df0957cab8993742a6b8b3f7bff"
+    },
+    {
+     "bytes": 126794,
+     "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_diff_1k.jpg",
+     "sha256": "a456aae6ef0ab24769527cccac5313a802ad253584c49fc10a377ce75969d382"
+    },
+    {
+     "bytes": 19941,
+     "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_cover_nor_gl_1k.jpg",
+     "sha256": "17ad410f2d1aab487e47c729a5b988ea4e4d196679c8696331b7960e77a91c17"
+    },
+    {
+     "bytes": 115297,
+     "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_diff_1k.jpg",
+     "sha256": "b552d6829b75db7a75012bb761068c63507b69e8e944597ea53f6d1a70efa36c"
+    },
+    {
+     "bytes": 193390,
+     "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_nor_gl_1k.jpg",
+     "sha256": "705f4380c654c44d086ceb120595078e562438c6e4ba01458d2d23fd61483d9d"
+    },
+    {
+     "bytes": 12684,
+     "path": "models/book_encyclopedia_set_01/textures/book_encyclopedia_set_01_paper_roughness_1k.jpg",
+     "sha256": "62d875e9427f5d71f1bb4d9dc9569e34465bfd3067b8b13f5644b73e23a09fa3"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Book Encyclopedia Set 01",
+   "polycount": 67306,
+   "source": "https://polyhaven.com/a/book_encyclopedia_set_01",
+   "tags": [
+    "books",
+    "bookshelf",
+    "decorative",
+    "encyclopedia",
+    "library",
+    "props",
+    "reading",
+    "set"
+   ]
+  },
+  "boombox": {
+   "attribution_required": false,
+   "authors": [
+    "Thomas Paul Mouilleron"
+   ],
+   "bounds": {
+    "max": [
+     0.362,
+     0.47,
+     0.113
+    ],
+    "min": [
+     -0.362,
+     0.0,
+     -0.073
+    ],
+    "size": {
+     "x": 0.724,
+     "y": 0.47,
+     "z": 0.186
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    723.7796187400818,
+    186.46465986967087,
+    470.10064125061035
+   ],
+   "file": "models/boombox/boombox_1k.gltf",
+   "files": [
+    {
+     "bytes": 4656,
+     "path": "models/boombox/boombox_1k.gltf",
+     "sha256": "8f5851b81d0d0b16fadf9ca89133b59ee48718ed8d9f8244b87e4d293755d2d3"
+    },
+    {
+     "bytes": 328752,
+     "path": "models/boombox/boombox.bin",
+     "sha256": "2579a18ff22b3c3466cd557ce3e4bbe517091bb7158172bdf9371ca993f9c49f"
+    },
+    {
+     "bytes": 415692,
+     "path": "models/boombox/textures/boombox_arm_1k.jpg",
+     "sha256": "8fa0c9a71c2606a9acea192763adc733298267243a3abae75c75a2477f42cbf6"
+    },
+    {
+     "bytes": 471435,
+     "path": "models/boombox/textures/boombox_diff_1k.jpg",
+     "sha256": "8ad03125524ecc218810f2b100dc047958184b3e98c6c2d89854fd7ec88be981"
+    },
+    {
+     "bytes": 491377,
+     "path": "models/boombox/textures/boombox_nor_gl_1k.jpg",
+     "sha256": "684211254308ea8c8235852dc93b5c22dc80f62f2acfa83f71cf083076ab00cd"
+    },
+    {
+     "bytes": 717847,
+     "path": "models/boombox/textures/boombox_speakers_arm_1k.jpg",
+     "sha256": "00d7de33b77f5c8f7386679dfcc9daad3f5ca124ced0021f641ecb6739364443"
+    },
+    {
+     "bytes": 638537,
+     "path": "models/boombox/textures/boombox_speakers_diff_1k.jpg",
+     "sha256": "4240a5bbbed85dab19e10c753aa6022a9d5e8d3d1c3ff05620b8e62459dcd1b3"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Boombox",
+   "polycount": 10168,
+   "source": "https://polyhaven.com/a/boombox",
+   "tags": [
+    "80's",
+    "appliances",
+    "cd player",
+    "collection: hidden_alley",
+    "electronics",
+    "loudspeaker",
+    "portable",
+    "radio",
+    "sound system",
+    "stereo"
+   ]
+  },
+  "bunsen_burner": {
+   "attribution_required": false,
+   "authors": [
+    "BKS"
+   ],
+   "bounds": {
+    "max": [
+     0.069,
+     0.173,
+     0.069
+    ],
+    "min": [
+     -0.069,
+     0.0,
+     -0.069
+    ],
+    "size": {
+     "x": 0.139,
+     "y": 0.173,
+     "z": 0.139
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    138.89388740062714,
+    138.89388740062714,
+    173.1255203485489
+   ],
+   "file": "models/bunsen_burner/bunsen_burner_1k.gltf",
+   "files": [
+    {
+     "bytes": 4182,
+     "path": "models/bunsen_burner/bunsen_burner_1k.gltf",
+     "sha256": "7c65775950cc7070513c4ce96d3d5f0035a3be5086f83cdba651a0ffc03b8a73"
+    },
+    {
+     "bytes": 268876,
+     "path": "models/bunsen_burner/bunsen_burner.bin",
+     "sha256": "088fb944f12617341aa521359e1655df10d07643b584ee6dc808eb3df01a6e06"
+    },
+    {
+     "bytes": 803757,
+     "path": "models/bunsen_burner/textures/bunsen_burner_arm_1k.jpg",
+     "sha256": "5d6cb8b08cefa4588f778fd843ad7cfd97246d3919e447b6213f9356f59dfa4c"
+    },
+    {
+     "bytes": 532526,
+     "path": "models/bunsen_burner/textures/bunsen_burner_diff_1k.jpg",
+     "sha256": "fd12b3ef7c6904b1675e26f15bb06acddefb8aa380a0a151f59cf1b1f6f3a474"
+    },
+    {
+     "bytes": 524169,
+     "path": "models/bunsen_burner/textures/bunsen_burner_nor_gl_1k.jpg",
+     "sha256": "2b02cefc52e30c8f6d946f9f804e87d2b33dbb4a42499f22956f48283491a5f8"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Bunsen Burner",
+   "polycount": 8434,
+   "source": "https://polyhaven.com/a/bunsen_burner",
+   "tags": [
+    "chemistry",
+    "collection: project_lighthouse",
+    "equipment",
+    "gas",
+    "industrial",
+    "lab",
+    "laboratory",
+    "props",
+    "science",
+    "testing",
+    "tools"
+   ]
+  },
+  "cardboard_box_01": {
+   "attribution_required": false,
+   "authors": [
+    "Rahul Chaudhary"
+   ],
+   "bounds": {
+    "max": [
+     0.195,
+     0.335,
+     0.291
+    ],
+    "min": [
+     -0.193,
+     -0.007,
+     -0.225
+    ],
+    "size": {
+     "x": 0.387,
+     "y": 0.342,
+     "z": 0.516
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    387.02359795570374,
+    515.8704221248627,
+    341.7995423078537
+   ],
+   "file": "models/cardboard_box_01/cardboard_box_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 2903,
+     "path": "models/cardboard_box_01/cardboard_box_01_1k.gltf",
+     "sha256": "6038bcc5bba5a08a5f6643a265977e37e3d14553e62981e144c33a89f10b78e1"
+    },
+    {
+     "bytes": 381936,
+     "path": "models/cardboard_box_01/cardboard_box_01.bin",
+     "sha256": "7212d43b4cb56459e46d31ab34dc7c310fcfbe170f4a588416dea07ae5628a4b"
+    },
+    {
+     "bytes": 398433,
+     "path": "models/cardboard_box_01/textures/cardboard_box_01_arm_1k.jpg",
+     "sha256": "5db63828d0f904c6a8d9c83afc912260b2a27261c15a28d06360519384574d2b"
+    },
+    {
+     "bytes": 567741,
+     "path": "models/cardboard_box_01/textures/cardboard_box_01_diff_1k.jpg",
+     "sha256": "122c7ba8c5935e289804a730b480677a4bffdf74a45c91970cba682df92e171c"
+    },
+    {
+     "bytes": 817424,
+     "path": "models/cardboard_box_01/textures/cardboard_box_01_nor_gl_1k.jpg",
+     "sha256": "d2d1f529a851966b65411b5094510dd9eba03cd5c0a89921f79325c377a8e8eb"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Cardboard Box 01",
+   "polycount": 16952,
+   "source": "https://polyhaven.com/a/cardboard_box_01",
+   "tags": [
+    "box",
+    "broken",
+    "collection: the_shed",
+    "containers",
+    "damaged",
+    "garage",
+    "industrial",
+    "old",
+    "paper",
+    "shed",
+    "storage",
+    "warehouse",
+    "worn"
+   ]
+  },
+  "chemistry_set": {
+   "attribution_required": false,
+   "authors": [
+    "Ji\u0159\u00ed Pt\u00e1\u010dek"
+   ],
+   "bounds": {
+    "max": [
+     0.554,
+     0.42,
+     0.125
+    ],
+    "min": [
+     -0.525,
+     -0.009,
+     -0.229
+    ],
+    "size": {
+     "x": 1.078,
+     "y": 0.429,
+     "z": 0.354
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1078.3504843711853,
+    353.92560064792633,
+    429.01350278407335
+   ],
+   "file": "models/chemistry_set/chemistry_set_1k.gltf",
+   "files": [
+    {
+     "bytes": 79977,
+     "path": "models/chemistry_set/chemistry_set_1k.gltf",
+     "sha256": "e02dd6433880fd3dfab82b254a6fe909c38d5a8be184b5b21004d231c11991b6"
+    },
+    {
+     "bytes": 1181556,
+     "path": "models/chemistry_set/chemistry_set.bin",
+     "sha256": "59c3a8adb8b77f7ecb1ce001f7d7663e5fd0f567d9fcec9006a68a56fce4cf2a"
+    },
+    {
+     "bytes": 950518,
+     "path": "models/chemistry_set/textures/chemistry_set_arm_1k.jpg",
+     "sha256": "cca7d3b4c30e8d0563934b59e0600e9659ce6c546b77705ca87c7ae5ffd3fd7a"
+    },
+    {
+     "bytes": 553332,
+     "path": "models/chemistry_set/textures/chemistry_set_diff_1k.jpg",
+     "sha256": "cf013f7898f70e1479b1b0fe774668b24cc7718983a9c7bb5eaa1670b0088b4b"
+    },
+    {
+     "bytes": 440776,
+     "path": "models/chemistry_set/textures/chemistry_set_nor_gl_1k.jpg",
+     "sha256": "8bccb3f526b30a60e46981ed8ea8cf40b6af40b0fde1f3c9b3f5a7e36579e0e8"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Chemistry Set",
+   "polycount": 41958,
+   "source": "https://polyhaven.com/a/chemistry_set",
+   "tags": [
+    "beaker",
+    "burette clamp",
+    "chemistry",
+    "collection: project_lighthouse",
+    "equipment",
+    "glassware",
+    "graduated cylinder",
+    "industrial",
+    "lab",
+    "laboratory",
+    "props",
+    "retort stand",
+    "science",
+    "test tubes",
+    "testing",
+    "tools"
+   ]
+  },
+  "circuit_board": {
+   "attribution_required": false,
+   "authors": [
+    "Benny Weimer"
+   ],
+   "bounds": {
+    "max": [
+     0.197,
+     0.072,
+     0.199
+    ],
+    "min": [
+     -0.207,
+     -0.006,
+     -0.199
+    ],
+    "size": {
+     "x": 0.404,
+     "y": 0.078,
+     "z": 0.397
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    403.5058617591858,
+    397.3844349384308,
+    78.29589396715164
+   ],
+   "file": "models/circuit_board/circuit_board_1k.gltf",
+   "files": [
+    {
+     "bytes": 4682,
+     "path": "models/circuit_board/circuit_board_1k.gltf",
+     "sha256": "ecba88dcee1fbb42564b5f5fd6a1924af3c9fa7e6bf4f4d1c22dd2fa593b71eb"
+    },
+    {
+     "bytes": 671316,
+     "path": "models/circuit_board/circuit_board.bin",
+     "sha256": "66b45f7311906705cef1625085fa8413818e145773be3560bf8cee26cb5d4108"
+    },
+    {
+     "bytes": 903261,
+     "path": "models/circuit_board/textures/circuit_board_arm_1k.jpg",
+     "sha256": "f6f1b9136f52dd83e37632b5458649766f7ad4b3ff4e968f70ed26361af01dc5"
+    },
+    {
+     "bytes": 855935,
+     "path": "models/circuit_board/textures/circuit_board_diff_1k.jpg",
+     "sha256": "c0481417d7cb35b5d6f2376a93ec8c7b609499b5f57a34d28e090e3ab9094544"
+    },
+    {
+     "bytes": 853499,
+     "path": "models/circuit_board/textures/circuit_board_nor_gl_1k.jpg",
+     "sha256": "eeb181c69783c68e255f13294a98f63f720b43a10ca5065fc476491363057831"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Circuit Board",
+   "polycount": 14430,
+   "source": "https://polyhaven.com/a/circuit_board",
+   "tags": [
+    "chip",
+    "circuit",
+    "collection: project_lighthouse",
+    "components",
+    "computer",
+    "connectors",
+    "electrical",
+    "electronics",
+    "motherboard",
+    "pc hardware",
+    "power",
+    "power supply",
+    "wiring"
+   ]
+  },
+  "classic_laptop": {
+   "attribution_required": false,
+   "authors": [
+    "Arrangemonk"
+   ],
+   "bounds": {
+    "max": [
+     0.326,
+     0.542,
+     0.244
+    ],
+    "min": [
+     -0.326,
+     -0.001,
+     -0.242
+    ],
+    "size": {
+     "x": 0.652,
+     "y": 0.543,
+     "z": 0.486
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    651.9346237182617,
+    485.9423041343689,
+    542.8108091000468
+   ],
+   "file": "models/classic_laptop/classic_laptop_1k.gltf",
+   "files": [
+    {
+     "bytes": 7496,
+     "path": "models/classic_laptop/classic_laptop_1k.gltf",
+     "sha256": "c78867ed92356fe03fd90b56438f3b141b5f8654672da52c6df7868eb820cf78"
+    },
+    {
+     "bytes": 508524,
+     "path": "models/classic_laptop/classic_laptop.bin",
+     "sha256": "0f1602f2fe856fd330e95df44af0fd9986aeac873343307c70e036041e789fb9"
+    },
+    {
+     "bytes": 697150,
+     "path": "models/classic_laptop/textures/classic_laptop_arm_1k.jpg",
+     "sha256": "e7d74932e0d40bf91fa9ef11f441cc94d9597b5c72721572b49b03109d0fe171"
+    },
+    {
+     "bytes": 524918,
+     "path": "models/classic_laptop/textures/classic_laptop_diff_1k.jpg",
+     "sha256": "0b0d4a2a991f8ee45effdb0c038af7348c6c731bc9a251e09095abde6cd34974"
+    },
+    {
+     "bytes": 445971,
+     "path": "models/classic_laptop/textures/classic_laptop_nor_gl_1k.jpg",
+     "sha256": "9e47604dc75d7ffe4f1e2265b76f9b5c4cb1c7e98d72e16e4656fecc44e5d1dd"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Classic Laptop",
+   "polycount": 14450,
+   "source": "https://polyhaven.com/a/classic_laptop",
+   "tags": [
+    "beige",
+    "collection: project_lighthouse",
+    "electronics",
+    "lcd",
+    "notebook",
+    "office",
+    "old",
+    "trackball",
+    "vintage"
+   ]
+  },
+  "clipboard": {
+   "attribution_required": false,
+   "authors": [
+    "ProgrammerOnCoffee"
+   ],
+   "bounds": {
+    "max": [
+     0.114,
+     0.039,
+     0.159
+    ],
+    "min": [
+     -0.114,
+     -0.003,
+     -0.178
+    ],
+    "size": {
+     "x": 0.229,
+     "y": 0.042,
+     "z": 0.337
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    228.6001443862915,
+    336.55010163784027,
+    41.990341851487756
+   ],
+   "file": "models/clipboard/clipboard_1k.gltf",
+   "files": [
+    {
+     "bytes": 2738,
+     "path": "models/clipboard/clipboard_1k.gltf",
+     "sha256": "82b06cce3894693d6e2f8d7bf760dbd9d59eca232cdfccda93dbeab7aa4b4549"
+    },
+    {
+     "bytes": 184512,
+     "path": "models/clipboard/clipboard.bin",
+     "sha256": "c108d9cc94bc513ff9f91077e02cbe9f49a96d4907abd06803e379508fd98bb2"
+    },
+    {
+     "bytes": 620747,
+     "path": "models/clipboard/textures/clipboard_arm_1k.jpg",
+     "sha256": "79658043713f9adb64d2dfc956e2818cda727d7a08fd85aa0967f1f4f9ce660f"
+    },
+    {
+     "bytes": 572026,
+     "path": "models/clipboard/textures/clipboard_diff_1k.jpg",
+     "sha256": "2e823a490f24a70ff76418c578871f08608bfc370f64f5068d833e5ee63b457a"
+    },
+    {
+     "bytes": 406898,
+     "path": "models/clipboard/textures/clipboard_nor_gl_1k.jpg",
+     "sha256": "ea6700ba026222656f47c654d1631f075aedb57d52977ca22bdf8d417e1eca07"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Clipboard",
+   "polycount": 6176,
+   "source": "https://polyhaven.com/a/clipboard",
+   "tags": [
+    "collection: project_lighthouse",
+    "desk",
+    "metal",
+    "office",
+    "props",
+    "scratched",
+    "stationery",
+    "writing"
+   ]
+  },
+  "covered_car": {
+   "attribution_required": false,
+   "authors": [
+    "MP"
+   ],
+   "bounds": {
+    "max": [
+     0.942,
+     1.411,
+     2.214
+    ],
+    "min": [
+     -0.847,
+     0.0,
+     -2.166
+    ],
+    "size": {
+     "x": 1.789,
+     "y": 1.411,
+     "z": 4.38
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1788.962960243225,
+    4380.25426864624,
+    1411.1130833625793
+   ],
+   "file": "models/covered_car/covered_car_1k.gltf",
+   "files": [
+    {
+     "bytes": 9687,
+     "path": "models/covered_car/covered_car_1k.gltf",
+     "sha256": "80b210b08673833a8085812b9ee71286213b2af92654886e5a1a368977265aa7"
+    },
+    {
+     "bytes": 394464,
+     "path": "models/covered_car/covered_car.bin",
+     "sha256": "dcbd7bf82d415e30d02c3e7056013b44729de7b712868b5ab9bf29f2b3b8bc57"
+    },
+    {
+     "bytes": 745781,
+     "path": "models/covered_car/textures/covered_car_arm_1k.jpg",
+     "sha256": "e77f73234311701dd8088ec572e61d4ec7838bd28e9ea13ffe5e28f79da8e085"
+    },
+    {
+     "bytes": 558004,
+     "path": "models/covered_car/textures/covered_car_diff_1k.jpg",
+     "sha256": "c4616a5c7c1327e4bc127b600e59d9dcb2123f8926f1570a1ca4a068d97f4d34"
+    },
+    {
+     "bytes": 641340,
+     "path": "models/covered_car/textures/covered_car_nor_gl_1k.jpg",
+     "sha256": "6769694abe28c53e5c35ad1cefdd462b56416e7d89a6bcf5a9d9f6c922b46d05"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Covered Car",
+   "polycount": 12592,
+   "source": "https://polyhaven.com/a/covered_car",
+   "tags": [
+    "automotive",
+    "car",
+    "collection: hidden_alley",
+    "garage",
+    "industrial",
+    "junkyard",
+    "mechanic",
+    "props",
+    "repair shop",
+    "scrapyard",
+    "stored",
+    "vehicle",
+    "workshop"
+   ]
+  },
+  "desk_lamp_arm_01": {
+   "attribution_required": false,
+   "authors": [
+    "Yann Kervran",
+    "Kuutti Siitonen"
+   ],
+   "bounds": {
+    "max": [
+     0.083,
+     0.805,
+     0.317
+    ],
+    "min": [
+     -0.118,
+     -0.088,
+     -0.297
+    ],
+    "size": {
+     "x": 0.202,
+     "y": 0.893,
+     "z": 0.614
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    617.3093914985657,
+    408.02252292633057,
+    879.0190517902374
+   ],
+   "file": "models/desk_lamp_arm_01/desk_lamp_arm_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 4453,
+     "path": "models/desk_lamp_arm_01/desk_lamp_arm_01_1k.gltf",
+     "sha256": "2ac8389afc1519449a9cfdf7efd9fa36780a2177bb47ab58f7a7dda7d247dc8c"
+    },
+    {
+     "bytes": 736804,
+     "path": "models/desk_lamp_arm_01/desk_lamp_arm_01.bin",
+     "sha256": "07f34e32abecbaa63d28b9d12d6a0eb82b775a0f50c92327655909d72ff8489b"
+    },
+    {
+     "bytes": 780379,
+     "path": "models/desk_lamp_arm_01/textures/desk_lamp_arm_01_arm_1k.jpg",
+     "sha256": "206404c79fb7dcf8e2c4558c13544342f87d2190526231a1750c3c9adc256fbc"
+    },
+    {
+     "bytes": 702522,
+     "path": "models/desk_lamp_arm_01/textures/desk_lamp_arm_01_diff_1k.jpg",
+     "sha256": "159eb178aba3271bd555cbe07ca36431d8af9a006f0b8e9d8c67030cbdc9e4d3"
+    },
+    {
+     "bytes": 651826,
+     "path": "models/desk_lamp_arm_01/textures/desk_lamp_arm_01_nor_gl_1k.jpg",
+     "sha256": "feefedc3835ecef3634e97a24977451671f8f57747a023f48cd14c84bc73513a"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Desk Lamp Arm 01",
+   "polycount": 25710,
+   "source": "https://polyhaven.com/a/desk_lamp_arm_01",
+   "tags": [
+    "arm",
+    "collection: the_shed",
+    "desk",
+    "fixed",
+    "industrial",
+    "lamp",
+    "light",
+    "lighting",
+    "mounted",
+    "rigged",
+    "table"
+   ]
+  },
+  "drawer_cabinet": {
+   "attribution_required": false,
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "bounds": {
+    "max": [
+     0.571,
+     1.881,
+     0.24
+    ],
+    "min": [
+     -0.571,
+     0.0,
+     -0.248
+    ],
+    "size": {
+     "x": 1.141,
+     "y": 1.881,
+     "z": 0.488
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1141.0778760910034,
+    488.08445036411285,
+    1881.253957748413
+   ],
+   "file": "models/drawer_cabinet/drawer_cabinet_1k.gltf",
+   "files": [
+    {
+     "bytes": 8031,
+     "path": "models/drawer_cabinet/drawer_cabinet_1k.gltf",
+     "sha256": "899581e6a041644139a138f909c6ba001684cc55b5d1702e08f01094e20d0617"
+    },
+    {
+     "bytes": 798852,
+     "path": "models/drawer_cabinet/drawer_cabinet.bin",
+     "sha256": "3460b9fe00ffbe779b7f7f2de3b159c214cfec275c06194add0eebd951ee14e9"
+    },
+    {
+     "bytes": 124942,
+     "path": "models/drawer_cabinet/textures/drawer_cabinet_arm_1k.jpg",
+     "sha256": "8f8eefaaadcee247204c5658c2f4d9cac598222336918b01eb48e4190317788c"
+    },
+    {
+     "bytes": 150011,
+     "path": "models/drawer_cabinet/textures/drawer_cabinet_diff_1k.jpg",
+     "sha256": "0fe270409b54a5609662dda14afaa94af4bd3267dcd83dd824e05fa880d96efb"
+    },
+    {
+     "bytes": 61593,
+     "path": "models/drawer_cabinet/textures/drawer_cabinet_nor_gl_1k.jpg",
+     "sha256": "26d0904ad341353e095ef619d157a5f416be014500475976f1144827cc849faa"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Drawer Cabinet",
+   "polycount": 26406,
+   "source": "https://polyhaven.com/a/drawer_cabinet",
+   "tags": [
+    "drawer",
+    "furniture",
+    "metal",
+    "modern",
+    "shelf",
+    "wood"
+   ]
+  },
+  "drill_press_01": {
+   "attribution_required": false,
+   "authors": [
+    "Viktor"
+   ],
+   "bounds": {
+    "max": [
+     0.16,
+     0.902,
+     0.246
+    ],
+    "min": [
+     -0.206,
+     0.0,
+     -0.353
+    ],
+    "size": {
+     "x": 0.366,
+     "y": 0.902,
+     "z": 0.599
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    365.8628612756729,
+    598.7853109836578,
+    901.5651196241379
+   ],
+   "file": "models/drill_press_01/drill_press_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 21382,
+     "path": "models/drill_press_01/drill_press_01_1k.gltf",
+     "sha256": "36f27d2d25c748b9d6a7ecbad1603435c23d2b08e66a33daf6ed70b06a9f6e93"
+    },
+    {
+     "bytes": 1911136,
+     "path": "models/drill_press_01/drill_press_01.bin",
+     "sha256": "3c786cf21c206d1edb7df970067421fa692bbc1a941b279cd21605c33057f9ad"
+    },
+    {
+     "bytes": 817996,
+     "path": "models/drill_press_01/textures/drill_press_01_arm_1k.jpg",
+     "sha256": "fd35ad618059e8e253ca832828ad781850e93d98ce41fcab490648b62645065f"
+    },
+    {
+     "bytes": 610938,
+     "path": "models/drill_press_01/textures/drill_press_01_diff_1k.jpg",
+     "sha256": "bc0971499313e295fa25279a41c3f0891df644c1d09bdefee0c7bbe9407c5aaf"
+    },
+    {
+     "bytes": 672092,
+     "path": "models/drill_press_01/textures/drill_press_01_nor_gl_1k.jpg",
+     "sha256": "2d835501d523e299d9503389465a4c528ce8442efafa26d38fba3c6abc44bee8"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Drill Press 01",
+   "polycount": 58526,
+   "source": "https://polyhaven.com/a/drill_press_01",
+   "tags": [
+    "appliances",
+    "chuck",
+    "collection: project_lighthouse",
+    "construction",
+    "electronics",
+    "garage",
+    "industrial",
+    "machinery",
+    "tools",
+    "workshop"
+   ]
+  },
+  "executive": {
+   "animations": [
+    "check_documents",
+    "hand_in",
+    "hand_out",
+    "idle_breathe",
+    "idle_look_around",
+    "idle_look_around_2",
+    "idle_neutral",
+    "idle_roll_head",
+    "note_documents",
+    "phone_listen",
+    "phone_talk",
+    "pick_up",
+    "present_left",
+    "present_left_2",
+    "present_right",
+    "read_documents",
+    "read_file",
+    "read_newspaper",
+    "shrug",
+    "sit_down",
+    "sit_idle",
+    "sit_look_around",
+    "sit_think",
+    "stand_up",
+    "talk_assured",
+    "talk_neutral",
+    "talk_neutral_2",
+    "talk_relaxed",
+    "think",
+    "turn_left",
+    "turn_right",
+    "walk",
+    "walk_slow",
+    "walk_start",
+    "walk_stop",
+    "walk_stroll",
+    "work_mid",
+    "work_table"
+   ],
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "bounds": {
+    "max": [
+     0.001,
+     0.913,
+     0.007
+    ],
+    "min": [
+     -0.002,
+     0.895,
+     -0.007
+    ],
+    "size": {
+     "x": 0.004,
+     "y": 0.018,
+     "z": 0.013
+    }
+   },
+   "category": "rocketbox-avatar",
+   "derived_from": "Business_Male_02",
+   "description": "Reusable business character for offices, boardrooms, courtrooms.",
+   "file": "characters/executive/executive.glb",
+   "files": [
+    {
+     "bytes": 1233752,
+     "path": "characters/executive/executive.glb",
+     "sha256": "a950f80fb34a60727012fd2de0b07d08ffea0a44a8ff5ab22c8abb63a56c15c1"
+    }
+   ],
+   "kind": "character",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "modifications": "1024px JPEG/PNG textures; converted FBX to GLB; glasses added for investigator",
+   "name": "Capital Unmade executive",
+   "skinned": true,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Avatars/Professions/Business_Male_02"
+  },
+  "filmstrip_projector_8mm": {
+   "attribution_required": false,
+   "authors": [
+    "PeterM"
+   ],
+   "bounds": {
+    "max": [
+     0.1,
+     0.345,
+     0.322
+    ],
+    "min": [
+     -0.154,
+     0.0,
+     -0.281
+    ],
+    "size": {
+     "x": 0.254,
+     "y": 0.345,
+     "z": 0.603
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    253.67923080921173,
+    602.6187837123871,
+    345.4076647758484
+   ],
+   "file": "models/filmstrip_projector_8mm/filmstrip_projector_8mm_1k.gltf",
+   "files": [
+    {
+     "bytes": 27195,
+     "path": "models/filmstrip_projector_8mm/filmstrip_projector_8mm_1k.gltf",
+     "sha256": "dc30aca1cb04428207e92d6b3d2b032cc854fdb1a157aca5ea2570a75b883488"
+    },
+    {
+     "bytes": 1088504,
+     "path": "models/filmstrip_projector_8mm/filmstrip_projector_8mm.bin",
+     "sha256": "2c41210e7fb412e1484290ef44834b5c99040b31e1b1f48ccee7fdc49e53faba"
+    },
+    {
+     "bytes": 835281,
+     "path": "models/filmstrip_projector_8mm/textures/filmstrip_projector_8mm_arm_1k.jpg",
+     "sha256": "388fe49eadb464e5b95ae8415cc087addacdfabcb60da2a9b71c9db36e2b85d4"
+    },
+    {
+     "bytes": 533640,
+     "path": "models/filmstrip_projector_8mm/textures/filmstrip_projector_8mm_diff_1k.jpg",
+     "sha256": "a8140e030bf8518c865d9ff13d99e55bc931ff854cf0ed1103e1328984e75862"
+    },
+    {
+     "bytes": 636895,
+     "path": "models/filmstrip_projector_8mm/textures/filmstrip_projector_8mm_nor_gl_1k.jpg",
+     "sha256": "c6a3fa4e056e994c50894f58fb8a00a22c6d57eb6a201b6da91fb7f2d8312c4c"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Filmstrip Projector 8mm",
+   "polycount": 32697,
+   "source": "https://polyhaven.com/a/filmstrip_projector_8mm",
+   "tags": [
+    "antique",
+    "appliances",
+    "collection: project_lighthouse",
+    "electronics",
+    "film",
+    "movie",
+    "old",
+    "retro",
+    "theater",
+    "vintage"
+   ]
+  },
+  "hand_truck": {
+   "attribution_required": false,
+   "authors": [
+    "Mutanzom3D"
+   ],
+   "bounds": {
+    "max": [
+     0.297,
+     1.402,
+     0.597
+    ],
+    "min": [
+     -0.297,
+     -0.0,
+     -0.096
+    ],
+    "size": {
+     "x": 0.593,
+     "y": 1.403,
+     "z": 0.693
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    593.2528674602509,
+    692.5271153450012,
+    1402.51275151968
+   ],
+   "file": "models/hand_truck/hand_truck_1k.gltf",
+   "files": [
+    {
+     "bytes": 2754,
+     "path": "models/hand_truck/hand_truck_1k.gltf",
+     "sha256": "303029ba829f2975ebed80f6f36e38d57cec87379e7214fcfb7d8e6e921c8e58"
+    },
+    {
+     "bytes": 535704,
+     "path": "models/hand_truck/hand_truck.bin",
+     "sha256": "2a7ca50cdfac207defa68f71600f37e7cdd05d35bc94139df5269ea7d8b7a214"
+    },
+    {
+     "bytes": 894412,
+     "path": "models/hand_truck/textures/hand_truck_arm_1k.jpg",
+     "sha256": "30ceadb1fa303f36dc0372a5681203e69715546219838e1bc0634c274407204c"
+    },
+    {
+     "bytes": 802329,
+     "path": "models/hand_truck/textures/hand_truck_diff_1k.jpg",
+     "sha256": "a1c528e0c88a03a96b89215eab228083f9dd66a502174936bccc0fe427ce345a"
+    },
+    {
+     "bytes": 944148,
+     "path": "models/hand_truck/textures/hand_truck_nor_gl_1k.jpg",
+     "sha256": "8674bbaa5562c24efceef0ab77f374ffe32fa583ef5dc2a44846305aa0fd8f79"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Hand Truck",
+   "polycount": 13220,
+   "source": "https://polyhaven.com/a/hand_truck",
+   "tags": [
+    "cart",
+    "collection: project_lighthouse",
+    "dolly",
+    "factory",
+    "freight",
+    "garage",
+    "industrial",
+    "load carrier",
+    "portable trolley",
+    "props",
+    "sack truck",
+    "storage",
+    "tool",
+    "warehouse",
+    "warehouse equipment"
+   ]
+  },
+  "hdri_brown_photostudio_02": {
+   "attribution_required": false,
+   "authors": [
+    "Sergej Majboroda"
+   ],
+   "category": "polyhaven-hdri",
+   "file": "hdri/brown_photostudio_02_1k.hdr",
+   "files": [
+    {
+     "bytes": 1648130,
+     "path": "hdri/brown_photostudio_02_1k.hdr",
+     "sha256": "469abc5e6035b6c450bae8adbb448f8d1fa7c51d9e384e501516c28352c91b58"
+    }
+   ],
+   "hdri_id": "brown_photostudio_02",
+   "kind": "hdri",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Brown Photostudio 02",
+   "source": "https://polyhaven.com/a/brown_photostudio_02",
+   "tags": [
+    "artificial light",
+    "indoor",
+    "medium contrast",
+    "natural light",
+    "studio",
+    "urban"
+   ]
+  },
+  "hdri_empty_workshop": {
+   "attribution_required": false,
+   "authors": [
+    "Sergej Majboroda"
+   ],
+   "category": "polyhaven-hdri",
+   "file": "hdri/empty_workshop_1k.hdr",
+   "files": [
+    {
+     "bytes": 1719455,
+     "path": "hdri/empty_workshop_1k.hdr",
+     "sha256": "16e32fda97c5b77b5e591d7cb1f8093e4336542385d7b04a69f772d2cd6c64cc"
+    }
+   ],
+   "hdri_id": "empty_workshop",
+   "kind": "hdri",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Empty Workshop",
+   "source": "https://polyhaven.com/a/empty_workshop",
+   "tags": [
+    "indoor",
+    "medium contrast",
+    "midday",
+    "natural light",
+    "urban"
+   ]
+  },
+  "hdri_machine_shop_01": {
+   "attribution_required": false,
+   "authors": [
+    "Sergej Majboroda"
+   ],
+   "category": "polyhaven-hdri",
+   "file": "hdri/machine_shop_01_1k.hdr",
+   "files": [
+    {
+     "bytes": 1779643,
+     "path": "hdri/machine_shop_01_1k.hdr",
+     "sha256": "0c4b0aef41f93bd9f3ab598e8ca87c46813b67505d49331d42c86fde0f8d6b63"
+    }
+   ],
+   "hdri_id": "machine_shop_01",
+   "kind": "hdri",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Machine Shop 01",
+   "source": "https://polyhaven.com/a/machine_shop_01",
+   "tags": [
+    "indoor",
+    "medium contrast",
+    "natural light",
+    "urban"
+   ]
+  },
+  "industrial_caged_sconce": {
+   "attribution_required": false,
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "bounds": {
+    "max": [
+     0.605,
+     0.808,
+     0.327
+    ],
+    "min": [
+     -0.605,
+     -0.105,
+     -0.063
+    ],
+    "size": {
+     "x": 1.21,
+     "y": 0.913,
+     "z": 0.389
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1210.1812362670898,
+    389.4345611333847,
+    912.8422662615776
+   ],
+   "file": "models/industrial_caged_sconce/industrial_caged_sconce_1k.gltf",
+   "files": [
+    {
+     "bytes": 18429,
+     "path": "models/industrial_caged_sconce/industrial_caged_sconce_1k.gltf",
+     "sha256": "a2fa6163a5eab0e3f00815a39d0be5f75985c899ca2ed60420e8d77f9c5e086b"
+    },
+    {
+     "bytes": 949472,
+     "path": "models/industrial_caged_sconce/industrial_caged_sconce.bin",
+     "sha256": "fc14f0b5210c1de70ac25e535b676fb1e74e0c10c1901f09992b038f2139ab2a"
+    },
+    {
+     "bytes": 770330,
+     "path": "models/industrial_caged_sconce/textures/industrial_caged_sconce_arm_1k.jpg",
+     "sha256": "e26d1438541367d9899a56d77d5e1852dc3035222abb431bba780b721fbc7cbe"
+    },
+    {
+     "bytes": 621431,
+     "path": "models/industrial_caged_sconce/textures/industrial_caged_sconce_diff_1k.jpg",
+     "sha256": "3f6e0006d15a49e144a98b679d4ba1d0af52bb578f01c5ecd4b663837a4ac08c"
+    },
+    {
+     "bytes": 49946,
+     "path": "models/industrial_caged_sconce/textures/industrial_caged_sconce_emissive_1k.jpg",
+     "sha256": "0cedf24e7ca8589b3598101ed571e8db51ae4985b45d46326adc7acd5d3ba82d"
+    },
+    {
+     "bytes": 715927,
+     "path": "models/industrial_caged_sconce/textures/industrial_caged_sconce_nor_gl_1k.jpg",
+     "sha256": "7253ba8d4bcca20479a8bf18e2e2b3fb47b319f5339f40eaffba3677d9886314"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Industrial Caged Sconce",
+   "polycount": 26576,
+   "source": "https://polyhaven.com/a/industrial_caged_sconce",
+   "tags": [
+    "bunker",
+    "caged lamp",
+    "collection: project_lighthouse",
+    "factory",
+    "guarded light",
+    "heavy duty",
+    "industrial",
+    "lighting",
+    "modular",
+    "pipe fixture",
+    "utility lighting",
+    "wall light",
+    "warehouse"
+   ]
+  },
+  "industrial_microscope": {
+   "attribution_required": false,
+   "authors": [
+    "Lukas Walzer"
+   ],
+   "bounds": {
+    "max": [
+     0.121,
+     0.46,
+     0.167
+    ],
+    "min": [
+     -0.094,
+     -0.002,
+     -0.331
+    ],
+    "size": {
+     "x": 0.215,
+     "y": 0.462,
+     "z": 0.498
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    214.53481912612915,
+    498.0906546115875,
+    461.7440301226452
+   ],
+   "file": "models/industrial_microscope/industrial_microscope_1k.gltf",
+   "files": [
+    {
+     "bytes": 4270,
+     "path": "models/industrial_microscope/industrial_microscope_1k.gltf",
+     "sha256": "91151cd484cf8f991c822f53a48487b8fa0a228cd7ccf63fbba625e1d70abb2a"
+    },
+    {
+     "bytes": 602404,
+     "path": "models/industrial_microscope/industrial_microscope.bin",
+     "sha256": "a99e95a04673b96f7d6eb8cd68e204a76abde77c7dad3bcaea79e55219aeea40"
+    },
+    {
+     "bytes": 775071,
+     "path": "models/industrial_microscope/textures/industrial_microscope_arm_1k.jpg",
+     "sha256": "01f0df732a82c90f552be5ba08ab7a58fdb62d63b2989fa7333f23e75322949e"
+    },
+    {
+     "bytes": 508322,
+     "path": "models/industrial_microscope/textures/industrial_microscope_diff_1k.jpg",
+     "sha256": "a870e4533ae2f24c217c0744097436e7914946ffbda88ee054d0ee5c03054973"
+    },
+    {
+     "bytes": 566472,
+     "path": "models/industrial_microscope/textures/industrial_microscope_nor_gl_1k.jpg",
+     "sha256": "ae31cce984a953bef60919c56bbc0b159cafeab96145f264937b6188e5b987ec"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Industrial Microscope",
+   "polycount": 16598,
+   "source": "https://polyhaven.com/a/industrial_microscope",
+   "tags": [
+    "appliances",
+    "collection: project_lighthouse",
+    "equipment",
+    "industrial",
+    "lab",
+    "laboratory",
+    "optical",
+    "science",
+    "testing",
+    "tools"
+   ]
+  },
+  "industrial_pipe_lamp": {
+   "attribution_required": false,
+   "authors": [
+    "Mateusz Sadek"
+   ],
+   "bounds": {
+    "max": [
+     0.091,
+     0.364,
+     0.135
+    ],
+    "min": [
+     -0.091,
+     -0.0,
+     -0.127
+    ],
+    "size": {
+     "x": 0.183,
+     "y": 0.364,
+     "z": 0.262
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    182.99034982919693,
+    262.07105815410614,
+    364.1493618488312
+   ],
+   "file": "models/industrial_pipe_lamp/industrial_pipe_lamp_1k.gltf",
+   "files": [
+    {
+     "bytes": 7419,
+     "path": "models/industrial_pipe_lamp/industrial_pipe_lamp_1k.gltf",
+     "sha256": "c5a84037c9183d2966c5659213a0d5190f8fce305153829d81028f6589330af7"
+    },
+    {
+     "bytes": 282476,
+     "path": "models/industrial_pipe_lamp/industrial_pipe_lamp.bin",
+     "sha256": "75690aa977d3bb011633ed649e058eb43ffef283f3a374f4842e411b25f82775"
+    },
+    {
+     "bytes": 771842,
+     "path": "models/industrial_pipe_lamp/textures/industrial_pipe_lamp_arm_1k.jpg",
+     "sha256": "ed862bc1d71322cd38efde6e4b1aa6b24b9e85eb950b7e0fc82a98b1c619f7fa"
+    },
+    {
+     "bytes": 716999,
+     "path": "models/industrial_pipe_lamp/textures/industrial_pipe_lamp_diff_1k.jpg",
+     "sha256": "630c5732f1027a6acd369bac3b44c040ecbaff8f21e491a480c36715f15205ce"
+    },
+    {
+     "bytes": 26599,
+     "path": "models/industrial_pipe_lamp/textures/industrial_pipe_lamp_emission_1k.jpg",
+     "sha256": "fca3fb29d89214d49842cde79125727ff308b4ba1b3912c5ebcc65846cd0cc10"
+    },
+    {
+     "bytes": 602864,
+     "path": "models/industrial_pipe_lamp/textures/industrial_pipe_lamp_nor_gl_1k.jpg",
+     "sha256": "deb1517375d6a054671990ae63735b8b2808038c7406136f0a61ee848acd3377"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Industrial Pipe Lamp",
+   "polycount": 8626,
+   "source": "https://polyhaven.com/a/industrial_pipe_lamp",
+   "tags": [
+    "collection: project_lighthouse",
+    "desk light",
+    "industrial",
+    "lamp",
+    "lighting",
+    "mechanical",
+    "metal",
+    "workshop lamp"
+   ]
+  },
+  "industrial_storage_cart": {
+   "attribution_required": false,
+   "authors": [
+    "Jule Bielitz"
+   ],
+   "bounds": {
+    "max": [
+     0.802,
+     1.38,
+     0.551
+    ],
+    "min": [
+     -0.802,
+     0.002,
+     -0.551
+    ],
+    "size": {
+     "x": 1.603,
+     "y": 1.377,
+     "z": 1.103
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1603.3486723899841,
+    1102.7454733848572,
+    1377.3844093084335
+   ],
+   "file": "models/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+   "files": [
+    {
+     "bytes": 2878,
+     "path": "models/industrial_storage_cart/industrial_storage_cart_1k.gltf",
+     "sha256": "f420b66b2e56513542b9598f038eb5f5ce120746735997807e58552049884043"
+    },
+    {
+     "bytes": 664580,
+     "path": "models/industrial_storage_cart/industrial_storage_cart.bin",
+     "sha256": "ae46bc3aceda8234515054b3b4595db14e7eb72148100b5c2cafe1de7393410c"
+    },
+    {
+     "bytes": 849352,
+     "path": "models/industrial_storage_cart/textures/industrial_storage_cart_arm_1k.jpg",
+     "sha256": "956ee8d02021aba0b5fdbf393029b0aaabd7d29076caa3a5678e394f79adcca1"
+    },
+    {
+     "bytes": 553691,
+     "path": "models/industrial_storage_cart/textures/industrial_storage_cart_diff_1k.jpg",
+     "sha256": "7e779d7f7385307ebb332aec41bafff10c21972aaf92382f30cacb16957e7d37"
+    },
+    {
+     "bytes": 567119,
+     "path": "models/industrial_storage_cart/textures/industrial_storage_cart_nor_gl_1k.jpg",
+     "sha256": "a4fcd4309516e6005b5f3636399bd801df72fc75986831fad9cc5c31b737070a"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Industrial Storage Cart",
+   "polycount": 18902,
+   "source": "https://polyhaven.com/a/industrial_storage_cart",
+   "tags": [
+    "casters",
+    "collection: project_lighthouse",
+    "container",
+    "furniture",
+    "garage",
+    "industrial",
+    "metal",
+    "old",
+    "rolling",
+    "rusted",
+    "shed",
+    "steel",
+    "table",
+    "workbench",
+    "workshop"
+   ]
+  },
+  "investigator": {
+   "animations": [
+    "check_documents",
+    "hand_in",
+    "hand_out",
+    "idle_breathe",
+    "idle_look_around",
+    "idle_look_around_2",
+    "idle_neutral",
+    "idle_roll_head",
+    "note_documents",
+    "phone_listen",
+    "phone_talk",
+    "pick_up",
+    "present_left",
+    "present_left_2",
+    "present_right",
+    "read_documents",
+    "read_file",
+    "read_newspaper",
+    "shrug",
+    "sit_down",
+    "sit_idle",
+    "sit_look_around",
+    "sit_think",
+    "stand_up",
+    "talk_assured",
+    "talk_neutral",
+    "talk_neutral_2",
+    "talk_relaxed",
+    "think",
+    "turn_left",
+    "turn_right",
+    "walk",
+    "walk_slow",
+    "walk_start",
+    "walk_stop",
+    "walk_stroll",
+    "work_mid",
+    "work_table"
+   ],
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "bounds": {
+    "max": [
+     0.001,
+     0.913,
+     0.007
+    ],
+    "min": [
+     -0.002,
+     0.895,
+     -0.007
+    ],
+    "size": {
+     "x": 0.004,
+     "y": 0.018,
+     "z": 0.013
+    }
+   },
+   "category": "rocketbox-avatar",
+   "derived_from": "Business_Male_01",
+   "description": "Capital Unmade recurring investigator: dark hair, dark suit, thin wire-frame glasses skinned to Bip01 Head.",
+   "file": "characters/investigator/investigator.glb",
+   "files": [
+    {
+     "bytes": 1462636,
+     "path": "characters/investigator/investigator.glb",
+     "sha256": "149a12f1eed09cf069618c3beee652411c819a3574b68c8824ade70d408b4f54"
+    }
+   ],
+   "kind": "character",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "modifications": "1024px JPEG/PNG textures; converted FBX to GLB; glasses added for investigator",
+   "name": "Capital Unmade investigator",
+   "skinned": true,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Avatars/Professions/Business_Male_01"
+  },
+  "metal_office_desk": {
+   "attribution_required": false,
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "bounds": {
+    "max": [
+     1.0,
+     0.788,
+     0.478
+    ],
+    "min": [
+     -1.0,
+     0.0,
+     -0.469
+    ],
+    "size": {
+     "x": 2.0,
+     "y": 0.788,
+     "z": 0.947
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    2000.0003576278687,
+    947.2135305404663,
+    787.5000089406967
+   ],
+   "file": "models/metal_office_desk/metal_office_desk_1k.gltf",
+   "files": [
+    {
+     "bytes": 13510,
+     "path": "models/metal_office_desk/metal_office_desk_1k.gltf",
+     "sha256": "f07032a5ee89aacceebf10fd9fa192c22775ae81861cfb0bdb1594497179373c"
+    },
+    {
+     "bytes": 229700,
+     "path": "models/metal_office_desk/metal_office_desk.bin",
+     "sha256": "65b558f41a75ad4822e31cc2a97eb34ed359199279a6bfbd650deb27cef78767"
+    },
+    {
+     "bytes": 721614,
+     "path": "models/metal_office_desk/textures/metal_office_desk_arm_1k.jpg",
+     "sha256": "752916dd9bf8a163dc7e0d3673900791ee6d558bbe23894263ac92b42387f51b"
+    },
+    {
+     "bytes": 470831,
+     "path": "models/metal_office_desk/textures/metal_office_desk_diff_1k.jpg",
+     "sha256": "1f02e3e77e8f82a3600664c991bd45c1c187452d61e9ede4336c6f90f7fa3139"
+    },
+    {
+     "bytes": 170875,
+     "path": "models/metal_office_desk/textures/metal_office_desk_nor_gl_1k.jpg",
+     "sha256": "f57eb004937e46392151b803e0cb1d88983958d01ad11d93df78a82cfcc6c407"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Metal Office Desk",
+   "polycount": 6898,
+   "source": "https://polyhaven.com/a/metal_office_desk",
+   "tags": [
+    "collection: project_lighthouse",
+    "dirty",
+    "furniture",
+    "industrial",
+    "metal",
+    "office",
+    "old",
+    "rectangular",
+    "scratched",
+    "table",
+    "vintage"
+   ]
+  },
+  "mid_century_lounge_chair": {
+   "attribution_required": false,
+   "authors": [
+    "Kuutti Siitonen"
+   ],
+   "bounds": {
+    "max": [
+     0.504,
+     1.169,
+     0.529
+    ],
+    "min": [
+     -0.504,
+     -0.0,
+     -0.661
+    ],
+    "size": {
+     "x": 1.009,
+     "y": 1.169,
+     "z": 1.19
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1008.6143612861633,
+    1190.310776233673,
+    1169.0847246776136
+   ],
+   "file": "models/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+   "files": [
+    {
+     "bytes": 2884,
+     "path": "models/mid_century_lounge_chair/mid_century_lounge_chair_1k.gltf",
+     "sha256": "47c5769ee4dfa350e2506a6a76d8ef58a1e1060344acda35c503ddff46645d26"
+    },
+    {
+     "bytes": 171384,
+     "path": "models/mid_century_lounge_chair/mid_century_lounge_chair.bin",
+     "sha256": "26346cdc548ad74b1b6db5734c8c231c3c740656b012de2cc3bbc2b3b975200c"
+    },
+    {
+     "bytes": 636493,
+     "path": "models/mid_century_lounge_chair/textures/mid_century_lounge_chair_arm_1k.jpg",
+     "sha256": "9fa5fa4af5306576a3a27886767feec5431f41d94df9119f2ccced8f0b024f1a"
+    },
+    {
+     "bytes": 627298,
+     "path": "models/mid_century_lounge_chair/textures/mid_century_lounge_chair_diff_1k.jpg",
+     "sha256": "ae1f80e964426b49f70b402403c444a655bdaa363d8d43fee5b57fcb3b492c54"
+    },
+    {
+     "bytes": 648960,
+     "path": "models/mid_century_lounge_chair/textures/mid_century_lounge_chair_nor_gl_1k.jpg",
+     "sha256": "4bb4b325e4478f5d9063e4e061cf34bc6ccc3067abda608c1548c4a367f50397"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Mid Century Lounge Chair",
+   "polycount": 6148,
+   "source": "https://polyhaven.com/a/mid_century_lounge_chair",
+   "tags": [
+    "architecture",
+    "classy",
+    "comfort",
+    "couch",
+    "furniture",
+    "home decor",
+    "interior design",
+    "leather",
+    "living room",
+    "lounge",
+    "modern",
+    "recliner",
+    "retro",
+    "seating",
+    "stylish",
+    "wooden"
+   ]
+  },
+  "modern_arm_chair_01": {
+   "attribution_required": false,
+   "authors": [
+    "Vibrant Nordic"
+   ],
+   "bounds": {
+    "max": [
+     0.414,
+     1.023,
+     0.411
+    ],
+    "min": [
+     -0.407,
+     0.0,
+     -0.575
+    ],
+    "size": {
+     "x": 0.82,
+     "y": 1.023,
+     "z": 0.987
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    820.3444182872772,
+    986.5616858005524,
+    1022.8520567470696
+   ],
+   "file": "models/modern_arm_chair_01/modern_arm_chair_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 5121,
+     "path": "models/modern_arm_chair_01/modern_arm_chair_01_1k.gltf",
+     "sha256": "d31be520add2603447b43acedbdacf9516866f7c89e9ea9230c9edbac9cc6e6a"
+    },
+    {
+     "bytes": 240728,
+     "path": "models/modern_arm_chair_01/modern_arm_chair_01.bin",
+     "sha256": "8755f2f498c0bb165660379d1b045465751c16bbeaf553c8dd76bb14c16d1ff6"
+    },
+    {
+     "bytes": 577931,
+     "path": "models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_arm_1k.jpg",
+     "sha256": "c76b65200a52cf649a865baf7f879dc34277b923edaac7ec8164eaf7c51c935d"
+    },
+    {
+     "bytes": 460937,
+     "path": "models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_diff_1k.jpg",
+     "sha256": "6291421a8db6cd9bbbc8c141aa087465d698427249f813d24c6e5ccdbf0bf536"
+    },
+    {
+     "bytes": 560864,
+     "path": "models/modern_arm_chair_01/textures/modern_arm_chair_01_legs_nor_gl_1k.jpg",
+     "sha256": "af328e8530884907cf0d38a675338bb4e2b03c56ed2d21eb5abf505bb67c11de"
+    },
+    {
+     "bytes": 321223,
+     "path": "models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_arm_1k.jpg",
+     "sha256": "fec333290ddfd70e78428251874d30d5410d6d0a956dd84922b0d3f3596e4b7a"
+    },
+    {
+     "bytes": 228851,
+     "path": "models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_diff_1k.jpg",
+     "sha256": "f1935436b460ad5c03ac7ff9d1e1b4aaedcdc9a503d79c257beb8cdac2e9e1f7"
+    },
+    {
+     "bytes": 302377,
+     "path": "models/modern_arm_chair_01/textures/modern_arm_chair_01_pillow_nor_gl_1k.jpg",
+     "sha256": "2717b9d22e1d3533e3c7436a0230b00b1d25bf396246679825c8db08edaba0a8"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Modern Arm Chair 01",
+   "polycount": 8916,
+   "source": "https://polyhaven.com/a/modern_arm_chair_01",
+   "tags": [
+    "chair",
+    "contemporary",
+    "fancy",
+    "furniture",
+    "leather",
+    "lounge",
+    "modern",
+    "office",
+    "seating",
+    "wood",
+    "wooden"
+   ]
+  },
+  "modular_factory_facade": {
+   "attribution_required": false,
+   "authors": [
+    "James Ray Cock"
+   ],
+   "bounds": {
+    "max": [
+     23.0,
+     27.0,
+     0.21
+    ],
+    "min": [
+     -30.33,
+     -2.0,
+     -5.146
+    ],
+    "size": {
+     "x": 53.33,
+     "y": 29.0,
+     "z": 5.356
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    53329.99801635742,
+    5356.249764561653,
+    29000
+   ],
+   "file": "models/modular_factory_facade/modular_factory_facade_1k.gltf",
+   "files": [
+    {
+     "bytes": 372666,
+     "path": "models/modular_factory_facade/modular_factory_facade_1k.gltf",
+     "sha256": "41ff58b722f9cb3e9db8bcacae3163946603ae99a1d42bb6f9045d7c4ec0f179"
+    },
+    {
+     "bytes": 6269260,
+     "path": "models/modular_factory_facade/modular_factory_facade.bin",
+     "sha256": "12702fb065a838695e0621e1aac3947af92d32c439fb965c8b0563ad691fed70"
+    },
+    {
+     "bytes": 726245,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_brick_arm_1k.jpg",
+     "sha256": "322cba4e6b03e39fa2a57335deddfbda6d819f8b29b108b9000790ded99b0d95"
+    },
+    {
+     "bytes": 1115986,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_brick_diff_1k.jpg",
+     "sha256": "852b01c61efc07fd8e60e59767657ef51112bf65f5eaf184f02c27ea5170582d"
+    },
+    {
+     "bytes": 1052229,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_brick_nor_gl_1k.jpg",
+     "sha256": "1168796e949c5ce3957142e86bce1d09531466aaea90dc46cbc3f3225cbdd78e"
+    },
+    {
+     "bytes": 723782,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_doors_arm_1k.jpg",
+     "sha256": "794b16de5bd2aae6431fd8aee7b10b3b1095bbe89b233a158a1e031e0a27c4e3"
+    },
+    {
+     "bytes": 570733,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_doors_diff_1k.jpg",
+     "sha256": "157b59b9d1c929e51e2747f4f9481389743acba539308cecbb98c17294b6c7e1"
+    },
+    {
+     "bytes": 488916,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_doors_nor_gl_1k.jpg",
+     "sha256": "1e3bdff6d4b30cb26e901d6d14e42d398aeacfb46767900404eb38ec5ba016dc"
+    },
+    {
+     "bytes": 682331,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_garage_arm_1k.jpg",
+     "sha256": "a72cfa9020a0a7aad2476b2ceb3c60dc21ac69d4e9026dcddc82710e6784b40f"
+    },
+    {
+     "bytes": 588149,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_garage_diff_1k.jpg",
+     "sha256": "d1cf6239c7364900b02279600937a4c9bf0a21d315efabf18f16d5637020e39f"
+    },
+    {
+     "bytes": 752068,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_garage_nor_gl_1k.jpg",
+     "sha256": "e8ac6265622fb8c8df454ae02a75746bc37ded0d4533dbe65fa275d0e40f28ba"
+    },
+    {
+     "bytes": 733418,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_trim_01_arm_1k.jpg",
+     "sha256": "0ab1657c75a9b5beb3d5552adfafccdd5174c391f20ccd6c0b41939c1a8bfe3f"
+    },
+    {
+     "bytes": 617348,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_trim_01_diff_1k.jpg",
+     "sha256": "beff49832938c5493a4b5bbb82eeabd138c29c6523e5228e006f702859bbc87f"
+    },
+    {
+     "bytes": 827556,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_trim_01_nor_gl_1k.jpg",
+     "sha256": "05441cf545c9d5f6786cd191e9b3b627668b1176e155d1fae7fbe28f6a8d3802"
+    },
+    {
+     "bytes": 873236,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_windows_arm_1k.jpg",
+     "sha256": "7bfc0d579188dd88bb2d8962ae81402e6ccabff244709e68ba3be4cc5d500d0d"
+    },
+    {
+     "bytes": 619613,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_windows_diff_1k.jpg",
+     "sha256": "d361dacbd23095dacf1d82eb5a509a305c44b007f8adfb221dc2e5efe56180e0"
+    },
+    {
+     "bytes": 612643,
+     "path": "models/modular_factory_facade/textures/modular_factory_facade_windows_nor_gl_1k.jpg",
+     "sha256": "4dc9e4a6b97d5384849faeebca87eae9f6736664971c6c10a41fc19bd01fc106"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Modular Factory Facade",
+   "polycount": 175014,
+   "source": "https://polyhaven.com/a/modular_factory_facade",
+   "tags": [
+    "architecture",
+    "buildings",
+    "collection: hidden_alley",
+    "exterior",
+    "facade",
+    "factory",
+    "industrial",
+    "modular",
+    "structures",
+    "warehouse"
+   ]
+  },
+  "modular_urban_apartments_facade": {
+   "attribution_required": false,
+   "authors": [
+    "James Ray Cock"
+   ],
+   "bounds": {
+    "max": [
+     27.0,
+     15.0,
+     0.425
+    ],
+    "min": [
+     -24.53,
+     -2.0,
+     -6.24
+    ],
+    "size": {
+     "x": 51.53,
+     "y": 17.0,
+     "z": 6.665
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    51529.99687194824,
+    6664.999693632126,
+    17000
+   ],
+   "file": "models/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+   "files": [
+    {
+     "bytes": 270799,
+     "path": "models/modular_urban_apartments_facade/modular_urban_apartments_facade_1k.gltf",
+     "sha256": "1a5a17dffd27fb9e1236dea7e51c4e0393a9d88ed0885a0621e67a37f80b27eb"
+    },
+    {
+     "bytes": 8168772,
+     "path": "models/modular_urban_apartments_facade/modular_urban_apartments_facade.bin",
+     "sha256": "f041e71b6bd31864f20dd64d3a82519454a603c300686161e0349ff44f838bf2"
+    },
+    {
+     "bytes": 790231,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_objects_arm_1k.jpg",
+     "sha256": "16c23388d22461b5fc8f2a879e5549bc1591d99e0da4f0c057fe2a49c458da38"
+    },
+    {
+     "bytes": 576336,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_objects_diff_1k.jpg",
+     "sha256": "038083f96e63d92e6a30685f1a7f5b5b01a6448118dfecd6ed364d31088db7df"
+    },
+    {
+     "bytes": 544638,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_objects_nor_gl_1k.jpg",
+     "sha256": "e5bac0355cbacb09d4400398f7e5f159624fb0519d5c007b639da75e59137030"
+    },
+    {
+     "bytes": 533411,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_plaster_arm_1k.jpg",
+     "sha256": "71c2ab6cfe97411f0111e99658b88cd22946abc96a3ed67051e06dab8dde5cb8"
+    },
+    {
+     "bytes": 519200,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_plaster_diff_1k.jpg",
+     "sha256": "aac6cb79d9a3f73ad360077a439e1b81b1e919d6ace658a27225b20858bcad3c"
+    },
+    {
+     "bytes": 1003277,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_plaster_nor_gl_1k.jpg",
+     "sha256": "79cebca9b98dcb62efc5474a2d236c98a34b7260b58a65db24e501acf60de66c"
+    },
+    {
+     "bytes": 651756,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_trim_01_arm_1k.jpg",
+     "sha256": "b3fe0aa9389d827afa4a29e15842209a6d8dadb86eca9a0b462c2c9fe4f58987"
+    },
+    {
+     "bytes": 553769,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_trim_01_diff_1k.jpg",
+     "sha256": "62510c9e167363da1ff101b03d0c7705c74cb0e20bb02fc7bc0596f9da26ac8c"
+    },
+    {
+     "bytes": 850037,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_trim_01_nor_gl_1k.jpg",
+     "sha256": "65cf274a67914590329b67eb6d926377d5aa45fa326afb91caa8781a30c99160"
+    },
+    {
+     "bytes": 706292,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_trim_02_arm_1k.jpg",
+     "sha256": "45a49a17b19b7d579237ec343b56ebee79ce1b06cb9d1179af8609d64ee1c27f"
+    },
+    {
+     "bytes": 499399,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_trim_02_diff_1k.jpg",
+     "sha256": "10097392fa107eb3723fff229f1f9522dedd2f91e4bdc3eaac884325d42ddf8e"
+    },
+    {
+     "bytes": 820776,
+     "path": "models/modular_urban_apartments_facade/textures/modular_urban_apartments_facade_trim_02_nor_gl_1k.jpg",
+     "sha256": "8a87d143725ec32951061b55935ffcef426755b0d11236d93e8b18cf94612498"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Modular Urban Apartments Facade",
+   "polycount": 118215,
+   "source": "https://polyhaven.com/a/modular_urban_apartments_facade",
+   "tags": [
+    "apartments",
+    "architecture",
+    "building",
+    "buildings",
+    "city",
+    "collection: hidden_alley",
+    "contemporary",
+    "home",
+    "house",
+    "modular",
+    "residential",
+    "structures",
+    "urban"
+   ]
+  },
+  "mounted_fluorescent_lights": {
+   "attribution_required": false,
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "bounds": {
+    "max": [
+     0.456,
+     0.0,
+     0.32
+    ],
+    "min": [
+     -0.456,
+     -0.035,
+     -0.325
+    ],
+    "size": {
+     "x": 0.912,
+     "y": 0.035,
+     "z": 0.645
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    912.1809005737305,
+    645.4365849494934,
+    35.35318718786584
+   ],
+   "file": "models/mounted_fluorescent_lights/mounted_fluorescent_lights_1k.gltf",
+   "files": [
+    {
+     "bytes": 21071,
+     "path": "models/mounted_fluorescent_lights/mounted_fluorescent_lights_1k.gltf",
+     "sha256": "7a56f167fe7074f4e4d4f314f72c5aa8b01c191394ee5ecb0b3461a240441b4a"
+    },
+    {
+     "bytes": 551720,
+     "path": "models/mounted_fluorescent_lights/mounted_fluorescent_lights.bin",
+     "sha256": "587851c1b4e09e4cf3438f3d8bb084d4591f6be3a7bb1b4324b84af97b3c5f03"
+    },
+    {
+     "bytes": 652812,
+     "path": "models/mounted_fluorescent_lights/textures/mounted_fluorescent_lights_arm_1k.jpg",
+     "sha256": "6bb051b47c5e684f7d981595e7a88c3f41989621dc4b8c9460dba989e6421438"
+    },
+    {
+     "bytes": 299833,
+     "path": "models/mounted_fluorescent_lights/textures/mounted_fluorescent_lights_diff_1k.jpg",
+     "sha256": "8e56f625c04198792d8e9e5551137cbbd399072c26fe27827b37734afd584ea1"
+    },
+    {
+     "bytes": 71330,
+     "path": "models/mounted_fluorescent_lights/textures/mounted_fluorescent_lights_emission_1k.jpg",
+     "sha256": "185aaca71b4c9d908be69440b807769ce9b2a6472d3a8396755394029196ea59"
+    },
+    {
+     "bytes": 267596,
+     "path": "models/mounted_fluorescent_lights/textures/mounted_fluorescent_lights_nor_gl_1k.jpg",
+     "sha256": "3a4504ed0f70061994b37c9ef512e7a2a7e0b7680a977add1643226ae56ea60d"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Mounted Fluorescent Lights",
+   "polycount": 17820,
+   "source": "https://polyhaven.com/a/mounted_fluorescent_lights",
+   "tags": [
+    "collection: project_lighthouse",
+    "fluorescent_tube",
+    "garage",
+    "garage_light",
+    "industrial",
+    "lighting",
+    "shed",
+    "utility_lighting",
+    "workshop",
+    "workshop_light"
+   ]
+  },
+  "office_notepads": {
+   "attribution_required": false,
+   "authors": [
+    "Ulan Cabanilla"
+   ],
+   "bounds": {
+    "max": [
+     0.548,
+     0.022,
+     0.329
+    ],
+    "min": [
+     -0.555,
+     0.0,
+     -0.331
+    ],
+    "size": {
+     "x": 1.103,
+     "y": 0.022,
+     "z": 0.66
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1102.7901768684387,
+    659.8375737667084,
+    21.99999988079071
+   ],
+   "file": "models/office_notepads/office_notepads_1k.gltf",
+   "files": [
+    {
+     "bytes": 15568,
+     "path": "models/office_notepads/office_notepads_1k.gltf",
+     "sha256": "dec1bd1f656e21bbda8957bcd19a715b1d1fbc5f9f153ada7ccdaf8407d97411"
+    },
+    {
+     "bytes": 17740,
+     "path": "models/office_notepads/office_notepads.bin",
+     "sha256": "4095356347a19a2e64ee2f5cee46d50d9bdf7c52f617573bca94cfe6e494842c"
+    },
+    {
+     "bytes": 445320,
+     "path": "models/office_notepads/textures/office_notepads_arm_1k.jpg",
+     "sha256": "a4a1c7356075ab0de890ae7de0397a0b4c35f6dd7feacafe3a32e773b76c7e68"
+    },
+    {
+     "bytes": 460873,
+     "path": "models/office_notepads/textures/office_notepads_diff_1k.jpg",
+     "sha256": "6cce5f76748a73954a9158904b6d26319f028f796166c140b3cbf0bbb7c62727"
+    },
+    {
+     "bytes": 393394,
+     "path": "models/office_notepads/textures/office_notepads_nor_gl_1k.jpg",
+     "sha256": "d6be173e3c16755e3c163724b205114f0dc93ff2d6a746b819815f4100432018"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Office Notepads",
+   "polycount": 666,
+   "source": "https://polyhaven.com/a/office_notepads",
+   "tags": [
+    "admin",
+    "art supplies",
+    "blank paper",
+    "business",
+    "collection: project_lighthouse",
+    "filing",
+    "lined paper",
+    "notepad",
+    "office",
+    "props",
+    "stationery",
+    "sticky notes",
+    "writing"
+   ]
+  },
+  "old_drill_press": {
+   "attribution_required": false,
+   "authors": [
+    "Harsh Vardhan Singh"
+   ],
+   "bounds": {
+    "max": [
+     0.168,
+     1.05,
+     0.182
+    ],
+    "min": [
+     -0.359,
+     0.0,
+     -0.428
+    ],
+    "size": {
+     "x": 0.527,
+     "y": 1.05,
+     "z": 0.61
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    527.1955132484436,
+    609.5176190137863,
+    1049.9999523162842
+   ],
+   "file": "models/old_drill_press/old_drill_press_1k.gltf",
+   "files": [
+    {
+     "bytes": 4218,
+     "path": "models/old_drill_press/old_drill_press_1k.gltf",
+     "sha256": "b1ac11759c277e38fb0be776ba99802c131b9b7086141a5452398f91668bcfc2"
+    },
+    {
+     "bytes": 720460,
+     "path": "models/old_drill_press/old_drill_press.bin",
+     "sha256": "9ba55c8bd04686e021f706c30ebca9aee01f8ce7003fc31541bf47f39a7d33f8"
+    },
+    {
+     "bytes": 813356,
+     "path": "models/old_drill_press/textures/old_drill_press_arm_1k.jpg",
+     "sha256": "8142e35affbca8d66ec4c036c4e722a31f54bdb6a6bf08d47a35912c8bb70bdb"
+    },
+    {
+     "bytes": 638449,
+     "path": "models/old_drill_press/textures/old_drill_press_diff_1k.jpg",
+     "sha256": "f89f24f6fa5d2302accb28ae77f0a2bc575de584f5b2bbad6ba1fd5f08f1234d"
+    },
+    {
+     "bytes": 176234,
+     "path": "models/old_drill_press/textures/old_drill_press_nor_gl_1k.jpg",
+     "sha256": "53be8dd65bb91bab307e5c8074cb7e74873a39be07d5a5aa74be7d141f88c703"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Old Drill Press",
+   "polycount": 21842,
+   "source": "https://polyhaven.com/a/old_drill_press",
+   "tags": [
+    "bench drill",
+    "collection: project_lighthouse",
+    "garage",
+    "industrial",
+    "metal",
+    "power cable",
+    "stand",
+    "tools",
+    "workshop"
+   ]
+  },
+  "overhead_crane": {
+   "attribution_required": false,
+   "authors": [
+    "Timothy3D"
+   ],
+   "bounds": {
+    "max": [
+     6.246,
+     1.219,
+     3.045
+    ],
+    "min": [
+     -6.246,
+     -3.913,
+     -0.955
+    ],
+    "size": {
+     "x": 12.492,
+     "y": 5.133,
+     "z": 4.0
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    12491.660118103027,
+    4000.000476837158,
+    5132.581472396851
+   ],
+   "file": "models/overhead_crane/overhead_crane_1k.gltf",
+   "files": [
+    {
+     "bytes": 9310,
+     "path": "models/overhead_crane/overhead_crane_1k.gltf",
+     "sha256": "a1ed11c117f76b5cc2cce7489feed3091d7120cdca78380c4ff65cf269e479e0"
+    },
+    {
+     "bytes": 3022220,
+     "path": "models/overhead_crane/overhead_crane.bin",
+     "sha256": "6fcbc59c9b2e563c08206d0d3ff2560872e7697991c33997eecf882315ef9b47"
+    },
+    {
+     "bytes": 771365,
+     "path": "models/overhead_crane/textures/overhead_crane_arm_1k.jpg",
+     "sha256": "8e9fed5c722536e1a264d80841041b42790b59b37ee6561b15eb4916cf96c73e"
+    },
+    {
+     "bytes": 630084,
+     "path": "models/overhead_crane/textures/overhead_crane_diff_1k.jpg",
+     "sha256": "2eadaa0c07a8543ca4ac33133260b1ed315cdff7fb88d7367f60f702937b8423"
+    },
+    {
+     "bytes": 819830,
+     "path": "models/overhead_crane/textures/overhead_crane_nor_gl_1k.jpg",
+     "sha256": "10f4409d6fcc62e7a0913cfc5c942249c4870834745a67aa80f8cc3589c896b7"
+    },
+    {
+     "bytes": 759873,
+     "path": "models/overhead_crane/textures/overhead_crane_trim_arm_1k.jpg",
+     "sha256": "425d751dd8d92ae715866eebc05abcf85af8cd92c8a744e22ebced6e81caaa2e"
+    },
+    {
+     "bytes": 519408,
+     "path": "models/overhead_crane/textures/overhead_crane_trim_diff_1k.jpg",
+     "sha256": "280fe3810a52fd69468f8729012c343fedf9e0129fd5dffc865a0e35713a0e8c"
+    },
+    {
+     "bytes": 799724,
+     "path": "models/overhead_crane/textures/overhead_crane_trim_nor_gl_1k.jpg",
+     "sha256": "a1bb588412ecd396b736eeb2b86ac47f9ea22a97c5e223c0b35b81f08413ff21"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Overhead Crane",
+   "polycount": 89964,
+   "source": "https://polyhaven.com/a/overhead_crane",
+   "tags": [
+    "collection: project_lighthouse",
+    "dock",
+    "gantry",
+    "hoist",
+    "industrial",
+    "machinery",
+    "pully",
+    "shipyard",
+    "tools",
+    "transport container",
+    "wheels",
+    "winch"
+   ]
+  },
+  "plastic_crate_03": {
+   "attribution_required": false,
+   "authors": [
+    "Pacific Penguin"
+   ],
+   "bounds": {
+    "max": [
+     0.241,
+     0.266,
+     0.132
+    ],
+    "min": [
+     -0.241,
+     -0.0,
+     -0.132
+    ],
+    "size": {
+     "x": 0.481,
+     "y": 0.266,
+     "z": 0.265
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    481.1011254787445,
+    264.971524477005,
+    265.92550610776743
+   ],
+   "file": "models/plastic_crate_03/plastic_crate_03_1k.gltf",
+   "files": [
+    {
+     "bytes": 2817,
+     "path": "models/plastic_crate_03/plastic_crate_03_1k.gltf",
+     "sha256": "cb4629a4ab7e6f7aa5d6ba9d3dcd6affe59553386acc7612cd5a8bb8f263f05f"
+    },
+    {
+     "bytes": 897608,
+     "path": "models/plastic_crate_03/plastic_crate_03.bin",
+     "sha256": "bbe5394d543ab57819e926bd23158e8c00706b929273508d79e3b3230001b33e"
+    },
+    {
+     "bytes": 937207,
+     "path": "models/plastic_crate_03/textures/plastic_crate_03_arm_1k.jpg",
+     "sha256": "b102504f012af9f5b8d3e229a106f6cd74df485f3650558e03fad22b33147452"
+    },
+    {
+     "bytes": 730169,
+     "path": "models/plastic_crate_03/textures/plastic_crate_03_diff_1k.jpg",
+     "sha256": "fb7f0b70da651e260aec7ee3506ecdc8aad62e65d2bf9341609e2a18749591bd"
+    },
+    {
+     "bytes": 772566,
+     "path": "models/plastic_crate_03/textures/plastic_crate_03_nor_gl_1k.jpg",
+     "sha256": "a7d01166ab720a51036e9390cb6aa2f8ef057b9d976062bf78205a089100e087"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Plastic Crate 03",
+   "polycount": 21740,
+   "source": "https://polyhaven.com/a/plastic_crate_03",
+   "tags": [
+    "aged",
+    "collection: project_lighthouse",
+    "containers",
+    "crate",
+    "distressed",
+    "industrial",
+    "plastic",
+    "rectangular bin",
+    "stackable",
+    "storage",
+    "sun damaged"
+   ]
+  },
+  "portable_cassette_player": {
+   "attribution_required": false,
+   "authors": [
+    "Mateusz Sadek"
+   ],
+   "bounds": {
+    "max": [
+     0.108,
+     0.074,
+     0.023
+    ],
+    "min": [
+     -0.064,
+     -0.056,
+     -0.017
+    ],
+    "size": {
+     "x": 0.172,
+     "y": 0.13,
+     "z": 0.04
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    172.25529998540878,
+    39.671553298830986,
+    130.30561804771423
+   ],
+   "file": "models/portable_cassette_player/portable_cassette_player_1k.gltf",
+   "files": [
+    {
+     "bytes": 9340,
+     "path": "models/portable_cassette_player/portable_cassette_player_1k.gltf",
+     "sha256": "7ef3e7b815429601a462fef9cca46639bfc90c0768bc61e0f7a6814ed27ef1e5"
+    },
+    {
+     "bytes": 511012,
+     "path": "models/portable_cassette_player/portable_cassette_player.bin",
+     "sha256": "c56e64a87077f7969202acad96de59e9a2423579ab1f0acc5de64bd3daade716"
+    },
+    {
+     "bytes": 924333,
+     "path": "models/portable_cassette_player/textures/portable_cassette_player_arm_1k.jpg",
+     "sha256": "ebbb6ec6f5b5c75b87b1b72160d35a9b94d27d6b44e8be8c5cf7460ad1361f3d"
+    },
+    {
+     "bytes": 612766,
+     "path": "models/portable_cassette_player/textures/portable_cassette_player_diff_1k.jpg",
+     "sha256": "bea3b6d37788842c414e49cb618d84d5aa3da08853170ecc6e79b9b70707c8ee"
+    },
+    {
+     "bytes": 497524,
+     "path": "models/portable_cassette_player/textures/portable_cassette_player_nor_gl_1k.jpg",
+     "sha256": "0c2ded713627055753d65d2344abfb7284cd7963f77f5b6f0924997edaba84cd"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Portable Cassette Player",
+   "polycount": 13307,
+   "source": "https://polyhaven.com/a/portable_cassette_player",
+   "tags": [
+    "analog",
+    "cassette tape",
+    "collection: project_lighthouse",
+    "electronics",
+    "old",
+    "props",
+    "retro",
+    "tape",
+    "vintage",
+    "walkman"
+   ]
+  },
+  "portable_generator": {
+   "attribution_required": false,
+   "authors": [
+    "James Ray Cock"
+   ],
+   "bounds": {
+    "max": [
+     0.404,
+     0.577,
+     0.282
+    ],
+    "min": [
+     -0.415,
+     0.0,
+     -0.282
+    ],
+    "size": {
+     "x": 0.818,
+     "y": 0.577,
+     "z": 0.564
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    818.3408081531525,
+    564.0000104904175,
+    576.9232391612604
+   ],
+   "file": "models/portable_generator/portable_generator_1k.gltf",
+   "files": [
+    {
+     "bytes": 10130,
+     "path": "models/portable_generator/portable_generator_1k.gltf",
+     "sha256": "d5afe27834f824dfe753391713c45be03479e8100831f320796030531f61b848"
+    },
+    {
+     "bytes": 939572,
+     "path": "models/portable_generator/portable_generator.bin",
+     "sha256": "fb7dcfedec1331ad541569e4ca8d4157284b2164084b7fe5a97928d4abc0ea2d"
+    },
+    {
+     "bytes": 887711,
+     "path": "models/portable_generator/textures/portable_generator_arm_1k.jpg",
+     "sha256": "10236e967baddd90ec7d4ab68969b06fb419f98782a2796db94edc0249b0dad2"
+    },
+    {
+     "bytes": 755079,
+     "path": "models/portable_generator/textures/portable_generator_diff_1k.jpg",
+     "sha256": "32acc300105a2df2290d872889b24e1b29ff1ca2c56c0a0cf8fbba0c5966a063"
+    },
+    {
+     "bytes": 818829,
+     "path": "models/portable_generator/textures/portable_generator_nor_gl_1k.jpg",
+     "sha256": "8a868edab1a2f5ffa50b2b1680c2c342491b3eeeac443734178c445c7286c25d"
+    },
+    {
+     "bytes": 23119,
+     "path": "models/portable_generator/textures/portable_generator_spec_1k.jpg",
+     "sha256": "acf30e81c367898eb846f353d77e404f6831ac23bf071e0e718fddb8881b86cb"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Portable Generator",
+   "polycount": 26419,
+   "source": "https://polyhaven.com/a/portable_generator",
+   "tags": [
+    "appliances",
+    "backup power",
+    "collection: project_lighthouse",
+    "construction equipment",
+    "engine",
+    "garage",
+    "gasoline",
+    "industrial",
+    "petrol",
+    "power",
+    "power generator"
+   ]
+  },
+  "projector_screen": {
+   "attribution_required": false,
+   "authors": [
+    "PeterM"
+   ],
+   "bounds": {
+    "max": [
+     0.547,
+     1.799,
+     0.31
+    ],
+    "min": [
+     -0.547,
+     -0.0,
+     -0.606
+    ],
+    "size": {
+     "x": 1.094,
+     "y": 1.799,
+     "z": 0.916
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1093.5667157173157,
+    915.8007800579071,
+    1799.4642853736877
+   ],
+   "file": "models/projector_screen/projector_screen_1k.gltf",
+   "files": [
+    {
+     "bytes": 6530,
+     "path": "models/projector_screen/projector_screen_1k.gltf",
+     "sha256": "ce979c8042956e0f33c5f551262f81ecd43d0e929ee2400a1a460febf800f144"
+    },
+    {
+     "bytes": 268972,
+     "path": "models/projector_screen/projector_screen.bin",
+     "sha256": "fd88ad21af99db9a2f64d454604d0d5a0488df6ff94eaacf33379f677dd40c2c"
+    },
+    {
+     "bytes": 532782,
+     "path": "models/projector_screen/textures/projector_screen_arm_1k.jpg",
+     "sha256": "cfdcd1e4b62a49cc18824002eec93b6bc01d2cb6f8a2d437e38bfce756cc7b24"
+    },
+    {
+     "bytes": 300451,
+     "path": "models/projector_screen/textures/projector_screen_diff_1k.jpg",
+     "sha256": "77c865b5c7b267b83ee67e309ea053400774a0e0a082186d7cd3d1990fc31527"
+    },
+    {
+     "bytes": 663411,
+     "path": "models/projector_screen/textures/projector_screen_frame_arm_1k.jpg",
+     "sha256": "32fd6d1ab57d559566408fec08ca9fc00c34493b2b56d41c7dcb25aa9604204d"
+    },
+    {
+     "bytes": 406642,
+     "path": "models/projector_screen/textures/projector_screen_frame_diff_1k.jpg",
+     "sha256": "962a1dc02084f7cfb17175979a7232255ccb34b41a9a263ec75fe1c8ea6381c6"
+    },
+    {
+     "bytes": 415844,
+     "path": "models/projector_screen/textures/projector_screen_frame_nor_gl_1k.jpg",
+     "sha256": "12f03e1078d35991c1c9c8dea7ad8bd735c6886d37532e141c5e55fc1cd9f173"
+    },
+    {
+     "bytes": 513627,
+     "path": "models/projector_screen/textures/projector_screen_nor_gl_1k.jpg",
+     "sha256": "86351f77145b1758bec7f6421a6f4fa4196b598d751254fb7b5826d4f04756c3"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Projector Screen",
+   "polycount": 8727,
+   "source": "https://polyhaven.com/a/projector_screen",
+   "tags": [
+    "collection: project_lighthouse",
+    "conference",
+    "film",
+    "office",
+    "presentation",
+    "projection",
+    "roll-up",
+    "tripod"
+   ]
+  },
+  "rollershutter_door": {
+   "attribution_required": false,
+   "authors": [
+    "MP"
+   ],
+   "bounds": {
+    "max": [
+     2.54,
+     2.4,
+     0.299
+    ],
+    "min": [
+     -0.54,
+     0.0,
+     -0.001
+    ],
+    "size": {
+     "x": 3.08,
+     "y": 2.4,
+     "z": 0.3
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    3079.9999833106995,
+    300.0857066363096,
+    2399.973489344575
+   ],
+   "file": "models/rollershutter_door/rollershutter_door_1k.gltf",
+   "files": [
+    {
+     "bytes": 5378,
+     "path": "models/rollershutter_door/rollershutter_door_1k.gltf",
+     "sha256": "913b2689f88f99cb75f8a6575e315ee90437e59976a2a3ce0b260d5636a14d30"
+    },
+    {
+     "bytes": 46192,
+     "path": "models/rollershutter_door/rollershutter_door.bin",
+     "sha256": "155cd44e199d4edd19769503c7ed22b0b4007869166d0193a7e2d5e3134dc38d"
+    },
+    {
+     "bytes": 626069,
+     "path": "models/rollershutter_door/textures/rollershutter_door_arm_1k.jpg",
+     "sha256": "0a45cf8585a339ae542ef891f3aa697258079b98f1755b2d6716ea542d3de14a"
+    },
+    {
+     "bytes": 600354,
+     "path": "models/rollershutter_door/textures/rollershutter_door_diff_1k.jpg",
+     "sha256": "b8cd7ad14fe5c691484fe240213c379bf18f21336afe6622bfa20c731eca010d"
+    },
+    {
+     "bytes": 683274,
+     "path": "models/rollershutter_door/textures/rollershutter_door_graffiti_diff_1k.jpg",
+     "sha256": "7438bee86fc32e3b6ca23ec694f179576749554dff7c3b281f30acd917c250af"
+    },
+    {
+     "bytes": 381716,
+     "path": "models/rollershutter_door/textures/rollershutter_door_nor_gl_1k.jpg",
+     "sha256": "3eaad465ac23e4b3d5fbf2e315b738f8d3039cd244a69ab8adcc7a0e786cdffb"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Rollershutter Door",
+   "polycount": 1104,
+   "source": "https://polyhaven.com/a/rollershutter_door",
+   "tags": [
+    "buildings",
+    "collection: hidden_alley",
+    "commercial",
+    "garage door",
+    "industrial",
+    "roller garage door",
+    "security shutter",
+    "shutter door",
+    "structures",
+    "urban",
+    "warehouse door"
+   ]
+  },
+  "rollershutter_window_01": {
+   "attribution_required": false,
+   "authors": [
+    "MP"
+   ],
+   "bounds": {
+    "max": [
+     4.05,
+     1.851,
+     0.299
+    ],
+    "min": [
+     -1.05,
+     0.0,
+     -0.001
+    ],
+    "size": {
+     "x": 5.1,
+     "y": 1.851,
+     "z": 0.3
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    5100.001215934753,
+    300.0859081512317,
+    1850.7245529547163
+   ],
+   "file": "models/rollershutter_window_01/rollershutter_window_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 4991,
+     "path": "models/rollershutter_window_01/rollershutter_window_01_1k.gltf",
+     "sha256": "fc80494f223d65c4c62ff3b163f8e51dd8d4d769ae1ad183383c0b6139495f42"
+    },
+    {
+     "bytes": 54432,
+     "path": "models/rollershutter_window_01/rollershutter_window_01.bin",
+     "sha256": "a866c874c77c0f7600cd79b0af502d5f6333257e6ee86a2f00c4752ef50e2fbb"
+    },
+    {
+     "bytes": 592481,
+     "path": "models/rollershutter_window_01/textures/rollershutter_window_01_arm_1k.jpg",
+     "sha256": "2b13244dbcfa52dde2475bc6a5b088789ec96600e980d2048504a16cc302844b"
+    },
+    {
+     "bytes": 563314,
+     "path": "models/rollershutter_window_01/textures/rollershutter_window_01_diff_1k.jpg",
+     "sha256": "485d89e887227324c40479a7f759d733cfa4206493f3bbe2170e8dfbc69ae1dd"
+    },
+    {
+     "bytes": 660597,
+     "path": "models/rollershutter_window_01/textures/rollershutter_window_01_graffiti_diff_1k.jpg",
+     "sha256": "6e8abb45823ad3eb125df82e5d3468151a703aee90a4a812ff34d7e9c32fcb8d"
+    },
+    {
+     "bytes": 360410,
+     "path": "models/rollershutter_window_01/textures/rollershutter_window_01_nor_gl_1k.jpg",
+     "sha256": "3acc1e7a93e2dcc8b64fac3a8d6342e4af7ca67b2823178460418a535812ebeb"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Rollershutter Window 01",
+   "polycount": 1104,
+   "source": "https://polyhaven.com/a/rollershutter_window_01",
+   "tags": [
+    "buildings",
+    "collection: hidden_alley",
+    "commercial",
+    "garage door",
+    "industrial",
+    "roller garage door",
+    "security",
+    "security shutter",
+    "shutters",
+    "structures",
+    "urban",
+    "warehouse door"
+   ]
+  },
+  "round_spectacles": {
+   "attribution_required": false,
+   "authors": [
+    "Sean Buckley"
+   ],
+   "bounds": {
+    "max": [
+     0.079,
+     0.023,
+     0.001
+    ],
+    "min": [
+     -0.079,
+     -0.023,
+     -0.148
+    ],
+    "size": {
+     "x": 0.158,
+     "y": 0.046,
+     "z": 0.149
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    157.81423449516296,
+    149.03121185489,
+    46.26242816448212
+   ],
+   "file": "models/round_spectacles/round_spectacles_1k.gltf",
+   "files": [
+    {
+     "bytes": 5976,
+     "path": "models/round_spectacles/round_spectacles_1k.gltf",
+     "sha256": "1e3121eafce63f14d5ab4c562d1c6336c4273ff6473b3ad6d9cc295086340cb7"
+    },
+    {
+     "bytes": 415028,
+     "path": "models/round_spectacles/round_spectacles.bin",
+     "sha256": "211ccd70fa6e46269c865921051cf77cfd19b5accf76e85e4c024b91c3347540"
+    },
+    {
+     "bytes": 626683,
+     "path": "models/round_spectacles/textures/round_spectacles_arm_1k.jpg",
+     "sha256": "cc9d84b4fe36617162bc7354b5fd8d6a787b927d9811854477edb563523dbcaf"
+    },
+    {
+     "bytes": 505715,
+     "path": "models/round_spectacles/textures/round_spectacles_diff_1k.jpg",
+     "sha256": "df3198ae2848d98f55d6696370c8b9cdf0dfa8ee41db34036aaa57d3155daae3"
+    },
+    {
+     "bytes": 516513,
+     "path": "models/round_spectacles/textures/round_spectacles_nor_gl_1k.jpg",
+     "sha256": "1acd700cbe6551dfc7171ad3b288b58eb96495a767a2f6058eba92f0952f4504"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Round Spectacles",
+   "polycount": 11810,
+   "source": "https://polyhaven.com/a/round_spectacles",
+   "tags": [
+    "accessories",
+    "collection: project_lighthouse",
+    "eyewear",
+    "glasses",
+    "props",
+    "retro",
+    "round frame",
+    "vintage"
+   ]
+  },
+  "steel_frame_shelves_01": {
+   "attribution_required": false,
+   "authors": [
+    "James Ray Cock"
+   ],
+   "bounds": {
+    "max": [
+     5.487,
+     21.394,
+     2.511
+    ],
+    "min": [
+     -5.487,
+     -0.011,
+     -2.511
+    ],
+    "size": {
+     "x": 10.974,
+     "y": 21.405,
+     "z": 5.021
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1097.4148511886597,
+    502.1176338195801,
+    2140.5010361922905
+   ],
+   "file": "models/steel_frame_shelves_01/steel_frame_shelves_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 2766,
+     "path": "models/steel_frame_shelves_01/steel_frame_shelves_01_1k.gltf",
+     "sha256": "4eff8994825d654e337f8dc425e959ed6add7f4773188c87ba64402d9edd9842"
+    },
+    {
+     "bytes": 142312,
+     "path": "models/steel_frame_shelves_01/steel_frame_shelves_01.bin",
+     "sha256": "306d7e72d12a5d3047b8a189f8d0add51075eaf7f51f935286fda4e1c16dd066"
+    },
+    {
+     "bytes": 655560,
+     "path": "models/steel_frame_shelves_01/textures/steel_frame_shelves_01_arm_1k.jpg",
+     "sha256": "858629eeaa8f68ddb4fc1a813afe6ed988ded3d6d49184ec45a14611760f0bb3"
+    },
+    {
+     "bytes": 477882,
+     "path": "models/steel_frame_shelves_01/textures/steel_frame_shelves_01_diff_1k.jpg",
+     "sha256": "85e205b334e15e05bec9b02be1258da6ab949ae908aa57e0bee6b94ba45b4415"
+    },
+    {
+     "bytes": 318836,
+     "path": "models/steel_frame_shelves_01/textures/steel_frame_shelves_01_nor_gl_1k.jpg",
+     "sha256": "2a67ed7dd4f53c3e225396e6381992b768fe58b5261be703d540678e366e46ed"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Steel Frame Shelves 01",
+   "polycount": 4348,
+   "source": "https://polyhaven.com/a/steel_frame_shelves_01",
+   "tags": [
+    "bookshelf",
+    "collection: the_shed",
+    "commercial",
+    "furniture",
+    "industrial",
+    "metal",
+    "modern",
+    "shelf",
+    "shelves",
+    "wood"
+   ]
+  },
+  "television_02": {
+   "attribution_required": false,
+   "authors": [
+    "Benny Weimer"
+   ],
+   "bounds": {
+    "max": [
+     0.198,
+     0.411,
+     0.122
+    ],
+    "min": [
+     -0.202,
+     0.0,
+     -0.228
+    ],
+    "size": {
+     "x": 0.4,
+     "y": 0.411,
+     "z": 0.35
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    399.74847435951233,
+    350.19391775131226,
+    411.41476929375244
+   ],
+   "file": "models/television_02/television_02_1k.gltf",
+   "files": [
+    {
+     "bytes": 2767,
+     "path": "models/television_02/television_02_1k.gltf",
+     "sha256": "8e7d7cb6bbdb5713b7d4ed21ece7c0f9c41912359c2c0f5065b7e77f5bf4cdcf"
+    },
+    {
+     "bytes": 81668,
+     "path": "models/television_02/television_02.bin",
+     "sha256": "73f1d3519f7bdacca24c892e2614ff756d5d27f5c33fb518cb8aac9154fa710b"
+    },
+    {
+     "bytes": 471183,
+     "path": "models/television_02/textures/television_02_arm_1k.jpg",
+     "sha256": "7fa42cc4ce2b2a09e2889aaf7897265a79223cad2f3267e035884c96ab37d48b"
+    },
+    {
+     "bytes": 391490,
+     "path": "models/television_02/textures/television_02_diff_1k.jpg",
+     "sha256": "216bc64108a79f3728e4f0fa2927da2491a3c3f5c619c8d48418c2aad84afb5e"
+    },
+    {
+     "bytes": 292847,
+     "path": "models/television_02/textures/television_02_nor_gl_1k.jpg",
+     "sha256": "d241001bb67ffe262612ff46930d62f751c425b6e9be8704e762c2dc5b48e536"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Television 02",
+   "polycount": 2310,
+   "source": "https://polyhaven.com/a/television_02",
+   "tags": [
+    "boxy",
+    "cathode ray tube",
+    "collection: project_lighthouse",
+    "crt",
+    "electronics",
+    "old",
+    "retro",
+    "screen",
+    "tv",
+    "vintage"
+   ]
+  },
+  "tool_cart": {
+   "attribution_required": false,
+   "authors": [
+    "Savva Zakharov"
+   ],
+   "bounds": {
+    "max": [
+     0.616,
+     0.961,
+     0.369
+    ],
+    "min": [
+     -0.658,
+     -0.004,
+     -0.385
+    ],
+    "size": {
+     "x": 1.273,
+     "y": 0.965,
+     "z": 0.754
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1273.4254002571106,
+    753.6306381225586,
+    964.644730091095
+   ],
+   "file": "models/tool_cart/tool_cart_1k.gltf",
+   "files": [
+    {
+     "bytes": 2744,
+     "path": "models/tool_cart/tool_cart_1k.gltf",
+     "sha256": "ba4290f62b37dc08d4f99da2b3c78d8cb584bd229e8805ce586ed3f3b5303759"
+    },
+    {
+     "bytes": 744873,
+     "path": "models/tool_cart/textures/tool_cart_arm_1k.jpg",
+     "sha256": "2b928779ab242468c90e6074ab72567bc58ecf3e0240fd709e4507b59764aef7"
+    },
+    {
+     "bytes": 711555,
+     "path": "models/tool_cart/textures/tool_cart_diff_1k.jpg",
+     "sha256": "3a3e18efa54d18f2d01ad51cb40f8edd9af76e054a6a9c21324bc14fe49be965"
+    },
+    {
+     "bytes": 817628,
+     "path": "models/tool_cart/textures/tool_cart_nor_gl_1k.jpg",
+     "sha256": "fa995e77eacad81c78f650e28a6d4c1c7b9d6c74a3f314d5f5ebdddf6de510fc"
+    },
+    {
+     "bytes": 895660,
+     "path": "models/tool_cart/tool_cart.bin",
+     "sha256": "3962637a4faec733b10d9970bfeea6696a48b6fd361fda085cc3d122138f6aaa"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Tool Cart",
+   "polycount": 29394,
+   "source": "https://polyhaven.com/a/tool_cart",
+   "tags": [
+    "cart",
+    "casters",
+    "collection: project_lighthouse",
+    "drawer",
+    "furniture",
+    "garage",
+    "industrial",
+    "metal",
+    "rolling",
+    "rusted",
+    "table",
+    "workbench",
+    "workshop"
+   ]
+  },
+  "vintage_cabinet_01": {
+   "attribution_required": false,
+   "authors": [
+    "Rico Cilliers"
+   ],
+   "bounds": {
+    "max": [
+     1.011,
+     2.234,
+     0.392
+    ],
+    "min": [
+     -1.011,
+     -0.001,
+     -0.278
+    ],
+    "size": {
+     "x": 2.022,
+     "y": 2.235,
+     "z": 0.67
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    2021.7604637145996,
+    669.8037981987,
+    2235.0515127764083
+   ],
+   "file": "models/vintage_cabinet_01/vintage_cabinet_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 22562,
+     "path": "models/vintage_cabinet_01/vintage_cabinet_01_1k.gltf",
+     "sha256": "ce66c642cb13ba11bf7cde72bb58ad465dce1909dbef8a22dd55b28d857c1848"
+    },
+    {
+     "bytes": 157915,
+     "path": "models/vintage_cabinet_01/textures/vintage_cabinet_01_a_arm_1k.jpg",
+     "sha256": "0f5970977780b6dbb202f1371777b7b616dee9da7e01760eee306c2202ffeb17"
+    },
+    {
+     "bytes": 119782,
+     "path": "models/vintage_cabinet_01/textures/vintage_cabinet_01_a_diff_1k.jpg",
+     "sha256": "06453bb3e2811147a7558914437c20042f3f5c21b9c4f1d3488bdfe94f25f03f"
+    },
+    {
+     "bytes": 109236,
+     "path": "models/vintage_cabinet_01/textures/vintage_cabinet_01_a_nor_gl_1k.jpg",
+     "sha256": "08d64582202f32c8f2250ee2061dc870678ac694206f9b4edf2acd11e33323a4"
+    },
+    {
+     "bytes": 133697,
+     "path": "models/vintage_cabinet_01/textures/vintage_cabinet_01_a_rough_1k.jpg",
+     "sha256": "a641d1ac6b43ca25eb1b26e631057b79c3f2ab1b39a3460a5894b5c3dd22b420"
+    },
+    {
+     "bytes": 124307,
+     "path": "models/vintage_cabinet_01/textures/vintage_cabinet_01_b_diff_1k.jpg",
+     "sha256": "81967dbb387b205b2aa6f253165c8c44f60cdf5e57d9ceebf230fef21569b33a"
+    },
+    {
+     "bytes": 52162,
+     "path": "models/vintage_cabinet_01/textures/vintage_cabinet_01_b_nor_gl_1k.jpg",
+     "sha256": "c9580fbf1f69d7bc23817216e2954c713c87aceb5c4f04b9b1a5233c2cf2ce7b"
+    },
+    {
+     "bytes": 155539,
+     "path": "models/vintage_cabinet_01/textures/vintage_cabinet_01_b_rough_1k.jpg",
+     "sha256": "1f11ec7fdea1b6a9ce7ea8a3d2110f944860aeb72dce4d017b8d2880582dfb20"
+    },
+    {
+     "bytes": 1995776,
+     "path": "models/vintage_cabinet_01/vintage_cabinet_01.bin",
+     "sha256": "407c58be2c5efb1d41d549fcff6a57d18d025033803dcb241e57349dd65bcf60"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Vintage Cabinet 01",
+   "polycount": 61096,
+   "source": "https://polyhaven.com/a/vintage_cabinet_01",
+   "tags": [
+    "antique",
+    "cabinet",
+    "cupboard",
+    "fancy",
+    "farmhouse",
+    "furniture",
+    "old",
+    "shelf",
+    "shelves",
+    "varnished",
+    "vintage",
+    "wooden"
+   ]
+  },
+  "vintage_microscope": {
+   "attribution_required": false,
+   "authors": [
+    "Luis Jos\u00e9 Fern\u00e1ndez Rodr\u00edguez"
+   ],
+   "bounds": {
+    "max": [
+     0.052,
+     0.4,
+     0.098
+    ],
+    "min": [
+     -0.055,
+     -0.0,
+     -0.084
+    ],
+    "size": {
+     "x": 0.107,
+     "y": 0.4,
+     "z": 0.182
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    106.79882764816284,
+    181.8750947713852,
+    399.5528370141983
+   ],
+   "file": "models/vintage_microscope/vintage_microscope_1k.gltf",
+   "files": [
+    {
+     "bytes": 15000,
+     "path": "models/vintage_microscope/vintage_microscope_1k.gltf",
+     "sha256": "f7b748cb95f0b1c8eaf88b827a568347cfbd25f750e27efd52c59029d92e3345"
+    },
+    {
+     "bytes": 714056,
+     "path": "models/vintage_microscope/textures/vintage_microscope_arm_1k.jpg",
+     "sha256": "dd636dbb76345d2c44ed699c997859ed1ca908c2b3fe3516449566710ec86068"
+    },
+    {
+     "bytes": 561049,
+     "path": "models/vintage_microscope/textures/vintage_microscope_diff_1k.jpg",
+     "sha256": "54b6f1b0b5e9df4656d7963a8c764552ae02d697c4b36de4000e5d849b1eb167"
+    },
+    {
+     "bytes": 320605,
+     "path": "models/vintage_microscope/textures/vintage_microscope_nor_gl_1k.jpg",
+     "sha256": "8b383c862185a45031d4b68bf3ba62ee2658063cf8495c7b6421afadea1f57d4"
+    },
+    {
+     "bytes": 702092,
+     "path": "models/vintage_microscope/vintage_microscope.bin",
+     "sha256": "b4f906ab5fe5ba71f12dc174064ab54a7417ea89740a1c1d2247d220e7c265db"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Vintage Microscope",
+   "polycount": 20631,
+   "source": "https://polyhaven.com/a/vintage_microscope",
+   "tags": [
+    "antique",
+    "brass",
+    "collection: project_lighthouse",
+    "gold",
+    "industrial",
+    "instrument",
+    "lab equipment",
+    "optical",
+    "scientific",
+    "tools"
+   ]
+  },
+  "vintage_radio_transceiver": {
+   "attribution_required": false,
+   "authors": [
+    "Mateusz Sadek"
+   ],
+   "bounds": {
+    "max": [
+     0.261,
+     0.433,
+     0.28
+    ],
+    "min": [
+     -0.357,
+     -0.001,
+     -0.138
+    ],
+    "size": {
+     "x": 0.618,
+     "y": 0.434,
+     "z": 0.418
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    618.1803643703461,
+    417.8741127252579,
+    434.39279100857675
+   ],
+   "file": "models/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+   "files": [
+    {
+     "bytes": 25848,
+     "path": "models/vintage_radio_transceiver/vintage_radio_transceiver_1k.gltf",
+     "sha256": "556b668305968576b00d9f809070cb6b193b62d30c39e46b8c05cc34911757c3"
+    },
+    {
+     "bytes": 932225,
+     "path": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_arm_1k.jpg",
+     "sha256": "c3aa2b5f4bfe0fbc7409556b400b2159edb14d6b77cd14e501c6b875144db362"
+    },
+    {
+     "bytes": 739039,
+     "path": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_diff_1k.jpg",
+     "sha256": "54b544c6fd2e478ae75e1e5ac0361d95c423b6be393819e6df8965e119d53c3a"
+    },
+    {
+     "bytes": 591038,
+     "path": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_accessories_nor_gl_1k.jpg",
+     "sha256": "0d64ee0718c78f49ad5ef9a13c4eddb92afa9a9dd0f52da1c5bd5778e1367d6b"
+    },
+    {
+     "bytes": 943816,
+     "path": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_arm_1k.jpg",
+     "sha256": "86e404440f9ccea0d6d554810bb5d98d4d7c6052271a97c82180238f1d0b6450"
+    },
+    {
+     "bytes": 754292,
+     "path": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_diff_1k.jpg",
+     "sha256": "a730d1fa041bdead966ed04d501638de839ebde0163a64becac2132d9268bfe6"
+    },
+    {
+     "bytes": 575198,
+     "path": "models/vintage_radio_transceiver/textures/vintage_radio_transceiver_nor_gl_1k.jpg",
+     "sha256": "2f8136500d3a82cdab92efb12f6871656b4f6f920aa85f639156ba22c97b2ce4"
+    },
+    {
+     "bytes": 1740024,
+     "path": "models/vintage_radio_transceiver/vintage_radio_transceiver.bin",
+     "sha256": "392976de8f78517141a42c8a4685463c8db508d3ce4ac04e7235d6a5374c0de1"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Vintage Radio Transceiver",
+   "polycount": 42350,
+   "source": "https://polyhaven.com/a/vintage_radio_transceiver",
+   "tags": [
+    "appliances",
+    "army",
+    "collection: project_lighthouse",
+    "communications",
+    "electronics",
+    "field radio",
+    "frequency dial",
+    "handset",
+    "microphone",
+    "military",
+    "radio",
+    "telegraph",
+    "ww2"
+   ]
+  },
+  "vintage_stapler": {
+   "attribution_required": false,
+   "authors": [
+    "Mateusz Sadek"
+   ],
+   "bounds": {
+    "max": [
+     0.11,
+     0.082,
+     0.024
+    ],
+    "min": [
+     -0.098,
+     -0.013,
+     -0.024
+    ],
+    "size": {
+     "x": 0.208,
+     "y": 0.095,
+     "z": 0.047
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    208.4641233086586,
+    47.41005226969719,
+    95.26899177581072
+   ],
+   "file": "models/vintage_stapler/vintage_stapler_1k.gltf",
+   "files": [
+    {
+     "bytes": 7127,
+     "path": "models/vintage_stapler/vintage_stapler_1k.gltf",
+     "sha256": "0cd8f8200e4b9756cd7873a12567252c8fae9e74284b1a610b7cba760be39f2e"
+    },
+    {
+     "bytes": 821614,
+     "path": "models/vintage_stapler/textures/vintage_stapler_arm_1k.jpg",
+     "sha256": "53592697b5c9088cf77d3fcb723dc7feebf5bb2889d2c33f1865ccd02be45774"
+    },
+    {
+     "bytes": 797565,
+     "path": "models/vintage_stapler/textures/vintage_stapler_diff_1k.jpg",
+     "sha256": "37bbfabfef6ee261dfcb63c99334af0389976ee3b58d80d279c4a430397ae020"
+    },
+    {
+     "bytes": 536378,
+     "path": "models/vintage_stapler/textures/vintage_stapler_nor_gl_1k.jpg",
+     "sha256": "b286c6a02bc757919962a7eaef4e6851df53844d3fcc31aed71c4d7a85c29b43"
+    },
+    {
+     "bytes": 159080,
+     "path": "models/vintage_stapler/vintage_stapler.bin",
+     "sha256": "7ffa9b1cc3722dd4de8cd754851884c3897f4e281ebe55defc7fc7d3223b27bf"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Vintage Stapler",
+   "polycount": 4370,
+   "source": "https://polyhaven.com/a/vintage_stapler",
+   "tags": [
+    "collection: project_lighthouse",
+    "metal",
+    "office",
+    "props",
+    "retro",
+    "stationery",
+    "tools",
+    "vintage"
+   ]
+  },
+  "vintage_suitcase": {
+   "attribution_required": false,
+   "authors": [
+    "Maximilian Schuster"
+   ],
+   "bounds": {
+    "max": [
+     0.805,
+     0.568,
+     0.11
+    ],
+    "min": [
+     -0.803,
+     -0.0,
+     -0.129
+    ],
+    "size": {
+     "x": 1.608,
+     "y": 0.568,
+     "z": 0.239
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1608.1829071044922,
+    239.17551338672638,
+    567.9050989929237
+   ],
+   "file": "models/vintage_suitcase/vintage_suitcase_1k.gltf",
+   "files": [
+    {
+     "bytes": 15481,
+     "path": "models/vintage_suitcase/vintage_suitcase_1k.gltf",
+     "sha256": "5d040fdb26c5d97d5d60518ef4875cc72effcabe0a5f68f50e8970013e57a589"
+    },
+    {
+     "bytes": 704919,
+     "path": "models/vintage_suitcase/textures/vintage_suitcase_01_arm_1k.jpg",
+     "sha256": "cde01b9b4bee1e23060add6a4d166a48f69d3470a5b5cde35acd1e6738351796"
+    },
+    {
+     "bytes": 457761,
+     "path": "models/vintage_suitcase/textures/vintage_suitcase_01_diff_1k.jpg",
+     "sha256": "f226a5adb38e8e50b88f05eafbc1b3716797d325b2820aca3685618eef5e5f39"
+    },
+    {
+     "bytes": 726302,
+     "path": "models/vintage_suitcase/textures/vintage_suitcase_01_nor_gl_1k.jpg",
+     "sha256": "77ea4998ae6c0d51b3ed72831216b814d8852c51c24d8bc99da83fe29b6535a5"
+    },
+    {
+     "bytes": 703902,
+     "path": "models/vintage_suitcase/textures/vintage_suitcase_02_arm_1k.jpg",
+     "sha256": "01a6da086159d09b1bce5b98a5a485b905926d1dd531c3484ee44ba77b3d9b2d"
+    },
+    {
+     "bytes": 491501,
+     "path": "models/vintage_suitcase/textures/vintage_suitcase_02_diff_1k.jpg",
+     "sha256": "d8d82b8d08c9400f6f2a9f9736175ba0555ed6c5132cdd97a273d19be3f9db76"
+    },
+    {
+     "bytes": 727012,
+     "path": "models/vintage_suitcase/textures/vintage_suitcase_02_nor_gl_1k.jpg",
+     "sha256": "e79c275b94a2383bad5037d186e8c7807e78cac18f7f439cfe51b16fbe3d8ee6"
+    },
+    {
+     "bytes": 467856,
+     "path": "models/vintage_suitcase/vintage_suitcase.bin",
+     "sha256": "8a29ec4465a213c8d81b2d472358eae295da3221b54bebeae699f0d2cb7a32eb"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Vintage Suitcase",
+   "polycount": 16474,
+   "source": "https://polyhaven.com/a/vintage_suitcase",
+   "tags": [
+    "aged",
+    "decorative",
+    "garbage",
+    "hand made",
+    "luggage",
+    "old",
+    "props",
+    "rustic",
+    "stickers",
+    "suitcase",
+    "travel",
+    "trunk",
+    "vintage",
+    "worn"
+   ]
+  },
+  "vintage_telephone_wall_clock": {
+   "attribution_required": false,
+   "authors": [
+    "Adrian C"
+   ],
+   "bounds": {
+    "max": [
+     0.167,
+     0.428,
+     0.193
+    ],
+    "min": [
+     -0.176,
+     -0.074,
+     -0.0
+    ],
+    "size": {
+     "x": 0.343,
+     "y": 0.501,
+     "z": 0.193
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    342.80551970005035,
+    192.5630047917366,
+    501.2321323156357
+   ],
+   "file": "models/vintage_telephone_wall_clock/vintage_telephone_wall_clock_1k.gltf",
+   "files": [
+    {
+     "bytes": 4883,
+     "path": "models/vintage_telephone_wall_clock/vintage_telephone_wall_clock_1k.gltf",
+     "sha256": "9fc4dae50897d030a7410f7b3f57df032be15d4535ece7492829ac3d99d4729c"
+    },
+    {
+     "bytes": 1005702,
+     "path": "models/vintage_telephone_wall_clock/textures/vintage_telephone_wall_clock_arm_1k.jpg",
+     "sha256": "5813e39103f4b96957438589227c3c7de9660ba6bfca787a67d8f5e8f996a056"
+    },
+    {
+     "bytes": 528779,
+     "path": "models/vintage_telephone_wall_clock/textures/vintage_telephone_wall_clock_diff_1k.jpg",
+     "sha256": "38a0259b52f8507f475c588fff1238926f9118054acf8133c4444cfac87fa1ff"
+    },
+    {
+     "bytes": 681875,
+     "path": "models/vintage_telephone_wall_clock/textures/vintage_telephone_wall_clock_nor_gl_1k.jpg",
+     "sha256": "593a623e5dec4f23cdf0b4c2373d4f1ef165a0ab763c458f08bf6bddc5e46f3c"
+    },
+    {
+     "bytes": 504176,
+     "path": "models/vintage_telephone_wall_clock/vintage_telephone_wall_clock.bin",
+     "sha256": "388989664673558615f9277627108d2797a4485df23d509f7e13eb7e3de87165"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Vintage Telephone Wall Clock",
+   "polycount": 15864,
+   "source": "https://polyhaven.com/a/vintage_telephone_wall_clock",
+   "tags": [
+    "antique",
+    "collection: project_lighthouse",
+    "decorative",
+    "old",
+    "ornate",
+    "props",
+    "red",
+    "rotary phone",
+    "vintage",
+    "wall decoration"
+   ]
+  },
+  "vintage_video_camera": {
+   "attribution_required": false,
+   "authors": [
+    "James Ray Cock",
+    "Jenelle van Heerden"
+   ],
+   "bounds": {
+    "max": [
+     0.034,
+     0.143,
+     0.083
+    ],
+    "min": [
+     -0.037,
+     -0.002,
+     -0.049
+    ],
+    "size": {
+     "x": 0.071,
+     "y": 0.145,
+     "z": 0.133
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    71.20675966143608,
+    132.58329033851624,
+    144.9999362230301
+   ],
+   "file": "models/vintage_video_camera/vintage_video_camera_1k.gltf",
+   "files": [
+    {
+     "bytes": 4620,
+     "path": "models/vintage_video_camera/vintage_video_camera_1k.gltf",
+     "sha256": "29a21d5ba7aefce8222f8a9b9157ea428505b3ddd6a68acfffd290281d4cd291"
+    },
+    {
+     "bytes": 827363,
+     "path": "models/vintage_video_camera/textures/vintage_video_camera_arm_1k.jpg",
+     "sha256": "ac45098b92ca7ea7d28936bdb093f4e26a68254ade960523b02867ea2f7a850a"
+    },
+    {
+     "bytes": 660737,
+     "path": "models/vintage_video_camera/textures/vintage_video_camera_diff_1k.jpg",
+     "sha256": "b9c1317fc1609ae9508d554a898caa95eb01238a7acddc9b28ec03b8753f16aa"
+    },
+    {
+     "bytes": 504390,
+     "path": "models/vintage_video_camera/textures/vintage_video_camera_nor_gl_1k.jpg",
+     "sha256": "3714f504a61e271ec74d7a43ed070f6d3b9f69b346e397d0ea06879d6ca7c5d5"
+    },
+    {
+     "bytes": 712956,
+     "path": "models/vintage_video_camera/vintage_video_camera.bin",
+     "sha256": "1c92781aba4557dda38c66b1eb328fdb2cc0869e5af40413d69de13a9e28d9f4"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Vintage Video Camera",
+   "polycount": 18682,
+   "source": "https://polyhaven.com/a/vintage_video_camera",
+   "tags": [
+    "appliances",
+    "camera",
+    "cinematic",
+    "electronics",
+    "film",
+    "old",
+    "photography",
+    "recording",
+    "tape",
+    "video",
+    "vintage",
+    "world war 2"
+   ]
+  },
+  "wall_clock": {
+   "attribution_required": false,
+   "authors": [
+    "PierreB3D"
+   ],
+   "bounds": {
+    "max": [
+     0.16,
+     0.16,
+     0.047
+    ],
+    "min": [
+     -0.16,
+     -0.16,
+     -0.0
+    ],
+    "size": {
+     "x": 0.32,
+     "y": 0.32,
+     "z": 0.047
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    320.4909861087799,
+    47.2230945505423,
+    320.4909861087799
+   ],
+   "file": "models/wall_clock/wall_clock_1k.gltf",
+   "files": [
+    {
+     "bytes": 9008,
+     "path": "models/wall_clock/wall_clock_1k.gltf",
+     "sha256": "4e67385443e808bc709c054c1de5be1e83d4bf07eb0893884c301fec0bae8bc6"
+    },
+    {
+     "bytes": 444044,
+     "path": "models/wall_clock/textures/wall_clock_arm_1k.jpg",
+     "sha256": "c78aabec7bb4af4fd6818be1099523e59bf12d88c872530b2260cdea08d81968"
+    },
+    {
+     "bytes": 366683,
+     "path": "models/wall_clock/textures/wall_clock_diff_1k.jpg",
+     "sha256": "012bfc3ceecd5e35679fe5764e33b6d1b8a631ad4fc9f5b267af25ad10468672"
+    },
+    {
+     "bytes": 376244,
+     "path": "models/wall_clock/textures/wall_clock_glass_arm_1k.jpg",
+     "sha256": "42804955958b3d0fdc1da8d4c4e8e909b04f659ae1b02911e148abe0741b8b84"
+    },
+    {
+     "bytes": 236489,
+     "path": "models/wall_clock/textures/wall_clock_nor_gl_1k.jpg",
+     "sha256": "6138946e055828e92d5e0d8d50c75e3d2da0ea789dd6512b30f85f0e18435d00"
+    },
+    {
+     "bytes": 132412,
+     "path": "models/wall_clock/wall_clock.bin",
+     "sha256": "61d9fe03e871508230160de546ef505f3f4405b1e82c167536945a483a8bb639"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Wall Clock",
+   "polycount": 3658,
+   "source": "https://polyhaven.com/a/wall_clock",
+   "tags": [
+    "90s",
+    "admin",
+    "analog",
+    "appliances",
+    "collection: project_lighthouse",
+    "decorative",
+    "home interior",
+    "modern",
+    "office",
+    "office decor",
+    "time",
+    "timepiece",
+    "wall clock",
+    "watch",
+    "watchface"
+   ]
+  },
+  "wooden_display_shelves_01": {
+   "attribution_required": false,
+   "authors": [
+    "James Ray Cock"
+   ],
+   "bounds": {
+    "max": [
+     0.186,
+     1.557,
+     0.539
+    ],
+    "min": [
+     -0.186,
+     0.0,
+     -0.539
+    ],
+    "size": {
+     "x": 0.372,
+     "y": 1.556,
+     "z": 1.078
+    }
+   },
+   "category": "polyhaven-model",
+   "dimensions": [
+    1077.760934829712,
+    371.50970101356506,
+    1556.1838150024414
+   ],
+   "file": "models/wooden_display_shelves_01/wooden_display_shelves_01_1k.gltf",
+   "files": [
+    {
+     "bytes": 6795,
+     "path": "models/wooden_display_shelves_01/wooden_display_shelves_01_1k.gltf",
+     "sha256": "3784953c451b088d24ac1b0e6946c7f7bd589115f51e6549fdb8fe9f7c10600e"
+    },
+    {
+     "bytes": 164353,
+     "path": "models/wooden_display_shelves_01/textures/wooden_display_shelves_01_arm_1k.jpg",
+     "sha256": "33d6b769eafab3b1d8605b202cd41b0994b8c43df02dca5bdd86e942e390ff6a"
+    },
+    {
+     "bytes": 139254,
+     "path": "models/wooden_display_shelves_01/textures/wooden_display_shelves_01_diff_1k.jpg",
+     "sha256": "cb57e90d9588ce81e58ff7300e89956a6a3c45119165b858d921a5a2439cbeaf"
+    },
+    {
+     "bytes": 54739,
+     "path": "models/wooden_display_shelves_01/textures/wooden_display_shelves_01_nor_gl_1k.jpg",
+     "sha256": "04191c25bfb8e76314863b624233807792df64fa1a638c75d20788becb4cbb8c"
+    },
+    {
+     "bytes": 105988,
+     "path": "models/wooden_display_shelves_01/wooden_display_shelves_01.bin",
+     "sha256": "e6c000a780626e618c1f1c0c1ec2ec29e1452e7824055ba53b40963d857edfbe"
+    }
+   ],
+   "kind": "model",
+   "license": "CC0-1.0",
+   "license_url": "https://creativecommons.org/publicdomain/zero/1.0/",
+   "name": "Wooden Display Shelves 01",
+   "polycount": 3174,
+   "source": "https://polyhaven.com/a/wooden_display_shelves_01",
+   "tags": [
+    "bookshelf",
+    "display",
+    "furniture",
+    "modern",
+    "pine",
+    "shelf",
+    "shelves",
+    "square",
+    "wood"
+   ]
+  },
+  "worker": {
+   "animations": [
+    "check_documents",
+    "hand_in",
+    "hand_out",
+    "idle_breathe",
+    "idle_look_around",
+    "idle_look_around_2",
+    "idle_neutral",
+    "idle_roll_head",
+    "note_documents",
+    "phone_listen",
+    "phone_talk",
+    "pick_up",
+    "present_left",
+    "present_left_2",
+    "present_right",
+    "read_documents",
+    "read_file",
+    "read_newspaper",
+    "shrug",
+    "sit_down",
+    "sit_idle",
+    "sit_look_around",
+    "sit_think",
+    "stand_up",
+    "talk_assured",
+    "talk_neutral",
+    "talk_neutral_2",
+    "talk_relaxed",
+    "think",
+    "turn_left",
+    "turn_right",
+    "walk",
+    "walk_slow",
+    "walk_start",
+    "walk_stop",
+    "walk_stroll",
+    "work_mid",
+    "work_table"
+   ],
+   "attribution_required": true,
+   "authors": [
+    "Microsoft Rocketbox"
+   ],
+   "bounds": {
+    "max": [
+     0.002,
+     0.914,
+     0.007
+    ],
+    "min": [
+     -0.002,
+     0.895,
+     -0.007
+    ],
+    "size": {
+     "x": 0.004,
+     "y": 0.018,
+     "z": 0.013
+    }
+   },
+   "category": "rocketbox-avatar",
+   "derived_from": "Construction_Male_02",
+   "description": "Reusable industrial worker in blue coveralls and white hard hat for factory floors.",
+   "file": "characters/worker/worker.glb",
+   "files": [
+    {
+     "bytes": 1261356,
+     "path": "characters/worker/worker.glb",
+     "sha256": "6995d77b042d93abb365d0ea245dc09af863d3823af6fb453648ddff55f4552f"
+    }
+   ],
+   "kind": "character",
+   "license": "MIT",
+   "license_url": "https://github.com/microsoft/Microsoft-Rocketbox/blob/master/LICENSE.md",
+   "modifications": "1024px JPEG/PNG textures; converted FBX to GLB; glasses added for investigator",
+   "name": "Capital Unmade worker",
+   "skinned": true,
+   "source": "https://github.com/microsoft/Microsoft-Rocketbox/tree/master/Assets/Avatars/Professions/Construction_Male_02"
+  }
+ },
+ "generated": "2026-12-15",
+ "license_policy": "CC0-1.0 preferred (Poly Haven); MIT for Microsoft Rocketbox characters and animations.",
+ "schema": "ffpmeg.asset-library/v1",
+ "units": "meters (glTF bounds are world-space AABB)"
+}

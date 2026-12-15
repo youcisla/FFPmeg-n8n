@@ -1,0 +1,985 @@
+{
+ "series_id": "kodak-short-001",
+ "run_id": "2026-12-15-assets",
+ "fps": 24,
+ "width": 1080,
+ "height": 1920,
+ "shots": [
+  {
+   "shot_id": "k01",
+   "env": "cam_lab_1975",
+   "beat": "b01",
+   "start": 0,
+   "end": 206,
+   "palette": {
+    "ground": "#10151c",
+    "subject": "#e4e8ec",
+    "accent": "#57d08a"
+   },
+   "fov": 50,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      2.9,
+      1.85,
+      4.3
+     ],
+     "tgt": [
+      0.0,
+      1.25,
+      0.0
+     ]
+    },
+    {
+     "f": 206,
+     "pos": [
+      1.6,
+      1.5,
+      2.5
+     ],
+     "tgt": [
+      0.0,
+      1.2,
+      -0.1
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "cam_lab_1975",
+    "lighting": "lab_warm",
+    "characters": [
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       0.95,
+       0.0,
+       0.0
+      ],
+      "rot": [
+       0,
+       18,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       }
+      ],
+      "look_at": {
+       "target": "camera_prop",
+       "weight": 0.45
+      }
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k02",
+   "env": "eastman_1888",
+   "beat": "b02",
+   "start": 206,
+   "end": 323,
+   "palette": {
+    "ground": "#241a10",
+    "subject": "#e8d3a8",
+    "accent": "#c98a4b"
+   },
+   "fov": 46,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      -1.3,
+      1.6,
+      3.7
+     ],
+     "tgt": [
+      0.1,
+      1.3,
+      -0.4
+     ]
+    },
+    {
+     "f": 117,
+     "pos": [
+      1.8,
+      1.5,
+      3.3
+     ],
+     "tgt": [
+      0.1,
+      1.25,
+      -0.6
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "eastman_1888",
+    "lighting": "lab_warm",
+    "characters": [
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       -0.5,
+       0,
+       -1.45
+      ],
+      "rot": [
+       0,
+       0,
+       8
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "present_right",
+        "start": 28,
+        "loop": false
+       },
+       {
+        "clip": "talk_relaxed",
+        "start": 82,
+        "loop": true
+       }
+      ],
+      "look_at": {
+       "target": "antique_camera",
+       "weight": 0.4
+      }
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k03",
+   "env": "film_factory",
+   "beat": "b03",
+   "start": 323,
+   "end": 482,
+   "palette": {
+    "ground": "#131920",
+    "subject": "#d8c2a0",
+    "accent": "#ffb35c"
+   },
+   "fov": 48,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      0,
+      1.9,
+      8.5
+     ],
+     "tgt": [
+      0,
+      1.3,
+      -2
+     ]
+    },
+    {
+     "f": 159,
+     "pos": [
+      0,
+      1.7,
+      2.5
+     ],
+     "tgt": [
+      0,
+      1.4,
+      -4
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "film_factory",
+    "lighting": "factory_industrial",
+    "characters": [
+     {
+      "id": "worker_a",
+      "asset": "worker",
+      "pos": [
+       -0.55,
+       0,
+       -1.65
+      ],
+      "rot": [
+       0,
+       22,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "work_table",
+        "start": 0,
+        "loop": true
+       }
+      ]
+     },
+     {
+      "id": "worker_b",
+      "asset": "worker",
+      "pos": [
+       0.55,
+       0,
+       -1.25
+      ],
+      "rot": [
+       0,
+       -28,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "work_mid",
+        "start": 0,
+        "loop": true
+       }
+      ]
+     },
+     {
+      "id": "walker",
+      "asset": "worker",
+      "pos": [
+       -1.0,
+       0,
+       0.45
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "walk",
+        "start": 0,
+        "loop": true,
+        "in_place": true
+       }
+      ],
+      "move": {
+       "from": [
+        -1.0,
+        0,
+        0.45
+       ],
+       "to": [
+        0.55,
+        0,
+        0.5
+       ],
+       "start": 0,
+       "end": 158,
+       "ease": "linear"
+      }
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k04",
+   "env": "film_decline",
+   "beat": "b04",
+   "start": 482,
+   "end": 599,
+   "palette": {
+    "ground": "#14181e",
+    "subject": "#9fb4c6",
+    "accent": "#8d4a3f"
+   },
+   "fov": 46,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      -5.2,
+      2.2,
+      5.8
+     ],
+     "tgt": [
+      -1.2,
+      1.4,
+      -0.8
+     ]
+    },
+    {
+     "f": 117,
+     "pos": [
+      3.6,
+      1.9,
+      5.2
+     ],
+     "tgt": [
+      0.6,
+      1.1,
+      -0.8
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "film_decline",
+    "lighting": "archive_dim",
+    "characters": [
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       -0.55,
+       0,
+       0.55
+      ],
+      "rot": [
+       0,
+       22,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_look_around",
+        "start": 0,
+        "loop": true
+       }
+      ]
+     },
+     {
+      "id": "worker_a",
+      "asset": "worker",
+      "pos": [
+       0.55,
+       0,
+       -0.55
+      ],
+      "rot": [
+       0,
+       -18,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_neutral",
+        "start": 0,
+        "loop": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k05",
+   "env": "easy_share",
+   "beat": "b05",
+   "start": 599,
+   "end": 748,
+   "palette": {
+    "ground": "#0f141a",
+    "subject": "#cfe4f2",
+    "accent": "#6fc8e0"
+   },
+   "fov": 58,
+   "camera_path": "orbit",
+   "orbit": {
+    "center": [
+     0,
+     1.1,
+     0
+    ],
+    "r0": 5.6,
+    "r1": 5.2,
+    "a0": 0.78,
+    "a1": 0.7,
+    "y0": 1.7,
+    "y1": 1.5,
+    "tgt_y": 1.15
+   },
+   "asset_scene": {
+    "environment": "easy_share",
+    "lighting": "shop_light",
+    "characters": [
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       1.55,
+       0.0,
+       0.38
+      ],
+      "rot": [
+       0,
+       -24,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "present_left",
+        "start": 30,
+        "loop": false
+       },
+       {
+        "clip": "talk_neutral",
+        "start": 96,
+        "loop": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k06",
+   "env": "pocket_cameras",
+   "beat": "b06",
+   "start": 748,
+   "end": 855,
+   "palette": {
+    "ground": "#0c1118",
+    "subject": "#cfe4f2",
+    "accent": "#5fc8e8"
+   },
+   "fov": 46,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      0.4,
+      1.6,
+      6.2
+     ],
+     "tgt": [
+      0.4,
+      1.2,
+      0.2
+     ]
+    },
+    {
+     "f": 107,
+     "pos": [
+      0.9,
+      1.45,
+      3.0
+     ],
+     "tgt": [
+      0.5,
+      1.3,
+      0.2
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "pocket_cameras",
+    "lighting": "office_cool",
+    "characters": [
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       1.15,
+       0,
+       0.28
+      ],
+      "rot": [
+       0,
+       -25,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_neutral",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "present_left",
+        "start": 30,
+        "loop": false
+       },
+       {
+        "clip": "talk_neutral",
+        "start": 92,
+        "loop": true
+       }
+      ],
+      "look_at": {
+       "target": "camera_prop",
+       "weight": 0.4
+      }
+     },
+     {
+      "id": "executive_a",
+      "asset": "executive",
+      "pos": [
+       -0.55,
+       0,
+       -0.9
+      ],
+      "rot": [
+       0,
+       18,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k07",
+   "env": "patents",
+   "beat": "b07",
+   "start": 855,
+   "end": 995,
+   "palette": {
+    "ground": "#12161c",
+    "subject": "#e8e2d6",
+    "accent": "#e6b64c"
+   },
+   "fov": 48,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      -4.2,
+      2.0,
+      4.6
+     ],
+     "tgt": [
+      -3.0,
+      1.6,
+      -1.0
+     ]
+    },
+    {
+     "f": 140,
+     "pos": [
+      3.4,
+      1.7,
+      4.2
+     ],
+     "tgt": [
+      0.8,
+      1.2,
+      -0.8
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "patents",
+    "lighting": "lab_warm",
+    "characters": [
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       0.85,
+       0,
+       0.2
+      ],
+      "rot": [
+       0,
+       6,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "present_right",
+        "start": 35,
+        "loop": false
+       },
+       {
+        "clip": "talk_relaxed",
+        "start": 95,
+        "loop": true
+       }
+      ]
+     },
+     {
+      "id": "analyst_a",
+      "asset": "analyst",
+      "pos": [
+       -0.65,
+       0,
+       -1.35
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "check_documents",
+        "start": 0,
+        "loop": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k08",
+   "env": "chapter_11",
+   "beat": "b08",
+   "start": 995,
+   "end": 1157,
+   "palette": {
+    "ground": "#0d1014",
+    "subject": "#efe7d6",
+    "accent": "#8d1f1f"
+   },
+   "fov": 44,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      0.0,
+      2.35,
+      5.7
+     ],
+     "tgt": [
+      0.12,
+      0.98,
+      0.0
+     ]
+    },
+    {
+     "f": 162,
+     "pos": [
+      0.2,
+      1.9,
+      3.6
+     ],
+     "tgt": [
+      0.15,
+      0.98,
+      0.05
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "chapter_11",
+    "lighting": "office_cool",
+    "characters": [
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       0.0,
+       0,
+       -1.02
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_neutral",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "present_right",
+        "start": 35,
+        "loop": false
+       },
+       {
+        "clip": "talk_neutral",
+        "start": 62,
+        "loop": true
+       }
+      ],
+      "look_at": {
+       "target": "laptop",
+       "weight": 0.35
+      }
+     },
+     {
+      "id": "executive_a",
+      "asset": "executive",
+      "pos": [
+       0.9,
+       0,
+       -1.28
+      ],
+      "rot": [
+       0,
+       -6,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "sit_idle",
+        "start": 0,
+        "loop": true
+       }
+      ]
+     },
+     {
+      "id": "analyst_a",
+      "asset": "analyst",
+      "pos": [
+       -0.85,
+       0,
+       -1.28
+      ],
+      "rot": [
+       0,
+       6,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "sit_think",
+        "start": 0,
+        "loop": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k09",
+   "env": "patent_sale",
+   "beat": "b09",
+   "start": 1157,
+   "end": 1300,
+   "palette": {
+    "ground": "#0c1016",
+    "subject": "#e8e2d6",
+    "accent": "#d4a017"
+   },
+   "fov": 46,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      0,
+      1.55,
+      4.1
+     ],
+     "tgt": [
+      0,
+      1.35,
+      0.3
+     ]
+    },
+    {
+     "f": 143,
+     "pos": [
+      0,
+      2.0,
+      6.9
+     ],
+     "tgt": [
+      0,
+      1.35,
+      -0.6
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "patent_sale",
+    "lighting": "lab_warm",
+    "characters": [
+     {
+      "id": "seller",
+      "asset": "executive",
+      "pos": [
+       -0.95,
+       0,
+       0.38
+      ],
+      "rot": [
+       0,
+       90,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "talk_neutral",
+        "start": 12,
+        "loop": true
+       }
+      ]
+     },
+     {
+      "id": "buyer",
+      "asset": "analyst",
+      "pos": [
+       0.95,
+       0,
+       0.38
+      ],
+      "rot": [
+       0,
+       -90,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "talk_neutral_2",
+        "start": 26,
+        "loop": true
+       }
+      ]
+     },
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       0.0,
+       0.0,
+       -1.15
+      ],
+      "rot": [
+       0,
+       0,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "talk_neutral",
+        "start": 55,
+        "loop": true
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "shot_id": "k10",
+   "env": "still_alive",
+   "beat": "b10",
+   "start": 1300,
+   "end": 1466,
+   "palette": {
+    "ground": "#0f141a",
+    "subject": "#e8d3a8",
+    "accent": "#ffb35c"
+   },
+   "fov": 46,
+   "camera_path": "keys",
+   "camera": [
+    {
+     "f": 0,
+     "pos": [
+      1.0,
+      1.7,
+      4.9
+     ],
+     "tgt": [
+      0.1,
+      1.3,
+      -0.5
+     ]
+    },
+    {
+     "f": 166,
+     "pos": [
+      0.4,
+      2.1,
+      7.6
+     ],
+     "tgt": [
+      0.2,
+      1.3,
+      -1.0
+     ]
+    }
+   ],
+   "asset_scene": {
+    "environment": "still_alive",
+    "lighting": "archive_dim",
+    "characters": [
+     {
+      "id": "investigator",
+      "asset": "investigator",
+      "pos": [
+       1.1,
+       0,
+       0.2
+      ],
+      "rot": [
+       0,
+       -16,
+       0
+      ],
+      "clips": [
+       {
+        "clip": "idle_breathe",
+        "start": 0,
+        "loop": true
+       },
+       {
+        "clip": "present_left",
+        "start": 55,
+        "loop": false
+       },
+       {
+        "clip": "talk_relaxed",
+        "start": 120,
+        "loop": true
+       }
+      ],
+      "look_at": {
+       "target": "projector",
+       "weight": 0.35
+      }
+     }
+    ]
+   }
+  }
+ ]
+}
