@@ -1,0 +1,83 @@
+{
+ "schema": "ffpmeg.timeline/v1",
+ "project": {
+  "fps": 24,
+  "fps_rational": [
+   24,
+   1
+  ],
+  "total_frames": 1466
+ },
+ "beats": [
+  {
+   "beat_id": "b01",
+   "start_frame": 0,
+   "end_frame": 191,
+   "text": "In 1975, a Kodak engineer built a digital camera. In 2012, Kodak filed for bankruptcy.",
+   "claim_id": "c01"
+  },
+  {
+   "beat_id": "b02",
+   "start_frame": 206,
+   "end_frame": 309,
+   "text": "Since 1888: you press the button, we do the rest.",
+   "claim_id": "c02"
+  },
+  {
+   "beat_id": "b03",
+   "start_frame": 323,
+   "end_frame": 468,
+   "text": "Film paid for factories, pensions, research, and reportedly one hundred forty-five thousand workers.",
+   "claim_id": "c03"
+  },
+  {
+   "beat_id": "b04",
+   "start_frame": 482,
+   "end_frame": 584,
+   "text": "Then film sales fell, year after year, and Kodak kept restructuring.",
+   "claim_id": "c04"
+  },
+  {
+   "beat_id": "b05",
+   "start_frame": 599,
+   "end_frame": 717,
+   "text": "Kodak reported that EasyShare led U.S. unit share in 2006.",
+   "claim_id": "c05"
+  },
+  {
+   "beat_id": "b06",
+   "start_frame": 748,
+   "end_frame": 867,
+   "text": "Kodak reported falling prices, and the iPhone put a camera in every pocket.",
+   "claim_id": "c06"
+  },
+  {
+   "beat_id": "b07",
+   "start_frame": 871,
+   "end_frame": 997,
+   "text": "One asset kept paying: patents. Licensing brought roughly three billion dollars.",
+   "claim_id": "c07"
+  },
+  {
+   "beat_id": "b08",
+   "start_frame": 1002,
+   "end_frame": 1150,
+   "text": "It was not enough. In 2011, operations burned nine hundred ninety-eight million dollars.",
+   "claim_id": "c08"
+  },
+  {
+   "beat_id": "b09",
+   "start_frame": 1157,
+   "end_frame": 1286,
+   "text": "It sold its patents for about five hundred twenty-five million dollars, and emerged smaller.",
+   "claim_id": "c09"
+  },
+  {
+   "beat_id": "b10",
+   "start_frame": 1300,
+   "end_frame": 1424,
+   "text": "The company that invented the digital camera still exists, making motion picture film.",
+   "claim_id": "c10"
+  }
+ ]
+}
