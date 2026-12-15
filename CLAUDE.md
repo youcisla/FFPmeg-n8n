@@ -9,3 +9,4 @@ Claude-specific pointers:
 - Local film builders: `pipelines/blender_kie/film_builder.py` (episode-driven scenes) and `shortfilm_post.py` (narration, captions, assembly, gate).
 - R&D assessments and delivery records: `docs/research/2026-12-14/`, `docs/agent-system/DELIVERY-2026-12-14-KODAK.md`.
 - Realistic asset pipeline: `pipelines/blender_kie/assets/README.md` (library, characters, JSON-only scene compiler), `asset_compiler.py`, `asset_prefabs.json`, `asset_toolkit/`, delivery record `docs/agent-system/DELIVERY-2026-12-15-ASSETS.md`.
+- GitHub autonomy rule: `.claude/rules/github-autonomy.md` (repo-scoped git/gh guard `.claude/guards/git_github_guard.py`).

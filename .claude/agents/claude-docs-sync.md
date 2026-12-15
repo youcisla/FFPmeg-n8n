@@ -27,3 +27,5 @@ You maintain `docs/claude-code/`, a mirror of the official Claude Code documenta
    hosts yourself.
 
 Report: pages fetched, added, changed, removed, and the repository impact.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

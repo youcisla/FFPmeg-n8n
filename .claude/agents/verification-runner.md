@@ -45,3 +45,5 @@ Report exactly:
 
 If everything passes, say so and list what ran. Do not propose fixes unless asked; the main
 session owns the patch.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

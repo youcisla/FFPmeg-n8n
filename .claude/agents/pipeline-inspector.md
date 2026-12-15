@@ -26,3 +26,5 @@ every finding as `path:line` with a concrete failure scenario. Separate confirme
 questions. Do not propose a fix without naming the file and function.
 
 If nothing is wrong, say so and list what you actually inspected.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

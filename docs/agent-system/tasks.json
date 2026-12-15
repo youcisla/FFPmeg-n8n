@@ -1,6 +1,6 @@
 {
   "schema": "ffpmeg.agent-tasks/v1",
-  "updated_at": "2026-12-12T15:31:58Z",
+  "updated_at": "2026-12-15T11:55:00Z",
   "tasks": [
     {
       "id": "B01",
@@ -1112,6 +1112,172 @@
         "2026-12-12 verified: ElevenLabs timestamps, KIE model limits, n8n pinning/credentials, FFmpeg 8.1 options, disclosure rules",
         "2026-12-13 register extended T-14..T-20 (three, gsap, hyperframes, ffmpeg, axum/tokio, n8n, brightbean/higgsfield); blocked: Playwright version, Higgsfield numeric limits, hosted API advisories",
         "T-01..T-20 verified; smoke tests f7f005c+c342566 on main; 9 checks; low: cache dir check accepts plain file and ignores HF precedence union"
+      ]
+    },
+    {
+      "id": "IMP-I1",
+      "title": "GitHub autonomy rule and repository-scoped guard",
+      "deps": [],
+      "status": "pending",
+      "owner": "claude",
+      "allowed_paths": [
+        "scripts/tests/test_git_github_guard.py",
+        ".claude/rules/github-autonomy.md",
+        ".claude/guards/git_github_guard.py",
+        ".claude/settings.json"
+      ],
+      "acceptance": [
+        "authorized repo operations allowed; foreign/unverified destinations, destructive ops and secret commits rejected; user modifications preserved",
+        "guard registered in project settings and rule persisted in AGENTS/CLAUDE/rules/agents"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s scripts/tests -p \"test_git_github_guard.py\""
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "registered 2026-12-15T11:55:00Z for 2026-12-15 cinematic sprint"
+      ]
+    },
+    {
+      "id": "IMP-I2",
+      "title": "Cinematic investigator, characters and animation quality",
+      "deps": [],
+      "status": "pending",
+      "owner": "claude",
+      "allowed_paths": [
+        "pipelines/blender_kie/assets/characters/",
+        "pipelines/blender_kie/asset_toolkit/build_characters.py"
+      ],
+      "acceptance": [
+        "investigator upgraded or replaced with licensed assets while preserving identity and rig compatibility",
+        "animation library extended/validated; independent visual review of benchmark character shots"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "registered 2026-12-15T11:55:00Z for 2026-12-15 cinematic sprint"
+      ]
+    },
+    {
+      "id": "IMP-I3",
+      "title": "Cinematic environments, props and materials for benchmark shots",
+      "deps": [],
+      "status": "pending",
+      "owner": "claude",
+      "allowed_paths": [
+        "pipelines/blender_kie/assets/",
+        "pipelines/blender_kie/asset_prefabs.json"
+      ],
+      "acceptance": [
+        "benchmark environments enriched with realistic props, lighting/materials; provenance manifest updated with licenses"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "registered 2026-12-15T11:55:00Z for 2026-12-15 cinematic sprint"
+      ]
+    },
+    {
+      "id": "IMP-I4",
+      "title": "Cinematography and visual storytelling for k01/k03/k08",
+      "deps": [],
+      "status": "pending",
+      "owner": "claude",
+      "allowed_paths": [
+        "pipelines/blender_kie/asset_prefabs.json",
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-assets/"
+      ],
+      "acceptance": [
+        "three benchmark scenes use deliberate shot composition and narrative interactions; before/after clips and sheets produced"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "registered 2026-12-15T11:55:00Z for 2026-12-15 cinematic sprint"
+      ]
+    },
+    {
+      "id": "IMP-I5",
+      "title": "Rendering performance and memory investigation",
+      "deps": [],
+      "status": "pending",
+      "owner": "claude",
+      "allowed_paths": [
+        "pipelines/blender_kie/asset_compiler.py",
+        "pipelines/blender_kie/asset_runtime.js",
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-assets/benchmark/"
+      ],
+      "acceptance": [
+        "measure actual memory and render times; investigate 9.5GB aggregate figure; optimize where safe without visual regression"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "registered 2026-12-15T11:55:00Z for 2026-12-15 cinematic sprint"
+      ]
+    },
+    {
+      "id": "IMP-I6",
+      "title": "Independent review and sprint integration",
+      "deps": [],
+      "status": "pending",
+      "owner": "claude",
+      "allowed_paths": [
+        "docs/agent-system/DELIVERY-2026-12-15-ASSETS.md"
+      ],
+      "acceptance": [
+        "independent visual review passes after repairs; technical audit passes; regression tests pass; commits pushed"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null,
+      "notes": [
+        "registered 2026-12-15T11:55:00Z for 2026-12-15 cinematic sprint"
       ]
     }
   ]

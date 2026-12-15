@@ -9,8 +9,9 @@ This repository has two separate architectures. Do not mix them.
 
 Rules for working here:
 
-1. Never call `render`, JANCTION, KIE, ElevenLabs, or any paid provider without explicit user
-   approval for that run and a stated budget.
+1. Local Three.js/HyperFrames rendering and local Kokoro narration are authorized at $0 under
+the owner's standing briefs. Never call JANCTION, KIE, ElevenLabs or any other paid provider
+without explicit user approval for that run and a stated budget.
 2. Keys come from environment variables only. Never write a key, token, cookie, or password
    into a tracked file; use a placeholder such as `REPLACE_ME`.
 3. Do not edit a workflow or episode in place when the repository convention says duplicate
@@ -20,3 +21,6 @@ Rules for working here:
 
 Pipeline-specific commands and checks load only under `pipelines/blender_kie/` from
 `.claude/rules/blender-kie.md`. `AGENTS.md` holds the behavioural rules.
+
+Routine Git/GitHub operations are authorized for `github.com/youcisla/FFPmeg-n8n` only; see
+`.claude/rules/github-autonomy.md`.

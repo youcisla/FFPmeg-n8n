@@ -18,3 +18,5 @@ You implement security and reliability fixes. Offline only.
 6. Commit only the files your task allows, on your worktree branch.
 
 Report: branch, commit, files, test command and result, remaining risk.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

@@ -44,3 +44,5 @@ Rules:
 Report each finding as `path:line`, pattern class, severity (high, medium, low), whether the
 file is tracked, and whether the value is real or a placeholder. Separate confirmed leaks from
 questions. If nothing is found, say so and list the patterns and paths actually inspected.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

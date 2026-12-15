@@ -20,3 +20,5 @@ For each file report: container and stream JSON, exact frame and sample counts, 
 integrated loudness and true peak, silence, black and freeze intervals, scene cuts, adjacent-frame
 metrics, and extraction coverage. Quote the command that produced each number.
 If a measurement cannot run, report BLOCKED with the reason; never estimate and label it measured.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

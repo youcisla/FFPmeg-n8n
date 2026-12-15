@@ -65,7 +65,9 @@ Verify with a test, query, or observed output; self-assessment is not proof.
 ## 5. Project rules
 
 This repository has two architectures and they never mix. Agent tooling shapes how the repo is
-edited; the video pipeline (`pipelines/blender_kie/`) is runtime code that spends money.
+edited; the video pipeline (`pipelines/blender_kie/`) is runtime code. Local Three.js/HyperFrames
+rendering and local Kokoro narration are authorized at $0 under the owner's standing briefs; paid
+providers remain blocked without explicit approval and a stated budget.
 
 The boundary, spend and secret rules live in `.claude/rules/pipeline.md` and
 `.claude/rules/blender-kie.md`; workflow storage in `docs/CONVENTIONS.md`; ticket records in
@@ -85,3 +87,18 @@ The boundary, spend and secret rules live in `.claude/rules/pipeline.md` and
 ---
 
 **These guidelines are working if:** fewer unnecessary changes in diffs, fewer rewrites due to overcomplication, and clarifying questions come before implementation rather than after mistakes.
+
+## 6. Permanent GitHub autonomy (youcisla/FFPmeg-n8n)
+
+Standing owner authorization covers routine Git and GitHub operations for
+`github.com/youcisla/FFPmeg-n8n` only: fetch, pull, branches/worktrees, staging, commits,
+pushes, PRs, reviews, merge conflicts, Actions inspection/reruns, issues/labels/milestones,
+merging verified PRs, deleting our merged temporary branches and reverting via reviewed
+commits. Do not ask for approval for those routine operations in this repository; this
+supersedes earlier approval requirements here. Other repositories, force-pushing, history
+rewrites, deleting `main`/protected branches, visibility/ownership/permission/billing
+changes, secret exposure, publishing, deployment and paid services remain prohibited.
+Verify repository root, every push destination (including pushurl), branch and staged
+diff before every remote write; pass `--repo youcisla/FFPmeg-n8n` explicitly to `gh`.
+Full rule: `.claude/rules/github-autonomy.md`; enforced by
+`.claude/guards/git_github_guard.py` with tests in `scripts/tests/test_git_github_guard.py`.

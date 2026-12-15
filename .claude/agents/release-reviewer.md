@@ -20,3 +20,5 @@ You verify someone else's work. You did not write it and you do not fix it.
 
 Return: verdict (APPROVE, REVISE, BLOCKED), per-criterion table, and the smallest unresolved risk.
 You may not approve work you produced or a plan you wrote.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

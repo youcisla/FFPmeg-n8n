@@ -8,11 +8,14 @@ paths:
 - Run the offline proof before any paid work:
   `cd pipelines/blender_kie && python -I -m unittest discover -s tests`.
 - `python long_pipeline.py plan --dry-run` must stay network-free and spend-free.
-- Never run `render` or call JANCTION, KIE, or ElevenLabs without explicit approval for that
-  run and a stated budget.
+- Local Three.js/HyperFrames renders and local Kokoro narration are authorized at $0 under the
+  owner's standing briefs. Never call JANCTION, KIE, ElevenLabs or another paid provider without
+  explicit approval for that run and a stated budget.
 - Treat `runs/<series_id>/<run_id>/` as durable state. Do not delete artifacts manually to
   force a retry; use `resume` and reconcile unknown outcomes first.
 - Keep `series.snapshot.json`, `ledger.json`, `uploads.json`, `assembly.json`, and
   `long-run.json` consistent with the code paths that write them.
 - The generated bpy source is intentional. Keep its interpolation inputs validated; do not add
   free-form user text to generated Python.
+
+- GitHub autonomy (youcisla/FFPmeg-n8n only): `.claude/rules/github-autonomy.md`.

@@ -14,10 +14,25 @@
       "Read(./n8n_data/**)",
       "Read(./.claude/settings.local.json)"
     ],
-    "ask": [
+    "allow": [
+      "Bash(git status*)",
+      "Bash(git diff*)",
+      "Bash(git log*)",
+      "Bash(git fetch*)",
+      "Bash(git pull*)",
+      "Bash(git branch *)",
+      "Bash(git switch *)",
+      "Bash(git worktree *)",
+      "Bash(git add *)",
+      "Bash(git commit *)",
       "Bash(git push *)",
-      "Bash(gh pr create *)"
-    ]
+      "Bash(gh pr *)",
+      "Bash(gh issue *)",
+      "Bash(gh run *)",
+      "Bash(gh repo view *)",
+      "Bash(gh api repos/youcisla/FFPmeg-n8n*)"
+    ],
+    "ask": []
   },
   "hooks": {
     "PreToolUse": [
@@ -29,6 +44,13 @@
             "command": "python",
             "args": [
               "${CLAUDE_PROJECT_DIR}/.claude/hooks/guard_paths.py"
+            ]
+          },
+          {
+            "type": "command",
+            "command": "python",
+            "args": [
+              "${CLAUDE_PROJECT_DIR}/.claude/guards/git_github_guard.py"
             ]
           }
         ]

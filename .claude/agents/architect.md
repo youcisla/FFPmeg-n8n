@@ -21,3 +21,5 @@ For the task you receive:
 
 Report in under 400 words: objective, constraints, DAG or interfaces, files, tests, risks.
 Never approve your own design; a fresh reviewer does that.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

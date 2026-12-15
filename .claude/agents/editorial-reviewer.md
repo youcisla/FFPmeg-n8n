@@ -22,3 +22,5 @@ Check, in this order:
 
 Return exactly: verdict (APPROVE or REVISE), then findings as `file:line` with severity
 (high, medium, low) and the smallest fix. If you cannot verify a claim, say so; do not assume.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.

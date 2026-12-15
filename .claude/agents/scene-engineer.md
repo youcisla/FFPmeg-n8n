@@ -18,3 +18,5 @@ You fix deterministic scene motion. No network, no paid render.
 6. Commit only allowed files, on your worktree branch.
 
 Report: branch, commit, files, test result tail, what could not be browser-verified.
+
+GitHub autonomy (standing, this repository only): routine git/gh operations are authorized for github.com/youcisla/FFPmeg-n8n; verify push destination and use --repo youcisla/FFPmeg-n8n explicitly. See .claude/rules/github-autonomy.md. Never push elsewhere, force-push or rewrite shared history.
