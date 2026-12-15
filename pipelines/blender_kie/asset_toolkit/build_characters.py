@@ -15,6 +15,7 @@ import sys
 from pathlib import Path
 
 import bpy
+from mathutils import Vector
 
 HERE = Path(__file__).resolve().parent
 
@@ -62,7 +63,7 @@ CLIPS = {
 
 CHARS = {
     "investigator": {"avatar": "Business_Male_01", "exp": "m005", "glasses": True,
-                     "out": "characters/investigator/investigator.glb"},
+                     "coat": True, "out": "characters/investigator/investigator.glb"},
     "executive": {"avatar": "Business_Male_02", "exp": "m008", "glasses": False,
                   "out": "characters/executive/executive.glb"},
     "analyst": {"avatar": "Business_Female_01", "exp": "f014", "glasses": False,
@@ -119,75 +120,331 @@ def retarget_textures(resized_dir):
                 break
 
 
+def _mat(name, color, metallic, roughness):
+    mat = bpy.data.materials.new(name)
+    mat.use_nodes = True
+    bsdf = mat.node_tree.nodes.get("Principled BSDF")
+    bsdf.inputs["Base Color"].default_value = (*color, 1.0)
+    bsdf.inputs["Metallic"].default_value = metallic
+    bsdf.inputs["Roughness"].default_value = roughness
+    mat.diffuse_color = (*color, 1.0)
+    return mat
+
+
+def _finish_parts(parts, arm, mesh, obj_name):
+    """Join unskinned parts into the skinned avatar mesh (vertex groups by bone name)."""
+    bpy.ops.object.select_all(action="DESELECT")
+    for part in parts:
+        part.select_set(True)
+    bpy.context.view_layer.objects.active = parts[0]
+    if len(parts) > 1:
+        bpy.ops.object.join()
+    joined = bpy.context.active_object
+    joined.name = obj_name
+    bpy.ops.object.select_all(action="DESELECT")
+    joined.select_set(True)
+    mesh.select_set(True)
+    bpy.context.view_layer.objects.active = mesh
+    bpy.ops.object.join()
+
+
+def _assign_weights(obj, weights_per_vert):
+    groups = {}
+    for idx, weights in enumerate(weights_per_vert):
+        total = sum(weights.values()) or 1.0
+        for bone, w in weights.items():
+            if w <= 0:
+                continue
+            if bone not in groups:
+                groups[bone] = obj.vertex_groups.get(bone) or obj.vertex_groups.new(name=bone)
+            groups[bone].add([idx], w / total, "REPLACE")
+
+
+def _clamp01(v):
+    return max(0.0, min(1.0, v))
+
+
+def _torso_weights(x, z):
+    if z >= 1.321:
+        return {"Bip01 Spine2": 1.0}
+    anchors = [("Bip01 Pelvis", 0.86), ("Bip01 Spine", 1.015),
+               ("Bip01 Spine1", 1.168), ("Bip01 Spine2", 1.321)]
+    if z >= 0.86:
+        for (b0, z0), (b1, z1) in zip(anchors, anchors[1:]):
+            if z0 <= z <= z1:
+                t = (z - z0) / (z1 - z0)
+                return {b0: 1.0 - t, b1: t}
+    thigh = _clamp01((0.86 - z) / 0.36) * 0.72
+    side = _clamp01(0.5 + x / 0.16)
+    return {"Bip01 Pelvis": 1.0 - thigh,
+            "Bip01 L Thigh": thigh * side,
+            "Bip01 R Thigh": thigh * (1.0 - side)}
+
+
+def _loft_ring_points(z, rx, ry, gap, cy, n=26):
+    a0 = -math.pi / 2.0 + gap
+    a1 = 3.0 * math.pi / 2.0 - gap
+    return [(rx * math.cos(a0 + (a1 - a0) * i / (n - 1)),
+             cy + ry * math.sin(a0 + (a1 - a0) * i / (n - 1)), z)
+            for i in range(n)]
+
+
+def _build_shell(name, rings, mat, thickness=0.012):
+    """Lofted open-front cloth shell (rings = list of point lists, same length)."""
+    verts, faces = [], []
+    n = len(rings[0])
+    for ring in rings:
+        verts.extend(ring)
+    for r in range(len(rings) - 1):
+        for i in range(n - 1):
+            a, b = r * n + i, r * n + i + 1
+            c, d = (r + 1) * n + i + 1, (r + 1) * n + i
+            faces.append((a, b, c, d))
+    me = bpy.data.meshes.new(name)
+    me.from_pydata(verts, [], faces)
+    me.update()
+    obj = bpy.data.objects.new(name, me)
+    bpy.context.scene.collection.objects.link(obj)
+    obj.data.materials.append(mat)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    mod = obj.modifiers.new("Solidify", "SOLIDIFY")
+    mod.thickness = thickness
+    mod.offset = 1.0
+    bpy.context.view_layer.objects.active = obj
+    bpy.ops.object.modifier_apply(modifier=mod.name)
+    return obj
+
+
+def add_investigator_coat(arm, mesh):
+    """Construct a dark trench coat (shell, collar, lapels, belt, buttons, sleeves)."""
+    coat_mat = _mat("trench_coat", (0.011, 0.012, 0.017), 0.0, 0.78)
+    lapel_mat = _mat("trench_lapel", (0.015, 0.016, 0.022), 0.0, 0.56)
+    belt_mat = _mat("belt_leather", (0.012, 0.009, 0.007), 0.0, 0.34)
+    brass_mat = _mat("brass_dark", (0.075, 0.058, 0.030), 0.85, 0.34)
+    parts = []
+
+    # (z, half-width x, half-depth y, front gap rad) from shoulders to below knee
+    profile = [
+        (1.50, 0.215, 0.115, 0.34), (1.44, 0.225, 0.130, 0.32),
+        (1.36, 0.225, 0.140, 0.28), (1.28, 0.215, 0.135, 0.24),
+        (1.20, 0.200, 0.128, 0.20), (1.12, 0.192, 0.125, 0.16),
+        (1.04, 0.205, 0.132, 0.12), (0.95, 0.222, 0.142, 0.08),
+        (0.84, 0.238, 0.152, 0.05), (0.72, 0.252, 0.162, 0.03),
+        (0.60, 0.265, 0.170, 0.02), (0.50, 0.275, 0.176, 0.02),
+    ]
+    rings = [_loft_ring_points(z, rx, ry, gap, -0.005) for z, rx, ry, gap in profile]
+    body = _build_shell("coat_body", rings, coat_mat, 0.012)
+    _assign_weights(body, [_torso_weights(v.co.x, v.co.z) for v in body.data.vertices])
+    parts.append(body)
+
+    # Stand collar, open at the throat
+    collar_rings = [
+        _loft_ring_points(z, rx, ry, gap, 0.005, 22)
+        for z, rx, ry, gap in [(1.47, 0.150, 0.112, 0.78),
+                               (1.52, 0.116, 0.100, 0.72),
+                               (1.555, 0.108, 0.098, 0.68)]
+    ]
+    collar = _build_shell("coat_collar", collar_rings, lapel_mat, 0.010)
+    _assign_weights(collar, [{"Bip01 Spine2": 0.8, "Bip01 Neck": 0.2}
+                             for _ in collar.data.vertices])
+    parts.append(collar)
+
+    # Lapels: folded strip along each front edge, widest at chest
+    lapel_rows = [(1.49, 0.022), (1.44, 0.040), (1.38, 0.052),
+                  (1.32, 0.048), (1.26, 0.034), (1.20, 0.015)]
+    def prof_at(z):
+        for (z0, rx0, ry0, g0), (z1, rx1, ry1, g1) in zip(profile, profile[1:]):
+            if z1 <= z <= z0:
+                t = (z0 - z) / (z0 - z1)
+                return (rx0 + (rx1 - rx0) * t, ry0 + (ry1 - ry0) * t,
+                        g0 + (g1 - g0) * t)
+        return profile[-1][1:]
+
+    for side in (-1.0, 1.0):
+        verts, faces, weights = [], [], []
+        for z, width in lapel_rows:
+            rx, ry, gap = prof_at(z)
+            x_edge = side * rx * math.sin(gap)
+            y_edge = -0.005 - ry * math.cos(gap)
+            x_out = x_edge + side * width
+            y_out = y_edge - 0.014
+            verts.extend([(x_edge, y_edge, z), (x_out, y_out, z - 0.012)])
+            weights.extend([_torso_weights(x_edge, z), _torso_weights(x_out, z)])
+        for r in range(len(lapel_rows) - 1):
+            faces.append((2 * r, 2 * r + 1, 2 * r + 3, 2 * r + 2))
+        me = bpy.data.meshes.new("lapel")
+        me.from_pydata(verts, [], faces)
+        me.update()
+        lap = bpy.data.objects.new("lapel", me)
+        bpy.context.scene.collection.objects.link(lap)
+        lap.data.materials.append(lapel_mat)
+        mod = lap.modifiers.new("Solidify", "SOLIDIFY")
+        mod.thickness = 0.007
+        mod.offset = -1.0
+        bpy.context.view_layer.objects.active = lap
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        _assign_weights(lap, [_torso_weights(v.co.x, v.co.z) for v in lap.data.vertices])
+        parts.append(lap)
+
+    # Belt band + buckle
+    belt = _build_shell(
+        "belt",
+        [_loft_ring_points(z, 0.203, 0.134, 0.0, -0.005, 32) for z in (1.10, 1.145)],
+        belt_mat, 0.008)
+    _assign_weights(belt, [_torso_weights(v.co.x, v.co.z) for v in belt.data.vertices])
+    parts.append(belt)
+    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -0.146, 1.1225))
+    buckle = bpy.context.active_object
+    buckle.scale = (0.058, 0.014, 0.050)
+    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
+    buckle.data.materials.append(brass_mat)
+    _assign_weights(buckle, [{"Bip01 Spine1": 1.0} for _ in buckle.data.vertices])
+    parts.append(buckle)
+
+    # Double-breasted buttons
+    for x in (-0.062, 0.062):
+        for z in (1.36, 1.29, 1.22):
+            y = -0.012 - 0.137 * math.sqrt(max(0.0, 1.0 - (x / 0.21) ** 2))
+            bpy.ops.mesh.primitive_cylinder_add(
+                radius=0.011, depth=0.008, vertices=12,
+                location=(x, y, z), rotation=(math.radians(90), 0, 0))
+            btn = bpy.context.active_object
+            btn.data.materials.append(brass_mat)
+            _assign_weights(btn, [{"Bip01 Spine1": 0.6, "Bip01 Spine2": 0.4}
+                                  for _ in btn.data.vertices])
+            parts.append(btn)
+
+    # Trench sleeves following the A-pose arm, skinned upper arm -> forearm
+    for side, upper, fore in ((1.0, "Bip01 L UpperArm", "Bip01 L Forearm"),
+                              (-1.0, "Bip01 R UpperArm", "Bip01 R Forearm")):
+        pts = [Vector((side * 0.195, 0.020, 1.440)),
+               Vector((side * 0.416, 0.019, 1.230)),
+               Vector((side * 0.565, -0.068, 1.065))]
+        radii = [0.088, 0.082, 0.074, 0.064, 0.059, 0.062]
+        # resample along shoulder->elbow->wrist polyline at 6 stations
+        seg1 = (pts[1] - pts[0]).length
+        seg2 = (pts[2] - pts[1]).length
+        total = seg1 + seg2
+        ring_verts, weights = [], []
+        n = 14
+        elbow_t = seg1 / total
+        for k, r in enumerate(radii):
+            d = total * k / (len(radii) - 1)
+            if d <= seg1:
+                c = pts[0] + (pts[1] - pts[0]) * (d / seg1)
+                tang = (pts[1] - pts[0]).normalized()
+            else:
+                c = pts[1] + (pts[2] - pts[1]) * ((d - seg1) / seg2)
+                tang = (pts[2] - pts[1]).normalized()
+            v = Vector((0.0, 1.0, 0.0))
+            u = tang.cross(v).normalized()
+            v = u.cross(tang).normalized()
+            t = d / total
+            w_f = _clamp01((t - (elbow_t - 0.07)) / 0.14)
+            if t < 0.06:
+                w = {"Bip01 Spine2": 0.30, upper: 0.70}
+            else:
+                w = {upper: 1.0 - w_f, fore: w_f}
+            for j in range(n):
+                a = 2.0 * math.pi * j / n
+                ring_verts.append(tuple(c + u * (math.cos(a) * r) + v * (math.sin(a) * r)))
+                weights.append(w)
+        faces = []
+        for r in range(len(radii) - 1):
+            for j in range(n):
+                a = r * n + j
+                b = r * n + (j + 1) % n
+                c2 = (r + 1) * n + (j + 1) % n
+                d2 = (r + 1) * n + j
+                faces.append((a, b, c2, d2))
+        me = bpy.data.meshes.new("sleeve")
+        me.from_pydata(ring_verts, [], faces)
+        me.update()
+        sleeve = bpy.data.objects.new("sleeve", me)
+        bpy.context.scene.collection.objects.link(sleeve)
+        sleeve.data.materials.append(coat_mat)
+        for poly in me.polygons:
+            poly.use_smooth = True
+        _assign_weights(sleeve, weights)
+        mod = sleeve.modifiers.new("Solidify", "SOLIDIFY")
+        mod.thickness = 0.008
+        mod.offset = 1.0
+        bpy.context.view_layer.objects.active = sleeve
+        bpy.ops.object.modifier_apply(modifier=mod.name)
+        parts.append(sleeve)
+
+    _finish_parts(parts, arm, mesh, "trench_coat")
+    log("trench coat joined; parts", len(parts), "verts", len(mesh.data.vertices))
+
+
 def add_investigator_glasses(arm, mesh):
     bones = arm.data.bones
     head = arm.matrix_world @ bones["Bip01 Head"].matrix_local
     reye = arm.matrix_world @ bones["Bip01 REye"].head_local
     leye = arm.matrix_world @ bones["Bip01 LEye"].head_local
     eye_mid = (reye + leye) / 2.0
-    # Character faces -Y if the eyes sit in front of the head joint; otherwise +Y.
     head_pos = arm.matrix_world @ bones["Bip01 Head"].head_local
     forward = -1.0 if eye_mid.y <= head_pos.y else 1.0
-    side = 1.0 if reye.x > leye.x else -1.0
     eye_span = abs(reye.x - leye.x) or 0.065
     ring_r = max(0.021, eye_span * 0.36)
     front_y = eye_mid.y + forward * 0.030
     parts = []
-    mat = bpy.data.materials.new("glasses_frame")
-    mat.use_nodes = True
-    bsdf = mat.node_tree.nodes.get("Principled BSDF")
-    bsdf.inputs["Base Color"].default_value = (0.015, 0.015, 0.018, 1.0)
-    bsdf.inputs["Metallic"].default_value = 0.85
-    bsdf.inputs["Roughness"].default_value = 0.28
+    mat = _mat("glasses_frame", (0.02, 0.021, 0.024), 0.9, 0.24)
     for eye in (reye, leye):
         bpy.ops.mesh.primitive_torus_add(
-            major_radius=ring_r, minor_radius=0.0014,
-            major_segments=28, minor_segments=6,
+            major_radius=ring_r, minor_radius=0.0012,
+            major_segments=32, minor_segments=8,
             location=(eye.x, front_y, eye.z + 0.004),
             rotation=(math.radians(90), 0, 0))
         ring = bpy.context.active_object
         ring.name = "glasses_ring"
+        ring.scale = (1.0, 1.0, 0.86)
+        bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
         parts.append(ring)
-    # bridge
     inner = abs(reye.x - leye.x) - 2 * ring_r
     bpy.ops.mesh.primitive_cylinder_add(
-        radius=0.0013, depth=max(0.004, inner), vertices=8,
+        radius=0.0011, depth=max(0.004, inner), vertices=8,
         location=(eye_mid.x, front_y, eye_mid.z + 0.006),
         rotation=(0, math.radians(90), 0))
     parts.append(bpy.context.active_object)
-    # temples toward the ears (behind the eyes)
-    ear_x = max(abs(reye.x), abs(leye.x)) + 0.014
+    # Temples: straight thin arms from outer ring top back toward the ears
+    ear_back_y = eye_mid.y - forward * 0.085
     for sign in (-1.0, 1.0):
-        x0 = eye_mid.x + sign * (eye_span / 2.0 + ring_r)
-        x1 = eye_mid.x + sign * ear_x
-        length = math.hypot(x1 - x0, 0.105)
-        bpy.ops.mesh.primitive_cube_add(size=1.0, location=(
-            (x0 + x1) / 2.0, front_y - forward * 0.052, eye_mid.z + 0.010))
+        p0 = Vector((eye_mid.x + sign * (eye_span / 2.0 + ring_r), front_y, eye_mid.z + 0.008))
+        p1 = Vector((eye_mid.x + sign * (eye_span / 2.0 + ring_r + 0.008),
+                     ear_back_y, eye_mid.z + 0.004))
+        delta = p1 - p0
+        bpy.ops.mesh.primitive_cylinder_add(radius=0.0011, depth=delta.length, vertices=8,
+                                            location=tuple((p0 + p1) / 2.0))
         temple = bpy.context.active_object
-        temple.scale = (length, 0.006, 0.003)
-        temple.rotation_euler = (0, 0, math.radians(16) * sign)
-        bpy.ops.object.transform_apply(location=False, rotation=True, scale=True)
+        temple.rotation_euler = delta.to_track_quat("Z", "Y").to_euler()
         parts.append(temple)
     for p in parts:
         p.data.materials.clear()
         p.data.materials.append(mat)
         vg = p.vertex_groups.new(name="Bip01 Head")
         vg.add(range(len(p.data.vertices)), 1.0, "REPLACE")
-    bpy.ops.object.select_all(action="DESELECT")
-    for p in parts:
-        p.select_set(True)
-    bpy.context.view_layer.objects.active = parts[0]
-    bpy.ops.object.join()
-    glasses = bpy.context.active_object
-    glasses.name = "glasses"
-    # join into the skinned avatar mesh so it travels with the head bone
-    bpy.ops.object.select_all(action="DESELECT")
-    glasses.select_set(True)
-    mesh.select_set(True)
-    bpy.context.view_layer.objects.active = mesh
-    bpy.ops.object.join()
+    _finish_parts(parts, arm, mesh, "glasses")
     log("glasses joined; head", tuple(round(v, 3) for v in head_pos),
         "eye_span", round(eye_span, 4), "forward", forward)
+
+
+def polish_rocketbox_materials():
+    """Rocketbox specular-workflow FBX imports glTF with Metallic=1; fix PBR factors."""
+    for mat in bpy.data.materials:
+        if not mat.use_nodes or not mat.name.startswith(("m0", "f0")):
+            continue
+        bsdf = mat.node_tree.nodes.get("Principled BSDF")
+        if not bsdf:
+            continue
+        bsdf.inputs["Metallic"].default_value = 0.0
+        if mat.name.endswith("_head"):
+            bsdf.inputs["Roughness"].default_value = 0.62
+        elif mat.name.endswith("_opacity"):
+            bsdf.inputs["Roughness"].default_value = 0.56
+        else:
+            bsdf.inputs["Roughness"].default_value = 0.68
 
 
 def export_glb(objs, target, animations=False, active_action=False):
@@ -216,6 +473,9 @@ def build_character(name, src_root, assets_root, resized_root):
     resize_textures(avatar_dir, resized_root / spec["avatar"])
     arm, mesh = import_avatar(avatar_dir / (spec["avatar"] + ".fbx"))
     retarget_textures(resized_root / spec["avatar"])
+    polish_rocketbox_materials()
+    if spec.get("coat"):
+        add_investigator_coat(arm, mesh)
     if spec["glasses"]:
         add_investigator_glasses(arm, mesh)
     export_glb([arm, mesh], assets_root / spec["out"], animations=False)
