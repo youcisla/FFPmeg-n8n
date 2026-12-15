@@ -16,10 +16,10 @@ no paid provider, no cloud render, no publishing.
 | `final.mp4` | same picture/audio, clean |
 | `animatic.mp4` | 540x960 draft |
 
-Builder-measured (media gate): integrated loudness -15.28 LUFS,
-LRA 2.6, true peak -1.44 dBTP, decode errors
+Builder-measured (media gate): integrated loudness -15.29 LUFS,
+LRA 2.2, true peak -1.44 dBTP, decode errors
 0, black frames 0, 13 silence
-intervals, captions 15 SRT / 19 burned.
+intervals, captions 15 SRT / 18 burned.
 Runtime 61.083333 s clears the 60 s floor with 1.08 s margin.
 
 ## Subject and evidence

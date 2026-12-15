@@ -51,29 +51,24 @@
    "duration": 0.718
   },
   {
-   "start": 30.491,
-   "end": 31.184,
-   "duration": 0.694
+   "start": 27.208,
+   "end": 27.648,
+   "duration": 0.44
   },
   {
-   "start": 34.944,
-   "end": 35.657,
-   "duration": 0.713
+   "start": 29.821,
+   "end": 31.196,
+   "duration": 1.375
   },
   {
-   "start": 40.786,
-   "end": 41.481,
-   "duration": 0.695
+   "start": 33.236,
+   "end": 33.637,
+   "duration": 0.401
   },
   {
-   "start": 42.372,
-   "end": 42.901,
-   "duration": 0.529
-  },
-  {
-   "start": 47.546,
-   "end": 48.237,
-   "duration": 0.691
+   "start": 42.672,
+   "end": 43.203,
+   "duration": 0.531
   },
   {
    "start": 51.884,
@@ -92,16 +87,16 @@
   }
  ],
  "loudness": {
-  "integrated_lufs": -15.28,
-  "lra": 2.6,
+  "integrated_lufs": -15.29,
+  "lra": 2.2,
   "true_peak_dbtp": -1.44
  },
  "av_drift_ms": 0.0,
  "caption_coverage": {
-  "fraction": 0.9087,
+  "fraction": 0.9164,
   "coverage_scope": "cue_span",
-  "video_coverage": 0.8827,
-  "covered_frames": 1294,
+  "video_coverage": 0.8902,
+  "covered_frames": 1305,
   "speech_frames": 1424,
   "uncovered_ranges": [
    {
@@ -121,19 +116,19 @@
     "end_frame": 599
    },
    {
-    "start_frame": 733,
+    "start_frame": 717,
     "end_frame": 748
    },
    {
-    "start_frame": 841,
-    "end_frame": 855
+    "start_frame": 867,
+    "end_frame": 871
    },
    {
-    "start_frame": 980,
-    "end_frame": 995
+    "start_frame": 997,
+    "end_frame": 1002
    },
    {
-    "start_frame": 1143,
+    "start_frame": 1150,
     "end_frame": 1157
    },
    {
@@ -171,27 +166,22 @@
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 30.491-31.184 s (0.694 s)"
+   "detail": "silence 27.208-27.648 s (0.440 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 34.944-35.657 s (0.713 s)"
+   "detail": "silence 29.821-31.196 s (1.375 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 40.786-41.481 s (0.695 s)"
+   "detail": "silence 33.236-33.637 s (0.401 s)"
   },
   {
    "code": "silence_gap",
    "severity": "warning",
-   "detail": "silence 42.372-42.901 s (0.529 s)"
-  },
-  {
-   "code": "silence_gap",
-   "severity": "warning",
-   "detail": "silence 47.546-48.237 s (0.691 s)"
+   "detail": "silence 42.672-43.203 s (0.531 s)"
   },
   {
    "code": "silence_gap",
@@ -231,22 +221,22 @@
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 733..748 (15 frames)"
+   "detail": "caption gap frames 717..748 (31 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 841..855 (14 frames)"
+   "detail": "caption gap frames 867..871 (4 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 980..995 (15 frames)"
+   "detail": "caption gap frames 997..1002 (5 frames)"
   },
   {
    "code": "caption_gap",
    "severity": "warning",
-   "detail": "caption gap frames 1143..1157 (14 frames)"
+   "detail": "caption gap frames 1150..1157 (7 frames)"
   },
   {
    "code": "caption_gap",
@@ -257,7 +247,7 @@
  "captions": {
   "srt_cues": 15,
   "srt_source": "timeline.build_cues(cinematic_timeline.json)",
-  "burned_cues": 19,
+  "burned_cues": 18,
   "burn_source": "shortfilm_post.refit_for_burn",
   "coverage_measured_on": "srt cues"
  },

@@ -1,6 +1,6 @@
 {
   "fps": 24,
-  "total_seconds": 61.082,
+  "total_seconds": 61.081,
   "frames": 1466,
   "beats": {
     "b01": {
@@ -33,28 +33,28 @@
     },
     "b05": {
       "start": 24.949,
-      "end": 30.56,
-      "text": "Kodak built digital cameras. In 2006, EasyShare led U.S. unit share.",
+      "end": 29.877,
+      "text": "Kodak reported that EasyShare led U.S. unit share in 2006.",
       "claim_id": "c05",
       "shot": "easy_share"
     },
     "b06": {
       "start": 31.16,
-      "end": 35.021,
-      "text": "Then prices fell, and the iPhone put a camera in every pocket.",
+      "end": 36.131,
+      "text": "Kodak reported falling prices, and the iPhone put a camera in every pocket.",
       "claim_id": "c06",
       "shot": "pocket_cameras"
     },
     "b07": {
-      "start": 35.621,
-      "end": 40.848,
+      "start": 36.3,
+      "end": 41.527,
       "text": "One asset kept paying: patents. Licensing brought roughly three billion dollars.",
       "claim_id": "c07",
       "shot": "patents"
     },
     "b08": {
-      "start": 41.448,
-      "end": 47.613,
+      "start": 41.75,
+      "end": 47.915,
       "text": "It was not enough. In 2011, operations burned nine hundred ninety-eight million dollars.",
       "claim_id": "c08",
       "shot": "chapter_11"

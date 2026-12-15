@@ -86,8 +86,8 @@
    "width": 1080,
    "height": 1920,
    "file": "renders/k05.mp4",
-   "bytes": 1478455,
-   "sha256": "f48d9c424fec3a3179b34b039268e54d5bf3ac29087a6ad0d4efafd198b3a83e"
+   "bytes": 1256177,
+   "sha256": "67dd5e104a81342513621442324bfa4814c5a13833ae5d9aaf02428aefe9ca9a"
   },
   {
    "shot_id": "k06",
@@ -125,8 +125,8 @@
    "width": 1080,
    "height": 1920,
    "file": "renders/k08.mp4",
-   "bytes": 1317391,
-   "sha256": "2a2eba127d75bc7e214034ed6f4dff45db9ee2dc3c7b748a78eb8decc99c33e5"
+   "bytes": 1283146,
+   "sha256": "18c4974e3c56265603e59eb5dc2582625448649bc031c799d0b031371af1a0ca"
   },
   {
    "shot_id": "k09",
@@ -138,8 +138,8 @@
    "width": 1080,
    "height": 1920,
    "file": "renders/k09.mp4",
-   "bytes": 1482639,
-   "sha256": "910aaceab47f8676485187f7b5e6c3331e657b87a291b2ed39a66d409b289887"
+   "bytes": 1394592,
+   "sha256": "b18397ff159f2e904c8ac7a43acd6fe1b1f2675d3342405af89d868cc205001a"
   },
   {
    "shot_id": "k10",
@@ -157,25 +157,25 @@
  ],
  "narration": {
   "file": "narration.wav",
-  "sha256": "d38c09ad462f7e5846151905b505bcbbd940f6f7fab2fd7e074f1045d076580c"
+  "sha256": "576f76be5194bde1ef791c4338dac091677edafa8946b68c872f36703c3c916d"
  },
  "masters": {
   "final.mp4": {
-   "sha256": "209622e38324781cb7efbcd0a18631aa1260902510c1621eac11d0a101cf12fc",
-   "bytes": 12216452
+   "sha256": "2f78da51fe804faa6a0c4581bcb2b91af0ae6f9b20da07a09261984b39b2210d",
+   "bytes": 12048681
   },
   "final_captioned.mp4": {
-   "sha256": "e2b5b4670048da1f14f3db63e406e90c419ed4250759953f2a506a8225f7a923",
-   "bytes": 10616774
+   "sha256": "7bc960a18b725b9bb27cf2436680dca157306802c731475f80aff037e2e49945",
+   "bytes": 10570286
   },
   "animatic.mp4": {
-   "sha256": "a154c9684046dea9361d3284658850709ac4e73559686150ad253a5d0acfe3bd",
-   "bytes": 7250291
+   "sha256": "7e0bd6c83cf61ef9de4e864216b4305b42a3d1b7ffcf418434c5533bb0490dcd",
+   "bytes": 6902787
   }
  },
  "captions": {
-  "srt": "b084577ed04f9b7af9d34c187f83b2390f105a4875fd1f12644dd02a40e1b8ff",
-  "ass": "eb71e4f87e306710896a00c86c0ec50261a700484eb236a913dd31cd9444c4e3"
+  "srt": "bc2f924d50a74542113f66a35853fe08ea86fe9a81efee7ba27b096b3719d7fb",
+  "ass": "cd042bac126155e8f1c77196dc6e258297a6877e8a76d2503d79322d22238352"
  },
  "media_generation_cost_usd": 0,
  "cloud_rendering_cost_usd": 0

@@ -213,9 +213,9 @@ ENVS.easy_share = function () {
   box(7, 3.2, 0.3, M("#1c2128", { r: 0.95 }), 0, 1.6, -2.0);
   box(5.2, 0.14, 1.6, M("#2c333c", { r: 0.7 }), 0, 0.95, 0);
   for (const sx of [-2.4, 2.4]) box(0.14, 0.95, 0.14, M("#222830", { r: 0.8 }), sx, 0.47, 0);
-  plane(2.4, 0.6, new THREE.MeshBasicMaterial({
-    map: textTexture("EasyShare", 640, 160, "#0e1418", "#9fd8ea", 104)
-  }), 0, 2.5, -1.83);
+  plane(1.5, 0.42, new THREE.MeshBasicMaterial({
+    map: textTexture("EasyShare", 640, 160, "#0e1418", "#9fd8ea", 78)
+  }), 0, 2.1, -1.83);
   for (let i = 0; i < 4; i += 1) {
     const x = -1.65 + i * 1.1;
     box(0.62, 0.34, 0.14, M("#2a3138", { r: 0.45, m: 0.3 }), x, 1.20, 0.1);
@@ -368,14 +368,14 @@ ENVS.patent_sale = function () {
     map: textTexture("PATENTS", 256, 320, "#20242a", "#f2ead8", 40), roughness: 0.9, side: THREE.DoubleSide
   }), 0, 1.45, 1.1);
   doc.rotation.x = -0.5;
-  const left = box(1.25, 2.4, 1.25, M("#141a21", { r: 0.85 }), -1.10, 1.2, -1.35);
-  plane(1.15, 1.15, new THREE.MeshStandardMaterial({
+  const left = box(1.10, 2.2, 1.10, M("#141a21", { r: 0.85 }), -0.86, 1.1, -1.35);
+  plane(1.00, 1.00, new THREE.MeshStandardMaterial({
     map: textTexture("525M", 512, 512, "#f0d9a0", "#141a21", 190), roughness: 0.85
-  }), -1.10, 1.45, -0.71);
-  const right = box(1.25, 2.4, 1.25, M("#141a21", { r: 0.85 }), 1.10, 1.2, -1.35);
-  plane(1.15, 1.15, new THREE.MeshStandardMaterial({
+  }), -0.86, 1.32, -0.79);
+  const right = box(1.10, 2.2, 1.10, M("#141a21", { r: 0.85 }), 0.86, 1.1, -1.35);
+  plane(1.00, 1.00, new THREE.MeshStandardMaterial({
     map: textTexture("2013", 512, 512, "#cfd6de", "#141a21", 160), roughness: 0.85
-  }), 1.10, 1.45, -0.71);
+  }), 0.86, 1.32, -0.79);
   const upl = new THREE.PointLight(0xffd9a0, 20, 12, 2);
   upl.position.set(0, 0.8, 2.4);
   scene.add(upl);
@@ -383,7 +383,7 @@ ENVS.patent_sale = function () {
     update(frame) {
       const p = frame / SHOT.frames;
       const t = frame / FPS;
-      doc.position.x = -0.7 + p * 1.4;
+      doc.position.x = -0.85 + p * 0.95;
       doc.position.z = 1.2 - Math.sin(p * Math.PI) * 0.15;
       doc.rotation.z = Math.sin(p * Math.PI) * 0.25;
       seller.userData.arms[1].rotation.x = -0.9 - Math.sin(p * Math.PI) * 0.5;

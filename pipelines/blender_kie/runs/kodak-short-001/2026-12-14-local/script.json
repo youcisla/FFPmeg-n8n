@@ -42,13 +42,13 @@
       "beat_id": "b05",
       "claim_id": "c05",
       "shot": "easy_share",
-      "text": "Kodak built digital cameras. In 2006, EasyShare led U.S. unit share."
+      "text": "Kodak reported that EasyShare led U.S. unit share in 2006."
     },
     {
       "beat_id": "b06",
       "claim_id": "c06",
       "shot": "pocket_cameras",
-      "text": "Then prices fell, and the iPhone put a camera in every pocket."
+      "text": "Kodak reported falling prices, and the iPhone put a camera in every pocket."
     },
     {
       "beat_id": "b07",
@@ -101,14 +101,14 @@
       "evidence_id": "K-14a"
     },
     "c05": {
-      "text": "Kodak's FY2006 10-K reports EasyShare as number one in U.S. unit share; phrased as company-reported.",
+      "text": "Kodak's FY2006 10-K reports EasyShare as number one in U.S. unit share; spoken with 'Kodak reported'.",
       "confidence": "reported",
       "source": "dossier K-08 note (S-06); cumulative 'millions' claim not spoken",
       "evidence_id": "K-08",
       "note": "In 2006, EasyShare led U.S. unit share (FY2006 10-K, per dossier K-08 note)."
     },
     "c06": {
-      "text": "Digital camera prices fell (K-09, reported); iPhone announced Jan 2007 and shipped 2007-06-29 (K-13a, verified); compact camera market contraction is reported, not verified, so spoken with 'reportedly' (K-13b).",
+      "text": "Kodak's filings report falling digital-camera prices (K-09, 10-K MD&A); iPhone announced Jan 2007 and shipped 2007-06-29 (K-13a, verified). Spoken with 'Kodak reported falling camera prices'.",
       "confidence": "reported",
       "source": "dossier K-09, K-13a (S-29), K-13b (S-28 blocked)",
       "evidence_id": "K-09+K-13a+K-13b",

@@ -40,28 +40,28 @@
   {
    "beat_id": "b05",
    "start_frame": 599,
-   "end_frame": 733,
-   "text": "Kodak built digital cameras. In 2006, EasyShare led U.S. unit share.",
+   "end_frame": 717,
+   "text": "Kodak reported that EasyShare led U.S. unit share in 2006.",
    "claim_id": "c05"
   },
   {
    "beat_id": "b06",
    "start_frame": 748,
-   "end_frame": 841,
-   "text": "Then prices fell, and the iPhone put a camera in every pocket.",
+   "end_frame": 867,
+   "text": "Kodak reported falling prices, and the iPhone put a camera in every pocket.",
    "claim_id": "c06"
   },
   {
    "beat_id": "b07",
-   "start_frame": 855,
-   "end_frame": 980,
+   "start_frame": 871,
+   "end_frame": 997,
    "text": "One asset kept paying: patents. Licensing brought roughly three billion dollars.",
    "claim_id": "c07"
   },
   {
    "beat_id": "b08",
-   "start_frame": 995,
-   "end_frame": 1143,
+   "start_frame": 1002,
+   "end_frame": 1150,
    "text": "It was not enough. In 2011, operations burned nine hundred ninety-eight million dollars.",
    "claim_id": "c08"
   },
