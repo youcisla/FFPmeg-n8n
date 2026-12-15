@@ -25,14 +25,35 @@
       for (const s of c.clips || []) urls.add(s.url);
     }
     const gltfJobs = [...urls].map((u) => loadGLTF(u).then((g) => { stats.assets_loaded += 1; return g; }));
-    const jobs = [...gltfJobs];
-    if (A.hdri) {
-      jobs.push(hdrLoader.loadAsync(A.hdri).then((t) => { stats.assets_loaded += 1; return t; }));
+
+    // ---- preload shell material textures ------------------------------------------
+    const textureLoader = new THREE.TextureLoader();
+    const textures = new Map();
+    const textureUrls = new Set();
+    for (const s of A.shell || []) {
+      const t = s.material && s.material.textures;
+      if (!t) continue;
+      for (const k of ["map", "normal_map", "roughness_map", "metalness_map"]) {
+        if (t[k]) textureUrls.add(t[k]);
+      }
     }
-    const loaded = await Promise.all(jobs);
+    const textureJobs = [...textureUrls].map((u) => textureLoader.loadAsync(u).then((tex) => {
+      textures.set(u, tex);
+      stats.assets_loaded += 1;
+      return tex;
+    }).catch(() => {
+      throw new Error("material texture failed to load: " + u + " (missing or unreadable in assets/)");
+    }));
+    const jobs = [...gltfJobs, ...textureJobs];
+    let hdriJob = null;
+    if (A.hdri) {
+      hdriJob = hdrLoader.loadAsync(A.hdri).then((t) => { stats.assets_loaded += 1; return t; });
+      jobs.push(hdriJob);
+    }
+    await Promise.all(jobs);
     let hdriTex = null;
     if (A.hdri) {
-      hdriTex = loaded[loaded.length - 1];
+      hdriTex = await hdriJob;
       const pmrem = new THREE.PMREMGenerator(renderer);
       pmrem.compileEquirectangularShader();
       const env = pmrem.fromEquirectangular(hdriTex);
@@ -49,12 +70,38 @@
     renderer.shadowMap.enabled = true;
     renderer.shadowMap.type = THREE.PCFShadowMap;
 
+    function shellTexture(url, colorSpace, repeat) {
+      const base = textures.get(url);
+      if (!base) throw new Error("material texture was not preloaded: " + url);
+      const tex = base.clone();
+      tex.colorSpace = colorSpace;
+      if (repeat) {
+        tex.wrapS = THREE.RepeatWrapping;
+        tex.wrapT = THREE.RepeatWrapping;
+        tex.repeat.set(repeat[0], repeat[1]);
+      }
+      tex.needsUpdate = true;
+      return tex;
+    }
+
     function materialFromSpec(m) {
       const mat = new THREE.MeshStandardMaterial({
         color: new THREE.Color(m.color || "#808080"),
         roughness: m.roughness === undefined ? 0.85 : m.roughness,
         metalness: m.metalness === undefined ? 0.04 : m.metalness,
       });
+      const t = m.textures;
+      if (t) {
+        const rep = Array.isArray(m.repeat) ? m.repeat : null;
+        if (t.map) mat.map = shellTexture(t.map, THREE.SRGBColorSpace, rep);
+        if (t.normal_map) {
+          mat.normalMap = shellTexture(t.normal_map, THREE.NoColorSpace, rep);
+          const ns = m.normal_scale === undefined ? 1 : m.normal_scale;
+          mat.normalScale = new THREE.Vector2(ns, ns);
+        }
+        if (t.roughness_map) mat.roughnessMap = shellTexture(t.roughness_map, THREE.NoColorSpace, rep);
+        if (t.metalness_map) mat.metalnessMap = shellTexture(t.metalness_map, THREE.NoColorSpace, rep);
+      }
       if (m.emissive) {
         mat.emissive = new THREE.Color(m.emissive);
         mat.emissiveIntensity = m.emissive_intensity === undefined ? 1 : m.emissive_intensity;

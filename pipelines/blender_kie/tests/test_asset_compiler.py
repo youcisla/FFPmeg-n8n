@@ -5,6 +5,7 @@ import sys
 import tempfile
 import unittest
 from pathlib import Path
+from unittest import mock
 
 HERE = Path(__file__).resolve().parents[1]
 if str(HERE) not in sys.path:
@@ -191,6 +192,54 @@ class AssetCompilerTests(unittest.TestCase):
             state = json.loads((run / "asset_render_state.json").read_text(encoding="utf8"))
             self.assertTrue(state["k01"]["cache_hit"])
             self.assertEqual(state["k01"]["hash"], key)
+
+
+class TextureMaterialTests(unittest.TestCase):
+    def _prefabs(self):
+        return {
+            "materials": {"brick": {
+                "color": "#8a7a66", "roughness": 0.9,
+                "textures": {"map": "textures/wall.jpg", "normal_map": "textures/wall.jpg"},
+                "repeat": [2, 3], "normal_scale": 0.8}},
+            "lighting": {},
+            "environments": {"env": {"shell": [{"size": [2, 2, 0.2], "material": "brick"}]}},
+        }
+
+    def test_texture_material_resolves_used_files_and_validates_paths(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            root = Path(tmp)
+            (root / "textures").mkdir()
+            texture = root / "textures" / "wall.jpg"
+            texture.write_bytes(b"fake-jpg")
+            shot = asset_shot(env="env")
+            shot["asset_scene"].pop("lighting", None)
+            prefabs = self._prefabs()
+            library = {"assets": {}}
+            with mock.patch.object(asset_compiler, "ASSETS", root):
+                resolved, used = asset_compiler.resolve_scene(shot, library, prefabs)
+                mat = resolved["shell"][0]["material"]
+                self.assertEqual(mat["textures"]["map"], "assets/textures/wall.jpg")
+                self.assertEqual(mat["color"], "#8a7a66")
+                self.assertEqual(mat["repeat"], [2, 3])
+                self.assertEqual(mat["normal_scale"], 0.8)
+                self.assertIn("textures/wall.jpg", used)
+                h1 = asset_compiler.scene_hash(shot, 540, 960, 24, "draft", library, prefabs)
+                texture.write_bytes(b"other-jpg")
+                h2 = asset_compiler.scene_hash(shot, 540, 960, 24, "draft", library, prefabs)
+                self.assertNotEqual(h1, h2)
+                bad = copy.deepcopy(prefabs)
+                bad["materials"]["brick"]["textures"]["map"] = "textures/missing.jpg"
+                with self.assertRaises(ValueError):
+                    asset_compiler.resolve_scene(shot, library, bad)
+                escape = copy.deepcopy(prefabs)
+                escape["materials"]["brick"]["textures"]["map"] = "../README.md"
+                with self.assertRaises(ValueError):
+                    asset_compiler.resolve_scene(shot, library, escape)
+                plain = copy.deepcopy(prefabs)
+                plain["materials"]["brick"].pop("textures")
+                resolved2, used2 = asset_compiler.resolve_scene(shot, library, plain)
+                self.assertEqual(resolved2["shell"][0]["material"]["color"], "#8a7a66")
+                self.assertNotIn("textures/wall.jpg", used2)
 
 
 if __name__ == "__main__":
