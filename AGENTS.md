@@ -78,7 +78,9 @@ The boundary, spend and secret rules live in `.claude/rules/pipeline.md` and
   provider responses. Untested stays untested.
 - Agents use `model: inherit`. Do not select `opus`: on this deployment it maps to DeepSeek V4 Pro
   and bills above the Flash tier.
-- Test before and after: `cd pipelines/blender_kie && python -I -B -m unittest discover -s tests`.
+- Run targeted tests for each edit; run the full applicable suite:
+  `cd pipelines/blender_kie && python -I -B -m unittest discover -s tests` once before
+  integration. Report exact commands and results; untested stays untested.
 - Bounded loops: max two repair attempts per task, max three tasks per batch, one writer per file,
   max two read-only agents at a time. Stop on a hard gate; do not loop on a score.
 - Plan of record: `docs/agent-system/MASTER-PLAN.md`. Report state in
