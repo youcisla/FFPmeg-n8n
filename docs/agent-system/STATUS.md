@@ -96,3 +96,18 @@ JSON-only scene compiles in 0.31 s. Record:
 `pipelines/blender_kie/assets/README.md`. Independent visual review round 1
 REVISE -> repaired/re-rendered -> round 2 PASS; technical audit round 2 PASS.
 Tests: 457 pipeline (9 new asset tests), 93 tooling, 37 dashboard Rust baseline.
+
+## Cinematic quality + acceleration + autonomy lane (2026-12-15)
+
+Kodak benchmark shots k01/k03/k08 upgraded in a new run `runs/kodak-short-001/2026-12-15-cinematic/`
+(2026-12-14-local and 2026-12-15-assets masters untouched; no full documentary re-rendered).
+Investigator rebuilt with fitted closed overcoat/buttons and roughness fix; 8 CC0 PBR texture
+sets and 7-8 light rigs added; new camera/action specs. 540p draft previews inspected, final
+1080x1920 24fps clips rendered, before/after compare clips + sheets + motion strips in
+`benchmark/`. Independent visual review round1 REVISE -> repairs -> round2: k03 PASS,
+k01/k08 REVISE; second bounded repair applied, no third review (2-attempt cap). Performance:
+default 3 workers cuts peak RSS 23-36% vs asset baseline; wall -52% k03, -22.7% k08, +10.2%
+k01 final run (noisy). 458 pipeline tests OK, 19 guard tests OK. Record:
+`docs/agent-system/DELIVERY-2026-12-15-CINEMATIC.md`.
+Next: optional third visual pass/polish on low-poly character skin/hands & coat silhouette;
+owner decisions on prior blockers unchanged.

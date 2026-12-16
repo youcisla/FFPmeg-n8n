@@ -1,0 +1,131 @@
+{
+ "k01": {
+  "asset_count": 135,
+  "cache_hit": false,
+  "first_render_seconds": 114.022,
+  "frame_count": 206,
+  "has_subdir": "renders",
+  "hash": "13cc3ff2cc90a4d1",
+  "hyperframes_capture_seconds": 54.8,
+  "hyperframes_rendered_seconds": 61.1,
+  "hyperframes_setup_seconds": 3.9,
+  "memory_roles": {
+   "browser": {
+    "peak_count": 3,
+    "peak_private_mb": 213.8,
+    "peak_rss_mb": 419.2
+   },
+   "driver": {
+    "peak_count": 7,
+    "peak_private_mb": 1007.1,
+    "peak_rss_mb": 980.2
+   },
+   "gpu": {
+    "peak_count": 3,
+    "peak_private_mb": 2955.6,
+    "peak_rss_mb": 3150.3
+   },
+   "other": {
+    "peak_count": 9,
+    "peak_private_mb": 499.0,
+    "peak_rss_mb": 618.1
+   },
+   "renderer": {
+    "peak_count": 9,
+    "peak_private_mb": 1616.7,
+    "peak_rss_mb": 2149.1
+   }
+  },
+  "output": "renders/k01.mp4",
+  "peak_private_mb": 5721.8,
+  "peak_rss_mb": 6625.1,
+  "render_seconds": 114.022,
+  "workers": 3
+ },
+ "k03": {
+  "asset_count": 109,
+  "cache_hit": false,
+  "first_render_seconds": 63.539,
+  "frame_count": 159,
+  "has_subdir": "renders",
+  "hash": "642a5cc6d5b96833",
+  "hyperframes_capture_seconds": 42.7,
+  "hyperframes_rendered_seconds": 47.5,
+  "hyperframes_setup_seconds": 1.5,
+  "memory_roles": {
+   "browser": {
+    "peak_count": 3,
+    "peak_private_mb": 195.7,
+    "peak_rss_mb": 394.0
+   },
+   "driver": {
+    "peak_count": 6,
+    "peak_private_mb": 1009.0,
+    "peak_rss_mb": 967.2
+   },
+   "gpu": {
+    "peak_count": 3,
+    "peak_private_mb": 3102.7,
+    "peak_rss_mb": 3282.3
+   },
+   "other": {
+    "peak_count": 7,
+    "peak_private_mb": 23.9,
+    "peak_rss_mb": 71.2
+   },
+   "renderer": {
+    "peak_count": 9,
+    "peak_private_mb": 1398.6,
+    "peak_rss_mb": 1931.9
+   }
+  },
+  "output": "renders/k03.mp4",
+  "peak_private_mb": 5089.5,
+  "peak_rss_mb": 6121.7,
+  "render_seconds": 63.539,
+  "workers": 3
+ },
+ "k08": {
+  "asset_count": 110,
+  "cache_hit": false,
+  "first_render_seconds": 59.484,
+  "frame_count": 162,
+  "has_subdir": "renders",
+  "hash": "cb73d70ac84e5753",
+  "hyperframes_capture_seconds": 43.6,
+  "hyperframes_rendered_seconds": 47.4,
+  "hyperframes_setup_seconds": 1.5,
+  "memory_roles": {
+   "browser": {
+    "peak_count": 3,
+    "peak_private_mb": 191.0,
+    "peak_rss_mb": 396.8
+   },
+   "driver": {
+    "peak_count": 6,
+    "peak_private_mb": 993.3,
+    "peak_rss_mb": 962.9
+   },
+   "gpu": {
+    "peak_count": 3,
+    "peak_private_mb": 2243.2,
+    "peak_rss_mb": 2443.8
+   },
+   "other": {
+    "peak_count": 10,
+    "peak_private_mb": 458.8,
+    "peak_rss_mb": 583.9
+   },
+   "renderer": {
+    "peak_count": 9,
+    "peak_private_mb": 1540.4,
+    "peak_rss_mb": 2075.4
+   }
+  },
+  "output": "renders/k08.mp4",
+  "peak_private_mb": 4896.0,
+  "peak_rss_mb": 5819.7,
+  "render_seconds": 59.484,
+  "workers": 3
+ }
+}

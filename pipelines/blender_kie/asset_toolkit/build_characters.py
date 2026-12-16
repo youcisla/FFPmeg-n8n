@@ -217,163 +217,57 @@ def _build_shell(name, rings, mat, thickness=0.012):
 
 
 def add_investigator_coat(arm, mesh):
-    """Construct a dark trench coat (shell, collar, lapels, belt, buttons, sleeves)."""
-    coat_mat = _mat("trench_coat", (0.011, 0.012, 0.017), 0.0, 0.78)
-    lapel_mat = _mat("trench_lapel", (0.015, 0.016, 0.022), 0.0, 0.56)
-    belt_mat = _mat("belt_leather", (0.012, 0.009, 0.007), 0.0, 0.34)
-    brass_mat = _mat("brass_dark", (0.075, 0.058, 0.030), 0.85, 0.34)
-    parts = []
-
-    # (z, half-width x, half-depth y, front gap rad) from shoulders to below knee
+    """Closed dark overcoat shell with subtle double-breasted buttons (Bip01 skinned)."""
+    coat_mat = _mat("trench_coat", (0.004, 0.005, 0.0025), 0.0, 0.80)
+    button_mat = _mat("coat_button", (0.02, 0.018, 0.016), 0.55, 0.35)
     profile = [
-        (1.50, 0.215, 0.115, 0.34), (1.44, 0.225, 0.130, 0.32),
-        (1.36, 0.225, 0.140, 0.28), (1.28, 0.215, 0.135, 0.24),
-        (1.20, 0.200, 0.128, 0.20), (1.12, 0.192, 0.125, 0.16),
-        (1.04, 0.205, 0.132, 0.12), (0.95, 0.222, 0.142, 0.08),
-        (0.84, 0.238, 0.152, 0.05), (0.72, 0.252, 0.162, 0.03),
-        (0.60, 0.265, 0.170, 0.02), (0.50, 0.275, 0.176, 0.02),
+        (1.495, 0.105, 0.085), (1.475, 0.150, 0.098), (1.45, 0.195, 0.118),
+        (1.425, 0.228, 0.142), (1.395, 0.246, 0.162), (1.36, 0.248, 0.174),
+        (1.32, 0.245, 0.178), (1.26, 0.235, 0.182), (1.18, 0.220, 0.180),
+        (1.10, 0.220, 0.186), (1.00, 0.225, 0.186), (0.90, 0.235, 0.180),
+        (0.76, 0.250, 0.178), (0.58, 0.265, 0.180), (0.40, 0.275, 0.185),
     ]
-    rings = [_loft_ring_points(z, rx, ry, gap, -0.005) for z, rx, ry, gap in profile]
-    body = _build_shell("coat_body", rings, coat_mat, 0.012)
-    _assign_weights(body, [_torso_weights(v.co.x, v.co.z) for v in body.data.vertices])
-    parts.append(body)
 
-    # Stand collar, open at the throat
-    collar_rings = [
-        _loft_ring_points(z, rx, ry, gap, 0.005, 22)
-        for z, rx, ry, gap in [(1.47, 0.150, 0.112, 0.78),
-                               (1.52, 0.116, 0.100, 0.72),
-                               (1.555, 0.108, 0.098, 0.68)]
-    ]
-    collar = _build_shell("coat_collar", collar_rings, lapel_mat, 0.010)
-    _assign_weights(collar, [{"Bip01 Spine2": 0.8, "Bip01 Neck": 0.2}
-                             for _ in collar.data.vertices])
-    parts.append(collar)
-
-    # Lapels: folded strip along each front edge, widest at chest
-    lapel_rows = [(1.49, 0.022), (1.44, 0.040), (1.38, 0.052),
-                  (1.32, 0.048), (1.26, 0.034), (1.20, 0.015)]
-    def prof_at(z):
-        for (z0, rx0, ry0, g0), (z1, rx1, ry1, g1) in zip(profile, profile[1:]):
+    def coat_surface(z, x):
+        for (z0, rx0, ry0), (z1, rx1, ry1) in zip(profile, profile[1:]):
             if z1 <= z <= z0:
                 t = (z0 - z) / (z0 - z1)
-                return (rx0 + (rx1 - rx0) * t, ry0 + (ry1 - ry0) * t,
-                        g0 + (g1 - g0) * t)
-        return profile[-1][1:]
-
-    for side in (-1.0, 1.0):
-        verts, faces, weights = [], [], []
-        for z, width in lapel_rows:
-            rx, ry, gap = prof_at(z)
-            x_edge = side * rx * math.sin(gap)
-            y_edge = -0.005 - ry * math.cos(gap)
-            x_out = x_edge + side * width
-            y_out = y_edge - 0.014
-            verts.extend([(x_edge, y_edge, z), (x_out, y_out, z - 0.012)])
-            weights.extend([_torso_weights(x_edge, z), _torso_weights(x_out, z)])
-        for r in range(len(lapel_rows) - 1):
-            faces.append((2 * r, 2 * r + 1, 2 * r + 3, 2 * r + 2))
-        me = bpy.data.meshes.new("lapel")
-        me.from_pydata(verts, [], faces)
-        me.update()
-        lap = bpy.data.objects.new("lapel", me)
-        bpy.context.scene.collection.objects.link(lap)
-        lap.data.materials.append(lapel_mat)
-        mod = lap.modifiers.new("Solidify", "SOLIDIFY")
-        mod.thickness = 0.007
-        mod.offset = -1.0
-        bpy.context.view_layer.objects.active = lap
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-        _assign_weights(lap, [_torso_weights(v.co.x, v.co.z) for v in lap.data.vertices])
-        parts.append(lap)
-
-    # Belt band + buckle
-    belt = _build_shell(
-        "belt",
-        [_loft_ring_points(z, 0.203, 0.134, 0.0, -0.005, 32) for z in (1.10, 1.145)],
-        belt_mat, 0.008)
-    _assign_weights(belt, [_torso_weights(v.co.x, v.co.z) for v in belt.data.vertices])
-    parts.append(belt)
-    bpy.ops.mesh.primitive_cube_add(size=1.0, location=(0.0, -0.146, 1.1225))
-    buckle = bpy.context.active_object
-    buckle.scale = (0.058, 0.014, 0.050)
-    bpy.ops.object.transform_apply(location=False, rotation=False, scale=True)
-    buckle.data.materials.append(brass_mat)
-    _assign_weights(buckle, [{"Bip01 Spine1": 1.0} for _ in buckle.data.vertices])
-    parts.append(buckle)
-
-    # Double-breasted buttons
-    for x in (-0.062, 0.062):
-        for z in (1.36, 1.29, 1.22):
-            y = -0.012 - 0.137 * math.sqrt(max(0.0, 1.0 - (x / 0.21) ** 2))
+                return rx0 + (rx1 - rx0) * t, ry0 + (ry1 - ry0) * t
+        return profile[-1][1], profile[-1][2]
+    n = 40
+    verts, faces = [], []
+    for z, rx, ry in profile:
+        for i in range(n):
+            a = 2.0 * math.pi * i / n
+            verts.append((rx * math.cos(a), -0.005 + ry * math.sin(a), z))
+    for r in range(len(profile) - 1):
+        for i in range(n):
+            a = r * n + i
+            b = r * n + (i + 1) % n
+            c = (r + 1) * n + (i + 1) % n
+            d = (r + 1) * n + i
+            faces.append((a, b, c, d))
+    me = bpy.data.meshes.new("coat_body")
+    me.from_pydata(verts, [], faces)
+    me.update()
+    body = bpy.data.objects.new("coat_body", me)
+    bpy.context.scene.collection.objects.link(body)
+    body.data.materials.append(coat_mat)
+    for poly in me.polygons:
+        poly.use_smooth = True
+    _assign_weights(body, [_torso_weights(v.co.x, v.co.z) for v in body.data.vertices])
+    parts = [body]
+    for z in (1.34, 1.25, 1.16, 1.07):
+        rx, ry = coat_surface(z, 0.050)
+        for x in (-0.050, 0.050):
+            y = -0.005 - ry * math.sqrt(max(0.0, 1.0 - (abs(x) / rx) ** 2)) - 0.002
             bpy.ops.mesh.primitive_cylinder_add(
-                radius=0.011, depth=0.008, vertices=12,
+                radius=0.010, depth=0.006, vertices=12,
                 location=(x, y, z), rotation=(math.radians(90), 0, 0))
             btn = bpy.context.active_object
-            btn.data.materials.append(brass_mat)
-            _assign_weights(btn, [{"Bip01 Spine1": 0.6, "Bip01 Spine2": 0.4}
-                                  for _ in btn.data.vertices])
+            btn.data.materials.append(button_mat)
+            _assign_weights(btn, [_torso_weights(x, z) for _ in btn.data.vertices])
             parts.append(btn)
-
-    # Trench sleeves following the A-pose arm, skinned upper arm -> forearm
-    for side, upper, fore in ((1.0, "Bip01 L UpperArm", "Bip01 L Forearm"),
-                              (-1.0, "Bip01 R UpperArm", "Bip01 R Forearm")):
-        pts = [Vector((side * 0.195, 0.020, 1.440)),
-               Vector((side * 0.416, 0.019, 1.230)),
-               Vector((side * 0.565, -0.068, 1.065))]
-        radii = [0.088, 0.082, 0.074, 0.064, 0.059, 0.062]
-        # resample along shoulder->elbow->wrist polyline at 6 stations
-        seg1 = (pts[1] - pts[0]).length
-        seg2 = (pts[2] - pts[1]).length
-        total = seg1 + seg2
-        ring_verts, weights = [], []
-        n = 14
-        elbow_t = seg1 / total
-        for k, r in enumerate(radii):
-            d = total * k / (len(radii) - 1)
-            if d <= seg1:
-                c = pts[0] + (pts[1] - pts[0]) * (d / seg1)
-                tang = (pts[1] - pts[0]).normalized()
-            else:
-                c = pts[1] + (pts[2] - pts[1]) * ((d - seg1) / seg2)
-                tang = (pts[2] - pts[1]).normalized()
-            v = Vector((0.0, 1.0, 0.0))
-            u = tang.cross(v).normalized()
-            v = u.cross(tang).normalized()
-            t = d / total
-            w_f = _clamp01((t - (elbow_t - 0.07)) / 0.14)
-            if t < 0.06:
-                w = {"Bip01 Spine2": 0.30, upper: 0.70}
-            else:
-                w = {upper: 1.0 - w_f, fore: w_f}
-            for j in range(n):
-                a = 2.0 * math.pi * j / n
-                ring_verts.append(tuple(c + u * (math.cos(a) * r) + v * (math.sin(a) * r)))
-                weights.append(w)
-        faces = []
-        for r in range(len(radii) - 1):
-            for j in range(n):
-                a = r * n + j
-                b = r * n + (j + 1) % n
-                c2 = (r + 1) * n + (j + 1) % n
-                d2 = (r + 1) * n + j
-                faces.append((a, b, c2, d2))
-        me = bpy.data.meshes.new("sleeve")
-        me.from_pydata(ring_verts, [], faces)
-        me.update()
-        sleeve = bpy.data.objects.new("sleeve", me)
-        bpy.context.scene.collection.objects.link(sleeve)
-        sleeve.data.materials.append(coat_mat)
-        for poly in me.polygons:
-            poly.use_smooth = True
-        _assign_weights(sleeve, weights)
-        mod = sleeve.modifiers.new("Solidify", "SOLIDIFY")
-        mod.thickness = 0.008
-        mod.offset = 1.0
-        bpy.context.view_layer.objects.active = sleeve
-        bpy.ops.object.modifier_apply(modifier=mod.name)
-        parts.append(sleeve)
-
     _finish_parts(parts, arm, mesh, "trench_coat")
     log("trench coat joined; parts", len(parts), "verts", len(mesh.data.vertices))
 
@@ -440,7 +334,7 @@ def polish_rocketbox_materials():
             continue
         bsdf.inputs["Metallic"].default_value = 0.0
         if mat.name.endswith("_head"):
-            bsdf.inputs["Roughness"].default_value = 0.62
+            bsdf.inputs["Roughness"].default_value = 0.95
         elif mat.name.endswith("_opacity"):
             bsdf.inputs["Roughness"].default_value = 0.56
         else:

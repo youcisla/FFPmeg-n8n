@@ -10,7 +10,7 @@ CLI:
     python asset_compiler.py build    run=<run dir> [only=k01,k02] [width=1080] [height=1920]
     python asset_compiler.py render   run=<run dir> [only=k01] [quality=delivery]
                                       [subdir=renders] [force=1] [width=1080] [height=1920]
-                                      [workers=6]
+                                      [workers=3]
 
 Reads:  assets/library.json, asset_prefabs.json, asset_runtime.js, episode.json
 Writes: <run>/scenes/<shot>/{index.html,shot.json,vendor/,assets/}
@@ -517,11 +517,12 @@ def _memory_profile(shot_id, key, mem, requested_workers, actual_workers):
     }
 
 
-def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", force=False, workers=None):
+def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", force=False, workers=None,
+                width=None, height=None):
     import threading
     run_dir = Path(run_dir)
-    width = int(episode.get("width", 1080))
-    height = int(episode.get("height", 1920))
+    width = int(width if width is not None else episode.get("width", 1080))
+    height = int(height if height is not None else episode.get("height", 1920))
     fps = int(episode.get("fps", FPS))
     resolved, used = resolve_scene(shot)
     key = scene_hash(shot, width, height, fps, quality)
@@ -552,8 +553,7 @@ def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", fo
     npx = shutil.which("npx") or shutil.which("npx.cmd") or "npx"
     cmd = [npx, "--yes", HYPERFRAMES, "render", "-f", str(fps),
            "-o", str(output), "-q", quality, "--format", "mp4", "--browser-gpu"]
-    if workers:
-        cmd.extend(["--workers", str(workers)])
+    cmd.extend(["--workers", str(workers or 3)])
     cmd.append(str(project_dir))
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
     mem = {}
@@ -645,7 +645,8 @@ def main(argv):
                 continue
             render_shot(run_dir, episode, shot, args.get("quality", "delivery"),
                         args.get("subdir", "renders"), force=args.get("force") == "1",
-                        workers=int(args["workers"]) if "workers" in args else None)
+                        workers=int(args["workers"]) if "workers" in args else None,
+                        width=width, height=height)
         return 0
     print("unknown command: " + cmd)
     return 2

@@ -1,0 +1,109 @@
+{
+ "schema": "ffpmeg.benchmark-measurements/v1",
+ "date": "2026-12-15",
+ "resolution": [
+  1080,
+  1920
+ ],
+ "fps": 24,
+ "environment": "local Windows 11, HyperFrames 0.10.36, --browser-gpu, workers=3 (new default)",
+ "scene_compile_seconds_measured_including_python_startup": {
+  "k01": 0.5623,
+  "k03": 0.3181,
+  "k08": 0.2452
+ },
+ "shots": {
+  "k01": {
+   "before_asset_baseline": {
+    "wall": 103.44,
+    "rss": 8801.6,
+    "hf": 74.3
+   },
+   "after_cinematic": {
+    "wall": 114.022,
+    "hf": 61.1,
+    "setup": 3.9,
+    "capture": 54.8,
+    "rss": 6625.1,
+    "private": 5721.8
+   },
+   "wall_reduction_pct": -10.2,
+   "hf_reduction_pct": 17.8,
+   "rss_reduction_pct": 24.7,
+   "workers": 3,
+   "asset_count": 135,
+   "frame_count": 206,
+   "scene_hash": "13cc3ff2cc90a4d1",
+   "memory_roles_peak_private_mb": {
+    "browser": 213.8,
+    "driver": 1007.1,
+    "gpu": 2955.6,
+    "other": 499.0,
+    "renderer": 1616.7
+   }
+  },
+  "k03": {
+   "before_asset_baseline": {
+    "wall": 132.444,
+    "rss": 9513.0,
+    "hf": 119.6
+   },
+   "after_cinematic": {
+    "wall": 63.539,
+    "hf": 47.5,
+    "setup": 1.5,
+    "capture": 42.7,
+    "rss": 6121.7,
+    "private": 5089.5
+   },
+   "wall_reduction_pct": 52.0,
+   "hf_reduction_pct": 60.3,
+   "rss_reduction_pct": 35.6,
+   "workers": 3,
+   "asset_count": 109,
+   "frame_count": 159,
+   "scene_hash": "642a5cc6d5b96833",
+   "memory_roles_peak_private_mb": {
+    "browser": 195.7,
+    "driver": 1009.0,
+    "gpu": 3102.7,
+    "other": 23.9,
+    "renderer": 1398.6
+   }
+  },
+  "k08": {
+   "before_asset_baseline": {
+    "wall": 77.001,
+    "rss": 7602.1,
+    "hf": 52.2
+   },
+   "after_cinematic": {
+    "wall": 59.484,
+    "hf": 47.4,
+    "setup": 1.5,
+    "capture": 43.6,
+    "rss": 5819.7,
+    "private": 4896.0
+   },
+   "wall_reduction_pct": 22.7,
+   "hf_reduction_pct": 9.2,
+   "rss_reduction_pct": 23.4,
+   "workers": 3,
+   "asset_count": 110,
+   "frame_count": 162,
+   "scene_hash": "cb73d70ac84e5753",
+   "memory_roles_peak_private_mb": {
+    "browser": 191.0,
+    "driver": 993.3,
+    "gpu": 2243.2,
+    "other": 458.8,
+    "renderer": 1540.4
+   }
+  }
+ },
+ "notes": [
+  "Final repaired benchmark clips; render times vary with GPU contention (k01 observed 58.6-114.0s across identical 3-worker invocations of earlier revisions).",
+  "Peak RSS is the sum of sampled process-tree working sets; private commit is the better RAM-commit measure.",
+  "All three beats reduce peak RSS by 23-36% vs the 2026-12-15-assets baseline; wall time reduced >=20% for k03 and k08, k01 wall +10% in final run while HF time -18% and RSS -25%."
+ ]
+}

@@ -8,10 +8,15 @@ Rocketbox avatars/animations, processed into GLB). See `PROVENANCE.md` and
 ## Layout
 
 - `models/<polyhaven-id>/` — 1k glTF props (film, lab, office, factory, retail, street).
+- `textures/<polyhaven-id>/` — 1k PBR texture sets (`*_diff`, `*_nor_gl`, `*_arm` JPGs)
+  for shell/material surfaces: herringbone parquet, painted plaster, dark paneled
+  wood, worn concrete, damaged plaster, brick, dirty carpet, wooden panels.
 - `hdri/*.hdr` — 1k HDRIs used for image-based lighting (`brown_photostudio_02`,
   `empty_workshop`, `machine_shop_01`).
 - `characters/investigator/investigator.glb` — Capital Unmade recurring investigator:
-  dark hair, dark suit, thin wire-frame glasses skinned to the head bone.
+  dark hair, red tie, thin wire-frame glasses skinned to the head bone, and a closed
+  dark double-breasted overcoat shell skinned to the torso bones (encloses the base
+  suit mesh; buttons placed on the coat surface).
 - `characters/{executive,analyst,worker}/*.glb` — reusable supporting characters.
 - `characters/animations/<clip>.glb` — 38 skeletal clips exported one file per clip
   (`idle_breathe`, `walk`, `sit_idle`, `read_documents`, `present_right`, `hand_out`,
@@ -78,6 +83,10 @@ Reference units/ids:
 - Per-prop motion: `motion` type `spin`, `slide`, `bob`, `scale_in`.
 - Labels (`labels` in prefabs) render adjustable wall signage/reconstruction
   disclaimers via canvas textures; shell entries are boxes with named materials.
+- Shell materials in `asset_prefabs.json` (`materials`) accept an optional
+  `textures` object (`map`, `normal_map`, `roughness_map`, `metalness_map`) with
+  `assets/`-relative paths, plus `repeat: [u, v]` and `normal_scale`. The compiler
+  validates every texture path and includes its SHA-256 in the shot cache key.
 
 Validate, build and render:
 
@@ -87,11 +96,20 @@ python -I -B asset_compiler.py build    run=runs/<series>/<run>
 python -I -B asset_compiler.py render   run=runs/<series>/<run> only=k01 quality=delivery
 ```
 
-`render` passes `--browser-gpu` to HyperFrames, preloads every GLB/HDR before
-timeline registration, caches shots by content hash in `<run>/.shot_cache/`, and
-records timings and peak process-tree RSS in `<run>/asset_render_state.json`.
-Unchanged shots are relinked from cache in milliseconds; changing the JSON changes
-only the affected shot hash. Render logs are written to `<run>/render_logs/`.
+`render` passes `--browser-gpu` to HyperFrames, preloads every GLB/HDR/texture
+before timeline registration, caches shots by content hash in
+`<run>/.shot_cache/`, and records timings, peak process-tree RSS/private commit
+and per-role memory (`memory_profile.json`, `memory_roles` in
+`asset_render_state.json`) in `<run>/asset_render_state.json`. Unchanged shots
+are relinked from cache in milliseconds; changing the JSON changes only the
+affected shot hash. Render logs are written to `<run>/render_logs/`.
+
+Workers default to `--workers 3` (override with `workers=N`). Measured on the
+three enriched 1080x1920 benchmark scenes, 3 workers beat HyperFrames' auto
+5-6 workers on wall time and cut peak RSS by ~23-36% versus the earlier asset
+baseline (see `runs/kodak-short-001/2026-12-15-cinematic/benchmark/measurements.json`).
+Optional draft preview: `width=540 height=960 quality=draft subdir=renders_draft`.
+Standalone profiler: `python -I -B asset_toolkit/profile_render.py episode=runs/<series>/<run>/episode.json shot=k03 workers=3,6`.
 
 ## Scaling and checks
 
