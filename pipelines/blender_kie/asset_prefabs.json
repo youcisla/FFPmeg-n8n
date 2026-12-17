@@ -1422,9 +1422,9 @@
     {
      "asset": "overhead_crane",
      "pos": [
-      0,
+      -2.25,
       4.2,
-      -2.8
+      -5.5
      ],
      "fit_width": 8,
      "anchor": "center"
