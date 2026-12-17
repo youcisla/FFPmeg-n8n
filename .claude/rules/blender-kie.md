@@ -17,5 +17,12 @@ paths:
   `long-run.json` consistent with the code paths that write them.
 - The generated bpy source is intentional. Keep its interpolation inputs validated; do not add
   free-form user text to generated Python.
+- Latest-only deliverables: generated `runs/` stay ignored; only one accepted run per series is
+  tracked in HEAD. Promote allowlisted artifacts with independent review receipt via
+  `python -I -B scripts/publish_run.py publish --series <id> --run <run> --status accepted --reviewed-by <who> [--commit] [--push]`
+  (policy `deliverables/policy.json`, manifest `deliverables/<series>/manifest.json`). Run
+  `python -I -B scripts/publish_run.py check` before commits/pushes. Never manually force-add
+  run media, delete local masters, or treat benchmark acceptance as a full documentary/publication
+  approval. Publishing here is Git artifact promotion only.
 
 - GitHub autonomy (youcisla/FFPmeg-n8n only): `.claude/rules/github-autonomy.md`.

@@ -1,0 +1,44 @@
+{
+  "schema": "ffpmeg.deliverable-policy/v1",
+  "caps": {
+    "per_file_bytes": 100000000,
+    "per_series_bytes": 250000000,
+    "total_index_bytes": 500000000
+  },
+  "series": {
+    "kodak-short-001": {
+      "run_root": "pipelines/blender_kie/runs/kodak-short-001",
+      "include": [
+        "episode.json",
+        "CINEMATOGRAPHY-NOTES.md",
+        "final.mp4",
+        "final_captioned.mp4",
+        "renders/*.mp4",
+        "benchmark/compare_*.mp4",
+        "benchmark/compare_*_sheet.png",
+        "benchmark/motion_*.png",
+        "benchmark/measurements.json",
+        "benchmark/independent_review_round*.md",
+        "benchmark/review_receipt.json",
+        "render_logs/*.log",
+        "asset_render_state.json",
+        "memory_profile.json",
+        "approved_script.md",
+        "timing.json",
+        "word_timestamps.json",
+        "asr_words.json",
+        "subtitles.srt",
+        "subtitles.ass",
+        "narration.wav",
+        "narration_norm.wav"
+      ],
+      "exclude": [
+        "scenes/**",
+        ".shot_cache/**",
+        "renders_draft/**",
+        "video.mp4",
+        "animatic*"
+      ]
+    }
+  }
+}

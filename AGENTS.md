@@ -85,6 +85,11 @@ The boundary, spend and secret rules live in `.claude/rules/pipeline.md` and
   max two read-only agents at a time. Stop on a hard gate; do not loop on a score.
 - Plan of record: `docs/agent-system/MASTER-PLAN.md`. Report state in
   `docs/agent-system/STATUS.md` and `docs/agent-system/evidence.log`.
+- Latest-only Git deliverables: generated `runs/` stay ignored; promote only allowlisted
+  accepted artifacts through `scripts/publish_run.py` with an independent review receipt
+  (`deliverables/policy.json`, `deliverables/<series>/manifest.json`), and run
+  `python -I -B scripts/publish_run.py check` before push. Never manually force-add run
+  media or delete local masters. Git artifact promotion is not social publishing.
 
 ---
 

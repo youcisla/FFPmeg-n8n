@@ -111,6 +111,27 @@ baseline (see `runs/kodak-short-001/2026-12-15-cinematic/benchmark/measurements.
 Optional draft preview: `width=540 height=960 quality=draft subdir=renders_draft`.
 Standalone profiler: `python -I -B asset_toolkit/profile_render.py episode=runs/<series>/<run>/episode.json shot=k03 workers=3,6`.
 
+## Latest-only Git deliverables
+
+Generated `runs/` stay ignored. Only the latest accepted run per series is tracked in HEAD;
+promote allowlisted artifacts only through the publisher after an independent review receipt
+exists at `benchmark/review_receipt.json` (`ffpmeg.review-receipt/v1`, scope `benchmark` or
+`full_master`):
+
+```powershell
+python -I -B scripts/publish_run.py publish --series kodak-short-001 `
+  --run pipelines/blender_kie/runs/kodak-short-001/<run> --status accepted `
+  --reviewed-by <reviewer> [--commit] [--push]
+python -I -B scripts/publish_run.py check
+python -I -B scripts/publish_run.py show --series kodak-short-001
+```
+
+Policy allowlist/excludes and caps live in `deliverables/policy.json`; the manifest is
+`deliverables/<series>/manifest.json`. Previous manifest artifacts are untracked from the
+index with `git rm --cached` (local files and history preserved). Source ZIP stays lean;
+Git history still retains old blobs. Never force-add run media or label a benchmark-only
+acceptance as a full master.
+
 ## Scaling and checks
 
 - Avatars are ~1.8 m tall; `anchor: bottom` props sit on `pos.y`.
