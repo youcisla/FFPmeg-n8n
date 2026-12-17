@@ -193,6 +193,34 @@ class AssetCompilerTests(unittest.TestCase):
             self.assertTrue(state["k01"]["cache_hit"])
             self.assertEqual(state["k01"]["hash"], key)
 
+    def test_render_shot_passes_gpu_or_software_flag(self):
+        from unittest import mock
+
+        class FakeProc:
+            pid = 0
+
+            def __init__(self):
+                self.stdout = iter(["rendered in 1.0s (1 worker)\n"])
+
+            def wait(self):
+                return 0
+
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            shot = asset_shot()
+            ep = {"fps": 24, "width": 540, "height": 960, "shots": [shot]}
+            def fake_popen(cmd, **kwargs):
+                Path(cmd[cmd.index("-o") + 1]).write_bytes(b"fake-mp4")
+                return FakeProc()
+
+            for browser_gpu, flag in ((True, "--browser-gpu"), (False, "--no-browser-gpu")):
+                with mock.patch.object(asset_compiler.subprocess, "Popen", side_effect=fake_popen) as popen:
+                    asset_compiler.render_shot(run, ep, shot, "draft", "renders", force=True,
+                                               workers=1, browser_gpu=browser_gpu)
+                cmd = popen.call_args.args[0]
+                self.assertIn(flag, cmd)
+                self.assertNotIn("--no-browser-gpu" if browser_gpu else "--browser-gpu", cmd)
+
 
 class TextureMaterialTests(unittest.TestCase):
     def _prefabs(self):

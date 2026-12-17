@@ -518,7 +518,7 @@ def _memory_profile(shot_id, key, mem, requested_workers, actual_workers):
 
 
 def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", force=False, workers=None,
-                width=None, height=None):
+                width=None, height=None, browser_gpu=True):
     import threading
     run_dir = Path(run_dir)
     width = int(width if width is not None else episode.get("width", 1080))
@@ -552,7 +552,8 @@ def render_shot(run_dir, episode, shot, quality="delivery", subdir="renders", fo
     project_dir = run_dir / "scenes" / shot["shot_id"]
     npx = shutil.which("npx") or shutil.which("npx.cmd") or "npx"
     cmd = [npx, "--yes", HYPERFRAMES, "render", "-f", str(fps),
-           "-o", str(output), "-q", quality, "--format", "mp4", "--browser-gpu"]
+           "-o", str(output), "-q", quality, "--format", "mp4",
+           "--browser-gpu" if browser_gpu else "--no-browser-gpu"]
     cmd.extend(["--workers", str(workers or 3)])
     cmd.append(str(project_dir))
     proc = subprocess.Popen(cmd, stdout=subprocess.PIPE, stderr=subprocess.STDOUT, text=True)
