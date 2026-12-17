@@ -45,44 +45,44 @@
  "k03": {
   "asset_count": 109,
   "cache_hit": false,
-  "first_render_seconds": 63.539,
+  "first_render_seconds": 150.547,
   "frame_count": 159,
   "has_subdir": "renders",
-  "hash": "642a5cc6d5b96833",
-  "hyperframes_capture_seconds": 42.7,
-  "hyperframes_rendered_seconds": 47.5,
-  "hyperframes_setup_seconds": 1.5,
+  "hash": "bd1da681db281094",
+  "hyperframes_capture_seconds": 51.9,
+  "hyperframes_rendered_seconds": 63.1,
+  "hyperframes_setup_seconds": 8.2,
   "memory_roles": {
    "browser": {
     "peak_count": 3,
-    "peak_private_mb": 195.7,
-    "peak_rss_mb": 394.0
+    "peak_private_mb": 196.4,
+    "peak_rss_mb": 397.1
    },
    "driver": {
-    "peak_count": 6,
-    "peak_private_mb": 1009.0,
-    "peak_rss_mb": 967.2
+    "peak_count": 7,
+    "peak_private_mb": 1077.0,
+    "peak_rss_mb": 1021.5
    },
    "gpu": {
     "peak_count": 3,
-    "peak_private_mb": 3102.7,
-    "peak_rss_mb": 3282.3
+    "peak_private_mb": 2976.3,
+    "peak_rss_mb": 3177.0
    },
    "other": {
     "peak_count": 7,
-    "peak_private_mb": 23.9,
-    "peak_rss_mb": 71.2
+    "peak_private_mb": 369.2,
+    "peak_rss_mb": 242.9
    },
    "renderer": {
     "peak_count": 9,
-    "peak_private_mb": 1398.6,
-    "peak_rss_mb": 1931.9
+    "peak_private_mb": 1387.1,
+    "peak_rss_mb": 1922.9
    }
   },
   "output": "renders/k03.mp4",
-  "peak_private_mb": 5089.5,
-  "peak_rss_mb": 6121.7,
-  "render_seconds": 63.539,
+  "peak_private_mb": 4975.5,
+  "peak_rss_mb": 5993.2,
+  "render_seconds": 150.547,
   "workers": 3
  },
  "k08": {

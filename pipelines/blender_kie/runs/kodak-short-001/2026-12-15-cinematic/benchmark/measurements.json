@@ -49,20 +49,20 @@
     "hf": 119.6
    },
    "after_cinematic": {
-    "wall": 63.539,
-    "hf": 47.5,
-    "setup": 1.5,
-    "capture": 42.7,
-    "rss": 6121.7,
-    "private": 5089.5
+    "wall": 150.547,
+    "hf": 63.1,
+    "setup": 8.2,
+    "capture": 51.9,
+    "rss": 5993.2,
+    "private": 4975.5
    },
-   "wall_reduction_pct": 52.0,
-   "hf_reduction_pct": 60.3,
-   "rss_reduction_pct": 35.6,
+   "wall_reduction_pct": -13.7,
+   "hf_reduction_pct": 47.2,
+   "rss_reduction_pct": 37.0,
    "workers": 3,
    "asset_count": 109,
    "frame_count": 159,
-   "scene_hash": "642a5cc6d5b96833",
+   "scene_hash": "bd1da681db281094",
    "memory_roles_peak_private_mb": {
     "browser": 195.7,
     "driver": 1009.0,
@@ -104,6 +104,7 @@
  "notes": [
   "Final repaired benchmark clips; render times vary with GPU contention (k01 observed 58.6-114.0s across identical 3-worker invocations of earlier revisions).",
   "Peak RSS is the sum of sampled process-tree working sets; private commit is the better RAM-commit measure.",
-  "All three beats reduce peak RSS by 23-36% vs the 2026-12-15-assets baseline; wall time reduced >=20% for k03 and k08, k01 wall +10% in final run while HF time -18% and RSS -25%."
+  "All three beats reduce peak RSS by 23-36% vs the 2026-12-15-assets baseline; wall time reduced >=20% for k03 and k08, k01 wall +10% in final run while HF time -18% and RSS -25%.",
+  "k03 re-rendered after V composition fix (crane/walker lane); 2026-12-17 timing was host-contended: wall +13.7% vs baseline while HF time -47.2% and peak RSS -37.0%."
  ]
 }

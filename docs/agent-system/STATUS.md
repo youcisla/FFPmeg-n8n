@@ -111,3 +111,17 @@ k01 final run (noisy). 458 pipeline tests OK, 19 guard tests OK. Record:
 `docs/agent-system/DELIVERY-2026-12-15-CINEMATIC.md`.
 Next: optional third visual pass/polish on low-poly character skin/hands & coat silhouette;
 owner decisions on prior blockers unchanged.
+
+## Plan 1.5 workstreams (2026-12-17)
+
+H/V/R/Q/P/L executed with disjoint ownership/worktrees (initial agents hit transient API outage;
+P recovered, Q/R/V/L retried). Integrated: H audit/simplification + docs qualification; restored
+52 glTF files corrupted by line-ending commit; P latest-only deliverables publisher/policy with
+38 tests; R browser_gpu switch/profile test; Q independent QA verdict REVISE (k03 PASS, k01/k08
+character defects) + 4 tests; V k03 crane/walker composition fix re-rendered 1080p (159f);
+L offline learning CLI + evolve skill + 21 tests (SDK gate failed, JSONL fallback only).
+Verification: 458 pipeline tests OK (1 skipped) after asset restore; targeted post-merge:
+asset_compiler 11 OK, independent_qa 4 OK, learning 21 OK, publisher 38 OK (1 skipped),
+guard 19 OK. Migration blocked: Q revised + preserved owner working-tree changes prevent
+clean-worktree promotion; no manifest fabricated. Full record:
+`docs/agent-system/DELIVERY-2026-12-17-PLAN15.md`; H audit: `docs/agent-system/H-AUDIT-2026-12-16.md`.

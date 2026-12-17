@@ -2112,58 +2112,210 @@
  },
  "k03": {
   "actual_workers": 3,
-  "hash": "642a5cc6d5b96833",
-  "peak_private_mb": 5089.5,
-  "peak_rss_mb": 6121.7,
+  "hash": "bd1da681db281094",
+  "peak_private_mb": 4975.5,
+  "peak_rss_mb": 5993.2,
   "private_metric": "psutil memory_info().private (Windows commit); summed process-tree values overcount shared pages",
   "requested_workers": null,
   "roles": {
    "browser": {
     "peak_count": 3,
-    "peak_private_mb": 195.7,
-    "peak_rss_mb": 394.0
+    "peak_private_mb": 196.4,
+    "peak_rss_mb": 397.1
    },
    "driver": {
-    "peak_count": 6,
-    "peak_private_mb": 1009.0,
-    "peak_rss_mb": 967.2
+    "peak_count": 7,
+    "peak_private_mb": 1077.0,
+    "peak_rss_mb": 1021.5
    },
    "gpu": {
     "peak_count": 3,
-    "peak_private_mb": 3102.7,
-    "peak_rss_mb": 3282.3
+    "peak_private_mb": 2976.3,
+    "peak_rss_mb": 3177.0
    },
    "other": {
     "peak_count": 7,
-    "peak_private_mb": 23.9,
-    "peak_rss_mb": 71.2
+    "peak_private_mb": 369.2,
+    "peak_rss_mb": 242.9
    },
    "renderer": {
     "peak_count": 9,
-    "peak_private_mb": 1398.6,
-    "peak_rss_mb": 1931.9
+    "peak_private_mb": 1387.1,
+    "peak_rss_mb": 1922.9
    }
   },
-  "sample_count": 61,
+  "sample_count": 146,
   "samples": [
    {
     "counts": {
      "browser": 0,
      "driver": 1,
      "gpu": 0,
+     "other": 1,
+     "renderer": 0
+    },
+    "private_mb": 10.6,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 8.8,
+     "gpu": 0.0,
+     "other": 4.1,
+     "renderer": 0.0
+    },
+    "rss_mb": 13.0,
+    "t": 0.02
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 1,
+     "renderer": 0
+    },
+    "private_mb": 37.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 80.1,
+     "gpu": 0.0,
+     "other": 8.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 88.1,
+    "t": 1.05
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 7.1,
+    "private_mb": 23.2,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 7.2,
+     "driver": 74.3,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 7.2,
-    "t": 0.02
+    "rss_mb": 74.3,
+    "t": 2.08
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 32.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 84.0,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 84.0,
+    "t": 3.11
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 33.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 84.6,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 84.6,
+    "t": 4.16
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 34.6,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 85.5,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 85.5,
+    "t": 5.18
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 69.8,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 89.1,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 89.1,
+    "t": 6.21
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 70.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 89.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 89.2,
+    "t": 7.23
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 71.3,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 90.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 90.7,
+    "t": 8.27
    },
    {
     "counts": {
@@ -2176,13 +2328,13 @@
     "private_mb": 72.1,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 95.5,
+     "driver": 91.3,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 95.5,
-    "t": 1.08
+    "rss_mb": 91.3,
+    "t": 9.3
    },
    {
     "counts": {
@@ -2192,16 +2344,301 @@
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 84.1,
+    "private_mb": 73.1,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 107.3,
+     "driver": 92.6,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 107.3,
-    "t": 2.13
+    "rss_mb": 92.6,
+    "t": 10.32
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 74.3,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 93.8,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 93.8,
+    "t": 11.34
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 77.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 96.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 96.2,
+    "t": 12.37
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 78.1,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 97.3,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 97.3,
+    "t": 13.39
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 83.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 102.4,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 102.4,
+    "t": 14.41
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 83.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 102.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 102.7,
+    "t": 15.43
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 83.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 103.1,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 103.1,
+    "t": 16.45
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 84.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 103.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 103.2,
+    "t": 17.49
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 85.3,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 104.5,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 104.5,
+    "t": 18.51
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 85.3,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 104.6,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 104.6,
+    "t": 19.53
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 85.8,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 105.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 105.2,
+    "t": 20.56
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 85.8,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 105.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 105.2,
+    "t": 21.59
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 86.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 106.1,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 106.1,
+    "t": 22.61
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 87.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 106.8,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 106.8,
+    "t": 23.64
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 88.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 107.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 107.9,
+    "t": 24.65
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 90.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 110.0,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 110.0,
+    "t": 25.67
    },
    {
     "counts": {
@@ -2214,13 +2651,13 @@
     "private_mb": 92.0,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 115.7,
+     "driver": 111.3,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 115.7,
-    "t": 3.16
+    "rss_mb": 111.3,
+    "t": 26.68
    },
    {
     "counts": {
@@ -2230,16 +2667,16 @@
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 95.5,
+    "private_mb": 93.4,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 119.6,
+     "driver": 112.2,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 119.6,
-    "t": 4.18
+    "rss_mb": 112.2,
+    "t": 27.71
    },
    {
     "counts": {
@@ -2249,16 +2686,16 @@
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 173.5,
+    "private_mb": 93.4,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 195.2,
+     "driver": 112.4,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 195.2,
-    "t": 5.22
+    "rss_mb": 112.4,
+    "t": 28.74
    },
    {
     "counts": {
@@ -2268,16 +2705,624 @@
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 208.6,
+    "private_mb": 93.9,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 229.4,
+     "driver": 113.0,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 229.4,
-    "t": 6.24
+    "rss_mb": 113.0,
+    "t": 29.76
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 91.5,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 113.5,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 113.5,
+    "t": 30.79
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 95.8,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 119.1,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 119.1,
+    "t": 31.82
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 101.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 124.0,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 124.0,
+    "t": 32.85
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 107.1,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 129.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 129.7,
+    "t": 33.88
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 116.8,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 138.4,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 138.4,
+    "t": 34.91
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 119.6,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 140.3,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 140.3,
+    "t": 35.94
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 123.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 144.6,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 144.6,
+    "t": 36.96
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 123.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 145.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 145.2,
+    "t": 37.99
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 123.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 146.0,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 146.0,
+    "t": 39.03
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 132.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 154.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 154.2,
+    "t": 40.06
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 147.1,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 168.6,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 168.6,
+    "t": 41.09
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 160.5,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 180.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 180.9,
+    "t": 42.12
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 162.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 182.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 182.9,
+    "t": 43.17
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 162.8,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 183.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 183.2,
+    "t": 44.21
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 163.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 183.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 183.9,
+    "t": 45.24
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 163.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 184.0,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 184.0,
+    "t": 46.28
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 163.6,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 184.1,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 184.1,
+    "t": 47.31
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 164.1,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 184.5,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 184.5,
+    "t": 48.36
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 169.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 189.3,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 189.3,
+    "t": 49.39
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 169.9,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 189.8,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 189.8,
+    "t": 50.43
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 177.3,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 197.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 197.9,
+    "t": 51.46
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 178.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 198.5,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 198.5,
+    "t": 52.49
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 178.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 198.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 198.7,
+    "t": 53.52
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 178.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 198.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 198.9,
+    "t": 54.56
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 180.3,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 200.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 200.2,
+    "t": 55.61
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 180.3,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 200.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 200.7,
+    "t": 56.64
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 121.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 143.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 143.2,
+    "t": 57.67
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 123.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 144.5,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 144.5,
+    "t": 58.7
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 127.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 148.5,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 148.5,
+    "t": 59.73
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 130.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 151.6,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 151.6,
+    "t": 60.76
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 139.5,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 161.1,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 161.1,
+    "t": 61.83
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 2,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 158.1,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 177.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 177.7,
+    "t": 62.86
    },
    {
     "counts": {
@@ -2287,35 +3332,16 @@
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 306.8,
+    "private_mb": 188.4,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 381.6,
+     "driver": 259.1,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 381.6,
-    "t": 7.26
-   },
-   {
-    "counts": {
-     "browser": 0,
-     "driver": 5,
-     "gpu": 0,
-     "other": 1,
-     "renderer": 0
-    },
-    "private_mb": 362.7,
-    "role_rss_mb": {
-     "browser": 0.0,
-     "driver": 451.4,
-     "gpu": 0.0,
-     "other": 8.8,
-     "renderer": 0.0
-    },
-    "rss_mb": 460.2,
-    "t": 8.29
+    "rss_mb": 259.1,
+    "t": 63.91
    },
    {
     "counts": {
@@ -2325,16 +3351,244 @@
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 307.3,
+    "private_mb": 191.1,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 382.4,
+     "driver": 262.0,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 382.4,
-    "t": 9.32
+    "rss_mb": 262.0,
+    "t": 64.93
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 197.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 268.8,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 268.8,
+    "t": 65.96
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 200.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 271.0,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 271.0,
+    "t": 66.98
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 204.5,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 274.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 274.9,
+    "t": 68.01
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 217.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 288.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 288.9,
+    "t": 69.02
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 225.9,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 297.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 297.7,
+    "t": 70.04
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 229.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 301.0,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 301.0,
+    "t": 71.05
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 233.9,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 305.6,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 305.6,
+    "t": 72.06
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 235.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 306.6,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 306.6,
+    "t": 73.08
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 241.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 312.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 312.2,
+    "t": 74.09
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 246.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 317.5,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 317.5,
+    "t": 75.11
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 246.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 318.2,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 318.2,
+    "t": 76.12
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 4,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 249.5,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 321.0,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 321.0,
+    "t": 77.15
    },
    {
     "counts": {
@@ -2344,16 +3598,92 @@
      "other": 1,
      "renderer": 0
     },
-    "private_mb": 399.9,
+    "private_mb": 405.3,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 546.5,
+     "driver": 508.7,
      "gpu": 0.0,
      "other": 8.8,
      "renderer": 0.0
     },
-    "rss_mb": 555.3,
-    "t": 10.35
+    "rss_mb": 517.5,
+    "t": 78.18
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 7,
+     "gpu": 0,
+     "other": 1,
+     "renderer": 0
+    },
+    "private_mb": 442.8,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 596.1,
+     "gpu": 0.0,
+     "other": 8.8,
+     "renderer": 0.0
+    },
+    "rss_mb": 604.9,
+    "t": 79.2
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 7,
+     "gpu": 0,
+     "other": 1,
+     "renderer": 0
+    },
+    "private_mb": 439.2,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 594.0,
+     "gpu": 0.0,
+     "other": 8.8,
+     "renderer": 0.0
+    },
+    "rss_mb": 602.8,
+    "t": 80.22
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 7,
+     "gpu": 0,
+     "other": 1,
+     "renderer": 0
+    },
+    "private_mb": 471.9,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 625.3,
+     "gpu": 0.0,
+     "other": 8.8,
+     "renderer": 0.0
+    },
+    "rss_mb": 634.1,
+    "t": 81.24
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 6,
+     "gpu": 0,
+     "other": 1,
+     "renderer": 0
+    },
+    "private_mb": 436.7,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 572.0,
+     "gpu": 0.0,
+     "other": 8.8,
+     "renderer": 0.0
+    },
+    "rss_mb": 580.8,
+    "t": 82.27
    },
    {
     "counts": {
@@ -2363,111 +3693,54 @@
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 408.9,
+    "private_mb": 338.5,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 473.0,
+     "driver": 396.2,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 473.0,
-    "t": 11.38
-   },
-   {
-    "counts": {
-     "browser": 0,
-     "driver": 6,
-     "gpu": 0,
-     "other": 1,
-     "renderer": 0
-    },
-    "private_mb": 405.6,
-    "role_rss_mb": {
-     "browser": 0.0,
-     "driver": 475.5,
-     "gpu": 0.0,
-     "other": 8.7,
-     "renderer": 0.0
-    },
-    "rss_mb": 484.3,
-    "t": 12.42
-   },
-   {
-    "counts": {
-     "browser": 0,
-     "driver": 6,
-     "gpu": 0,
-     "other": 1,
-     "renderer": 0
-    },
-    "private_mb": 439.8,
-    "role_rss_mb": {
-     "browser": 0.0,
-     "driver": 523.2,
-     "gpu": 0.0,
-     "other": 8.8,
-     "renderer": 0.0
-    },
-    "rss_mb": 532.0,
-    "t": 13.58
-   },
-   {
-    "counts": {
-     "browser": 0,
-     "driver": 6,
-     "gpu": 0,
-     "other": 1,
-     "renderer": 0
-    },
-    "private_mb": 456.7,
-    "role_rss_mb": {
-     "browser": 0.0,
-     "driver": 535.1,
-     "gpu": 0.0,
-     "other": 8.8,
-     "renderer": 0.0
-    },
-    "rss_mb": 543.9,
-    "t": 14.63
+    "rss_mb": 396.2,
+    "t": 83.28
    },
    {
     "counts": {
      "browser": 0,
      "driver": 5,
      "gpu": 0,
-     "other": 2,
+     "other": 0,
      "renderer": 0
     },
-    "private_mb": 423.9,
+    "private_mb": 343.0,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 464.9,
+     "driver": 400.4,
      "gpu": 0.0,
-     "other": 24.0,
+     "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 488.9,
-    "t": 15.65
+    "rss_mb": 400.4,
+    "t": 84.29
    },
    {
     "counts": {
-     "browser": 1,
+     "browser": 0,
      "driver": 5,
      "gpu": 0,
-     "other": 1,
+     "other": 0,
      "renderer": 0
     },
-    "private_mb": 423.5,
+    "private_mb": 346.5,
     "role_rss_mb": {
-     "browser": 5.4,
-     "driver": 477.7,
+     "browser": 0.0,
+     "driver": 403.6,
      "gpu": 0.0,
-     "other": 7.7,
+     "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 490.9,
-    "t": 16.68
+    "rss_mb": 403.6,
+    "t": 85.31
    },
    {
     "counts": {
@@ -2477,92 +3750,187 @@
      "other": 1,
      "renderer": 0
     },
-    "private_mb": 435.5,
+    "private_mb": 391.0,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 492.5,
+     "driver": 451.6,
      "gpu": 0.0,
-     "other": 8.6,
+     "other": 8.8,
      "renderer": 0.0
     },
-    "rss_mb": 501.1,
-    "t": 17.74
+    "rss_mb": 460.4,
+    "t": 86.34
    },
    {
     "counts": {
-     "browser": 1,
-     "driver": 6,
-     "gpu": 1,
-     "other": 2,
-     "renderer": 3
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
     },
-    "private_mb": 585.4,
+    "private_mb": 356.6,
     "role_rss_mb": {
-     "browser": 56.4,
-     "driver": 501.0,
-     "gpu": 72.2,
-     "other": 17.0,
-     "renderer": 140.7
+     "browser": 0.0,
+     "driver": 413.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
     },
-    "rss_mb": 787.4,
-    "t": 18.78
+    "rss_mb": 413.7,
+    "t": 87.37
    },
    {
     "counts": {
-     "browser": 1,
-     "driver": 6,
-     "gpu": 1,
-     "other": 2,
-     "renderer": 3
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
     },
-    "private_mb": 1072.0,
+    "private_mb": 356.6,
     "role_rss_mb": {
-     "browser": 86.4,
-     "driver": 515.9,
-     "gpu": 251.4,
-     "other": 17.0,
-     "renderer": 431.0
+     "browser": 0.0,
+     "driver": 413.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
     },
-    "rss_mb": 1301.8,
-    "t": 19.83
+    "rss_mb": 413.7,
+    "t": 88.39
    },
    {
     "counts": {
-     "browser": 1,
-     "driver": 6,
-     "gpu": 1,
-     "other": 2,
-     "renderer": 3
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
     },
-    "private_mb": 1533.2,
+    "private_mb": 350.5,
     "role_rss_mb": {
-     "browser": 96.9,
-     "driver": 509.3,
-     "gpu": 605.3,
-     "other": 17.0,
-     "renderer": 556.4
+     "browser": 0.0,
+     "driver": 408.3,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
     },
-    "rss_mb": 1784.9,
-    "t": 20.86
+    "rss_mb": 408.3,
+    "t": 89.41
    },
    {
     "counts": {
-     "browser": 1,
-     "driver": 6,
-     "gpu": 1,
-     "other": 2,
-     "renderer": 3
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
     },
-    "private_mb": 1928.1,
+    "private_mb": 350.8,
     "role_rss_mb": {
-     "browser": 97.1,
-     "driver": 509.3,
-     "gpu": 992.9,
-     "other": 17.0,
-     "renderer": 562.7
+     "browser": 0.0,
+     "driver": 408.6,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
     },
-    "rss_mb": 2178.9,
-    "t": 21.89
+    "rss_mb": 408.6,
+    "t": 90.42
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 351.9,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 409.4,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 409.4,
+    "t": 91.44
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 352.4,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 409.9,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 409.9,
+    "t": 92.46
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 355.6,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 413.1,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 413.1,
+    "t": 93.48
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 355.3,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 415.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 415.7,
+    "t": 94.5
+   },
+   {
+    "counts": {
+     "browser": 1,
+     "driver": 5,
+     "gpu": 0,
+     "other": 1,
+     "renderer": 0
+    },
+    "private_mb": 382.9,
+    "role_rss_mb": {
+     "browser": 57.4,
+     "driver": 419.5,
+     "gpu": 0.0,
+     "other": 8.5,
+     "renderer": 0.0
+    },
+    "rss_mb": 485.4,
+    "t": 95.55
    },
    {
     "counts": {
@@ -2572,35 +3940,130 @@
      "other": 2,
      "renderer": 3
     },
-    "private_mb": 1939.4,
+    "private_mb": 488.8,
+    "role_rss_mb": {
+     "browser": 54.3,
+     "driver": 441.4,
+     "gpu": 41.1,
+     "other": 17.1,
+     "renderer": 119.4
+    },
+    "rss_mb": 673.2,
+    "t": 96.59
+   },
+   {
+    "counts": {
+     "browser": 1,
+     "driver": 6,
+     "gpu": 1,
+     "other": 2,
+     "renderer": 3
+    },
+    "private_mb": 858.6,
+    "role_rss_mb": {
+     "browser": 71.7,
+     "driver": 486.2,
+     "gpu": 251.8,
+     "other": 17.1,
+     "renderer": 257.8
+    },
+    "rss_mb": 1084.5,
+    "t": 97.64
+   },
+   {
+    "counts": {
+     "browser": 1,
+     "driver": 6,
+     "gpu": 1,
+     "other": 2,
+     "renderer": 3
+    },
+    "private_mb": 1144.6,
+    "role_rss_mb": {
+     "browser": 96.4,
+     "driver": 452.9,
+     "gpu": 253.6,
+     "other": 17.1,
+     "renderer": 536.1
+    },
+    "rss_mb": 1356.1,
+    "t": 98.66
+   },
+   {
+    "counts": {
+     "browser": 1,
+     "driver": 6,
+     "gpu": 1,
+     "other": 2,
+     "renderer": 3
+    },
+    "private_mb": 1575.2,
+    "role_rss_mb": {
+     "browser": 97.0,
+     "driver": 452.9,
+     "gpu": 692.3,
+     "other": 17.1,
+     "renderer": 561.1
+    },
+    "rss_mb": 1820.3,
+    "t": 99.69
+   },
+   {
+    "counts": {
+     "browser": 1,
+     "driver": 6,
+     "gpu": 1,
+     "other": 2,
+     "renderer": 3
+    },
+    "private_mb": 1811.9,
+    "role_rss_mb": {
+     "browser": 97.0,
+     "driver": 452.9,
+     "gpu": 926.5,
+     "other": 17.1,
+     "renderer": 561.5
+    },
+    "rss_mb": 2055.0,
+    "t": 100.72
+   },
+   {
+    "counts": {
+     "browser": 1,
+     "driver": 6,
+     "gpu": 1,
+     "other": 2,
+     "renderer": 3
+    },
+    "private_mb": 1891.0,
+    "role_rss_mb": {
+     "browser": 97.2,
+     "driver": 452.9,
+     "gpu": 1000.5,
+     "other": 17.1,
+     "renderer": 566.6
+    },
+    "rss_mb": 2134.2,
+    "t": 101.74
+   },
+   {
+    "counts": {
+     "browser": 1,
+     "driver": 6,
+     "gpu": 1,
+     "other": 2,
+     "renderer": 3
+    },
+    "private_mb": 1894.1,
     "role_rss_mb": {
      "browser": 97.3,
-     "driver": 509.3,
-     "gpu": 1000.1,
-     "other": 17.0,
-     "renderer": 566.7
+     "driver": 452.9,
+     "gpu": 1003.2,
+     "other": 17.1,
+     "renderer": 568.2
     },
-    "rss_mb": 2190.4,
-    "t": 22.92
-   },
-   {
-    "counts": {
-     "browser": 1,
-     "driver": 6,
-     "gpu": 1,
-     "other": 2,
-     "renderer": 3
-    },
-    "private_mb": 1946.0,
-    "role_rss_mb": {
-     "browser": 97.4,
-     "driver": 509.3,
-     "gpu": 1005.4,
-     "other": 17.0,
-     "renderer": 568.0
-    },
-    "rss_mb": 2197.1,
-    "t": 23.94
+    "rss_mb": 2138.6,
+    "t": 102.76
    },
    {
     "counts": {
@@ -2610,92 +4073,35 @@
      "other": 4,
      "renderer": 3
     },
-    "private_mb": 1970.8,
+    "private_mb": 1927.0,
     "role_rss_mb": {
-     "browser": 97.6,
-     "driver": 509.5,
-     "gpu": 1027.9,
-     "other": 32.4,
-     "renderer": 566.8
+     "browser": 97.5,
+     "driver": 453.0,
+     "gpu": 1037.7,
+     "other": 22.8,
+     "renderer": 567.1
     },
-    "rss_mb": 2234.2,
-    "t": 24.97
+    "rss_mb": 2178.1,
+    "t": 103.79
    },
    {
     "counts": {
      "browser": 1,
      "driver": 6,
      "gpu": 1,
-     "other": 2,
+     "other": 4,
      "renderer": 3
     },
-    "private_mb": 1967.2,
+    "private_mb": 1925.1,
     "role_rss_mb": {
-     "browser": 97.6,
-     "driver": 510.2,
-     "gpu": 1027.9,
-     "other": 17.0,
-     "renderer": 566.8
+     "browser": 97.5,
+     "driver": 452.5,
+     "gpu": 1037.7,
+     "other": 23.7,
+     "renderer": 567.1
     },
-    "rss_mb": 2219.5,
-    "t": 26.0
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 6,
-     "renderer": 9
-    },
-    "private_mb": 2390.6,
-    "role_rss_mb": {
-     "browser": 306.5,
-     "driver": 519.5,
-     "gpu": 1389.2,
-     "other": 56.8,
-     "renderer": 1112.2
-    },
-    "rss_mb": 3384.3,
-    "t": 27.13
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 6,
-     "renderer": 9
-    },
-    "private_mb": 2597.9,
-    "role_rss_mb": {
-     "browser": 306.3,
-     "driver": 528.8,
-     "gpu": 1538.7,
-     "other": 54.1,
-     "renderer": 1162.3
-    },
-    "rss_mb": 3590.1,
-    "t": 28.24
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 6,
-     "renderer": 9
-    },
-    "private_mb": 3125.5,
-    "role_rss_mb": {
-     "browser": 348.2,
-     "driver": 546.3,
-     "gpu": 1660.2,
-     "other": 56.8,
-     "renderer": 1509.1
-    },
-    "rss_mb": 4120.6,
-    "t": 29.35
+    "rss_mb": 2178.5,
+    "t": 104.81
    },
    {
     "counts": {
@@ -2705,16 +4111,16 @@
      "other": 4,
      "renderer": 9
     },
-    "private_mb": 3409.7,
+    "private_mb": 2177.5,
     "role_rss_mb": {
-     "browser": 386.4,
-     "driver": 543.9,
-     "gpu": 1659.4,
-     "other": 34.0,
-     "renderer": 1767.6
+     "browser": 303.3,
+     "driver": 464.3,
+     "gpu": 1279.3,
+     "other": 34.1,
+     "renderer": 1078.5
     },
-    "rss_mb": 4391.3,
-    "t": 30.44
+    "rss_mb": 3159.5,
+    "t": 105.86
    },
    {
     "counts": {
@@ -2724,92 +4130,16 @@
      "other": 6,
      "renderer": 9
     },
-    "private_mb": 3462.6,
+    "private_mb": 2391.5,
     "role_rss_mb": {
-     "browser": 393.6,
-     "driver": 448.6,
-     "gpu": 1703.3,
-     "other": 56.8,
-     "renderer": 1875.7
-    },
-    "rss_mb": 4478.1,
-    "t": 31.5
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 6,
-     "renderer": 9
-    },
-    "private_mb": 4055.6,
-    "role_rss_mb": {
-     "browser": 381.0,
-     "driver": 457.1,
-     "gpu": 2289.2,
-     "other": 54.6,
-     "renderer": 1906.1
-    },
-    "rss_mb": 5088.1,
-    "t": 32.56
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 6,
-     "renderer": 9
-    },
-    "private_mb": 4689.1,
-    "role_rss_mb": {
-     "browser": 381.3,
-     "driver": 454.9,
-     "gpu": 2935.0,
-     "other": 56.8,
-     "renderer": 1907.1
-    },
-    "rss_mb": 5735.2,
-    "t": 33.61
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 5,
-     "renderer": 9
-    },
-    "private_mb": 4805.1,
-    "role_rss_mb": {
-     "browser": 381.4,
-     "driver": 456.5,
-     "gpu": 3040.7,
-     "other": 36.7,
-     "renderer": 1914.9
-    },
-    "rss_mb": 5830.1,
-    "t": 34.65
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 6,
-     "renderer": 9
-    },
-    "private_mb": 5022.6,
-    "role_rss_mb": {
-     "browser": 381.4,
-     "driver": 467.0,
-     "gpu": 3238.6,
+     "browser": 305.5,
+     "driver": 463.5,
+     "gpu": 1445.8,
      "other": 56.9,
-     "renderer": 1917.2
+     "renderer": 1111.8
     },
-    "rss_mb": 6061.1,
-    "t": 35.7
+    "rss_mb": 3383.5,
+    "t": 106.95
    },
    {
     "counts": {
@@ -2819,73 +4149,35 @@
      "other": 6,
      "renderer": 9
     },
-    "private_mb": 5030.7,
+    "private_mb": 2541.5,
     "role_rss_mb": {
-     "browser": 381.9,
-     "driver": 461.1,
-     "gpu": 3250.1,
-     "other": 55.7,
-     "renderer": 1920.9
-    },
-    "rss_mb": 6069.6,
-    "t": 36.75
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 4,
-     "renderer": 9
-    },
-    "private_mb": 5080.5,
-    "role_rss_mb": {
-     "browser": 394.0,
-     "driver": 475.9,
-     "gpu": 3277.3,
-     "other": 34.0,
-     "renderer": 1927.0
-    },
-    "rss_mb": 6108.3,
-    "t": 37.78
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 6,
-     "renderer": 9
-    },
-    "private_mb": 5078.9,
-    "role_rss_mb": {
-     "browser": 381.9,
-     "driver": 472.3,
-     "gpu": 3271.9,
-     "other": 56.8,
-     "renderer": 1928.9
-    },
-    "rss_mb": 6111.8,
-    "t": 38.81
-   },
-   {
-    "counts": {
-     "browser": 3,
-     "driver": 6,
-     "gpu": 3,
-     "other": 6,
-     "renderer": 9
-    },
-    "private_mb": 5089.5,
-    "role_rss_mb": {
-     "browser": 382.1,
-     "driver": 468.6,
-     "gpu": 3282.3,
+     "browser": 305.8,
+     "driver": 455.6,
+     "gpu": 1573.6,
      "other": 56.9,
-     "renderer": 1931.9
+     "renderer": 1142.1
     },
-    "rss_mb": 6121.7,
-    "t": 39.84
+    "rss_mb": 3534.0,
+    "t": 108.0
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 6,
+     "renderer": 9
+    },
+    "private_mb": 2769.0,
+    "role_rss_mb": {
+     "browser": 316.4,
+     "driver": 473.7,
+     "gpu": 1654.0,
+     "other": 56.9,
+     "renderer": 1262.2
+    },
+    "rss_mb": 3763.2,
+    "t": 109.07
    },
    {
     "counts": {
@@ -2893,94 +4185,246 @@
      "driver": 6,
      "gpu": 3,
      "other": 4,
-     "renderer": 6
+     "renderer": 9
     },
-    "private_mb": 4577.8,
+    "private_mb": 3135.6,
     "role_rss_mb": {
-     "browser": 343.6,
-     "driver": 458.9,
-     "gpu": 3280.5,
-     "other": 34.0,
-     "renderer": 1356.9
+     "browser": 353.2,
+     "driver": 480.7,
+     "gpu": 1643.9,
+     "other": 34.1,
+     "renderer": 1597.7
     },
-    "rss_mb": 5473.9,
-    "t": 40.89
+    "rss_mb": 4109.5,
+    "t": 110.11
    },
    {
     "counts": {
-     "browser": 2,
+     "browser": 3,
      "driver": 6,
-     "gpu": 2,
-     "other": 3,
-     "renderer": 6
+     "gpu": 3,
+     "other": 4,
+     "renderer": 9
     },
-    "private_mb": 3965.6,
+    "private_mb": 3413.4,
     "role_rss_mb": {
-     "browser": 285.4,
-     "driver": 575.1,
-     "gpu": 2284.0,
-     "other": 25.6,
-     "renderer": 1358.1
+     "browser": 382.6,
+     "driver": 487.8,
+     "gpu": 1652.3,
+     "other": 34.1,
+     "renderer": 1825.5
     },
-    "rss_mb": 4528.1,
-    "t": 41.93
+    "rss_mb": 4382.3,
+    "t": 111.16
    },
    {
     "counts": {
-     "browser": 2,
+     "browser": 3,
      "driver": 6,
-     "gpu": 2,
+     "gpu": 3,
      "other": 6,
-     "renderer": 6
+     "renderer": 9
     },
-    "private_mb": 3995.5,
+    "private_mb": 3467.8,
     "role_rss_mb": {
-     "browser": 299.0,
-     "driver": 590.3,
-     "gpu": 2280.7,
-     "other": 51.2,
-     "renderer": 1359.6
+     "browser": 381.2,
+     "driver": 472.9,
+     "gpu": 1676.0,
+     "other": 56.9,
+     "renderer": 1880.3
     },
-    "rss_mb": 4580.8,
-    "t": 42.96
+    "rss_mb": 4467.3,
+    "t": 112.23
    },
    {
     "counts": {
-     "browser": 2,
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 6,
+     "renderer": 9
+    },
+    "private_mb": 3960.2,
+    "role_rss_mb": {
+     "browser": 381.6,
+     "driver": 464.3,
+     "gpu": 2089.5,
+     "other": 56.9,
+     "renderer": 1910.6
+    },
+    "rss_mb": 4902.9,
+    "t": 113.31
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 4,
+     "renderer": 9
+    },
+    "private_mb": 4234.0,
+    "role_rss_mb": {
+     "browser": 382.0,
+     "driver": 474.4,
+     "gpu": 2435.0,
+     "other": 34.1,
+     "renderer": 1905.9
+    },
+    "rss_mb": 5231.5,
+    "t": 114.36
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 4,
+     "renderer": 9
+    },
+    "private_mb": 4596.6,
+    "role_rss_mb": {
+     "browser": 397.1,
+     "driver": 471.5,
+     "gpu": 2809.6,
+     "other": 34.1,
+     "renderer": 1906.9
+    },
+    "rss_mb": 5619.1,
+    "t": 115.41
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 6,
+     "renderer": 9
+    },
+    "private_mb": 4755.6,
+    "role_rss_mb": {
+     "browser": 382.3,
+     "driver": 478.1,
+     "gpu": 2949.3,
+     "other": 56.9,
+     "renderer": 1914.6
+    },
+    "rss_mb": 5781.2,
+    "t": 116.48
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 4,
+     "renderer": 9
+    },
+    "private_mb": 4902.7,
+    "role_rss_mb": {
+     "browser": 384.4,
+     "driver": 483.3,
+     "gpu": 3081.9,
+     "other": 34.1,
+     "renderer": 1918.9
+    },
+    "rss_mb": 5902.6,
+    "t": 117.54
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 6,
+     "renderer": 9
+    },
+    "private_mb": 4975.5,
+    "role_rss_mb": {
+     "browser": 382.8,
+     "driver": 488.4,
+     "gpu": 3160.6,
+     "other": 43.4,
+     "renderer": 1918.0
+    },
+    "rss_mb": 5993.2,
+    "t": 118.58
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 4,
+     "renderer": 9
+    },
+    "private_mb": 4925.0,
+    "role_rss_mb": {
+     "browser": 383.0,
+     "driver": 435.2,
+     "gpu": 3157.7,
+     "other": 34.1,
+     "renderer": 1919.3
+    },
+    "rss_mb": 5929.3,
+    "t": 119.62
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 6,
+     "renderer": 9
+    },
+    "private_mb": 4935.5,
+    "role_rss_mb": {
+     "browser": 383.0,
+     "driver": 436.6,
+     "gpu": 3160.5,
+     "other": 52.8,
+     "renderer": 1921.0
+    },
+    "rss_mb": 5954.0,
+    "t": 120.66
+   },
+   {
+    "counts": {
+     "browser": 3,
+     "driver": 6,
+     "gpu": 3,
+     "other": 6,
+     "renderer": 9
+    },
+    "private_mb": 4948.1,
+    "role_rss_mb": {
+     "browser": 383.0,
+     "driver": 437.0,
+     "gpu": 3177.0,
+     "other": 57.0,
+     "renderer": 1922.9
+    },
+    "rss_mb": 5976.9,
+    "t": 121.7
+   },
+   {
+    "counts": {
+     "browser": 3,
      "driver": 6,
      "gpu": 2,
      "other": 5,
      "renderer": 6
     },
-    "private_mb": 4060.5,
+    "private_mb": 3416.9,
     "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 696.3,
-     "gpu": 2249.9,
-     "other": 48.4,
-     "renderer": 1359.9
+     "browser": 344.9,
+     "driver": 435.6,
+     "gpu": 2091.8,
+     "other": 82.1,
+     "renderer": 1354.9
     },
-    "rss_mb": 4640.1,
-    "t": 43.99
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 5,
-     "renderer": 6
-    },
-    "private_mb": 4091.9,
-    "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 828.3,
-     "gpu": 2244.1,
-     "other": 48.4,
-     "renderer": 1360.2
-    },
-    "rss_mb": 4766.6,
-    "t": 45.04
+    "rss_mb": 4309.4,
+    "t": 122.75
    },
    {
     "counts": {
@@ -2990,73 +4434,16 @@
      "other": 3,
      "renderer": 6
     },
-    "private_mb": 4120.3,
+    "private_mb": 3430.9,
     "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 939.1,
-     "gpu": 2239.7,
+     "browser": 286.1,
+     "driver": 448.1,
+     "gpu": 2150.9,
      "other": 25.6,
-     "renderer": 1360.4
+     "renderer": 1351.7
     },
-    "rss_mb": 4850.4,
-    "t": 46.06
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 7,
-     "renderer": 6
-    },
-    "private_mb": 4123.7,
-    "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 936.2,
-     "gpu": 2226.5,
-     "other": 71.2,
-     "renderer": 1360.3
-    },
-    "rss_mb": 4880.0,
-    "t": 47.12
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 7,
-     "renderer": 6
-    },
-    "private_mb": 4138.3,
-    "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 942.0,
-     "gpu": 2226.5,
-     "other": 71.2,
-     "renderer": 1361.2
-    },
-    "rss_mb": 4886.7,
-    "t": 48.16
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 5,
-     "renderer": 6
-    },
-    "private_mb": 4134.8,
-    "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 944.9,
-     "gpu": 2228.0,
-     "other": 46.3,
-     "renderer": 1361.5
-    },
-    "rss_mb": 4866.5,
-    "t": 49.19
+    "rss_mb": 4262.4,
+    "t": 123.77
    },
    {
     "counts": {
@@ -3066,73 +4453,73 @@
      "other": 3,
      "renderer": 6
     },
-    "private_mb": 4205.4,
+    "private_mb": 3861.2,
     "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 967.2,
-     "gpu": 2281.3,
+     "browser": 286.6,
+     "driver": 554.9,
+     "gpu": 2191.0,
+     "other": 25.6,
+     "renderer": 1352.8
+    },
+    "rss_mb": 4411.0,
+    "t": 124.8
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 5,
+     "renderer": 6
+    },
+    "private_mb": 3953.8,
+    "role_rss_mb": {
+     "browser": 296.4,
+     "driver": 628.4,
+     "gpu": 2208.8,
+     "other": 32.1,
+     "renderer": 1353.8
+    },
+    "rss_mb": 4519.5,
+    "t": 125.83
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 7,
+     "renderer": 6
+    },
+    "private_mb": 4026.0,
+    "role_rss_mb": {
+     "browser": 301.5,
+     "driver": 686.6,
+     "gpu": 2205.0,
+     "other": 70.2,
+     "renderer": 1353.9
+    },
+    "rss_mb": 4617.2,
+    "t": 126.88
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 3,
+     "renderer": 6
+    },
+    "private_mb": 4062.4,
+    "role_rss_mb": {
+     "browser": 286.6,
+     "driver": 803.3,
+     "gpu": 2198.3,
      "other": 25.5,
-     "renderer": 1361.8
+     "renderer": 1354.4
     },
-    "rss_mb": 4921.4,
-    "t": 50.23
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 7,
-     "renderer": 6
-    },
-    "private_mb": 4213.3,
-    "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 952.8,
-     "gpu": 2289.3,
-     "other": 71.2,
-     "renderer": 1361.9
-    },
-    "rss_mb": 4960.9,
-    "t": 51.27
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 5,
-     "renderer": 6
-    },
-    "private_mb": 4224.1,
-    "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 961.5,
-     "gpu": 2308.9,
-     "other": 48.3,
-     "renderer": 1362.3
-    },
-    "rss_mb": 4966.7,
-    "t": 52.3
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 7,
-     "renderer": 6
-    },
-    "private_mb": 4224.1,
-    "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 954.6,
-     "gpu": 2299.0,
-     "other": 71.2,
-     "renderer": 1362.4
-    },
-    "rss_mb": 4973.0,
-    "t": 53.35
+    "rss_mb": 4668.2,
+    "t": 127.92
    },
    {
     "counts": {
@@ -3142,16 +4529,54 @@
      "other": 3,
      "renderer": 6
     },
-    "private_mb": 4213.4,
+    "private_mb": 4114.3,
     "role_rss_mb": {
-     "browser": 285.7,
-     "driver": 955.9,
-     "gpu": 2300.2,
+     "browser": 304.6,
+     "driver": 913.7,
+     "gpu": 2212.8,
      "other": 25.5,
-     "renderer": 1362.6
+     "renderer": 1354.5
     },
-    "rss_mb": 4929.9,
-    "t": 54.42
+    "rss_mb": 4811.1,
+    "t": 128.96
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 7,
+     "renderer": 6
+    },
+    "private_mb": 4098.6,
+    "role_rss_mb": {
+     "browser": 286.7,
+     "driver": 947.7,
+     "gpu": 2178.8,
+     "other": 56.3,
+     "renderer": 1354.8
+    },
+    "rss_mb": 4824.3,
+    "t": 130.03
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 7,
+     "renderer": 6
+    },
+    "private_mb": 4164.3,
+    "role_rss_mb": {
+     "browser": 286.7,
+     "driver": 1007.2,
+     "gpu": 2179.4,
+     "other": 69.1,
+     "renderer": 1354.9
+    },
+    "rss_mb": 4897.3,
+    "t": 131.08
    },
    {
     "counts": {
@@ -3161,54 +4586,16 @@
      "other": 5,
      "renderer": 6
     },
-    "private_mb": 4196.4,
+    "private_mb": 4137.7,
     "role_rss_mb": {
-     "browser": 299.4,
-     "driver": 922.5,
-     "gpu": 2308.8,
-     "other": 48.3,
-     "renderer": 1363.1
+     "browser": 297.0,
+     "driver": 979.9,
+     "gpu": 2185.4,
+     "other": 48.4,
+     "renderer": 1356.1
     },
-    "rss_mb": 4942.2,
-    "t": 55.48
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 7,
-     "renderer": 6
-    },
-    "private_mb": 4203.5,
-    "role_rss_mb": {
-     "browser": 299.7,
-     "driver": 928.6,
-     "gpu": 2306.3,
-     "other": 58.7,
-     "renderer": 1366.5
-    },
-    "rss_mb": 4959.8,
-    "t": 56.54
-   },
-   {
-    "counts": {
-     "browser": 2,
-     "driver": 6,
-     "gpu": 2,
-     "other": 7,
-     "renderer": 6
-    },
-    "private_mb": 4159.2,
-    "role_rss_mb": {
-     "browser": 299.8,
-     "driver": 922.5,
-     "gpu": 2307.6,
-     "other": 68.8,
-     "renderer": 1321.1
-    },
-    "rss_mb": 4919.8,
-    "t": 57.6
+    "rss_mb": 4866.8,
+    "t": 132.13
    },
    {
     "counts": {
@@ -3216,18 +4603,246 @@
      "driver": 6,
      "gpu": 2,
      "other": 3,
-     "renderer": 2
+     "renderer": 6
     },
-    "private_mb": 2748.4,
+    "private_mb": 4118.7,
     "role_rss_mb": {
-     "browser": 208.1,
-     "driver": 924.9,
-     "gpu": 1834.9,
+     "browser": 299.1,
+     "driver": 969.2,
+     "gpu": 2186.2,
+     "other": 25.5,
+     "renderer": 1356.0
+    },
+    "rss_mb": 4836.0,
+    "t": 133.18
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 5,
+     "renderer": 6
+    },
+    "private_mb": 4177.1,
+    "role_rss_mb": {
+     "browser": 286.7,
+     "driver": 974.0,
+     "gpu": 2232.0,
+     "other": 45.1,
+     "renderer": 1356.3
+    },
+    "rss_mb": 4894.1,
+    "t": 134.21
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 7,
+     "renderer": 6
+    },
+    "private_mb": 4192.1,
+    "role_rss_mb": {
+     "browser": 300.6,
+     "driver": 983.8,
+     "gpu": 2238.9,
+     "other": 71.2,
+     "renderer": 1356.4
+    },
+    "rss_mb": 4950.9,
+    "t": 135.27
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 3,
+     "renderer": 6
+    },
+    "private_mb": 4161.9,
+    "role_rss_mb": {
+     "browser": 286.7,
+     "driver": 987.1,
+     "gpu": 2248.0,
      "other": 25.4,
-     "renderer": 178.7
+     "renderer": 1318.8
     },
-    "rss_mb": 3172.0,
-    "t": 58.65
+    "rss_mb": 4866.0,
+    "t": 136.31
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 5,
+     "renderer": 6
+    },
+    "private_mb": 4164.5,
+    "role_rss_mb": {
+     "browser": 302.9,
+     "driver": 979.9,
+     "gpu": 2256.5,
+     "other": 33.0,
+     "renderer": 1317.5
+    },
+    "rss_mb": 4889.8,
+    "t": 137.35
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 7,
+     "renderer": 6
+    },
+    "private_mb": 4160.0,
+    "role_rss_mb": {
+     "browser": 286.7,
+     "driver": 969.1,
+     "gpu": 2249.9,
+     "other": 70.2,
+     "renderer": 1319.4
+    },
+    "rss_mb": 4895.3,
+    "t": 138.39
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 7,
+     "renderer": 6
+    },
+    "private_mb": 4200.8,
+    "role_rss_mb": {
+     "browser": 286.7,
+     "driver": 1021.5,
+     "gpu": 2237.9,
+     "other": 69.0,
+     "renderer": 1320.3
+    },
+    "rss_mb": 4935.4,
+    "t": 139.46
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 5,
+     "renderer": 6
+    },
+    "private_mb": 4167.5,
+    "role_rss_mb": {
+     "browser": 307.3,
+     "driver": 983.3,
+     "gpu": 2254.2,
+     "other": 45.0,
+     "renderer": 1321.7
+    },
+    "rss_mb": 4911.6,
+    "t": 140.51
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 5,
+     "renderer": 6
+    },
+    "private_mb": 4160.9,
+    "role_rss_mb": {
+     "browser": 286.7,
+     "driver": 984.6,
+     "gpu": 2239.4,
+     "other": 48.2,
+     "renderer": 1322.8
+    },
+    "rss_mb": 4881.7,
+    "t": 141.57
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 7,
+     "renderer": 6
+    },
+    "private_mb": 4167.2,
+    "role_rss_mb": {
+     "browser": 286.6,
+     "driver": 979.8,
+     "gpu": 2240.3,
+     "other": 68.8,
+     "renderer": 1325.9
+    },
+    "rss_mb": 4901.4,
+    "t": 142.61
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 7,
+     "renderer": 6
+    },
+    "private_mb": 4137.5,
+    "role_rss_mb": {
+     "browser": 286.7,
+     "driver": 960.7,
+     "gpu": 2248.8,
+     "other": 68.1,
+     "renderer": 1324.0
+    },
+    "rss_mb": 4888.4,
+    "t": 143.64
+   },
+   {
+    "counts": {
+     "browser": 2,
+     "driver": 6,
+     "gpu": 2,
+     "other": 5,
+     "renderer": 4
+    },
+    "private_mb": 3094.3,
+    "role_rss_mb": {
+     "browser": 209.4,
+     "driver": 972.0,
+     "gpu": 1716.0,
+     "other": 242.9,
+     "renderer": 355.4
+    },
+    "rss_mb": 3495.7,
+    "t": 145.07
+   },
+   {
+    "counts": {
+     "browser": 1,
+     "driver": 6,
+     "gpu": 1,
+     "other": 2,
+     "renderer": 0
+    },
+    "private_mb": 1362.5,
+    "role_rss_mb": {
+     "browser": 104.1,
+     "driver": 988.9,
+     "gpu": 360.6,
+     "other": 17.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 1470.6,
+    "t": 146.11
    },
    {
     "counts": {
@@ -3237,16 +4852,16 @@
      "other": 1,
      "renderer": 0
     },
-    "private_mb": 963.5,
+    "private_mb": 1046.0,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 921.1,
+     "driver": 989.0,
      "gpu": 0.0,
      "other": 8.5,
      "renderer": 0.0
     },
-    "rss_mb": 929.6,
-    "t": 59.68
+    "rss_mb": 997.5,
+    "t": 147.15
    },
    {
     "counts": {
@@ -3256,35 +4871,16 @@
      "other": 1,
      "renderer": 0
     },
-    "private_mb": 935.6,
+    "private_mb": 1008.0,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 893.7,
+     "driver": 952.1,
      "gpu": 0.0,
      "other": 8.5,
      "renderer": 0.0
     },
-    "rss_mb": 902.2,
-    "t": 60.71
-   },
-   {
-    "counts": {
-     "browser": 0,
-     "driver": 6,
-     "gpu": 0,
-     "other": 1,
-     "renderer": 0
-    },
-    "private_mb": 935.8,
-    "role_rss_mb": {
-     "browser": 0.0,
-     "driver": 893.9,
-     "gpu": 0.0,
-     "other": 8.5,
-     "renderer": 0.0
-    },
-    "rss_mb": 902.4,
-    "t": 61.75
+    "rss_mb": 960.6,
+    "t": 148.18
    },
    {
     "counts": {
@@ -3294,16 +4890,35 @@
      "other": 0,
      "renderer": 0
     },
-    "private_mb": 325.2,
+    "private_mb": 397.1,
     "role_rss_mb": {
      "browser": 0.0,
-     "driver": 399.5,
+     "driver": 457.5,
      "gpu": 0.0,
      "other": 0.0,
      "renderer": 0.0
     },
-    "rss_mb": 399.5,
-    "t": 62.79
+    "rss_mb": 457.5,
+    "t": 149.2
+   },
+   {
+    "counts": {
+     "browser": 0,
+     "driver": 5,
+     "gpu": 0,
+     "other": 0,
+     "renderer": 0
+    },
+    "private_mb": 356.0,
+    "role_rss_mb": {
+     "browser": 0.0,
+     "driver": 415.7,
+     "gpu": 0.0,
+     "other": 0.0,
+     "renderer": 0.0
+    },
+    "rss_mb": 415.7,
+    "t": 150.22
    }
   ],
   "schema": "ffpmeg.asset-memory-profile/v1",
