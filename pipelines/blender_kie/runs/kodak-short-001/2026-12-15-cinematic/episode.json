@@ -114,13 +114,8 @@
                 "loop": false
               },
               {
-                "clip": "talk_neutral",
-                "start": 100,
-                "loop": true
-              },
-              {
                 "clip": "talk_relaxed",
-                "start": 149,
+                "start": 100,
                 "loop": true
               }
             ],

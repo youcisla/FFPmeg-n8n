@@ -3374,9 +3374,9 @@
    "file": "characters/investigator/investigator.glb",
    "files": [
     {
-     "bytes": 1605284,
+     "bytes": 1543388,
      "path": "characters/investigator/investigator.glb",
-     "sha256": "4b9b36cc905d92ec6a2c7bdaffbc4e0802235119ad644450d81f728054545330"
+     "sha256": "fed2a865b4e383941354138b4d9be2325470b711e3de6b3b78afc24040b5309a"
     }
    ],
    "kind": "character",

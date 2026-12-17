@@ -221,9 +221,9 @@ def add_investigator_coat(arm, mesh):
     coat_mat = _mat("trench_coat", (0.004, 0.005, 0.0025), 0.0, 0.80)
     button_mat = _mat("coat_button", (0.02, 0.018, 0.016), 0.55, 0.35)
     profile = [
-        (1.495, 0.105, 0.085), (1.475, 0.150, 0.098), (1.45, 0.195, 0.118),
-        (1.425, 0.228, 0.142), (1.395, 0.246, 0.162), (1.36, 0.248, 0.174),
-        (1.32, 0.245, 0.178), (1.26, 0.235, 0.182), (1.18, 0.220, 0.180),
+        (1.50, 0.100, 0.082), (1.475, 0.145, 0.098), (1.445, 0.188, 0.122),
+        (1.415, 0.215, 0.150), (1.385, 0.228, 0.168), (1.35, 0.236, 0.176),
+        (1.30, 0.236, 0.180), (1.24, 0.230, 0.182), (1.18, 0.220, 0.180),
         (1.10, 0.220, 0.186), (1.00, 0.225, 0.186), (0.90, 0.235, 0.180),
         (0.76, 0.250, 0.178), (0.58, 0.265, 0.180), (0.40, 0.275, 0.185),
     ]
@@ -239,7 +239,18 @@ def add_investigator_coat(arm, mesh):
     for z, rx, ry in profile:
         for i in range(n):
             a = 2.0 * math.pi * i / n
-            verts.append((rx * math.cos(a), -0.005 + ry * math.sin(a), z))
+            x = rx * math.cos(a)
+            y = -0.005 + ry * math.sin(a)
+            zz = z
+            front = max(0.0, -math.sin(a))
+            if zz > 1.32 and front > 0.0:
+                t = min(1.0, (zz - 1.32) / (1.50 - 1.32))
+                drop = 0.095 * (front ** 1.8) * t
+                zz = z - drop
+                rx2, ry2 = coat_surface(max(zz, profile[-1][0]), x)
+                x = rx2 * math.cos(a)
+                y = -0.005 + ry2 * math.sin(a)
+            verts.append((x, y, zz))
     for r in range(len(profile) - 1):
         for i in range(n):
             a = r * n + i
@@ -335,6 +346,11 @@ def polish_rocketbox_materials():
         bsdf.inputs["Metallic"].default_value = 0.0
         if mat.name.endswith("_head"):
             bsdf.inputs["Roughness"].default_value = 0.95
+            spec_in = bsdf.inputs.get("Specular IOR Level")
+            if spec_in is not None:
+                for link in list(spec_in.links):
+                    mat.node_tree.links.remove(link)
+                spec_in.default_value = 0.05
         elif mat.name.endswith("_opacity"):
             bsdf.inputs["Roughness"].default_value = 0.56
         else:
