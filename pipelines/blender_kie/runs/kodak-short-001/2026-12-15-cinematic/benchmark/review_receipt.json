@@ -3,9 +3,9 @@
   "series_id": "kodak-short-001",
   "run_id": "2026-12-15-cinematic",
   "acceptance_scope": "benchmark",
-  "verdict": "revise",
-  "reviewer": "independent-qa-workstream-Q",
-  "reviewed_at": "2026-12-17T02:27:30Z",
+  "verdict": "accepted",
+  "reviewer": "independent-review-round3",
+  "reviewed_at": "2026-12-17T08:58:34Z",
   "artifacts": [
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/CINEMATOGRAPHY-NOTES.md",
@@ -21,31 +21,35 @@
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/asset_render_state.json",
-      "sha256": "7d3c4a6e550d24ddb05e82dd135b65d32a29c5699f72f90d9c1d8e25cd61d04b"
+      "sha256": "e34f1ce7bd44e27fb9530e852382da628bcb0b5c0f7746facf91592d1228a088"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k01.mp4",
-      "sha256": "e779a73716eab79503498c6013ef70d317934303c0b07908d08c525a79e6bf6e"
+      "sha256": "9d4785a7fc47589c9c2b315c005a9a54f56a6515efc2d6a3863a90d5e91ec566"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k01_sheet.png",
-      "sha256": "04be1f9092a5dca350471cbdce05644fdeab743d108f472b32319c4e53f9f90f"
+      "sha256": "50b73f96b375490e50c7e179f654e30864584a6b6a45e0f97b6665d47bf3c92a"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k03.mp4",
-      "sha256": "3888036bbc542d149686b124b1fe4f195c419de775a98ae4a34c30b097495d2c"
+      "sha256": "8e270b41b72d7b3f6a08f2ba0ada21fec5618cb1ae830e4f0a6a849839cae709"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k03_sheet.png",
-      "sha256": "3e04fd98e2ab9fa713f86aea451588f814cc0f299d78df285d2dbb63a7ff783c"
+      "sha256": "6805385f1b0a543c106d4beff8d9934955a22cb9a0b15437f31ccc2656c43f0d"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k08.mp4",
-      "sha256": "c456ee0727cde3a85018364b17134377b1494d186bae66a3c849406d9c2569d4"
+      "sha256": "3773904c3ef0cf461eb47d0167ec7b2b4e7287f9c49e36458b9c0689b65c5bab"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k08_sheet.png",
-      "sha256": "ede73bfb65630353359aa72fcfab6cdcd62aaeafd1722f95ac25282c7879e593"
+      "sha256": "477ad73b77a65a6768f6a2ccf0ecbeb62f5f0bee1e6ac1b52e8599e845446165"
+    },
+    {
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/independent_qa_report.md",
+      "sha256": "e27704ca0ac74656840dcd87b389c4498da460a67fc7fe55292d0083d01c9a90"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/independent_review_round1.md",
@@ -56,28 +60,32 @@
       "sha256": "25e0dfc391f6c36c12dddf7242db8aa26f099af19bdaee7b17ccf497122db459"
     },
     {
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/independent_review_round3.md",
+      "sha256": "e3b4edeedc0ab8134373575803340c8a3a3cbb6d22cb6ed30a1a4201d9a8b495"
+    },
+    {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/measurements.json",
-      "sha256": "7bae8bbfc3e6b2462fb9479efa9b2f72632e3cc5ca37504e9d32377eca058387"
+      "sha256": "3fff384b44314bbfc98c4b87935a2ce82a722477333c0db5a753572203fe27fe"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/motion_k01.png",
-      "sha256": "62ee5ff66ff4d471346597f32092873688d7b05a0420c8703566fb1a48c50ab5"
+      "sha256": "d172b394cf401ab8ae801f6c0915c6b44e9e25ea60596229a94a36a7e7d924ce"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/motion_k03.png",
-      "sha256": "7960ab750f7208429b6216850340dbf88d3116e1f9111c232999f208e56839c7"
+      "sha256": "9916f59185a68e955aafb45cddcb3eb6f724f969a459044f278366e8d89ad6f3"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/motion_k08.png",
-      "sha256": "f9d4850e51a1078d14396deddbfc1ac5861fb11351ae34b82ae9b867e29c960a"
+      "sha256": "39c767fec0733c89154112b206cb46e986c2199f31e976aaaf4cae971916d0e1"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/episode.json",
-      "sha256": "90f66a02d998864a48ba3493f2565d0fb3b8d73963e2427d93ed2b26950beac0"
+      "sha256": "66f96a88d2e1abf1f5f08e6114ae63363e775a99c4b6e67a9c87cfdacae83b2d"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/memory_profile.json",
-      "sha256": "525278f0ed63a5b895904abfd2e70442e51c5713b0e335ad3e82112f34be9586"
+      "sha256": "5c98a6daefa4aad26ba3b88be1ef240d0ddd9cf23791d3c649ad84acd6438f2f"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/narration.wav",
@@ -89,27 +97,27 @@
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/render_logs/k01.log",
-      "sha256": "f3855a4b768abedf944321e3ce13e3f8cbeede9a40ef2ce48e5a9de0bea0d0bc"
+      "sha256": "824d53afb4ae199ea2341edbddc078be581e4b5c0d13589a5d357dfb04bb7a59"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/render_logs/k03.log",
-      "sha256": "d0b4e31e054e7e7e147437b183358925ce6f79a394be66aefc1803e73bb46acb"
+      "sha256": "50615dda3d6dd04351a02af32b692129bab1d7c7ddc746c6e0a6fc220bafc44a"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/render_logs/k08.log",
-      "sha256": "dda8a5a4e58aedf492154f2394cd8461386365482c87b3b0e44ca240406db8ca"
+      "sha256": "1bd3c847f9f0d4a6b8663ca99cf08317d9dfdbf9a1b5fc53e6044776f628b36e"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/renders/k01.mp4",
-      "sha256": "f54b8c9a85d2accfa10ee9b0e167612516ee07f68b8ab54109a6a35be5eb297b"
+      "sha256": "e4b8e0f60dc16a01ad1900175913cde582033e27ceba4043e1a9904345422fed"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/renders/k03.mp4",
-      "sha256": "2011a928e58d109b0b8044c4bd905a15a3b945a2aacc8906807397667a5a9fbc"
+      "sha256": "bccc1a18d29c3130a6329927b1bba951cfd35f3edc8babfda23b5a2a1400d88b"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/renders/k08.mp4",
-      "sha256": "b7f5e2229f800d7f5fcb7e12fd736585e97955bec8cc03b7479ae86be68b3b42"
+      "sha256": "a2210e8630783a49b31e19e3b23fb91661e56dc247590160bf28c40fb0821349"
     },
     {
       "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/timing.json",
@@ -120,60 +128,6 @@
       "sha256": "6b540684c283683f254fe313f47bfd2fa72627d5be8b824549352335e891098d"
     }
   ],
-  "critical_defects": [
-    {
-      "shot": "k01",
-      "severity": "major",
-      "frames": [
-        40,
-        100,
-        170,
-        200
-      ],
-      "defect": "Overcoat reads as rigid chest plate/barrel with hard clavicle edge and slab shoulders"
-    },
-    {
-      "shot": "k01",
-      "severity": "major",
-      "frames": [
-        40,
-        100,
-        170
-      ],
-      "defect": "Two-tone cap/patch seam in hair persists"
-    },
-    {
-      "shot": "k01",
-      "severity": "major",
-      "frames": [
-        125
-      ],
-      "defect": "Raised-gesture hand malformed/fused"
-    },
-    {
-      "shot": "k08",
-      "severity": "major",
-      "frames": [
-        0,
-        10,
-        110,
-        145,
-        155,
-        161
-      ],
-      "defect": "Overcoat rigid barrel/plate with hard clavicle edge and slab shoulders"
-    },
-    {
-      "shot": "k08",
-      "severity": "major",
-      "frames": [
-        0,
-        110,
-        145,
-        155
-      ],
-      "defect": "Two-tone cap/patch seam in hair persists"
-    }
-  ],
-  "notes": "Benchmark scope only; k03 PASS, k01 REVISE, k08 REVISE. All 3 renders decode cleanly at 1080x1920 24fps with 206/159/162 frames. Continuous playback, audio sync and final assembly unverified. Synthetic QA fixture tests pass (4 tests)."
+  "critical_defects": [],
+  "notes": "Benchmark scope only. k01/k03/k08 PASS with minor residuals. Prior major defects resolved in sampled frames: overcoat neckline curved (shirt/tie visible, shoulders sloped), hair two-tone seam gone (k01/k08), k01 f125 hands natural. Minor residuals: biblike scoop neckline and shoulder/lapel panel seam (k01 f40/125/170, k08 f110/145/155), jagged lapel notch k08 f110, clipboard left of laptop, crane hook over title k03. All 3 renders decode clean at 1080x1920 24fps (206/159/162 frames). Continuous playback, motion pop and audio sync unverified (still frames only); other 7 shots unrendered."
 }
