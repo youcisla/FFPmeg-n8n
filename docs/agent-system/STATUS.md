@@ -125,3 +125,8 @@ asset_compiler 11 OK, independent_qa 4 OK, learning 21 OK, publisher 38 OK (1 sk
 guard 19 OK. Migration blocked: Q revised + preserved owner working-tree changes prevent
 clean-worktree promotion; no manifest fabricated. Full record:
 `docs/agent-system/DELIVERY-2026-12-17-PLAN15.md`; H audit: `docs/agent-system/H-AUDIT-2026-12-16.md`.
+
+Character repair (2026-12-17): investigator coat V-neckline/sloped shoulders, hair crown seam
+removed via head specular fix, k01 gesture changed to talk_relaxed; k01/k08 re-rendered 1080p;
+fresh independent review round3 **ACCEPTED** benchmark scope (k01/k03/k08; 30 artifact hashes).
+463 pipeline tests OK (1 skipped). Manifest still pending clean owner worktree.

@@ -49,8 +49,13 @@ P work and completed workstreams via bounded retries/local recovery. Q/R/V/L ret
 - Latest k03 clip matches updated episode/prefabs and validated scene hash `bd1da681db281094`; k01/k08 clips unchanged from prior reviewed run.
 - Current working tree owner deletions/`docs/plans/` preserved; no secrets staged; no hooks/settings/history rewritten.
 
+## Character repair and independent round 3 (2026-12-17)
+- `build_characters.py`: overcoat profile narrowed/sloped and V/scoop neckline curved into chest (exposes shirt/tie; removes hard horizontal clavicle edge/slab shoulders), buttons on new surface; head material roughness 0.95 + Specular IOR Level 0.05 (removes crown sheen/seam while preserving original dark-brown hair texture; no texture darkening); investigator GLB rebuilt and library manifest updated. k01 gesture sequence now `idle_breathe → present_right → talk_relaxed` (removes f125 claw/fused hand).
+- Re-rendered final 1080x1920 24fps: k01 wall 102.707s / HF 54.4s / RSS 6358.7 MB, 206f; k08 wall 54.628s / HF 42.4s / RSS 5677.4 MB, 162f; k03 unchanged 159f. Decode clean; compare clips/sheets/motion strips refreshed.
+- Independent fresh reviewer round3: **ACCEPTED** (benchmark scope k01/k03/k08; `benchmark/independent_review_round3.md`; `review_receipt.json` verdict accepted, reviewer independent-review-round3, 30 artifact hashes, `critical_defects: []`). Confirmed: hair seam gone, k01 f125 hand fixed, V neckline/sloped shoulders remove hard clavicle edge/slab shoulders. Minor residuals only: scoop neckline biblike over cylindrical torso, diagonal lapel/shoulder panel seam, jagged lapel notches k08, clipboard placement, k03 crane/title and walker/cart minor overlap, k01 paper slip past fingers. Continuous playback/audio sync/other 7 shots unverified.
+- Full pipeline suite after character repair: **463 tests OK (1 skipped)**; `test_asset_compiler.py` 11 OK. Receipt accepted, but publisher promotion still requires clean owner working tree (preserved deletions/untracked plans) and manifest creation; no manifest fabricated.
+
 ## Open / blocked
-1. Q acceptance for k01/k08 character realism (low-poly skin/hands, coat silhouette/hair) remains **REVISE**; no Git promotion manifest created.
-2. Publisher migration blocked by Q revise + dirty owner working tree; clear working tree/owner decisions needed before promotion.
-3. H 9-replicate blinded ablation and DeepSeek-specific native workflow qualification not run; R clean idle benchmark/software comparison not run; V k03 new clip lacks fresh independent review; L paid/model reflection and full-history retrospective not run.
-4. Previous locally preserved masters remain on disk and in git history; source ZIP remains lean.
+1. Q acceptance for k01/k08 character realism now **ACCEPTED** in independent round3 benchmark scope; no Git promotion manifest created yet (publisher blocked by preserved owner working-tree changes).
+2. H 9-replicate blinded ablation and DeepSeek-specific native workflow qualification not run; R clean idle benchmark/software comparison not run; V k03 new clip covered by round3 visual check only, continuous motion unverified; L paid/model reflection and full-history retrospective not run.
+3. Minor residual visual polish from round3 remains optional; previous locally preserved masters remain on disk and in git history; source ZIP remains lean.
