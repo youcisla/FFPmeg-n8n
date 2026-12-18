@@ -1,6 +1,6 @@
 {
   "schema": "ffpmeg.agent-tasks/v1",
-  "updated_at": "2026-12-18T17:48:43Z",
+  "updated_at": "2026-12-18T20:23:15Z",
   "tasks": [
     {
       "id": "B01",
@@ -1506,7 +1506,7 @@
         "CU03",
         "CU05"
       ],
-      "status": "blocked",
+      "status": "verified",
       "owner": "V",
       "allowed_paths": [
         "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu06/"
@@ -1521,14 +1521,15 @@
         "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu06/",
         "docs/agent-system/evidence.log"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "revise",
-      "reviewer": "release-reviewer (independent)",
+      "review_status": "approve",
+      "reviewer": "release-reviewer (independent technical + motion/narrative)",
       "notes": [
-        "fresh local render technical PASS (206/159/162f, 1080x1920, 24fps, clean decode) but independent review REVISE: k01 f125 hand/paper framing side-low, k08 reused fov=46/camera not directed 32deg 1.42m 15deg, unchanged U reuse fails directed contract; no accepted CU06 master"
+        "fresh local render technical PASS (206/159/162f, 1080x1920, 24fps, clean decode) but independent review REVISE: k01 f125 hand/paper framing side-low, k08 reused fov=46/camera not directed 32deg 1.42m 15deg, unchanged U reuse fails directed contract; no accepted CU06 master",
+        "repair round 2 verified: k01 fov36 height1.25m 0.22m push f0-48 with title clear and hand/paper centered at f125; k08 fov32 height1.42m 15.0deg off-axis linear 0.22m axial push removes head freeze; k03 unchanged; probes 206/159/162f 1080x1920 24/1 decode clean, freezedetect/blackdetect 0 events; U masters unchanged; independent technical and motion/narrative APPROVE"
       ]
     },
     {
@@ -1595,7 +1596,8 @@
       "reviewer": null,
       "notes": [
         "partial only: isolated k08 forced cold trial 1 completed 469.4s; subsequent trials stopped under host/renderer slowdown; bench.jsonl + README record no winner, baseline retained; no speed claim",
-        "depends on accepted CU06; partial isolated k08 trial only (469.4s host/renderer slowdown), no winner, baseline retained"
+        "depends on accepted CU06; partial isolated k08 trial only (469.4s host/renderer slowdown), no winner, baseline retained",
+        "CU06 now verified/accepted; CU08 remains partial isolated trial only (no winner, baseline retained) pending execution/authorization"
       ]
     },
     {

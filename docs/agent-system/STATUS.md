@@ -151,7 +151,7 @@ Record: `docs/agent-system/DESKTOP-ENGINEERING-PROFILE.md`.
 | CU03 sourced graphic | verified (independent release review APPROVE) | chapter_11 label FY2011 OPERATING CASH OUTFLOW $998M; claims/rights; `test_claim_labels.py` 7 OK |
 | CU04 cache integrity | verified (independent release review APPROVE) | versioned key/registry/vendor/KIT/GPU/workers, atomic validated cache; `test_asset_compiler.py` 20 OK |
 | CU05 deterministic motion | verified (independent release review APPROVE, residual limitations documented) | contacts/schedule schema/validation, deterministic runtime sampling, pure-JS seek tests, offline joint CSV; rendered crops not produced |
-| CU06 directed benchmark | blocked (independent review REVISE) | fresh run renders technically pass (k01/k03/k08 206/159/162f, 1080x1920, 24/1, clean decode); review found k01 f125 framing and k08 reused fov=46/non-directed camera; no accepted CU06 master |
+| CU06 directed benchmark | verified (independent technical + motion/narrative APPROVE after repair) | fresh run=2026-12-18-cu06; k01 fov36 height1.25m 0.22m push f0-f48, hand/paper centered f125; k08 fov32 height1.42m 15.0deg off-axis linear 0.22m push, no freeze/black; k03 unchanged; probes 206/159/162f 1080x1920 24/1, decode OK; U untouched; `test_asset_compiler.py` 20 OK |
 | CU07 profile-aware post | verified (independent release review APPROVE) | `test_shortfilm.py` 24 OK; portrait/landscape ASS, glyph wrapping, caption/shot validation, measured mix/CLI |
 | CU08 render trial | blocked (partial trial only) | one forced k08 trial 469.4s under host/renderer slowdown; bench.jsonl/README record no winner, baseline 3 workers retained; no speed claim |
 | CU09 independent controls | verified (independent release review APPROVE) | `test_release_evidence.py` 13 OK; `test_independent_qa_fixtures.py` 5 OK; publisher-valid receipt |
@@ -171,3 +171,14 @@ was added to `.gitattributes` (commit `3c0b359`) so CRLF evidence is not normali
 latest-only manifest commit `4c9b4a5` (`ok: true`, 30 allowlisted artifacts + manifest).
 `python -I -B scripts/publish_run.py check` passes (`ok: deliverables check passed`). This is Git
 artifact promotion only, not a full documentary/publication approval.
+
+CU06 repair (2026-12-18): the rejected k01 framing and k08 camera were repaired in the fresh
+`2026-12-18-cu06` episode only (U masters untouched). k01 now uses 36° vertical, 1.25 m camera
+height, an exact 0.22 m eased push over frames 0–48 followed by a framing rack to the hand/paper
+at f125, with the title label repositioned clear of the presenter. k08 now uses 32°, 1.42 m
+height, 15.0° off-frontal-axis camera over the full near-frontal lineup with a linear 0.22 m
+axial push; the first repaired render exposed a 0.42 s head freeze, which was removed by
+linear per-frame key interpolation. Final probes/decode pass for k01/k03/k08 (206/159/162
+frames, 1080x1920, 24/1, no freeze/black events). Independent technical and motion/narrative
+reviews both returned APPROVE. CU08 and CU10 remain blocked (partial trial only / no
+viewer evidence).
