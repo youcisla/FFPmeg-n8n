@@ -19,3 +19,4 @@ pipelines/blender_kie/assets/models/** -text
 pipelines/blender_kie/assets/textures/** -text
 pipelines/blender_kie/assets/hdri/** -text
 pipelines/blender_kie/assets/characters/** -text
+pipelines/blender_kie/runs/** -text
