@@ -153,7 +153,7 @@ Record: `docs/agent-system/DESKTOP-ENGINEERING-PROFILE.md`.
 | CU05 deterministic motion | verified (independent release review APPROVE, residual limitations documented) | contacts/schedule schema/validation, deterministic runtime sampling, pure-JS seek tests, offline joint CSV; rendered crops not produced |
 | CU06 directed benchmark | verified (independent technical + motion/narrative APPROVE after repair) | fresh run=2026-12-18-cu06; k01 fov36 height1.25m 0.22m push f0-f48, hand/paper centered f125; k08 fov32 height1.42m 15.0deg off-axis linear 0.22m push, no freeze/black; k03 unchanged; probes 206/159/162f 1080x1920 24/1, decode OK; U untouched; `test_asset_compiler.py` 20 OK |
 | CU07 profile-aware post | verified (independent release review APPROVE) | `test_shortfilm.py` 24 OK; portrait/landscape ASS, glyph wrapping, caption/shot validation, measured mix/CLI |
-| CU08 render trial | blocked (partial trial only) | one forced k08 trial 469.4s under host/renderer slowdown; bench.jsonl/README record no winner, baseline 3 workers retained; no speed claim |
+| CU08 render trial | blocked (trials completed; host-contended, inconclusive) | 23 bench rows: k03 screening w3 98.2s, w1 156.1s, w2 128.3s, w4 383.1s; finalist repeats w3 vs w2 all shots, every cell spread 46.9–377.8% >15%; warm-hit cache true matches forced; all outputs 206/159/162f 1080x1920 24/1 delivery; independent analyst BLOCKED, no worker change, baseline 3 retained |
 | CU09 independent controls | verified (independent release review APPROVE) | `test_release_evidence.py` 13 OK; `test_independent_qa_fixtures.py` 5 OK; publisher-valid receipt |
 | CU10 editorial delivery | blocked (not executed) | requires accepted short/chapter build and viewer/audience evidence; no audience claim, no expansion beyond chapter, no receipt issued |
 | CU11 operator parity | verified (independent release review APPROVE) | `main.rs` projection/confined reads; node 28 passed; cargo 40 passed; local 375px/Tab browser check |
@@ -182,3 +182,15 @@ linear per-frame key interpolation. Final probes/decode pass for k01/k03/k08 (20
 frames, 1080x1920, 24/1, no freeze/black events). Independent technical and motion/narrative
 reviews both returned APPROVE. CU08 and CU10 remain blocked (partial trial only / no
 viewer evidence).
+
+CU08 render trials (2026-12-18): the frozen copy was refreshed from the accepted CU06
+final artifact and the old pre-repair partial trial archived under `history/`. The
+23-row `bench.jsonl` records k03 screening (workers 3, 1, 2, 4), counterbalanced
+three-repeat finalists workers 3 vs 2 across k01/k03/k08, and a separate warm-hit cache
+row. All forced outputs passed exact 206/159/162-frame, 1080x1920, 24/1 delivery
+validation and are quality-equivalent; warm-hit matched the forced k08 w2 bytes. Every
+finalist cell had run spread 46.9–377.8% of median (threshold >15% inconclusive) under
+observed host contention, so the independent analyst returned BLOCKED: no worker-count
+change is supported and the baseline 3-worker default is retained. Evidence:
+`pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu08/README.md` and
+`independent_analysis.md`.

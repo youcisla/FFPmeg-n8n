@@ -1,6 +1,6 @@
 {
   "schema": "ffpmeg.agent-tasks/v1",
-  "updated_at": "2026-12-18T20:23:15Z",
+  "updated_at": "2026-12-18T21:54:21Z",
   "tasks": [
     {
       "id": "B01",
@@ -1588,7 +1588,7 @@
         "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu08/bench.jsonl",
         "docs/agent-system/evidence.log"
       ],
-      "attempts": 0,
+      "attempts": 1,
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
@@ -1597,7 +1597,8 @@
       "notes": [
         "partial only: isolated k08 forced cold trial 1 completed 469.4s; subsequent trials stopped under host/renderer slowdown; bench.jsonl + README record no winner, baseline retained; no speed claim",
         "depends on accepted CU06; partial isolated k08 trial only (469.4s host/renderer slowdown), no winner, baseline retained",
-        "CU06 now verified/accepted; CU08 remains partial isolated trial only (no winner, baseline retained) pending execution/authorization"
+        "CU06 now verified/accepted; CU08 remains partial isolated trial only (no winner, baseline retained) pending execution/authorization",
+        "trials completed 2026-12-18: 23 bench rows (k03 screening w3/w1/w2/w4; counterbalanced repeats w3 vs w2 all shots; warm-hit cache true matches forced). All forced outputs validated 206/159/162f 1080x1920 24/1 delivery; every finalist cell spread 46.9-377.8% >15% under host contention; independent analyst returned BLOCKED/inconclusive; no worker change, baseline 3 retained; README.md + independent_analysis.md in run dir"
       ]
     },
     {
