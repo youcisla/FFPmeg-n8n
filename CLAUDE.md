@@ -10,3 +10,4 @@ Claude-specific pointers:
 - R&D assessments and delivery records: `docs/research/2026-12-14/`, `docs/agent-system/DELIVERY-2026-12-14-KODAK.md`.
 - Realistic asset pipeline: `pipelines/blender_kie/assets/README.md` (library, characters, JSON-only scene compiler), `asset_compiler.py`, `asset_prefabs.json`, `asset_toolkit/`, delivery records `docs/agent-system/DELIVERY-2026-12-15-ASSETS.md`, `docs/agent-system/DELIVERY-2026-12-15-CINEMATIC.md`, `docs/agent-system/DELIVERY-2026-12-17-PLAN15.md`; latest-only publisher `scripts/publish_run.py` / `deliverables/policy.json`.
 - GitHub autonomy rule: `.claude/rules/github-autonomy.md` (repo-scoped git/gh guard `.claude/guards/git_github_guard.py`).
+- Desktop engineering profile: `docs/agent-system/DESKTOP-ENGINEERING-PROFILE.md` (project-scoped high effort and Desktop Code interface notes).

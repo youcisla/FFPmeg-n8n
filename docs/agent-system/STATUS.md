@@ -130,3 +130,14 @@ Character repair (2026-12-17): investigator coat V-neckline/sloped shoulders, ha
 removed via head specular fix, k01 gesture changed to talk_relaxed; k01/k08 re-rendered 1080p;
 fresh independent review round3 **ACCEPTED** benchmark scope (k01/k03/k08; 30 artifact hashes).
 463 pipeline tests OK (1 skipped). Manifest still pending clean owner worktree.
+
+## Desktop engineering profile (2026-12-18)
+
+Project-scoped Desktop profile verified in a fresh local Code session: `.claude/settings.json`
+sets `effortLevel: "high"` and `env.CLAUDE_CODE_EFFORT_LEVEL=high` (global user settings
+unchanged at medium). Session `local_6d256dd2-edea-4b07-b285-69108a3e2dfd` sent
+`output_config.effort: "high"` with model `claude-sonnet-5` via the Desktop DeepSeek custom
+endpoint. Native subagent (`claude-code-guide` + project `architect`), Workflow (2 agents,
+0 errors), and worktree isolation/cleanup verified; loops/scheduled-task surface present;
+advisor not active in this deployment; full app-restart `/resume` UI not exercised.
+Record: `docs/agent-system/DESKTOP-ENGINEERING-PROFILE.md`.
