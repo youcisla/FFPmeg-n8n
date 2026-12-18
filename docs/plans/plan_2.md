@@ -8,7 +8,7 @@ Do not promote this checkout’s benchmark as delivered. Its three video hashes 
 
 ## 2. Audited repository identity
 
-Owner-confirmed replacement root C:\Users\Youcef\Documents\Projets\FFPmeg-n8n. Local main and cached origin/main c07c45fbc6b58862fa40c74218aabed34d6324d5, origin https://github.com/youcisla/FFPmeg-n8n.git both ways. One listed worktree, only main locally, origin/HEAD points at main. No fetch. Initial git --no-optional-locks status -sb showed only untracked docs/plans/FFPMEG_RND_INTELLIGENCE.md. No staged or tracked delta observed. Claude activity outside this snapshot unknown. Reserve H for Claude.
+Owner-confirmed replacement root C:\Users\Y.CHEHBOUB\PERSONAL__DO_NOT_TOUCH\FFPmeg-n8n. Local main and cached origin/main c07c45fbc6b58862fa40c74218aabed34d6324d5, origin https://github.com/youcisla/FFPmeg-n8n.git both ways. One listed worktree, only main locally, origin/HEAD points at main. No fetch. Initial git --no-optional-locks status -sb showed only untracked docs/plans/FFPMEG_RND_INTELLIGENCE.md. No staged or tracked delta observed. Claude activity outside this snapshot unknown. Reserve H for Claude.
 
 Git log evidence: 567673c Q revision → 2d5acff k03 staging → 9a18208 learning → 68b3b5d investigator repair → 366237a review → b32e363 record → c07c45f plan import and removal of docs/audit/{alignment-2026-12-12.json,coverage.csv,findings.json} among other files. Do not treat removed inventories as current.
 

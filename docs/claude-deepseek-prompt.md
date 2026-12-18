@@ -9,7 +9,7 @@ Do not start another general audit or planning cycle.
 ## 1. Repository and authority
 
 Workspace:
-C:\Users\Youcef\Documents\Projets\FFPmeg-n8n
+C:\Users\Y.CHEHBOUB\PERSONAL__DO_NOT_TOUCH\FFPmeg-n8n
 
 Authorized repository:
 https://github.com/youcisla/FFPmeg-n8n
