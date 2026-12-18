@@ -1,0 +1,577 @@
+[
+ {
+  "word": "In",
+  "start": 0.0,
+  "end": 0.18
+ },
+ {
+  "word": "1975,",
+  "start": 0.18,
+  "end": 1.12
+ },
+ {
+  "word": "a",
+  "start": 1.76,
+  "end": 1.92
+ },
+ {
+  "word": "Kodak",
+  "start": 1.92,
+  "end": 2.24
+ },
+ {
+  "word": "engineer",
+  "start": 2.24,
+  "end": 2.76
+ },
+ {
+  "word": "built",
+  "start": 2.76,
+  "end": 3.06
+ },
+ {
+  "word": "a",
+  "start": 3.06,
+  "end": 3.26
+ },
+ {
+  "word": "digital",
+  "start": 3.26,
+  "end": 3.58
+ },
+ {
+  "word": "camera.",
+  "start": 3.58,
+  "end": 4.06
+ },
+ {
+  "word": "In",
+  "start": 4.72,
+  "end": 4.9
+ },
+ {
+  "word": "2012,",
+  "start": 4.9,
+  "end": 5.72
+ },
+ {
+  "word": "Kodak",
+  "start": 6.2,
+  "end": 6.56
+ },
+ {
+  "word": "filed",
+  "start": 6.56,
+  "end": 6.98
+ },
+ {
+  "word": "for",
+  "start": 6.98,
+  "end": 7.28
+ },
+ {
+  "word": "bankruptcy.",
+  "start": 7.28,
+  "end": 7.84
+ },
+ {
+  "word": "Since",
+  "start": 8.66,
+  "end": 8.86
+ },
+ {
+  "word": "1888,",
+  "start": 8.86,
+  "end": 9.84
+ },
+ {
+  "word": "you",
+  "start": 11.08,
+  "end": 11.18
+ },
+ {
+  "word": "press",
+  "start": 11.18,
+  "end": 11.42
+ },
+ {
+  "word": "the",
+  "start": 11.42,
+  "end": 11.62
+ },
+ {
+  "word": "button,",
+  "start": 11.62,
+  "end": 11.9
+ },
+ {
+  "word": "we",
+  "start": 12.06,
+  "end": 12.14
+ },
+ {
+  "word": "do",
+  "start": 12.14,
+  "end": 12.26
+ },
+ {
+  "word": "the",
+  "start": 12.26,
+  "end": 12.42
+ },
+ {
+  "word": "rest.",
+  "start": 12.42,
+  "end": 12.8
+ },
+ {
+  "word": "Film",
+  "start": 13.54,
+  "end": 13.76
+ },
+ {
+  "word": "paid",
+  "start": 13.76,
+  "end": 14.06
+ },
+ {
+  "word": "for",
+  "start": 14.06,
+  "end": 14.28
+ },
+ {
+  "word": "factories,",
+  "start": 14.28,
+  "end": 14.82
+ },
+ {
+  "word": "pensions,",
+  "start": 15.22,
+  "end": 15.56
+ },
+ {
+  "word": "research,",
+  "start": 15.98,
+  "end": 16.4
+ },
+ {
+  "word": "and",
+  "start": 16.56,
+  "end": 16.74
+ },
+ {
+  "word": "reportedly",
+  "start": 16.74,
+  "end": 17.24
+ },
+ {
+  "word": "145",
+  "start": 17.24,
+  "end": 18.22
+ },
+ {
+  "word": ",000",
+  "start": 18.22,
+  "end": 18.84
+ },
+ {
+  "word": "workers.",
+  "start": 18.84,
+  "end": 19.32
+ },
+ {
+  "word": "Then",
+  "start": 20.06,
+  "end": 20.32
+ },
+ {
+  "word": "film",
+  "start": 20.32,
+  "end": 20.62
+ },
+ {
+  "word": "sales",
+  "start": 20.62,
+  "end": 20.96
+ },
+ {
+  "word": "fell",
+  "start": 20.96,
+  "end": 21.32
+ },
+ {
+  "word": "year",
+  "start": 21.32,
+  "end": 21.6
+ },
+ {
+  "word": "after",
+  "start": 21.6,
+  "end": 21.9
+ },
+ {
+  "word": "year,",
+  "start": 21.9,
+  "end": 22.3
+ },
+ {
+  "word": "and",
+  "start": 22.48,
+  "end": 22.74
+ },
+ {
+  "word": "Kodak",
+  "start": 22.74,
+  "end": 23.16
+ },
+ {
+  "word": "kept",
+  "start": 23.16,
+  "end": 23.46
+ },
+ {
+  "word": "restructuring.",
+  "start": 23.46,
+  "end": 24.1
+ },
+ {
+  "word": "Kodak",
+  "start": 24.92,
+  "end": 25.32
+ },
+ {
+  "word": "reported",
+  "start": 25.32,
+  "end": 25.78
+ },
+ {
+  "word": "that",
+  "start": 25.78,
+  "end": 26.02
+ },
+ {
+  "word": "EasyShare",
+  "start": 26.02,
+  "end": 26.64
+ },
+ {
+  "word": "led",
+  "start": 26.64,
+  "end": 26.86
+ },
+ {
+  "word": "you,",
+  "start": 26.86,
+  "end": 27.22
+ },
+ {
+  "word": "S,",
+  "start": 27.82,
+  "end": 27.94
+ },
+ {
+  "word": "unit",
+  "start": 28.12,
+  "end": 28.32
+ },
+ {
+  "word": "share",
+  "start": 28.32,
+  "end": 28.58
+ },
+ {
+  "word": "in",
+  "start": 28.58,
+  "end": 28.82
+ },
+ {
+  "word": "2006.",
+  "start": 28.82,
+  "end": 29.62
+ },
+ {
+  "word": "Kodak",
+  "start": 30.9,
+  "end": 31.66
+ },
+ {
+  "word": "reported",
+  "start": 31.66,
+  "end": 32.12
+ },
+ {
+  "word": "falling",
+  "start": 32.12,
+  "end": 32.56
+ },
+ {
+  "word": "prices,",
+  "start": 32.56,
+  "end": 33.1
+ },
+ {
+  "word": "and",
+  "start": 33.52,
+  "end": 33.74
+ },
+ {
+  "word": "the",
+  "start": 33.74,
+  "end": 33.92
+ },
+ {
+  "word": "iPhone",
+  "start": 33.92,
+  "end": 34.34
+ },
+ {
+  "word": "put",
+  "start": 34.34,
+  "end": 34.64
+ },
+ {
+  "word": "a",
+  "start": 34.64,
+  "end": 34.84
+ },
+ {
+  "word": "camera",
+  "start": 34.84,
+  "end": 35.08
+ },
+ {
+  "word": "in",
+  "start": 35.08,
+  "end": 35.28
+ },
+ {
+  "word": "every",
+  "start": 35.28,
+  "end": 35.52
+ },
+ {
+  "word": "pocket.",
+  "start": 35.52,
+  "end": 35.98
+ },
+ {
+  "word": "One",
+  "start": 36.36,
+  "end": 36.56
+ },
+ {
+  "word": "asset",
+  "start": 36.56,
+  "end": 36.94
+ },
+ {
+  "word": "kept",
+  "start": 36.94,
+  "end": 37.22
+ },
+ {
+  "word": "paying,",
+  "start": 37.22,
+  "end": 37.68
+ },
+ {
+  "word": "patents.",
+  "start": 38.08,
+  "end": 38.38
+ },
+ {
+  "word": "Licensing",
+  "start": 39.04,
+  "end": 39.32
+ },
+ {
+  "word": "brought",
+  "start": 39.32,
+  "end": 39.66
+ },
+ {
+  "word": "roughly",
+  "start": 39.66,
+  "end": 40.06
+ },
+ {
+  "word": "$3",
+  "start": 40.06,
+  "end": 40.44
+ },
+ {
+  "word": "billion.",
+  "start": 40.44,
+  "end": 40.86
+ },
+ {
+  "word": "It",
+  "start": 41.66,
+  "end": 41.88
+ },
+ {
+  "word": "was",
+  "start": 41.88,
+  "end": 42.0
+ },
+ {
+  "word": "not",
+  "start": 42.0,
+  "end": 42.22
+ },
+ {
+  "word": "enough.",
+  "start": 42.22,
+  "end": 42.64
+ },
+ {
+  "word": "In",
+  "start": 43.2,
+  "end": 43.36
+ },
+ {
+  "word": "2011,",
+  "start": 43.36,
+  "end": 44.16
+ },
+ {
+  "word": "operations",
+  "start": 44.6,
+  "end": 45.06
+ },
+ {
+  "word": "burned",
+  "start": 45.06,
+  "end": 45.58
+ },
+ {
+  "word": "$998",
+  "start": 45.58,
+  "end": 46.48
+ },
+ {
+  "word": "million.",
+  "start": 46.48,
+  "end": 47.24
+ },
+ {
+  "word": "It",
+  "start": 48.08,
+  "end": 48.36
+ },
+ {
+  "word": "sold",
+  "start": 48.36,
+  "end": 48.64
+ },
+ {
+  "word": "its",
+  "start": 48.64,
+  "end": 48.86
+ },
+ {
+  "word": "patents",
+  "start": 48.86,
+  "end": 49.24
+ },
+ {
+  "word": "for",
+  "start": 49.24,
+  "end": 49.5
+ },
+ {
+  "word": "about",
+  "start": 49.5,
+  "end": 49.72
+ },
+ {
+  "word": "$525",
+  "start": 49.72,
+  "end": 50.74
+ },
+ {
+  "word": "million",
+  "start": 50.74,
+  "end": 51.36
+ },
+ {
+  "word": "and",
+  "start": 51.36,
+  "end": 52.38
+ },
+ {
+  "word": "emerged",
+  "start": 52.38,
+  "end": 52.84
+ },
+ {
+  "word": "smaller.",
+  "start": 52.84,
+  "end": 53.48
+ },
+ {
+  "word": "The",
+  "start": 54.1,
+  "end": 54.34
+ },
+ {
+  "word": "company",
+  "start": 54.34,
+  "end": 54.7
+ },
+ {
+  "word": "that",
+  "start": 54.7,
+  "end": 54.96
+ },
+ {
+  "word": "invented",
+  "start": 54.96,
+  "end": 55.38
+ },
+ {
+  "word": "the",
+  "start": 55.38,
+  "end": 55.6
+ },
+ {
+  "word": "digital",
+  "start": 55.6,
+  "end": 55.92
+ },
+ {
+  "word": "camera",
+  "start": 55.92,
+  "end": 56.38
+ },
+ {
+  "word": "still",
+  "start": 56.38,
+  "end": 56.72
+ },
+ {
+  "word": "exists,",
+  "start": 56.72,
+  "end": 57.3
+ },
+ {
+  "word": "making",
+  "start": 57.78,
+  "end": 57.98
+ },
+ {
+  "word": "motion",
+  "start": 57.98,
+  "end": 58.42
+ },
+ {
+  "word": "picture",
+  "start": 58.42,
+  "end": 58.84
+ },
+ {
+  "word": "film.",
+  "start": 58.84,
+  "end": 59.2
+ }
+]

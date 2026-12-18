@@ -1,0 +1,198 @@
+{
+  "acceptance_scope": "benchmark",
+  "artifacts": [
+    {
+      "bytes": 3428,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/CINEMATOGRAPHY-NOTES.md",
+      "role": "cinematography_notes",
+      "sha256": "7bebe57f37bd4bbde909bb8064b4ed09adfd1ab42ef3c9ec622e79688a1c2314"
+    },
+    {
+      "bytes": 2464,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/approved_script.md",
+      "role": "approved_script",
+      "sha256": "37721c4238e9ac4eaa9e9b26e75cd43bd77c93721efbe3bdb8f6381a6f2b9a13"
+    },
+    {
+      "bytes": 6737,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/asr_words.json",
+      "role": "timing",
+      "sha256": "35de08a3d7c1ab51be0e8316b3b49ce802ca1c543dab7f14f5d334a9a0901510"
+    },
+    {
+      "bytes": 2916,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/asset_render_state.json",
+      "role": "render_state",
+      "sha256": "e34f1ce7bd44e27fb9530e852382da628bcb0b5c0f7746facf91592d1228a088"
+    },
+    {
+      "bytes": 2914394,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k01.mp4",
+      "role": "benchmark_video",
+      "sha256": "9d4785a7fc47589c9c2b315c005a9a54f56a6515efc2d6a3863a90d5e91ec566"
+    },
+    {
+      "bytes": 798422,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k01_sheet.png",
+      "role": "benchmark_sheet",
+      "sha256": "50b73f96b375490e50c7e179f654e30864584a6b6a45e0f97b6665d47bf3c92a"
+    },
+    {
+      "bytes": 4947326,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k03.mp4",
+      "role": "benchmark_video",
+      "sha256": "8e270b41b72d7b3f6a08f2ba0ada21fec5618cb1ae830e4f0a6a849839cae709"
+    },
+    {
+      "bytes": 1154455,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k03_sheet.png",
+      "role": "benchmark_sheet",
+      "sha256": "6805385f1b0a543c106d4beff8d9934955a22cb9a0b15437f31ccc2656c43f0d"
+    },
+    {
+      "bytes": 1658632,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k08.mp4",
+      "role": "benchmark_video",
+      "sha256": "3773904c3ef0cf461eb47d0167ec7b2b4e7287f9c49e36458b9c0689b65c5bab"
+    },
+    {
+      "bytes": 642593,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/compare_k08_sheet.png",
+      "role": "benchmark_sheet",
+      "sha256": "477ad73b77a65a6768f6a2ccf0ecbeb62f5f0bee1e6ac1b52e8599e845446165"
+    },
+    {
+      "bytes": 9555,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/independent_qa_report.md",
+      "role": "artifact",
+      "sha256": "e27704ca0ac74656840dcd87b389c4498da460a67fc7fe55292d0083d01c9a90"
+    },
+    {
+      "bytes": 3380,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/independent_review_round1.md",
+      "role": "independent_review",
+      "sha256": "8bce937605567a3cb8e2973da09aca4b73cb26ec246bf6f52f02abefc83095e5"
+    },
+    {
+      "bytes": 3007,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/independent_review_round2.md",
+      "role": "independent_review",
+      "sha256": "25e0dfc391f6c36c12dddf7242db8aa26f099af19bdaee7b17ccf497122db459"
+    },
+    {
+      "bytes": 2698,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/independent_review_round3.md",
+      "role": "independent_review",
+      "sha256": "e3b4edeedc0ab8134373575803340c8a3a3cbb6d22cb6ed30a1a4201d9a8b495"
+    },
+    {
+      "bytes": 2872,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/measurements.json",
+      "role": "benchmark_measurements",
+      "sha256": "3fff384b44314bbfc98c4b87935a2ce82a722477333c0db5a753572203fe27fe"
+    },
+    {
+      "bytes": 1337545,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/motion_k01.png",
+      "role": "benchmark_motion",
+      "sha256": "d172b394cf401ab8ae801f6c0915c6b44e9e25ea60596229a94a36a7e7d924ce"
+    },
+    {
+      "bytes": 1697388,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/motion_k03.png",
+      "role": "benchmark_motion",
+      "sha256": "9916f59185a68e955aafb45cddcb3eb6f724f969a459044f278366e8d89ad6f3"
+    },
+    {
+      "bytes": 1002627,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/motion_k08.png",
+      "role": "benchmark_motion",
+      "sha256": "39c767fec0733c89154112b206cb46e986c2199f31e976aaaf4cae971916d0e1"
+    },
+    {
+      "bytes": 24848,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/episode.json",
+      "role": "episode_manifest",
+      "sha256": "66f96a88d2e1abf1f5f08e6114ae63363e775a99c4b6e67a9c87cfdacae83b2d"
+    },
+    {
+      "bytes": 102703,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/memory_profile.json",
+      "role": "memory_profile",
+      "sha256": "5c98a6daefa4aad26ba3b88be1ef240d0ddd9cf23791d3c649ad84acd6438f2f"
+    },
+    {
+      "bytes": 2931982,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/narration.wav",
+      "role": "narration",
+      "sha256": "576f76be5194bde1ef791c4338dac091677edafa8946b68c872f36703c3c916d"
+    },
+    {
+      "bytes": 5863886,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/narration_norm.wav",
+      "role": "narration",
+      "sha256": "e5b0e2ee57e4434d3e129d8d8677ec9c7d99b72dcdb83eeee015d5dc7a3b7b56"
+    },
+    {
+      "bytes": 34742,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/render_logs/k01.log",
+      "role": "render_log",
+      "sha256": "824d53afb4ae199ea2341edbddc078be581e4b5c0d13589a5d357dfb04bb7a59"
+    },
+    {
+      "bytes": 35022,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/render_logs/k03.log",
+      "role": "render_log",
+      "sha256": "50615dda3d6dd04351a02af32b692129bab1d7c7ddc746c6e0a6fc220bafc44a"
+    },
+    {
+      "bytes": 25774,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/render_logs/k08.log",
+      "role": "render_log",
+      "sha256": "1bd3c847f9f0d4a6b8663ca99cf08317d9dfdbf9a1b5fc53e6044776f628b36e"
+    },
+    {
+      "bytes": 14445040,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/renders/k01.mp4",
+      "role": "shot_render",
+      "sha256": "e4b8e0f60dc16a01ad1900175913cde582033e27ceba4043e1a9904345422fed"
+    },
+    {
+      "bytes": 23427285,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/renders/k03.mp4",
+      "role": "shot_render",
+      "sha256": "bccc1a18d29c3130a6329927b1bba951cfd35f3edc8babfda23b5a2a1400d88b"
+    },
+    {
+      "bytes": 7402603,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/renders/k08.mp4",
+      "role": "shot_render",
+      "sha256": "a2210e8630783a49b31e19e3b23fb91661e56dc247590160bf28c40fb0821349"
+    },
+    {
+      "bytes": 2200,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/timing.json",
+      "role": "timing",
+      "sha256": "9adfd4ee47403dc49b94160bd5eac58f710d89e8f19f8844878bf0c6aaacfdf8"
+    },
+    {
+      "bytes": 19835,
+      "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/word_timestamps.json",
+      "role": "timing",
+      "sha256": "6b540684c283683f254fe313f47bfd2fa72627d5be8b824549352335e891098d"
+    }
+  ],
+  "promoted_at": "2026-12-18T18:09:15Z",
+  "review": {
+    "path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic/benchmark/review_receipt.json",
+    "sha256": "d709f5631b3974a2516ecc0ede814ecd31db79162d98e1c09ce2f8b1bdfd458a"
+  },
+  "reviewed_by": "independent-review-round3",
+  "run_id": "2026-12-15-cinematic",
+  "run_path": "pipelines/blender_kie/runs/kodak-short-001/2026-12-15-cinematic",
+  "schema": "ffpmeg.deliverables/v1",
+  "series_id": "kodak-short-001",
+  "source_commit": "3c0b35901c236ff43a0e149236cc665becee0388",
+  "status": "accepted",
+  "supersedes": null
+}
