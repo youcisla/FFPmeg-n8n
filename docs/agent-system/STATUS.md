@@ -151,15 +151,19 @@ Record: `docs/agent-system/DESKTOP-ENGINEERING-PROFILE.md`.
 | CU03 sourced graphic | verified (independent release review APPROVE) | chapter_11 label FY2011 OPERATING CASH OUTFLOW $998M; claims/rights; `test_claim_labels.py` 7 OK |
 | CU04 cache integrity | verified (independent release review APPROVE) | versioned key/registry/vendor/KIT/GPU/workers, atomic validated cache; `test_asset_compiler.py` 20 OK |
 | CU05 deterministic motion | verified (independent release review APPROVE, residual limitations documented) | contacts/schedule schema/validation, deterministic runtime sampling, pure-JS seek tests, offline joint CSV; rendered crops not produced |
-| CU06 directed benchmark | in progress/partial | fresh run episode copied from U shots for A/B; no fresh render or independent visual/narrative acceptance yet |
+| CU06 directed benchmark | blocked (independent review REVISE) | fresh run renders technically pass (k01/k03/k08 206/159/162f, 1080x1920, 24/1, clean decode); review found k01 f125 framing and k08 reused fov=46/non-directed camera; no accepted CU06 master |
 | CU07 profile-aware post | verified (independent release review APPROVE) | `test_shortfilm.py` 24 OK; portrait/landscape ASS, glyph wrapping, caption/shot validation, measured mix/CLI |
-| CU08 render trial | not executed | requires CU06 frozen run and measured trials; no benchmark claim |
+| CU08 render trial | blocked (partial trial only) | one forced k08 trial 469.4s under host/renderer slowdown; bench.jsonl/README record no winner, baseline 3 workers retained; no speed claim |
 | CU09 independent controls | verified (independent release review APPROVE) | `test_release_evidence.py` 13 OK; `test_independent_qa_fixtures.py` 5 OK; publisher-valid receipt |
-| CU10 editorial delivery | not executed | requires accepted short/chapter builds and audience/viewer evidence; no expanded media or audience claim |
+| CU10 editorial delivery | blocked (not executed) | requires accepted short/chapter build and viewer/audience evidence; no audience claim, no expansion beyond chapter, no receipt issued |
 | CU11 operator parity | verified (independent release review APPROVE) | `main.rs` projection/confined reads; node 28 passed; cargo 40 passed; local 375px/Tab browser check |
 | CU12 H/L handoff | verified fallback | SDK gate failed offline/credential-free; jsonl fallback retained; `test_learning.py` 21 OK; `test_git_github_guard.py` 19 OK |
 
 Plan 2 constraints held locally: $0 paid media/narration/cloud spend, no live provider calls,
 no config/global changes, no publishing. Full pipeline suite passed: 550 tests OK (2 skipped,
-1014.14s). Dashboard cargo 40 passed and node interaction 28 passed. Publisher `check` baseline
-remains blocked by the pre-existing absent manifest and legacy tracked run paths until migration/promotion is executed through `scripts/publish_run.py`.
+1014.14s); full tooling suite 177 tests OK (2 skipped, 623.5s); dashboard cargo 40 passed and node
+interaction 28 passed. Publisher `check` baseline remains blocked by the pre-existing absent
+manifest and 55 legacy tracked run paths; the approved migration requires untracking those
+legacy index entries (keeping local masters) before `scripts/publish_run.py publish` can create
+the latest-only manifest from the existing accepted round3 receipt. That untracking command was
+blocked by the auto-mode permission classifier, so no bypass or remote push was performed.

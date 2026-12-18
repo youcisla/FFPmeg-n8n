@@ -80,3 +80,7 @@
 2026-12-18 FULL pipeline suite from pipelines/blender_kie: python -I -B -m unittest discover -s tests -> Ran 550 tests in 1014.140s, OK (skipped=2)
 2026-12-18 CU07 offline fixture evidence under runs/kodak-short-001/2026-12-18-cu07 (synthetic 2s portrait fixture: ASS, burn crop, ffprobe JSON, dry/mixed excerpts); not a film master
 2026-12-18 CU09 reports under runs/kodak-short-001/2026-12-18-cu09 (manual checklist, fixture qualification); no candidate receipt issued
+2026-12-18 FULL tooling suite from repo root: python -I -B -m unittest discover -s scripts/tests -> Ran 177 tests in 623.500s, OK (skipped=2)
+2026-12-18 CU06 fresh local render run=2026-12-18-cu06 (U shots reused at original frame counts): k01 206f 1080x1920 24/1 decode OK; k03 159f decode OK; k08 162f decode OK; review frames/probes under review/; independent visual review pending/recorded separately
+2026-12-18 CU08 partial isolated trial in run=2026-12-18-cu08: forced cold k08 workers=3 finished 469.4s (setup 6.6s, capture 87.5s, peak private 4274.9 MiB); later trials stopped under host/renderer slowdown; bench.jsonl and README record no winner and retain 3-worker baseline; no speed claim
+2026-12-18 CU06 independent review REVISE: technical PASS (k01/k03/k08 probes 206/159/162f, 1080x1920, 24/1, clean decode); k01 f125 hand/paper framing side-low; k08 reused U episode fov=46/camera not directed 32deg/1.42m/15deg; unchanged U reuse misses directed contract; CU06 not accepted

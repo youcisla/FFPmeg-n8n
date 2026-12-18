@@ -1,6 +1,6 @@
 {
   "schema": "ffpmeg.agent-tasks/v1",
-  "updated_at": "2026-12-18T16:34:57Z",
+  "updated_at": "2026-12-18T17:48:43Z",
   "tasks": [
     {
       "id": "B01",
@@ -1506,7 +1506,7 @@
         "CU03",
         "CU05"
       ],
-      "status": "pending",
+      "status": "blocked",
       "owner": "V",
       "allowed_paths": [
         "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu06/"
@@ -1525,8 +1525,11 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "revise",
+      "reviewer": "release-reviewer (independent)",
+      "notes": [
+        "fresh local render technical PASS (206/159/162f, 1080x1920, 24fps, clean decode) but independent review REVISE: k01 f125 hand/paper framing side-low, k08 reused fov=46/camera not directed 32deg 1.42m 15deg, unchanged U reuse fails directed contract; no accepted CU06 master"
+      ]
     },
     {
       "id": "CU07",
@@ -1571,7 +1574,7 @@
         "CU04",
         "CU06"
       ],
-      "status": "pending",
+      "status": "blocked",
       "owner": "R",
       "allowed_paths": [
         "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu08/"
@@ -1588,8 +1591,12 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "blocked",
+      "reviewer": null,
+      "notes": [
+        "partial only: isolated k08 forced cold trial 1 completed 469.4s; subsequent trials stopped under host/renderer slowdown; bench.jsonl + README record no winner, baseline retained; no speed claim",
+        "depends on accepted CU06; partial isolated k08 trial only (469.4s host/renderer slowdown), no winner, baseline retained"
+      ]
     },
     {
       "id": "CU09",
@@ -1635,7 +1642,7 @@
         "CU07",
         "CU09"
       ],
-      "status": "pending",
+      "status": "blocked",
       "owner": "editorial",
       "allowed_paths": [
         "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu10/"
@@ -1652,8 +1659,12 @@
       "max_attempts": 2,
       "input_hash": null,
       "output_hash": null,
-      "review_status": "pending",
-      "reviewer": null
+      "review_status": "blocked",
+      "reviewer": null,
+      "notes": [
+        "not executed: requires accepted CU09-gated short/chapter render and viewer/audience evidence; no audience claim, no expansion beyond chapter",
+        "blocked: no accepted CU06/CU09-gated short/chapter and no viewer/audience evidence; no expansion or receipt issued"
+      ]
     },
     {
       "id": "CU11",
