@@ -160,10 +160,14 @@ Record: `docs/agent-system/DESKTOP-ENGINEERING-PROFILE.md`.
 | CU12 H/L handoff | verified fallback | SDK gate failed offline/credential-free; jsonl fallback retained; `test_learning.py` 21 OK; `test_git_github_guard.py` 19 OK |
 
 Plan 2 constraints held locally: $0 paid media/narration/cloud spend, no live provider calls,
-no config/global changes, no publishing. Full pipeline suite passed: 550 tests OK (2 skipped,
-1014.14s); full tooling suite 177 tests OK (2 skipped, 623.5s); dashboard cargo 40 passed and node
-interaction 28 passed. Publisher `check` baseline remains blocked by the pre-existing absent
-manifest and 55 legacy tracked run paths; the approved migration requires untracking those
-legacy index entries (keeping local masters) before `scripts/publish_run.py publish` can create
-the latest-only manifest from the existing accepted round3 receipt. That untracking command was
-blocked by the auto-mode permission classifier, so no bypass or remote push was performed.
+no config/global changes, no social publishing. Full pipeline suite passed: 550 tests OK (2
+skipped, 1014.14s); full tooling suite 177 tests OK (2 skipped, 623.5s); dashboard cargo 40
+passed and node interaction 28 passed.
+
+Publisher migration (2026-12-18, owner-approved): the 55 legacy run index entries were untracked
+(commit `be59d8d`, local masters preserved), a raw-byte rule `pipelines/blender_kie/runs/** -text`
+was added to `.gitattributes` (commit `3c0b359`) so CRLF evidence is not normalized, and
+`scripts/publish_run.py publish --commit` promoted the accepted round3 benchmark receipt into
+latest-only manifest commit `4c9b4a5` (`ok: true`, 30 allowlisted artifacts + manifest).
+`python -I -B scripts/publish_run.py check` passes (`ok: deliverables check passed`). This is Git
+artifact promotion only, not a full documentary/publication approval.
