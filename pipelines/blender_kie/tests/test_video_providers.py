@@ -61,16 +61,16 @@ class KieAdapterTests(unittest.TestCase):
         with mock.patch.dict(provider_caps.SPEND_QUALIFICATIONS, {(MINI, 15.0): "t"}):
             self.adapter().check(MINI, 15, 15, 1)
 
-    def test_submit_and_poll_delegate(self):
-        with mock.patch.object(video_providers.pipeline, "create_task",
-                               return_value="task-1") as create, \
-                mock.patch.object(video_providers.pipeline, "poll_task",
-                                  return_value=("url", {"creditsConsumed": 72})) as poll:
+    def test_submit_and_poll_are_disabled_by_local_only_boundary(self):
+        with mock.patch.object(video_providers.pipeline, "create_task") as create, \
+                mock.patch.object(video_providers.pipeline, "poll_task") as poll:
             adapter = self.adapter()
-            self.assertEqual(adapter.submit({"x": 1}, "k"), "task-1")
-            self.assertEqual(adapter.poll("task-1", "k"), ("url", {"creditsConsumed": 72}))
-        create.assert_called_once_with({"x": 1}, "k")
-        poll.assert_called_once_with("task-1", "k", timeout=900)
+            with self.assertRaises(video_providers.pipeline.PaidExecutionDisabled):
+                adapter.submit({"x": 1}, "k")
+            with self.assertRaises(video_providers.pipeline.PaidExecutionDisabled):
+                adapter.poll("task-1", "k")
+        create.assert_not_called()
+        poll.assert_not_called()
 
 
 class MockProviderTests(unittest.TestCase):

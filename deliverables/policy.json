@@ -19,6 +19,7 @@
         "benchmark/motion_*.png",
         "benchmark/measurements.json",
         "benchmark/independent_review_round*.md",
+        "benchmark/independent_qa_report.md",
         "benchmark/review_receipt.json",
         "render_logs/*.log",
         "asset_render_state.json",

@@ -995,20 +995,243 @@ async fn api_plan_doc(
     Ok(Json(json!({"name": name, "text": text})))
 }
 
+fn read_confined_json(run_dir: &Path, rel: &str, limit: Option<u64>) -> Option<Value> {
+    let canonical_root = fs::canonicalize(run_dir).ok()?;
+    let path = run_dir.join(rel);
+    let metadata = fs::symlink_metadata(&path).ok()?;
+    if metadata.file_type().is_symlink() || !metadata.is_file() {
+        return None;
+    }
+    if let Some(limit) = limit {
+        if metadata.len() > limit {
+            return None;
+        }
+    }
+    let canonical = fs::canonicalize(&path).ok()?;
+    if !canonical.starts_with(&canonical_root) {
+        return None;
+    }
+    let bytes = fs::read(&canonical).ok()?;
+    serde_json::from_slice(&bytes).ok()
+}
+
+fn project_run(
+    episode: Option<&Value>,
+    render_state: Option<&Value>,
+    ledger: Option<&Value>,
+    record: Option<&Value>,
+    approvals: Option<&Value>,
+) -> Value {
+    let specs = episode
+        .and_then(|value| value.get("shots"))
+        .and_then(|value| value.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let entries = ledger
+        .and_then(|value| value.get("entries"))
+        .and_then(|value| value.as_array())
+        .cloned()
+        .unwrap_or_default();
+    let ledger_at = entries
+        .iter()
+        .filter_map(|entry| entry.get("at").and_then(|value| value.as_str()))
+        .max()
+        .map(|value| value.to_string());
+    let mut shots_out = Vec::new();
+    let mut rendered_count = 0usize;
+    let mut accepted_count = 0usize;
+    let mut last_update: Option<String> = ledger_at.clone();
+    let mut remedy = String::new();
+    for (index, spec) in specs.iter().enumerate() {
+        let shot_id = spec
+            .get("shot_id")
+            .and_then(|value| value.as_str())
+            .unwrap_or("")
+            .to_string();
+        let start = spec
+            .get("start")
+            .or_else(|| spec.get("start_frame"))
+            .and_then(|value| value.as_i64());
+        let end = spec
+            .get("end")
+            .or_else(|| spec.get("end_frame"))
+            .and_then(|value| value.as_i64());
+        let entry = render_state.and_then(|state| state.get(&shot_id));
+        let approval = approvals.and_then(|value| value.get(&shot_id));
+        let ordinal = (index + 1) as i64;
+        let shot_entries: Vec<&Value> = entries
+            .iter()
+            .filter(|entry| {
+                entry.get("ordinal").and_then(|value| value.as_i64()) == Some(ordinal)
+            })
+            .collect();
+        let shot_state = if approval
+            .and_then(|value| value.get("verdict"))
+            .and_then(|value| value.as_str())
+            == Some("APPROVED")
+        {
+            "reviewed"
+        } else if let Some(entry) = entry {
+            if entry.get("status").and_then(|value| value.as_str()) == Some("failed") {
+                "failed"
+            } else if entry.get("reviewed").and_then(|value| value.as_bool()) == Some(true) {
+                "reviewed"
+            } else if entry.get("cache_hit").and_then(|value| value.as_bool()) == Some(true) {
+                "cached"
+            } else {
+                "rendered"
+            }
+        } else if shot_entries.iter().any(|entry| {
+            matches!(
+                entry.get("state").and_then(|value| value.as_str()),
+                Some("unknown") | Some("failed")
+            )
+        }) {
+            "failed"
+        } else if shot_entries
+            .iter()
+            .any(|entry| entry.get("state").and_then(|value| value.as_str()) == Some("intent"))
+        {
+            "rendering"
+        } else if shot_entries
+            .iter()
+            .any(|entry| entry.get("state").and_then(|value| value.as_str()) == Some("committed"))
+        {
+            "rendered"
+        } else {
+            "queued"
+        };
+        if matches!(shot_state, "rendered" | "cached" | "reviewed") {
+            rendered_count += 1;
+        }
+        if shot_state == "reviewed" {
+            accepted_count += 1;
+        }
+        let updated = approval
+            .and_then(|value| value.get("created_at"))
+            .and_then(|value| value.as_str())
+            .or_else(|| {
+                entry
+                    .and_then(|value| value.get("updated_at").or_else(|| value.get("at")))
+                    .and_then(|value| value.as_str())
+            })
+            .or_else(|| {
+                shot_entries
+                    .iter()
+                    .filter_map(|entry| entry.get("at").and_then(|value| value.as_str()))
+                    .max()
+            })
+            .or_else(|| {
+                record
+                    .and_then(|value| value.get("updated_at"))
+                    .and_then(|value| value.as_str())
+            })
+            .map(|value| value.to_string());
+        if let Some(value) = &updated {
+            if last_update.as_deref().map(|old| value.as_str() > old).unwrap_or(true) {
+                last_update = Some(value.clone());
+            }
+        }
+        let approval_note = approval
+            .filter(|value| value.get("verdict").and_then(|v| v.as_str()) != Some("APPROVED"))
+            .and_then(|value| value.get("note"))
+            .and_then(|value| value.as_str());
+        let shot_remedy: String = if shot_state == "reviewed" {
+            String::new()
+        } else {
+            approval_note
+                .or_else(|| entry.and_then(|value| value.get("remedy").or_else(|| value.get("error")))
+                    .and_then(|value| value.as_str()))
+                .or_else(|| {
+                    shot_entries
+                        .iter()
+                        .find_map(|entry| entry.get("note").and_then(|value| value.as_str()))
+                })
+                .unwrap_or("")
+                .chars()
+                .take(160)
+                .collect()
+        };
+        if remedy.is_empty() && !shot_remedy.is_empty() {
+            remedy = shot_remedy.clone();
+        }
+        shots_out.push(json!({
+            "shot_id": shot_id,
+            "start_frame": start,
+            "end_frame": end,
+            "state": shot_state,
+            "last_update": updated,
+            "remedy": shot_remedy,
+        }));
+    }
+    let stale = render_state
+        .and_then(|value| value.get("stale"))
+        .and_then(|value| value.as_bool())
+        == Some(true)
+        || record
+            .and_then(|value| value.get("stale"))
+            .and_then(|value| value.as_bool())
+            == Some(true);
+    let source_present = render_state.is_some()
+        || record.is_some()
+        || ledger.is_some()
+        || approvals.and_then(|value| value.as_object()).map(|map| !map.is_empty()).unwrap_or(false);
+    let any_timestamp = last_update.is_some();
+    let status = if stale {
+        "stale"
+    } else if !source_present || specs.is_empty() || !any_timestamp {
+        "unknown"
+    } else {
+        "current"
+    };
+    json!({
+        "report": {"status": status, "last_update": last_update, "remedy": remedy},
+        "progress": {"rendered_count": rendered_count, "accepted_count": accepted_count},
+        "shots": shots_out,
+    })
+}
+
 async fn api_run_state(
     State(state): State<Arc<AppState>>,
     Query(query): Query<HashMap<String, String>>,
 ) -> ApiResult {
     let id = query.get("id").ok_or_else(|| bad("id is required"))?;
     let run = query.get("run").ok_or_else(|| bad("run is required"))?;
-    let dir =
-        safe_run_path(&pipeline_dir(&state.root), &format!("runs/{id}/{run}"), id).map_err(bad)?;
-    let live_ledger = run_probe(&state.root, "ledger", Some(&dir)).await.ok();
-    let ledger = read_json(&dir.join("ledger.json"));
-    let mut approval = read_json(&dir.join("approval.json"));
-    let mut record = read_json(&dir.join("long-run.json"));
-    let mut uploads = read_json(&dir.join("uploads.json"));
-    let mut assembly = read_json(&dir.join("assembly.json"));
+    let dir = confined_run_dir(&state.root, id, run)?;
+    let ledger = read_confined_json(&dir, "ledger.json", None);
+    let live_ledger = if ledger.is_some() {
+        run_probe(&state.root, "ledger", Some(&dir)).await.ok()
+    } else {
+        None
+    };
+    let mut approval = read_confined_json(&dir, "approval.json", None);
+    let mut record = read_confined_json(&dir, "long-run.json", None);
+    let mut uploads = read_confined_json(&dir, "uploads.json", None);
+    let mut assembly = read_confined_json(&dir, "assembly.json", None);
+    let mut episode = read_confined_json(&dir, "episode.json", None);
+    let mut render_state = read_confined_json(&dir, "asset_render_state.json", None);
+    let mut shot_approvals = serde_json::Map::new();
+    if let Some(specs) = episode
+        .as_ref()
+        .and_then(|value| value.get("shots"))
+        .and_then(|value| value.as_array())
+    {
+        for spec in specs {
+            if let Some(shot_id) = spec.get("shot_id").and_then(|value| value.as_str()) {
+                if !safe_slug(shot_id) {
+                    continue;
+                }
+                if let Some(mut value) = read_confined_json(
+                    &dir,
+                    &format!("shots/{shot_id}/approval.json"),
+                    None,
+                ) {
+                    redact_value(&mut value, &state.secrets);
+                    shot_approvals.insert(shot_id.to_string(), value);
+                }
+            }
+        }
+    }
     let mut ledger_view = ledger.clone();
     for value in [
         &mut approval,
@@ -1016,12 +1239,19 @@ async fn api_run_state(
         &mut uploads,
         &mut assembly,
         &mut ledger_view,
+        &mut episode,
+        &mut render_state,
     ]
     .into_iter()
     .flatten()
     {
         redact_value(value, &state.secrets);
     }
+    let approvals_value = if shot_approvals.is_empty() {
+        None
+    } else {
+        Some(Value::Object(shot_approvals))
+    };
     let counts = ledger
         .as_ref()
         .and_then(|value| value.get("entries"))
@@ -1035,6 +1265,13 @@ async fn api_run_state(
             }
             json!(counts)
         });
+    let projection = project_run(
+        episode.as_ref(),
+        render_state.as_ref(),
+        ledger_view.as_ref(),
+        record.as_ref(),
+        approvals_value.as_ref(),
+    );
     Ok(Json(json!({
         "id": id,
         "run": run,
@@ -1046,6 +1283,9 @@ async fn api_run_state(
         "record": record,
         "uploads": uploads,
         "assembly": assembly,
+        "shots": projection.get("shots").cloned(),
+        "progress": projection.get("progress").cloned(),
+        "report": projection.get("report").cloned(),
         "stages": {
             "previz": count_artifacts(&dir.join("previz"), "previz_", ".mp4"),
             "voice": count_artifacts(&dir.join("voice"), "voice_", ".mp3"),
@@ -2717,5 +2957,94 @@ mod tests {
         assert_eq!(error.0, StatusCode::PAYLOAD_TOO_LARGE);
         assert!(error.1.contains("exceeds"), "unexpected: {}", error.1);
         let _ = fs::remove_dir_all(&root);
+    }
+
+    #[test]
+    fn run_state_projection_separates_rendered_accepted_and_reports_unknown() {
+        let episode = json!({"shots": [
+            {"shot_id": "s01", "start": 0, "end": 48},
+            {"shot_id": "s02", "start": 48, "end": 96},
+            {"shot_id": "s03", "start": 96, "end": 144}
+        ]});
+        let render_state = json!({
+            "s01": {"cache_hit": true, "reviewed": true, "updated_at": "2026-12-18T10:00:00Z"},
+            "s02": {"cache_hit": false, "updated_at": "2026-12-18T10:01:00Z"},
+            "s03": {"status": "failed", "updated_at": "2026-12-18T10:02:00Z",
+                    "error": "retry quoted <script>"}
+        });
+        let projected = project_run(Some(&episode), Some(&render_state), None, None, None);
+        assert_eq!(projected["progress"]["rendered_count"], json!(2));
+        assert_eq!(projected["progress"]["accepted_count"], json!(1));
+        assert_eq!(projected["shots"][0]["state"], json!("reviewed"));
+        assert_eq!(projected["shots"][1]["state"], json!("rendered"));
+        assert_eq!(projected["shots"][2]["state"], json!("failed"));
+        assert_eq!(projected["shots"][2]["start_frame"], json!(96));
+        assert_eq!(projected["report"]["status"], json!("current"));
+        assert_eq!(projected["report"]["last_update"], json!("2026-12-18T10:02:00Z"));
+        assert_eq!(projected["report"]["remedy"], json!("retry quoted <script>"));
+        let stale = json!({"stale": true, "s01": {"cache_hit": true,
+                                                "updated_at": "2026-12-18T10:00:00Z"}});
+        let stale_view = project_run(Some(&episode), Some(&stale), None, None, None);
+        assert_eq!(stale_view["report"]["status"], json!("stale"));
+        let no_timestamps = json!({"s01": {"cache_hit": true}});
+        let unknown = project_run(Some(&episode), Some(&no_timestamps), None, None, None);
+        assert_eq!(unknown["report"]["status"], json!("unknown"));
+        let missing = project_run(Some(&episode), None, None, None, None);
+        assert_eq!(missing["report"]["status"], json!("unknown"));
+        assert_eq!(missing["progress"]["rendered_count"], json!(0));
+        assert_eq!(missing["progress"]["accepted_count"], json!(0));
+    }
+
+    #[test]
+    fn run_state_projection_maps_ledger_states_without_raw_logs() {
+        let episode = json!({"shots": [
+            {"shot_id": "s01", "start": 0, "end": 48},
+            {"shot_id": "s02", "start": 48, "end": 96}
+        ]});
+        let ledger = json!({"entries": [
+            {"ordinal": 1, "state": "intent", "note": "rendering"},
+            {"ordinal": 2, "state": "unknown", "note": "check provider charge"}
+        ]});
+        let record = json!({"updated_at": "2026-12-18T11:00:00Z"});
+        let projected = project_run(Some(&episode), None, Some(&ledger), Some(&record), None);
+        assert_eq!(projected["shots"][0]["state"], json!("rendering"));
+        assert_eq!(projected["shots"][1]["state"], json!("failed"));
+        assert_eq!(projected["shots"][1]["remedy"], json!("check provider charge"));
+        assert_eq!(projected["report"]["status"], json!("current"));
+        for shot in projected["shots"].as_array().unwrap() {
+            assert!(shot.get("log").is_none());
+        }
+    }
+
+    #[test]
+    fn run_state_projection_uses_ledger_timestamps_and_shot_approvals() {
+        let episode = json!({"shots": [
+            {"shot_id": "s01", "start": 0, "end": 48},
+            {"shot_id": "s02", "start": 48, "end": 96}
+        ]});
+        let ledger = json!({"entries": [
+            {"ordinal": 1, "stage": "kie", "state": "failed",
+             "note": "retry payment check", "at": "2026-12-18T11:30:00Z"},
+            {"ordinal": 2, "stage": "kie", "state": "committed",
+             "at": "2026-12-18T12:00:00Z"}
+        ]});
+        let approvals = json!({
+            "s01": {"shot_id": "s01", "verdict": "APPROVED",
+                    "reviewer": "Q", "created_at": "2026-12-18T13:00:00Z"},
+            "s02": {"shot_id": "s02", "verdict": "REVISE",
+                    "note": "hand clipped", "created_at": "2026-12-18T13:05:00Z"}
+        });
+        let projected = project_run(Some(&episode), None, Some(&ledger), None, Some(&approvals));
+        assert_eq!(projected["shots"][0]["state"], json!("reviewed"));
+        assert_eq!(projected["shots"][0]["last_update"], json!("2026-12-18T13:00:00Z"));
+        assert_eq!(projected["shots"][1]["state"], json!("rendered"));
+        assert_eq!(projected["shots"][1]["remedy"], json!("hand clipped"));
+        assert_eq!(projected["report"]["status"], json!("current"));
+        assert_eq!(projected["report"]["last_update"], json!("2026-12-18T13:05:00Z"));
+        assert_eq!(projected["report"]["remedy"], json!("hand clipped"));
+        let ledger_only = project_run(Some(&episode), None, Some(&ledger), None, None);
+        assert_eq!(ledger_only["report"]["status"], json!("current"));
+        assert_eq!(ledger_only["report"]["last_update"], json!("2026-12-18T12:00:00Z"));
+        assert_eq!(ledger_only["shots"][0]["state"], json!("failed"));
     }
 }

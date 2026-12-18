@@ -1108,5 +1108,113 @@ class PathAndInventoryTests(BaseRepoTest):
         self.assertFalse(repo.manifest_path().exists())
 
 
+class PortableReceiptTests(BaseRepoTest):
+    """CU02: exact-byte portability; CRLF reconstruction is diagnostic only."""
+
+    def test_crlf_signed_then_lf_tracked_is_rejected(self):
+        repo = self.new_repo()
+        run_a = repo.add_run(
+            run_id="run-a",
+            files={
+                "episode.json": b'{"series": "series-a"}\r\n',
+                "final.mp4": b"FINAL-chain",
+                "benchmark/independent_review_round1.md": b"# Review\r\nPASS\r\n",
+            },
+        )
+        receipt = repo.root / run_a / "benchmark" / "review_receipt.json"
+        receipt_before = receipt.read_bytes()
+        episode = repo.root / run_a / "episode.json"
+        episode.write_bytes(episode.read_bytes().replace(b"\r\n", b"\n"))
+        proc = repo.publish(run_a, expect=1)
+        self.assertIn("stale or forged receipt", proc.stderr)
+        self.assertFalse(repo.manifest_path().exists())
+        self.assertEqual(receipt.read_bytes(), receipt_before)
+
+    def test_lf_signed_then_crlf_disk_is_rejected(self):
+        repo = self.new_repo()
+        run_a = repo.add_run(
+            run_id="run-a",
+            files={
+                "episode.json": b'{"series": "series-a"}\n',
+                "final.mp4": b"FINAL-chain",
+                "benchmark/independent_review_round1.md": b"# Review\nPASS\n",
+            },
+        )
+        episode = repo.root / run_a / "episode.json"
+        episode.write_bytes(episode.read_bytes().replace(b"\n", b"\r\n"))
+        proc = repo.publish(run_a, expect=1)
+        self.assertIn("stale or forged receipt", proc.stderr)
+        self.assertFalse(repo.manifest_path().exists())
+
+    def test_one_byte_video_change_is_rejected(self):
+        repo = self.new_repo()
+        run_a = repo.add_run(run_id="run-a")
+        repo.publish(run_a, expect=0)
+        final = repo.root / run_a / "final.mp4"
+        original = final.read_bytes()
+        changed = bytearray(original)
+        changed[0] ^= 0x01
+        final.write_bytes(bytes(changed))
+        proc = repo.cli("check", expect=1)
+        self.assertIn("artifact disk size/hash mismatch", proc.stderr)
+        final.write_bytes(original)
+        repo.cli("check", expect=0)
+
+    def test_extra_run_and_fake_reviewer_rejected(self):
+        repo = self.new_repo()
+        run_a = repo.add_run(run_id="run-a", reviewer="fake-reviewer")
+        proc = repo.publish(run_a, expect=1)
+        self.assertIn("does not match --reviewed-by", proc.stderr)
+        repo.add_run(run_id="run-b")
+        repo.publish("runs/series-a/run-b", expect=0)
+        rogue = repo.root / "runs" / "series-a" / "rogue" / "final.mp4"
+        rogue.parent.mkdir(parents=True, exist_ok=True)
+        rogue.write_bytes(b"rogue")
+        repo._git("add", "-f", "runs/series-a/rogue/final.mp4")
+        proc = repo.cli("check", expect=1)
+        self.assertIn("stale or unallowlisted tracked run path", proc.stderr)
+
+    def test_benchmark_receipt_cannot_be_published_as_full_master(self):
+        repo = self.new_repo()
+        run_a = repo.add_run(run_id="run-a", scope="benchmark")
+        proc = repo.publish(run_a, scope="full_master", expect=1)
+        self.assertIn("acceptance_scope does not match request", proc.stderr)
+        self.assertFalse(repo.manifest_path().exists())
+
+    def test_valid_clean_round_trip_has_exact_raw_bytes(self):
+        repo = self.new_repo()
+        run_a = repo.add_run(
+            run_id="run-a",
+            files={
+                "episode.json": b'{"series": "series-a"}\n',
+                "final.mp4": b"FINAL-\x00-exact\r\n-bytes",
+                "benchmark/independent_review_round1.md": b"# Review\nPASS\n",
+            },
+        )
+        repo.publish(run_a, expect=0)
+        manifest = repo.manifest()
+        for art in manifest["artifacts"]:
+            path = art["path"]
+            self.assertEqual(sha_file(repo.root / path), art["sha256"])
+            index_bytes = repo.git_out("show", f":{path}")
+            self.assertEqual(sha_bytes(index_bytes), art["sha256"])
+        wt_parent = Path(tempfile.mkdtemp(prefix="ffpmeg-cu02-wt-"))
+        self.addCleanup(lambda: shutil.rmtree(wt_parent, ignore_errors=True))
+        wt = wt_parent / "wt"
+        repo._git("worktree", "add", "--detach", str(wt), repo.head())
+        try:
+            for art in manifest["artifacts"]:
+                self.assertEqual(sha_file(wt / art["path"]), art["sha256"])
+            env = os.environ.copy()
+            env["GIT_TERMINAL_PROMPT"] = "0"
+            check = subprocess.run(
+                [sys.executable, "-I", "-B", str(SCRIPT), "check"],
+                cwd=wt, stdout=subprocess.PIPE, stderr=subprocess.PIPE, text=True, env=env,
+            )
+            self.assertEqual(check.returncode, 0, check.stderr)
+        finally:
+            repo._git("worktree", "remove", "--force", str(wt), check=False)
+
+
 if __name__ == "__main__":
     unittest.main()

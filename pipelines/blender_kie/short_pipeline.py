@@ -20,7 +20,6 @@ SEGMENT_RANGE = (1, core.SEGMENTS)
 
 
 def main(argv=None):
-    core.load_env_file()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -73,6 +72,8 @@ def main(argv=None):
     reconcile.set_defaults(fn=partial(core.command_reconcile, segments_range=SEGMENT_RANGE))
 
     args = parser.parse_args(argv)
+    if args.command not in ("render", "resume"):
+        core.load_env_file()
     if args.command == "plan" and getattr(args, "ir", None):
         data = cinematic_ir.load(args.ir)
         summary = cinematic_ir.plan_ir(data, core.KIE_MODEL)

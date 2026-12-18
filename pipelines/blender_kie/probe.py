@@ -15,6 +15,7 @@ import time
 from pathlib import Path
 
 import long_pipeline as core
+import pipeline
 import provider_caps
 
 
@@ -65,6 +66,10 @@ def _receipt_path(out_dir, model, seconds, live):
 
 def run_probe(model, seconds, transport, approval, ledger, out_dir, live=False,
               api_key=None):
+    if live:
+        pipeline.refuse_paid_execution("live capability probe")
+    if getattr(transport, "is_paid_transport", False):
+        pipeline.refuse_paid_execution("paid capability transport")
     quote = provider_caps.probe_quote(model, seconds)
     validate_approval(approval, model, seconds, quote)
     slug = re.sub(r"[^a-z0-9]+", "-", model.lower())
@@ -127,6 +132,12 @@ def main(argv=None):
     parser.add_argument("--live", action="store_true",
                         help="submit one real capped call; without it a self-test runs")
     args = parser.parse_args(argv)
+    if args.live:
+        try:
+            pipeline.refuse_paid_execution("probe --live")
+        except pipeline.PaidExecutionDisabled as error:
+            print(str(error), file=sys.stderr)
+            return 3
     core.load_env_file()
     approval = json.loads(Path(args.approval).read_text(encoding="utf8"))
     ledger = {"entries": []}

@@ -2,6 +2,78 @@
 // THREE, SHOT, scene, camera, renderer, FPS, DUR, M, plane, textTexture, lights.
 // Every frame is a pure function of the frame index: assets are preloaded once,
 // then the GSAP timeline registered on window.__timelines["main"] seeks frames.
+function smooth01(u) {
+  const c = Math.min(1, Math.max(0, u));
+  return c * c * (3 - 2 * c);
+}
+
+function twoLinkAngles(distance, l1, l2) {
+  // Law of cosines; reach is clamped inside the sum of the two link lengths.
+  const d = Math.min(Math.max(distance, Math.abs(l1 - l2) + 1e-4), l1 + l2 - 1e-4);
+  const cosHip = Math.min(1, Math.max(-1, (l1 * l1 + d * d - l2 * l2) / (2 * l1 * d)));
+  const cosKnee = Math.min(1, Math.max(-1, (l1 * l1 + l2 * l2 - d * d) / (2 * l1 * l2)));
+  return { distance: d, hip: Math.acos(cosHip), knee: Math.acos(cosKnee) };
+}
+
+function motionSample(schedules, blendFrames, frame, fps) {
+  const rawBlend = blendFrames === undefined || blendFrames === null ? 6 : blendFrames;
+  const blend = Math.max(0, Math.min(12, rawBlend));
+  const active = [];
+  schedules.forEach((sched, index) => {
+    const start = sched.start || 0;
+    if (start > frame) return;
+    const speed = sched.speed === undefined ? 1 : sched.speed;
+    const duration = Math.max(1e-4, sched.duration);
+    const durFrames = duration * fps / speed;
+    if (sched.loop === false && frame > start + durFrames) return;
+    active.push({ index, sched, start, speed, duration });
+  });
+  if (!active.length) return [];
+  let newest = active[0];
+  for (const item of active) {
+    if (item.start >= newest.start) newest = item;
+  }
+  const weights = new Map();
+  if (active.length === 1) {
+    weights.set(active[0].index, 1);
+  } else {
+    const ramped = blend > 0 ? smooth01((frame - newest.start) / Math.max(1, blend)) : 1;
+    weights.set(newest.index, ramped);
+    const older = active.filter((item) => item !== newest);
+    const share = older.length ? (1 - ramped) / older.length : 0;
+    for (const item of older) weights.set(item.index, share);
+  }
+  return active.map((item) => {
+    let local = (frame / fps - item.start / fps) * item.speed;
+    if (item.sched.loop === false) {
+      local = Math.min(item.duration, Math.max(0, local));
+    } else {
+      local = ((local % item.duration) + item.duration) % item.duration;
+    }
+    return { index: item.index, local, weight: weights.get(item.index) || 0 };
+  });
+}
+
+function boundedCorrection(anchor, current, limit) {
+  const max = limit === undefined ? 0.03 : limit;
+  const delta = [
+    anchor[0] - current[0],
+    anchor[1] - current[1],
+    anchor[2] - current[2],
+  ];
+  const distance = Math.hypot(delta[0], delta[1], delta[2]);
+  const scale = distance > max ? max / distance : 1;
+  const correction = [delta[0] * scale, delta[1] * scale, delta[2] * scale];
+  const position = [
+    current[0] + correction[0],
+    current[1] + correction[1],
+    current[2] + correction[2],
+  ];
+  const residual = Math.hypot(anchor[0] - position[0], anchor[1] - position[1],
+    anchor[2] - position[2]);
+  return { correction, position, reachable: distance <= max + 1e-9, residual };
+}
+
 (async function assetMain() {
   const stats = { assets_loaded: 0, errors: [], ready: false };
   window.__asset_stats = stats;
@@ -236,7 +308,9 @@
       wrapper.rotation.set(r[0] * Math.PI / 180, r[1] * Math.PI / 180, r[2] * Math.PI / 180);
       if (p.visible === false) wrapper.visible = false;
       scene.add(wrapper);
-      const rec = { id: p.id, wrapper, obj, basePos: wrapper.position.clone(), baseRot: wrapper.rotation.clone(), motion: p.motion || null, spec: p };
+      const rec = { id: p.id, wrapper, obj, basePos: wrapper.position.clone(),
+        baseRot: wrapper.rotation.clone(), baseQuat: wrapper.quaternion.clone(),
+        motion: p.motion || null, spec: p };
       props.push(rec);
       if (p.id) propNodes.set(p.id, rec);
     }
@@ -278,18 +352,44 @@
       scene.add(group);
       const mixer = new THREE.AnimationMixer(obj);
       const actions = new Map();
+      const clipEntries = [];
       for (const sched of c.clips || []) {
         const cg = await loadGLTF(sched.url);
-        let clip = cg.animations[0];
-        if (!clip) throw new Error("no animation in " + sched.url);
+        if (!cg.animations[0]) throw new Error("no animation in " + sched.url);
+        let clip = cg.animations[0].clone();
         if (sched.in_place) clip = inPlaceClip(clip);
-        actions.set(sched.clip, { action: mixer.clipAction(clip), clip, sched });
+        const action = mixer.clipAction(clip);
+        const entry = { action, clip, sched };
+        clipEntries.push(entry);
+        actions.set(sched.clip, entry);
       }
       const headBone = obj.getObjectByName("Bip01 Head") || obj.getObjectByName("Bip01_Head") || null;
+      const baseBoneTransforms = new Map();
+      const contactBones = new Map();
+      const rememberBone = (bone) => {
+        if (bone && !baseBoneTransforms.has(bone)) {
+          baseBoneTransforms.set(bone, {
+            position: bone.position.clone(),
+            quaternion: bone.quaternion.clone(),
+            scale: bone.scale.clone(),
+          });
+        }
+      };
+      obj.traverse((node) => { if (node.isBone) rememberBone(node); });
+      rememberBone(headBone);
+      for (const contact of c.contacts || []) {
+        const bone = obj.getObjectByName(contact.bone);
+        if (bone) {
+          contactBones.set(contact.bone, bone);
+          rememberBone(bone);
+        }
+      }
       const rec = {
-        id: c.id, group, obj, mixer, actions, headBone,
+        id: c.id, group, obj, mixer, actions, clipEntries, headBone,
+        baseBoneTransforms, contactBones, errors: [],
         basePos: group.position.clone(), baseRot: group.rotation.clone(),
         clips: (c.clips || []).slice().sort((a, b) => (a.start || 0) - (b.start || 0)),
+        contacts: c.contacts || [], schedule: c.schedule || null,
         move: c.move || null, lookAt: c.look_at || null, spec: c,
       };
       characters.push(rec);
@@ -305,8 +405,64 @@
       return null;
     }
 
+    function applyWorldRotation(bone, targetWorldQuat) {
+      const parentQ = bone.parent
+        ? bone.parent.getWorldQuaternion(new THREE.Quaternion())
+        : new THREE.Quaternion();
+      bone.quaternion.copy(parentQ.invert().multiply(targetWorldQuat));
+      bone.updateMatrixWorld(true);
+    }
+
+    function solveLimb(upper, lower, end, target, pole) {
+      upper.updateMatrixWorld(true);
+      const upperPos = upper.getWorldPosition(new THREE.Vector3());
+      const lowerPos = lower.getWorldPosition(new THREE.Vector3());
+      const endPos = end.getWorldPosition(new THREE.Vector3());
+      const l1 = upperPos.distanceTo(lowerPos);
+      const l2 = lowerPos.distanceTo(endPos);
+      if (l1 < 1e-4 || l2 < 1e-4) return { reachable: false, reason: "degenerate limb" };
+      const rawDistance = target.distanceTo(upperPos);
+      const angles = twoLinkAngles(rawDistance, l1, l2);
+      const reachable = rawDistance <= l1 + l2 + 1e-6;
+      const axis = target.clone().sub(upperPos).normalize();
+      const poleVec = pole.clone();
+      poleVec.sub(axis.clone().multiplyScalar(poleVec.dot(axis)));
+      if (poleVec.lengthSq() < 1e-8) {
+        poleVec.set(0, 0, 1);
+        poleVec.sub(axis.clone().multiplyScalar(poleVec.dot(axis)));
+      }
+      if (poleVec.lengthSq() < 1e-8) poleVec.set(1, 0, 0);
+      poleVec.normalize();
+      const joint = upperPos.clone()
+        .add(axis.clone().multiplyScalar(l1 * Math.cos(angles.hip)))
+        .add(poleVec.clone().multiplyScalar(l1 * Math.sin(angles.hip)));
+      const upperWorldQ = upper.getWorldQuaternion(new THREE.Quaternion());
+      const desiredUpper = joint.clone().sub(upperPos).normalize();
+      const currentLower = lowerPos.clone().sub(upperPos).normalize();
+      const qUpperWorld = new THREE.Quaternion()
+        .setFromUnitVectors(currentLower, desiredUpper).multiply(upperWorldQ);
+      applyWorldRotation(upper, qUpperWorld);
+      const newLower = lower.getWorldPosition(new THREE.Vector3());
+      const newEnd = end.getWorldPosition(new THREE.Vector3());
+      const lowerWorldQ = lower.getWorldQuaternion(new THREE.Quaternion());
+      const desiredLower = target.clone().sub(newLower).normalize();
+      const currentEnd = newEnd.clone().sub(newLower).normalize();
+      const qLowerWorld = new THREE.Quaternion()
+        .setFromUnitVectors(currentEnd, desiredLower).multiply(lowerWorldQ);
+      applyWorldRotation(lower, qLowerWorld);
+      return { reachable, distance: rawDistance };
+    }
+
     function applyCharacter(rec, frame) {
       const t = frame / FPS;
+      rec.errors = [];
+      rec.group.position.copy(rec.basePos);
+      rec.group.rotation.copy(rec.baseRot);
+      for (const [bone, transform] of rec.baseBoneTransforms) {
+        bone.position.copy(transform.position);
+        bone.quaternion.copy(transform.quaternion);
+        bone.scale.copy(transform.scale);
+      }
       if (rec.move) {
         const m = rec.move;
         const s = (m.start || 0), e = m.end === undefined ? SHOT.frames - 1 : m.end;
@@ -322,27 +478,88 @@
           if (Math.abs(dx) + Math.abs(dz) > 1e-4) rec.group.rotation.y = Math.atan2(dx, dz);
         }
       }
-      let active = null;
-      for (const s of rec.clips) {
-        if ((s.start || 0) <= frame) active = s;
-      }
+      const blendSetting = rec.schedule && rec.schedule.blendFrames !== undefined
+        ? rec.schedule.blendFrames : undefined;
+      const schedulePayload = rec.clipEntries.map((entry) => ({
+        start: entry.sched.start || 0,
+        loop: entry.sched.loop,
+        speed: entry.sched.speed === undefined ? 1 : entry.sched.speed,
+        duration: entry.clip.duration,
+      }));
+      const sampled = motionSample(schedulePayload, blendSetting, frame, FPS);
       rec.mixer.stopAllAction();
-      if (active) {
-        const entry = rec.actions.get(active.clip);
-        if (entry) {
-          const act = entry.action;
-          const clip = entry.clip;
-          const dur = Math.max(1e-4, clip.duration);
-          const speed = active.speed === undefined ? 1 : active.speed;
-          let local = (t - ((active.start || 0) / FPS)) * speed;
-          if (active.loop === false) local = Math.min(dur, Math.max(0, local));
-          else local = ((local % dur) + dur) % dur;
-          act.reset();
-          act.setLoop(active.loop === false ? THREE.LoopOnce : THREE.LoopRepeat, active.loop === false ? 1 : Infinity);
-          act.clampWhenFinished = active.loop === false;
-          act.play();
-          act.time = local;
-          rec.mixer.update(0);
+      for (const sample of sampled) {
+        if (sample.weight <= 1e-6) continue;
+        const entry = rec.clipEntries[sample.index];
+        const sched = entry.sched;
+        const act = entry.action;
+        act.reset();
+        act.setLoop(sched.loop === false ? THREE.LoopOnce : THREE.LoopRepeat,
+          sched.loop === false ? 1 : Infinity);
+        act.clampWhenFinished = sched.loop === false;
+        act.play();
+        act.time = sample.local;
+        act.setEffectiveWeight(sample.weight);
+        rec.mixer.update(0);
+      }
+      rec.obj.updateMatrixWorld(true);
+      for (const contact of rec.contacts) {
+        if (frame < (contact.start || 0) || frame >= (contact.end || 0)) continue;
+        const bone = rec.contactBones.get(contact.bone) || rec.obj.getObjectByName(contact.bone);
+        if (!bone) {
+          rec.errors.push("missing contact bone: " + contact.bone);
+          continue;
+        }
+        const offsetPos = new THREE.Vector3(...((contact.offset && contact.offset.pos) || [0, 0, 0]));
+        const offsetQuat = new THREE.Quaternion(
+          ...((contact.offset && contact.offset.quat) || [0, 0, 0, 1]));
+        if (contact.kind === "grip" && typeof contact.target === "string"
+            && propNodes.has(contact.target)) {
+          const prop = propNodes.get(contact.target);
+          rec.group.updateMatrixWorld(true);
+          const wristPos = bone.getWorldPosition(new THREE.Vector3());
+          const wristQuat = bone.getWorldQuaternion(new THREE.Quaternion());
+          prop.wrapper.position.copy(wristPos)
+            .add(offsetPos.clone().applyQuaternion(wristQuat));
+          prop.wrapper.quaternion.copy(wristQuat.clone().multiply(offsetQuat));
+          prop.wrapper.updateMatrixWorld(true);
+          continue;
+        }
+        const target = resolvePoint(contact.target);
+        if (!target) {
+          rec.errors.push("missing contact target: " + String(contact.target));
+          continue;
+        }
+        if (contact.kind === "sole") {
+          rec.group.updateMatrixWorld(true);
+          const wanted = target.clone().add(offsetPos);
+          const actual = bone.getWorldPosition(new THREE.Vector3());
+          const delta = wanted.sub(actual);
+          const correction = boundedCorrection(
+            [delta.x, delta.y, delta.z], [0, 0, 0], 0.03);
+          rec.group.position.add(new THREE.Vector3(...correction.correction));
+          rec.group.updateMatrixWorld(true);
+          if (!correction.reachable) {
+            rec.errors.push("unreachable sole contact beyond 3 cm pelvis correction");
+          }
+          const parentQ = bone.parent
+            ? bone.parent.getWorldQuaternion(new THREE.Quaternion())
+            : new THREE.Quaternion();
+          bone.quaternion.copy(parentQ.invert().multiply(offsetQuat));
+          bone.updateMatrixWorld(true);
+        } else {
+          const lower = bone.parent;
+          const upper = lower && lower.parent;
+          if (!lower || !upper) {
+            rec.errors.push("unreachable contact: two-link chain missing for " + contact.bone);
+            continue;
+          }
+          const desired = target.clone().add(offsetPos);
+          const solved = solveLimb(upper, lower, bone, desired,
+            new THREE.Vector3(0, 1, 0));
+          if (!solved.reachable) {
+            rec.errors.push("unreachable contact beyond link sum: " + contact.bone);
+          }
         }
       }
       if (rec.lookAt && rec.headBone) {
@@ -369,7 +586,18 @@
             }
             const curDir = forwardAxis.clone().applyQuaternion(qOldWorld).normalize();
             const wantDir = target.clone().sub(boneW).normalize();
-            const full = new THREE.Quaternion().setFromUnitVectors(curDir, wantDir);
+            const localWant = wantDir.clone().applyQuaternion(qOldWorld.clone().invert()).normalize();
+            const yawRaw = Math.atan2(localWant.x, localWant.z);
+            const pitchRaw = Math.asin(Math.min(1, Math.max(-1, localWant.y)));
+            const yawCap = 25 * Math.PI / 180;
+            const pitchCap = 15 * Math.PI / 180;
+            const yaw = Math.min(yawCap, Math.max(-yawCap, yawRaw));
+            const pitch = Math.min(pitchCap, Math.max(-pitchCap, pitchRaw));
+            const cappedLocal = new THREE.Vector3(
+              Math.sin(yaw) * Math.cos(pitch), Math.sin(pitch),
+              Math.cos(yaw) * Math.cos(pitch));
+            const cappedWorld = cappedLocal.applyQuaternion(qOldWorld).normalize();
+            const full = new THREE.Quaternion().setFromUnitVectors(curDir, cappedWorld);
             const weight = rec.lookAt.weight === undefined ? 0.5 : rec.lookAt.weight;
             const identity = new THREE.Quaternion();
             const clamped = identity.clone().slerp(full, Math.min(1, weight));
@@ -382,6 +610,9 @@
     }
 
     function applyProp(rec, frame) {
+      rec.wrapper.position.copy(rec.basePos);
+      rec.wrapper.quaternion.copy(rec.baseQuat);
+      rec.wrapper.rotation.set(rec.baseRot.x, rec.baseRot.y, rec.baseRot.z);
       const m = rec.motion;
       if (!m) return;
       const t = frame / FPS;
@@ -456,7 +687,12 @@
     function renderAt(frame) {
       cameraAt(frame);
       for (const p of props) applyProp(p, frame);
-      for (const c of characters) applyCharacter(c, frame);
+      for (const c of characters) {
+        applyCharacter(c, frame);
+        for (const message of c.errors) {
+          if (!stats.errors.includes(message)) stats.errors.push(message);
+        }
+      }
       applyLights(frame);
       renderer.render(scene, camera);
     }

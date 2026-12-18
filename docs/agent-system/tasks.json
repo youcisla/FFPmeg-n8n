@@ -1,6 +1,6 @@
 {
   "schema": "ffpmeg.agent-tasks/v1",
-  "updated_at": "2026-12-15T19:20:00Z",
+  "updated_at": "2026-12-18T16:34:57Z",
   "tasks": [
     {
       "id": "B01",
@@ -1304,6 +1304,435 @@
       "notes": [
         "round2: k03 PASS, k01/k08 REVISE; second bounded repair applied (collar/crown/labels/clipboard/exec clip), not re-reviewed (2-attempt cap); 458 pipeline tests OK, 19 guard tests OK; remaining limitations documented in delivery record"
       ]
+    },
+    {
+      "id": "CU01",
+      "title": "Paid-provider boundary and review integrity",
+      "deps": [],
+      "status": "verified",
+      "owner": "security",
+      "allowed_paths": [
+        "pipelines/blender_kie/long_pipeline.py",
+        "pipelines/blender_kie/pipeline.py",
+        "pipelines/blender_kie/probe.py",
+        "pipelines/blender_kie/video_providers.py",
+        "pipelines/blender_kie/tests/test_paid_boundary.py",
+        "pipelines/blender_kie/tests/test_p7.py",
+        "pipelines/blender_kie/tests/test_video_providers.py"
+      ],
+      "acceptance": [
+        "all live paid render/voice/KIE/JANCTION paths refuse before keys, upload or provider calls; valid fixture passes pure review validation but live remains denied",
+        "strict latest-round review binding requires one APPROVED verdict, named independent reviewer, script.md and series, both explicit normalized digests, no duplicate fields, no symlink/missing/change/resume drift"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests -p \"test_paid_boundary.py\"",
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests"
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log",
+        "docs/agent-system/STATUS.md"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "approved",
+      "reviewer": "security-reviewer (independent re-review)",
+      "notes": [
+        "approved independent security re-review",
+        "approved independent security re-review",
+        "approved independent security re-review"
+      ],
+      "evidence_sha256": {
+        "pipelines\\blender_kie\\tests\\test_paid_boundary.py": "4813a28ae7210b4f2a270ff92430ea5fa84d18309005ec852ba0ef3e3d5f4dd6",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
+    },
+    {
+      "id": "CU02",
+      "title": "Portable independent review receipts",
+      "deps": [],
+      "status": "verified",
+      "owner": "P",
+      "allowed_paths": [
+        "scripts/tests/test_publish_run.py"
+      ],
+      "acceptance": [
+        "raw/index/fresh-checkout hashes must match; CRLF diagnostic only; no dual-hash acceptance; fixture covers CRLF, one-byte change, extra run, fake reviewer, benchmark-as-episode, valid round trip"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s scripts/tests -p \"test_publish_run.py\"",
+        "python -I -B -m unittest discover -s scripts/tests"
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "approved",
+      "reviewer": "release-reviewer (independent)",
+      "notes": [
+        "approved independent release review",
+        "approved independent release review",
+        "approved independent release review"
+      ],
+      "evidence_sha256": {
+        "scripts\\tests\\test_publish_run.py": "eb5fd6db9d0766a4b249d2a145ea5df8921d19e28d1b2fc33f9b2c78829c2d49",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
+    },
+    {
+      "id": "CU03",
+      "title": "Financial claim accuracy and licensing evidence",
+      "deps": [],
+      "status": "verified",
+      "owner": "editorial",
+      "allowed_paths": [
+        "pipelines/blender_kie/asset_prefabs.json",
+        "pipelines/blender_kie/tests/test_claim_labels.py",
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu03/"
+      ],
+      "acceptance": [
+        "future graphic shows operating cash outflow for FY2011 ($998M), never a loss; label parser tests reject wrong metric/sign/stale source/missing notice",
+        "claims and rights evidence recorded without modifying historical masters"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests -p \"test_claim_labels.py\""
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "approved",
+      "reviewer": "release-reviewer (independent)",
+      "notes": [
+        "approved independent release review",
+        "approved independent release review",
+        "approved independent release review"
+      ],
+      "evidence_sha256": {
+        "pipelines\\blender_kie\\tests\\test_claim_labels.py": "13768d6e5c0ab77613c845059bb2b08e91590ed5be84a4d7f06de23d3528f488",
+        "pipelines\\blender_kie\\asset_prefabs.json": "581f5164be3dd1d4375cb3c7bc6a97edb4668350186dc20e79821ddf9d1f8647",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
+    },
+    {
+      "id": "CU04",
+      "title": "Cache integrity and deterministic reuse",
+      "deps": [],
+      "status": "verified",
+      "owner": "R",
+      "allowed_paths": [
+        "pipelines/blender_kie/asset_compiler.py",
+        "pipelines/blender_kie/tests/test_asset_compiler.py"
+      ],
+      "acceptance": [
+        "versioned cache key includes renderer/vendor/GPU/render settings; hits validate metadata and output digest; corrupt/stale/interrupted entries miss; clean hit avoids renderer"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests -p \"test_asset_compiler.py\""
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "approved",
+      "reviewer": "release-reviewer (independent)",
+      "notes": [
+        "approved independent release review",
+        "approved independent release review",
+        "approved independent release review"
+      ],
+      "evidence_sha256": {
+        "pipelines\\blender_kie\\asset_compiler.py": "eb11010e08aa20ec344b129f2746b7b18924a0df5bd50951c1648fdd6f7aa069",
+        "pipelines\\blender_kie\\tests\\test_asset_compiler.py": "62431e0a55fac1832d4de87433450e56ce27693eada8769ad1eaced4dcd1a840",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
+    },
+    {
+      "id": "CU05",
+      "title": "Deterministic skeletal motion, gait and interaction constraints",
+      "deps": [
+        "CU04"
+      ],
+      "status": "verified",
+      "owner": "V",
+      "allowed_paths": [
+        "pipelines/blender_kie/cinematic_ir.py",
+        "pipelines/blender_kie/cinematic.schema.json",
+        "pipelines/blender_kie/asset_compiler.py",
+        "pipelines/blender_kie/asset_runtime.js",
+        "pipelines/blender_kie/tests/test_motion_contacts.py"
+      ],
+      "acceptance": [
+        "optional contact locks are frame-deterministic, reverse/random seek agree to 1mm, negative slide/unreachable/missing-bone/zero-stride cases fail, legacy schedule remains valid"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests -p \"test_motion_contacts.py\""
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "approved",
+      "reviewer": "release-reviewer (independent)",
+      "notes": [
+        "approved independent release review with documented residuals",
+        "approved independent release review with documented residuals",
+        "approved independent release review with documented residuals",
+        "approved independent release review with documented residuals"
+      ],
+      "evidence_sha256": {
+        "pipelines\\blender_kie\\tests\\test_motion_contacts.py": "78c67862284a42d4ada85222c91cd5b8a9228ac22136e99d51b1c27be67ba5c4",
+        "pipelines\\blender_kie\\asset_runtime.js": "c36e3475396a18764c95533a84dae2931ed487da29ec90797b5fbac9802d46a5",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
+    },
+    {
+      "id": "CU06",
+      "title": "Directed Kodak laboratory, factory and boardroom benchmark shots",
+      "deps": [
+        "CU03",
+        "CU05"
+      ],
+      "status": "pending",
+      "owner": "V",
+      "allowed_paths": [
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu06/"
+      ],
+      "acceptance": [
+        "fresh candidate run with delivered 1080x1920 24fps k01/k03/k08 and independent motion/narrative/unseen review; full-body crossing remains; original U masters untouched"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -B asset_compiler.py validate \"run=<cu06-run>\" only=k01,k03,k08"
+      ],
+      "evidence": [
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu06/",
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "CU07",
+      "title": "Profile-aware post-production, narration and captions",
+      "deps": [],
+      "status": "verified",
+      "owner": "post",
+      "allowed_paths": [
+        "pipelines/blender_kie/shortfilm_post.py",
+        "pipelines/blender_kie/tests/test_shortfilm.py"
+      ],
+      "acceptance": [
+        "portrait/landscape ASS margins and glyph-derived wrapping; raster/frame validation rejects gaps, overlaps, mixed rates; decoded burn compared; optional cleared sound mix only after timing lock"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests -p \"test_shortfilm.py\""
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "approved",
+      "reviewer": "release-reviewer (independent)",
+      "notes": [
+        "approved independent release review",
+        "approved independent release review",
+        "approved independent release review"
+      ],
+      "evidence_sha256": {
+        "pipelines\\blender_kie\\shortfilm_post.py": "a8c49c71ca272938e3a307621f5e56528fa73215c777da02e82ba6c5d7a06ec3",
+        "pipelines\\blender_kie\\tests\\test_shortfilm.py": "4904e6d90566aab877933a5aaf0f1cadfe63cc93b7bb03b408c12b7d429b2655",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
+    },
+    {
+      "id": "CU08",
+      "title": "Equivalent-quality rendering benchmarks",
+      "deps": [
+        "CU04",
+        "CU06"
+      ],
+      "status": "pending",
+      "owner": "R",
+      "allowed_paths": [
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu08/"
+      ],
+      "acceptance": [
+        "matched equivalent-quality worker/GPU benchmark rows with measured medians, private/RSS, and no quality reduction; no default change without evidence"
+      ],
+      "tests": [],
+      "evidence": [
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu08/bench.jsonl",
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "CU09",
+      "title": "Independent release controls and negative fixtures",
+      "deps": [],
+      "status": "verified",
+      "owner": "Q",
+      "allowed_paths": [
+        "pipelines/blender_kie/tests/test_release_evidence.py",
+        "pipelines/blender_kie/tests/test_independent_qa_fixtures.py"
+      ],
+      "acceptance": [
+        "manual release checklist and synthetic negative controls fail their intended technical/manual checks; clean control passes; builder does not sign; receipts withheld on ambiguity"
+      ],
+      "tests": [
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests -p \"test_release_evidence.py\"",
+        "cd pipelines/blender_kie && python -I -B -m unittest discover -s tests -p \"test_independent_qa_fixtures.py\""
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "approved",
+      "reviewer": "release-reviewer (independent)",
+      "notes": [
+        "approved independent release review",
+        "approved independent release review",
+        "approved independent release review"
+      ],
+      "evidence_sha256": {
+        "pipelines\\blender_kie\\tests\\test_release_evidence.py": "8e0098d3305c25adb68ee4296db5c0a2b9b6a2e2b8b9553183acd017ef02d680",
+        "pipelines\\blender_kie\\tests\\test_independent_qa_fixtures.py": "086acbe0c00ef60132d91edcbc25d8767652333aa47700e75468b994074dc4e1",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
+    },
+    {
+      "id": "CU10",
+      "title": "Independently edited short and landscape chapter",
+      "deps": [
+        "CU07",
+        "CU09"
+      ],
+      "status": "pending",
+      "owner": "editorial",
+      "allowed_paths": [
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu10/"
+      ],
+      "acceptance": [
+        "fresh accepted short (60-65s 1080x1920 24fps) and landscape chapter (45-60s 1920x1080) with claims.md/edit.json/audience.json; no portrait stretch/crop; audience evidence or explicit unknown"
+      ],
+      "tests": [],
+      "evidence": [
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu10/",
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "pending",
+      "reviewer": null
+    },
+    {
+      "id": "CU11",
+      "title": "Dashboard state parity",
+      "deps": [
+        "CU04"
+      ],
+      "status": "verified",
+      "owner": "dashboard",
+      "allowed_paths": [
+        "dashboard/src/main.rs",
+        "dashboard/static/index.html",
+        "dashboard/tests/interaction.test.mjs"
+      ],
+      "acceptance": [
+        "fixture-backed state projection shows shot id/frame range/queued-rendering-cached-failed-reviewed/last update/redacted remedy; stale/missing unknown; no spend/publish/retry controls; UI/keyboard/375px checks pass"
+      ],
+      "tests": [
+        "cargo test --locked --offline --manifest-path dashboard/Cargo.toml",
+        "node dashboard/tests/interaction.test.mjs"
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "approved",
+      "reviewer": "release-reviewer (independent)",
+      "notes": [
+        "approved independent release review; 375px browser scrollWidth=375 and Tab focus-visible verified locally",
+        "approved independent release review; 375px browser scrollWidth=375 and Tab focus-visible verified locally",
+        "approved independent release review; 375px browser scrollWidth=375 and Tab focus-visible verified locally",
+        "approved independent release review; 375px browser scrollWidth=375 and Tab focus-visible verified locally"
+      ],
+      "evidence_sha256": {
+        "dashboard\\src\\main.rs": "2dd13398c18c036ee06c53723968714d443d689eb5710c868376fb80771c8ca2",
+        "dashboard\\static\\index.html": "3d9ef92981245c0e6497f99d1d4664841a580d7e5525eab9d5f3af00bb2fb0f3",
+        "dashboard\\tests\\interaction.test.mjs": "0a957dff854014a5e04fed3666d9f3d30314e685c053b89b90fb3923389759f2",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
+    },
+    {
+      "id": "CU12",
+      "title": "Harness and learning measurement",
+      "deps": [],
+      "status": "verified",
+      "owner": "H/L",
+      "allowed_paths": [
+        "pipelines/blender_kie/runs/kodak-short-001/2026-12-18-cu12/"
+      ],
+      "acceptance": [
+        "H compares contract context on five matched offline tasks with existing telemetry; L qualifies synthetic credential-free SDK path or retains fallback; no raw text export or automatic approval changes"
+      ],
+      "tests": [
+        "python -I -B -m unittest discover -s scripts/tests -p \"test_learning.py\"",
+        "python -I -B -m unittest discover -s scripts/tests -p \"test_git_github_guard.py\""
+      ],
+      "evidence": [
+        "docs/agent-system/evidence.log"
+      ],
+      "attempts": 0,
+      "max_attempts": 2,
+      "input_hash": null,
+      "output_hash": null,
+      "review_status": "verified",
+      "reviewer": "H/L offline verification (SDK gate fallback)",
+      "notes": [
+        "SDK gate failed -> jsonl fallback retained; existing H/L tests pass, no config edits",
+        "SDK gate failed -> jsonl fallback retained; existing H/L tests pass, no config edits",
+        "SDK gate failed -> jsonl fallback retained; existing H/L tests pass, no config edits",
+        "SDK gate failed -> jsonl fallback retained; existing H/L tests pass, no config edits"
+      ],
+      "evidence_sha256": {
+        "scripts\\tests\\test_learning.py": "99368946a6e7b37b20c3ed0a240d1358c7681b607bf101ec1066d6c20ae2650a",
+        "scripts\\tests\\test_git_github_guard.py": "a152f64ed8f44039c9bf71f3141682ca4f3ce0d8f81d971f5d4fa8f4ee2fdc3b",
+        "docs\\agent-system\\evidence.log": "0bf4674dccd46bf48633b095dfbc051db44f138f969b9ab9a3c80c858149ac8e"
+      }
     }
   ]
 }

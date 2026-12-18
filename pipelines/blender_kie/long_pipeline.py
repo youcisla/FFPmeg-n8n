@@ -389,39 +389,157 @@ def _sha256_lf(path):
     return _sha256_bytes(Path(path).read_bytes().replace(b"\r\n", b"\n"))
 
 
-def review_binding(series_path):
-    """Content release gate: the verdict and the bytes it approved.
+class ReviewError(ValueError):
+    """A content review binding is missing, ambiguous, or not approved."""
 
-    Returns None when there is no REVIEW.md beside the series. Hashes come from
-    the "Current raw-byte ... SHA256" section written by a review round; when a
-    review has a verdict but no hashes, the current files are bound instead.
-    """
+
+def _is_link(path):
+    path = Path(path)
+    return path.is_symlink() or (hasattr(path, "is_junction") and path.is_junction())
+
+
+def _latest_review_section(text):
+    lines = text.splitlines()
+    starts = [index for index, line in enumerate(lines) if line.startswith("## ")]
+    if not starts:
+        return "", []
+    start = starts[-1]
+    return lines[start].strip(), lines[start:]
+
+
+def review_binding(series_path):
+    """Parse only the newest review round; never borrow fields across rounds."""
     series_path = Path(series_path)
     series_dir = series_path.parent
     review = series_dir / "REVIEW.md"
     if not review.exists():
         return None
     text = review.read_text(encoding="utf8")
-    verdict = None
-    for match in re.finditer(r"(?:Verdict|Result):\s*\*{0,2}([A-Z]+)\*{0,2}", text):
-        verdict = match.group(1)
-    recorded = {}
-    for label, key in (("script SHA256", "script_sha256"),
-                       ("series JSON SHA256", "series_sha256")):
-        # Each review round appends its own block; the newest round wins.
-        matches = list(re.finditer(
-            r"Current raw-byte[^\n]{0,40}?" + label + r":\s*`?([0-9a-f]{64})`?", text))
-        if matches:
-            recorded[key] = matches[-1].group(1)
-    script = series_dir / "script.md"
-    binding = {
-        "review": str(review.name),
-        "verdict": verdict,
-        "script_sha256": recorded.get("script_sha256")
-        or (_sha256_lf(script) if script.exists() else None),
-        "series_sha256": recorded.get("series_sha256") or _sha256_lf(series_path),
-        "recorded": sorted(recorded) == ["script_sha256", "series_sha256"],
+    heading, lines = _latest_review_section(text)
+    section = "\n".join(lines if heading else text.splitlines())
+    verdicts = re.findall(
+        r"(?im)^\s*[-*]?\s*(?:Verdict|Result):[ \t]*\*{0,2}([A-Za-z]+)\*{0,2}",
+        section,
+    )
+    reviewers = re.findall(r"(?im)^\s*[-*]?\s*Reviewer:[ \t]*(.*?)[ \t]*$", section)
+    authors = re.findall(r"(?im)^\s*[-*]?\s*Author:[ \t]*(.*?)[ \t]*$", section)
+    normalizations = re.findall(
+        r"(?im)^\s*[-*]?\s*Normalization:[ \t]*(.*?)[ \t]*$", section
+    )
+    script_hashes = re.findall(
+        r"(?im)^\s*[-*]?\s*Current raw-byte[^\n]{0,80}?script SHA256[^\n:]*:"
+        r"\s*`?([0-9a-f]{64})`?",
+        section,
+    )
+    series_hashes = re.findall(
+        r"(?im)^\s*[-*]?\s*Current raw-byte[^\n]{0,80}?series JSON SHA256[^\n:]*:"
+        r"\s*`?([0-9a-f]{64})`?",
+        section,
+    )
+    counts = {
+        "verdict": len(verdicts),
+        "reviewer": len(reviewers),
+        "author": len(authors),
+        "normalization": len(normalizations),
+        "script_sha256": len(script_hashes),
+        "series_sha256": len(series_hashes),
     }
+    duplicates = [name for name, count in counts.items() if count > 1]
+    return {
+        "review": str(review.name),
+        "section": heading,
+        "has_heading": bool(heading),
+        "verdict": verdicts[-1].upper() if verdicts else None,
+        "reviewer": reviewers[-1].strip() if reviewers else None,
+        "author": authors[-1].strip() if authors else None,
+        "normalization": normalizations[-1].strip() if normalizations else None,
+        "script_sha256": script_hashes[-1] if script_hashes else None,
+        "series_sha256": series_hashes[-1] if series_hashes else None,
+        "recorded": len(script_hashes) == 1 and len(series_hashes) == 1,
+        "duplicates": duplicates,
+    }
+
+
+def validate_review_binding(series_path):
+    """Strict pure validation of the latest review round against current bytes."""
+    series_path = Path(series_path)
+    series_dir = series_path.parent
+    review = series_dir / "REVIEW.md"
+    script = series_dir / "script.md"
+    if _is_link(series_dir) or any(_is_link(path) for path in (review, script, series_path)):
+        raise ReviewError(
+            "review input is a symlink or junction; refusing to use it"
+        )
+    if not review.exists():
+        raise ReviewError("content review is missing; an APPROVED review is required")
+    binding = review_binding(series_path)
+    if binding is None:
+        raise ReviewError("content review is missing; an APPROVED review is required")
+    if binding["duplicates"]:
+        raise ReviewError(
+            "review round has duplicate fields: " + ", ".join(binding["duplicates"])
+        )
+    if binding["verdict"] != "APPROVED":
+        raise ReviewError(
+            f"content review verdict is {binding['verdict'] or 'missing'}, "
+            "not APPROVED; refusing to render"
+        )
+    if not series_path.is_file():
+        raise ReviewError("reviewed series JSON is missing; re-review before rendering")
+    if not script.is_file():
+        raise ReviewError("reviewed script.md is missing; re-review before rendering")
+    if not binding["script_sha256"] or not binding["series_sha256"]:
+        raise ReviewError(
+            "review must record both explicit script SHA256 and series JSON SHA256; "
+            "re-review before rendering"
+        )
+    for field, path in (("script_sha256", script), ("series_sha256", series_path)):
+        actual = _sha256_lf(path)
+        if actual != binding[field]:
+            raise ReviewError(
+                f"{path.name} changed since the APPROVED review "
+                f"({actual[:8]} != {binding[field][:8]}); re-review before rendering"
+            )
+    if not binding["has_heading"]:
+        raise ReviewError(
+            "review must have an explicit round heading; legacy ambiguous reviews "
+            "need re-review before rendering"
+        )
+    normalization = (binding["normalization"] or "").strip()
+    if not normalization:
+        raise ReviewError(
+            "review round must state digest normalization; re-review before rendering"
+        )
+    lf_named = bool(re.search(r"\blf\b", normalization, re.I))
+    lf_described = bool(re.fullmatch(r"lf", normalization, re.I) or re.search(
+        r"crlf|line[\s_-]?end|newline|normaliz|convert|canonical", normalization, re.I))
+    if not (lf_named and lf_described):
+        raise ReviewError(
+            "review normalization must state LF normalization consistent with the "
+            "digest computation; re-review before rendering"
+        )
+    placeholder = re.compile(
+        r"\b(?:not yet assigned|unassigned|tbd|to be decided|placeholder|n/?a|none|"
+        r"unknown|anonymous)\b", re.I)
+
+    def _person(value, role):
+        name = (value or "").strip()
+        if not name or placeholder.search(name):
+            raise ReviewError(
+                f"review round must name a verified {role}; re-review before rendering")
+        return name
+
+    reviewer = _person(binding["reviewer"], "independent reviewer")
+    author = _person(binding["author"], "author")
+
+    def _canonical_person(name):
+        stripped = re.sub(r"\([^)]*\)", " ", name)
+        return re.sub(r"\s+", " ", stripped).strip().casefold() or name.casefold()
+
+    if _canonical_person(reviewer) == _canonical_person(author):
+        raise ReviewError(
+            "reviewer must be independent of the author; re-review before rendering"
+        )
     return binding
 
 
@@ -550,6 +668,8 @@ def ledger_state(ledger):
 
 def reserve(ledger, approved_usd, key, usd, stage, ordinal, attempt=1,
             provider_id=None, note=None):
+    approved_usd = _finite_number(approved_usd, "approved_usd", minimum=0.0)
+    usd = _finite_number(usd, "usd", minimum=0.0)
     if any(entry["key"] == key for entry in ledger["entries"]):
         raise RuntimeError("operation key already recorded: " + key)
     state = ledger_state(ledger)
@@ -686,6 +806,10 @@ def _upload_name(run_uuid, ordinal, generation, path):
 def _url_reachable(url):
     try:
         build_scene._validate_reference_url(url)
+    except Exception:
+        return False
+    pipeline.refuse_paid_execution("reference URL probe")
+    try:
         response = pipeline._request().head(url, timeout=15, allow_redirects=False)
         return response.status_code == 200
     except Exception:
@@ -701,6 +825,7 @@ def ensure_reference(uploads, run_uuid, ordinal, path, key,
     artifact under a new generation name so stale CDN state cannot serve the
     expired object.
     """
+    pipeline.refuse_paid_execution("KIE reference upload")
     upload = upload or pipeline.upload_to_kie
     probe = probe or _url_reachable
     now = time.time() if now is None else now
@@ -1264,6 +1389,7 @@ def _requests():
 
 
 def elevenlabs_tts(series, text, key, speed=None):
+    pipeline.refuse_paid_execution("ElevenLabs TTS")
     requests = _requests()
     voice = series["voice"]
     payload = {
@@ -1329,6 +1455,7 @@ def elevenlabs_remaining(key):
 
 def elevenlabs_account(key):
     """Remaining characters and plan tier from a single subscription call."""
+    pipeline.refuse_paid_execution("ElevenLabs account lookup")
     requests = _requests()
     response = requests.get(ELEVEN_SUBSCRIPTION, headers={"xi-api-key": key}, timeout=60)
     response.raise_for_status()
@@ -1338,6 +1465,7 @@ def elevenlabs_account(key):
 
 
 def kie_credits(key):
+    pipeline.refuse_paid_execution("KIE credit lookup")
     requests = _requests()
     response = requests.get(KIE_CREDIT_URL, headers={"Authorization": "Bearer " + key}, timeout=60)
     response.raise_for_status()
@@ -1357,6 +1485,7 @@ def _kill_process_tree(process):
 
 
 def janction_balance_yen():
+    pipeline.refuse_paid_execution("JANCTION balance lookup")
     process = subprocess.Popen([pipeline.janction_bin(), "balance"],
                                stdout=subprocess.PIPE, stderr=subprocess.PIPE,
                                text=True, encoding="utf-8", errors="replace")
@@ -1379,6 +1508,7 @@ def janction_balance_yen():
 
 
 def janction_estimate(scene_path, max_yen):
+    pipeline.refuse_paid_execution("JANCTION estimate")
     result = subprocess.run(
         [pipeline.janction_bin(), "estimate", str(scene_path),
          "--frames", f"1-{SEGMENT_FRAMES}", "--size", f"{WIDTH}x{HEIGHT}",
@@ -1402,6 +1532,7 @@ def janction_estimate(scene_path, max_yen):
 
 
 def janction_status(job_id):
+    pipeline.refuse_paid_execution("JANCTION status lookup")
     try:
         result = subprocess.run([pipeline.janction_bin(), "status", job_id],
                                 capture_output=True, text=True, encoding="utf-8", errors="replace", timeout=60)
@@ -1430,6 +1561,7 @@ def _gpu_seconds_from_job(job):
 
 
 def janction_render(scene_path, out_dir, max_yen, idem_key, estimate_id=None):
+    pipeline.refuse_paid_execution("JANCTION render")
     command = pipeline.render_command(scene_path, {
         "duration_seconds": SEGMENT_SECONDS, "fps": FPS, "resolution": [WIDTH, HEIGHT],
     }, out_dir, max_yen)
@@ -1482,6 +1614,7 @@ def previz_binding(run_dir, series, ordinal):
 
 
 def recover_previz(run_dir, series, ordinal, job_id, ledger, ledger_path, key, entry):
+    pipeline.refuse_paid_execution("JANCTION recovery")
     work = Path(run_dir) / "previz" / f"job_{ordinal:02d}"
     subprocess.run([pipeline.janction_bin(), "download", job_id, "--out", str(work)],
                    check=True, capture_output=True)
@@ -1514,8 +1647,10 @@ def recover_previz(run_dir, series, ordinal, job_id, ledger, ledger_path, key, e
 
 def stage_previz(run_dir, series, approval, ledger_path, max_yen_per_job):
     run_dir = Path(run_dir)
-    (run_dir / "previz").mkdir(parents=True, exist_ok=True)
     provider = approval.get("previz_provider", "janction")
+    if provider not in ("sculta", "threejs"):
+        pipeline.refuse_paid_execution("paid previz")
+    (run_dir / "previz").mkdir(parents=True, exist_ok=True)
     if provider == "sculta":
         return stage_previz_sculta(run_dir, series, approval)
     if provider == "threejs":
@@ -1883,6 +2018,7 @@ def tts_attempts_needed(run_dir, series, ledger, run_uuid, ordinal):
 
 
 def stage_voice(run_dir, series, approval, ledger_path, eleven_key):
+    pipeline.refuse_paid_execution("ElevenLabs narration stage")
     run_dir = Path(run_dir)
     (run_dir / "voice").mkdir(parents=True, exist_ok=True)
     ledger = _read_json(ledger_path)
@@ -2119,6 +2255,7 @@ def reconcile_accepted_clip(run_dir, series, ordinal, approval, ledger, ledger_p
 
 
 def stage_clips(run_dir, series, approval, ledger_path, kie_key):
+    pipeline.refuse_paid_execution("KIE clip stage")
     run_dir = Path(run_dir)
     (run_dir / "clips").mkdir(parents=True, exist_ok=True)
     ledger = _read_json(ledger_path)
@@ -2813,6 +2950,10 @@ def _preflight(series, approval, run_dir):
 
 def _execute(out, series, approval, args, segments_range=(SEGMENTS, SEGMENTS),
              gate=True):
+    try:
+        pipeline.refuse_paid_execution("live paid execution")
+    except pipeline.PaidExecutionDisabled as error:
+        raise SystemExit(str(error)) from None
     out = Path(out)
     try:
         if gate:
@@ -2853,19 +2994,14 @@ def command_render(args, segments_range=(SEGMENTS, SEGMENTS)):
     provider = getattr(args, "previz_provider", "janction")
     if provider not in PREVIZ_PROVIDERS:
         raise SystemExit("--previz-provider must be one of " + ", ".join(PREVIZ_PROVIDERS))
-    review = review_binding(series_path)
-    if review:
-        if review["verdict"] != "APPROVED":
-            raise SystemExit(
-                f"content review verdict is {review['verdict'] or 'missing'}, "
-                "not APPROVED; refusing to render")
-        for field, path in (("script_sha256", series_path.parent / "script.md"),
-                            ("series_sha256", series_path)):
-            if path.exists() and _sha256_lf(path) != review[field]:
-                raise SystemExit(
-                    f"{path.name} changed since the APPROVED review "
-                    f"({_sha256_lf(path)[:8]} != {str(review[field])[:8]}); "
-                    "re-review before rendering")
+    try:
+        review = validate_review_binding(series_path)
+    except ReviewError as error:
+        raise SystemExit(str(error)) from None
+    try:
+        pipeline.refuse_paid_execution("live render")
+    except pipeline.PaidExecutionDisabled as error:
+        raise SystemExit(str(error)) from None
     out.mkdir(parents=True, exist_ok=True)
     with run_lock(out):
         # Gate first: a blocked render must not leave an "approved" run behind.
@@ -2878,6 +3014,10 @@ def command_render(args, segments_range=(SEGMENTS, SEGMENTS)):
 
 
 def command_resume(args, segments_range=(SEGMENTS, SEGMENTS)):
+    try:
+        pipeline.refuse_paid_execution("run resume")
+    except pipeline.PaidExecutionDisabled as error:
+        raise SystemExit(str(error)) from None
     out = Path(args.run)
     series, approval = load_run(out, segments_range=segments_range)
     out = validate_run_path(out, series)
@@ -2977,7 +3117,6 @@ def load_env_file(path=ENV_FILE, environ=None):
 
 
 def main(argv=None):
-    load_env_file()
     parser = argparse.ArgumentParser(description=__doc__)
     sub = parser.add_subparsers(dest="command", required=True)
 
@@ -3017,6 +3156,8 @@ def main(argv=None):
     reconcile.set_defaults(fn=command_reconcile)
 
     args = parser.parse_args(argv)
+    if args.command not in ("render", "resume"):
+        load_env_file()
     return args.fn(args)
 
 

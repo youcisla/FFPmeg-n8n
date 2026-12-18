@@ -118,5 +118,14 @@ class DeterministicSeekSemanticsTests(unittest.TestCase):
         self.assertIn("tl.seek(0);", source)
 
 
+class ContactSlideFixtureTests(unittest.TestCase):
+    def test_ten_centimetre_slide_fails_and_still_contact_passes(self):
+        from tests.test_release_evidence import check_contact_slide
+        findings = check_contact_slide([(0.0, 0.0), (10.0, 0.0)])
+        self.assertEqual(findings[0]["check"], "contact_slide")
+        self.assertEqual(findings[0]["slide_cm"], 10.0)
+        self.assertEqual(check_contact_slide([(0.0, 0.0), (0.4, 0.2)]), [])
+
+
 if __name__ == "__main__":
     unittest.main()

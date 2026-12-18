@@ -63,14 +63,12 @@ class ProbeTests(unittest.TestCase):
         self.assertEqual(self.ledger["entries"][0]["state"], "committed")
         self.assertEqual(len(list(self.out.glob("*-selftest-*.json"))), 1)
 
-    def test_live_success_records_qualification(self):
-        receipt = self.run_probe(live=True)
-        self.assertTrue(receipt["qualified"])
-        self.assertTrue(provider_caps.is_qualified(MINI, 15))
-        path = next(self.out.glob("*-qualification-*.json"))
-        self.assertEqual(provider_caps.qualification(MINI, 15), str(path))
-        self.assertEqual(receipt["usd"], 0.18)
-        self.assertEqual(self.ledger["entries"][0]["provider_id"], "task-1")
+    def test_live_probe_is_refused(self):
+        with self.assertRaises(probe.pipeline.PaidExecutionDisabled):
+            self.run_probe(live=True)
+        self.assertEqual(self.ledger["entries"], [])
+        self.assertFalse(provider_caps.is_qualified(MINI, 15))
+        self.assertEqual(list(self.out.glob("*-qualification-*.json")), [])
 
     def test_approval_must_name_the_exact_configuration(self):
         for approval in (
@@ -87,13 +85,13 @@ class ProbeTests(unittest.TestCase):
 
     def test_failure_leaves_configuration_provisional(self):
         with self.assertRaisesRegex(RuntimeError, "probe provider died"):
-            self.run_probe(transport=FakeTransport(fail=True), live=True)
+            self.run_probe(transport=FakeTransport(fail=True))
         self.assertFalse(provider_caps.is_qualified(MINI, 15))
         self.assertEqual(self.ledger["entries"][0]["state"], "failed")
 
     def test_overage_is_charged_and_blocks_qualification(self):
         with self.assertRaisesRegex(probe.ProbeError, "exceeds approved budget"):
-            self.run_probe(transport=FakeTransport(credits=1000), live=True)
+            self.run_probe(transport=FakeTransport(credits=1000))
         self.assertFalse(provider_caps.is_qualified(MINI, 15))
         entry = self.ledger["entries"][0]
         self.assertEqual(entry["state"], "committed")

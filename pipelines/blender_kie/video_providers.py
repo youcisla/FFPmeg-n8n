@@ -14,6 +14,7 @@ class ProviderError(RuntimeError):
 
 class KieAdapter:
     name = "kie"
+    is_paid_transport = True
 
     def __init__(self, api_key=None):
         self.api_key = api_key
@@ -51,15 +52,18 @@ class KieAdapter:
         return payload
 
     def submit(self, payload, key=None):
+        pipeline.refuse_paid_execution("KIE adapter submit")
         return pipeline.create_task(payload, key or self.api_key)
 
     def poll(self, task_id, key=None, timeout=900):
+        pipeline.refuse_paid_execution("KIE adapter poll")
         return pipeline.poll_task(task_id, key or self.api_key, timeout=timeout)
 
 
 class MockProvider:
     """Scripted provider for offline failure tests; never touches the network."""
     name = "mock"
+    is_paid_transport = False
     idempotent = True
     terminal_failure = "mock task failed:"
 

@@ -67,7 +67,11 @@ ASSET_CLIP = {"clip", "start", "loop", "speed", "in_place"}
 ASSET_MOVE = {"from", "to", "start", "end", "ease", "face_move"}
 ASSET_LOOK = {"target", "weight"}
 ASSET_CHAR_FIELDS = {"id", "asset", "pos", "rot", "scale", "clips", "move", "look_at",
-                     "visible", "recolor", "env_intensity", "ground"}
+                     "visible", "recolor", "env_intensity", "ground",
+                     "contacts", "schedule"}
+ASSET_CONTACT = {"kind", "bone", "start", "end", "target", "offset"}
+ASSET_SCHEDULE = {"blendFrames"}
+BONE_NAME = re.compile(r"^[A-Za-z][A-Za-z0-9_ .-]{0,63}$")
 ASSET_PROP_FIELDS = {"id", "asset", "pos", "rot", "scale", "fit_height", "fit_width",
                      "fit_depth", "anchor", "motion", "y_offset", "visible", "recolor",
                      "env_intensity", "cast_shadow"}
@@ -156,6 +160,7 @@ def validate_asset_scene(scene, where="asset_scene"):
             if key in light:
                 _hex_color(light[key], lw + "." + key)
     ids = set()
+    prop_ids = set()
     for i, prop in enumerate(_list(scene.get("props", []), where + ".props")):
         pw = f"{where}.props[{i}]"
         _keys(prop, ASSET_PROP_FIELDS, {"asset"}, pw)
@@ -165,6 +170,7 @@ def validate_asset_scene(scene, where="asset_scene"):
             if prop["id"] in ids:
                 raise ValueError(pw + ".id duplicates an earlier staging id")
             ids.add(prop["id"])
+            prop_ids.add(prop["id"])
         for key in ("pos", "rot"):
             if key in prop:
                 _asset_vec(prop[key], pw + "." + key)
@@ -218,6 +224,68 @@ def validate_asset_scene(scene, where="asset_scene"):
                 _asset_ref(char["look_at"]["target"], lw + ".target")
             if "weight" in char["look_at"]:
                 _number(char["look_at"]["weight"], lw + ".weight", 0, 1)
+        if "schedule" in char:
+            sw = cw + ".schedule"
+            if not isinstance(char["schedule"], dict):
+                raise ValueError(sw + " must be an object")
+            _keys(char["schedule"], ASSET_SCHEDULE, set(), sw)
+            if "blendFrames" in char["schedule"]:
+                _integer(char["schedule"]["blendFrames"], sw + ".blendFrames", 0, 12)
+        if "contacts" in char:
+            locks = []
+            for j, contact in enumerate(_list(char["contacts"], cw + ".contacts")):
+                kw = f"{cw}.contacts[{j}]"
+                _keys(contact, ASSET_CONTACT,
+                      {"kind", "bone", "start", "end", "target", "offset"}, kw)
+                kind = _enum(contact["kind"], {"sole", "grip", "reach"}, kw + ".kind")
+                bone = contact["bone"]
+                if not isinstance(bone, str) or not BONE_NAME.fullmatch(bone):
+                    raise ValueError(kw + ".bone must be a plain bone name")
+                start = _integer(contact["start"], kw + ".start", 0, 100000)
+                end = _integer(contact["end"], kw + ".end", 1, 100000)
+                if end <= start:
+                    raise ValueError(kw + " has a reversed contact interval")
+                target = contact["target"]
+                if isinstance(target, list):
+                    if (len(target) != 3 or any(
+                            not isinstance(v, (int, float)) or isinstance(v, bool)
+                            or not math.isfinite(v) for v in target)):
+                        raise ValueError(kw + ".target must be three finite metres")
+                    target_key = ("world", tuple(float(v) for v in target))
+                elif isinstance(target, str) and ASSET_ID.fullmatch(target):
+                    if target not in prop_ids:
+                        raise ValueError(kw + ".target names an undefined prop id")
+                    target_key = ("prop", target)
+                else:
+                    raise ValueError(kw + ".target must be world xyz or a prop id")
+                offset = contact["offset"]
+                if isinstance(offset, dict):
+                    ow = kw + ".offset"
+                    _keys(offset, {"pos", "quat"}, {"pos", "quat"}, ow)
+                    pos, quat = offset["pos"], offset["quat"]
+                elif isinstance(offset, list) and len(offset) == 7:
+                    pos, quat = offset[:3], offset[3:]
+                else:
+                    raise ValueError(kw + ".offset must be {pos, quat} or seven numbers")
+                if (not isinstance(pos, list) or len(pos) != 3 or any(
+                        not isinstance(v, (int, float)) or isinstance(v, bool)
+                        or not math.isfinite(v) for v in pos)):
+                    raise ValueError(kw + ".offset pos must be three finite numbers")
+                if (not isinstance(quat, list) or len(quat) != 4 or any(
+                        not isinstance(v, (int, float)) or isinstance(v, bool)
+                        or not math.isfinite(v) for v in quat)):
+                    raise ValueError(kw + ".offset quat must be four finite numbers")
+                norm = math.sqrt(sum(float(v) ** 2 for v in quat))
+                if abs(norm - 1.0) > 1e-3:
+                    raise ValueError(kw + ".offset quat must be normalized")
+                key = (kind, target_key,
+                       tuple(float(v) for v in pos), tuple(float(v) for v in quat))
+                for lock in locks:
+                    if (lock["bone"] == bone and lock["start"] < end
+                            and start < lock["end"] and lock["key"] != key):
+                        raise ValueError(
+                            kw + " overlaps a contradictory lock on bone " + bone)
+                locks.append({"bone": bone, "start": start, "end": end, "key": key})
     return scene
 SAFE_AREAS = {"top", "bottom", "left", "right"}
 SAFE_AREA_MAX = 49

@@ -68,3 +68,15 @@
 2026-12-13 MERGE dashboard captions/provenance 81fd25b; cargo 28 passed; G1 partial
 2026-12-13 MERGE dashboard timeline/cost 231545e; cargo 37 passed; G1 verified
 2026-12-18 DESKTOP profile effortLevel/CLAUDE_CODE_EFFORT_LEVEL high; validation fresh Desktop session API output_config.effort=high, model claude-sonnet-5, route customEndpoint; workflow 2 agents 0 errors, isolated worktree cleaned; global settings sha256 80c37d95... unchanged
+2026-12-18 CU01 APPROVE independent security re-review: local-only paid boundary guards direct provider/stage/probe/review paths and defers env load; test_paid_boundary 30 OK (1 skip), test_p7 13 OK, test_video_providers 10 OK, test_long_pipeline 80 OK, test_short_pipeline 42 OK; no paid/network calls
+2026-12-18 CU02 APPROVE independent release review: portable receipt raw-byte/LF/CRLF/index/worktree tests in scripts/tests/test_publish_run.py 44 OK (1 skip); publisher unchanged
+2026-12-18 CU03 APPROVE independent release review: chapter_11 label FY2011 OPERATING CASH OUTFLOW $998M; claims/rights run records; test_claim_labels 7 OK; source dossier hash 4d29cd4a...f00685 matches
+2026-12-18 CU04 APPROVE independent release re-review: versioned shot cache key/registry/vendor/KIT/gpu/workers, atomic validated cache; test_asset_compiler 20 OK (~76s); no production change after first review
+2026-12-18 CU05 offline evidence: contact/schema validation + resolver + deterministic runtime helpers; test_motion_contacts 11 OK, test_cinematic_ir 45 OK, node --check OK; offline joint CSV runs/kodak-short-001/2026-12-18-cu05/joint_samples.csv; no rendered synchronized crops (no GPU/hyperframes run)
+2026-12-18 CU07 APPROVE independent release re-review: profile captions/ASS validation, shot validation, speech substitutions, measured bed trim and duck_db graph, CLI mix/assemble mix reachability; test_shortfilm 24 OK (local ffmpeg only)
+2026-12-18 CU09 APPROVE independent release re-review: release evidence synthetic fixtures and valid publisher receipt; test_release_evidence 13 OK, test_independent_qa_fixtures 5 OK
+2026-12-18 CU11 APPROVE independent release re-review: real-state shot/frame/status/approval projection, confined reads (symlink/non-file/escaping rejected; run_probe gated), stale unknown, drift removal, hidden polling; node interaction 28 passed; cargo 40 passed; local dashboard browser 375x812 scrollWidth=375 and Tab skip-link focus-visible verified; server stopped
+2026-12-18 CU12 SDK gate failed offline/credential-free -> jsonl-fallback retained; test_learning 21 OK; test_git_github_guard 19 OK; no config changes; no live inference
+2026-12-18 FULL pipeline suite from pipelines/blender_kie: python -I -B -m unittest discover -s tests -> Ran 550 tests in 1014.140s, OK (skipped=2)
+2026-12-18 CU07 offline fixture evidence under runs/kodak-short-001/2026-12-18-cu07 (synthetic 2s portrait fixture: ASS, burn crop, ffprobe JSON, dry/mixed excerpts); not a film master
+2026-12-18 CU09 reports under runs/kodak-short-001/2026-12-18-cu09 (manual checklist, fixture qualification); no candidate receipt issued

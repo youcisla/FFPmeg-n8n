@@ -172,6 +172,11 @@ class JanctionBinTests(unittest.TestCase):
 
 
 class UploadTests(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(pipeline, "refuse_paid_execution")
+        self.addCleanup(patcher.stop)
+        patcher.start()
+
     def test_remote_names_are_unique_per_run_and_never_use_shot_ids(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "previz_01.mp4"
@@ -243,6 +248,9 @@ class UploadTests(unittest.TestCase):
 class LedgerTests(unittest.TestCase):
     def setUp(self):
         lp.provider_caps.SPEND_QUALIFICATIONS.clear()
+        patcher = mock.patch.object(pipeline, "refuse_paid_execution")
+        self.addCleanup(patcher.stop)
+        patcher.start()
 
     def test_reserve_commit_and_spend(self):
         ledger = {"entries": []}
@@ -423,6 +431,11 @@ class LedgerTests(unittest.TestCase):
 
 
 class HardeningTests(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(pipeline, "refuse_paid_execution")
+        self.addCleanup(patcher.stop)
+        patcher.start()
+
     def test_nan_budget_is_rejected_before_json_parsing(self):
         with tempfile.TemporaryDirectory() as tmp:
             path = Path(tmp) / "series.json"
@@ -489,6 +502,11 @@ class HardeningTests(unittest.TestCase):
 
 
 class ReviewHardeningTests(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(pipeline, "refuse_paid_execution")
+        self.addCleanup(patcher.stop)
+        patcher.start()
+
     def test_palette_with_trailing_newline_is_rejected_before_spending(self):
         bad = copy.deepcopy(SERIES)
         bad["segments"][0]["palette"]["ground"] = "#112233\n"
@@ -928,6 +946,11 @@ class CheckHelperTests(unittest.TestCase):
 
 
 class MediaCommandTests(unittest.TestCase):
+    def setUp(self):
+        patcher = mock.patch.object(pipeline, "refuse_paid_execution")
+        self.addCleanup(patcher.stop)
+        patcher.start()
+
     def test_tts_error_does_not_echo_the_voice_id_url(self):
         response = mock.Mock(status_code=402, reason="Payment Required")
         response.raise_for_status.side_effect = RuntimeError(

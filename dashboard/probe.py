@@ -25,7 +25,6 @@ import short_pipeline as sp  # noqa: E402
 
 def preflight(series_path=None, provider="janction"):
     """The CLI's own feasibility report; the dashboard only renders it."""
-    lp.load_env_file()
     series = None
     if series_path:
         try:

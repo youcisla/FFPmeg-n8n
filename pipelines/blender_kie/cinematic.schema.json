@@ -107,7 +107,66 @@
               }
             }
           },
-          "asset_scene": {"type": "object"},
+          "asset_scene": {
+            "type": "object",
+            "properties": {
+              "characters": {
+                "type": "array",
+                "items": {
+                  "type": "object",
+                  "properties": {
+                    "contacts": {
+                      "type": "array",
+                      "items": {
+                        "type": "object",
+                        "required": ["kind", "bone", "start", "end", "target", "offset"],
+                        "additionalProperties": false,
+                        "properties": {
+                          "kind": {"enum": ["sole", "grip", "reach"]},
+                          "bone": {"type": "string", "pattern": "^[A-Za-z][A-Za-z0-9_ .-]{0,63}$"},
+                          "start": {"type": "integer", "minimum": 0},
+                          "end": {"type": "integer", "minimum": 1},
+                          "target": {
+                            "oneOf": [
+                              {"$ref": "#/definitions/vector3"},
+                              {"type": "string", "pattern": "^[A-Za-z0-9][A-Za-z0-9_.-]{0,63}$"}
+                            ]
+                          },
+                          "offset": {
+                            "oneOf": [
+                              {
+                                "type": "object",
+                                "required": ["pos", "quat"],
+                                "additionalProperties": false,
+                                "properties": {
+                                  "pos": {"$ref": "#/definitions/vector3"},
+                                  "quat": {
+                                    "type": "array", "minItems": 4, "maxItems": 4,
+                                    "items": {"type": "number"}
+                                  }
+                                }
+                              },
+                              {
+                                "type": "array", "minItems": 7, "maxItems": 7,
+                                "items": {"type": "number"}
+                              }
+                            ]
+                          }
+                        }
+                      }
+                    },
+                    "schedule": {
+                      "type": "object",
+                      "additionalProperties": false,
+                      "properties": {
+                        "blendFrames": {"type": "integer", "minimum": 0, "maximum": 12}
+                      }
+                    }
+                  }
+                }
+              }
+            }
+          },
           "staging": {
             "type": "object",
             "additionalProperties": false,

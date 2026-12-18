@@ -749,7 +749,7 @@ async function pollJob() {
       $('job-status').className = 'badge ' + (data.status === 'succeeded' ? 'local' : 'bad');
       return;
     }
-    S.pollTimer = setTimeout(pollJob, 1200);
+    if (!document.hidden) S.pollTimer = setTimeout(pollJob, 1200);
   } catch (error) { if (token === S.jobToken) $('job-status').textContent = 'log error: ' + error.message; }
 }
 
@@ -764,9 +764,17 @@ async function loadRun() {
       api('/api/assembly?id=' + encodeURIComponent(seriesId) + '&run=' + encodeURIComponent(runId)).catch(() => null),
     ]);
     if (token !== S.runToken || seriesId !== S.current) return;
+    if ((data.id && data.id !== seriesId) || (data.run && data.run !== runId)) {
+      $('run-state').textContent = '';
+      $('run-state-status').textContent = 'run state ignored: id/run drift';
+      return;
+    }
     $('run-state-status').textContent = 'run ' + runId;
     const body = $('run-state'); body.textContent = '';
     const record = data.record || {};
+    const report = data.report || { status: 'unknown', last_update: null, remedy: '' };
+    const reportCurrent = report.status === 'current';
+    const progress = data.progress || {};
     const rows = [
       ['Approved', data.approval ? 'yes ($' + data.approval.approved_budget_usd + ', ' + data.approval.created_at + ')' : 'no approval.json'],
       ['Status', record.status || (data.approval ? 'approved, not started' : '-')],
@@ -774,6 +782,11 @@ async function loadRun() {
       ['Ledger counts', data.ledger_counts ? JSON.stringify(data.ledger_counts) : 'empty'],
       ['Ledger state', (data.ledger_state || record.ledger_state) ? JSON.stringify(data.ledger_state || record.ledger_state) : 'not available'],
       ['Ledger entries', data.ledger_entries != null ? String(data.ledger_entries) : String((data.ledger && data.ledger.entries || []).length)],
+      ['Report', reportCurrent ? 'current' : String(report.status || 'unknown')
+        + (report.last_update ? ' (' + report.last_update + ')' : '')],
+      ['Rendered count', reportCurrent && progress.rendered_count != null ? String(progress.rendered_count) : 'unknown'],
+      ['Accepted count', reportCurrent && progress.accepted_count != null ? String(progress.accepted_count) : 'unknown'],
+      ['Remedy', report.remedy ? String(report.remedy) : '-'],
       ['Final', data.final + (data.final_exists ? ' (present)' : ' (missing)')],
       ['Assembly', (() => {
         const a = assemblyData && assemblyData.assembly;
@@ -790,6 +803,21 @@ async function loadRun() {
       })()],
     ];
     for (const [label, value] of rows) body.append(el('tr', {}, el('td', { text: label }), el('td', { class: 'mono', text: String(value) })));
+    const shots = Array.isArray(data.shots) ? data.shots : [];
+    if (shots.length) {
+      body.append(el('tr', {}, el('td', { text: 'Shot' }),
+        el('td', { class: 'mono', text: 'frame range | state | last update | remedy' })));
+      for (const shot of shots) {
+        const state = reportCurrent ? String(shot.state || 'unknown') : 'unknown';
+        const frames = shot.start_frame != null && shot.end_frame != null
+          ? String(shot.start_frame) + '- ' + String(shot.end_frame) : 'unknown';
+        body.append(el('tr', { class: state === 'unknown' ? 'unknown' : '' },
+          el('td', { class: 'mono', text: String(shot.shot_id == null ? 'unknown' : shot.shot_id) }),
+          el('td', { class: 'mono', text: frames + ' | ' + state }),
+          el('td', { class: 'mono', text: 'updated ' + String(shot.last_update || 'unknown') }),
+          el('td', { class: 'mono', text: String(shot.remedy || '') })));
+      }
+    }
     body.append(el('tr', {}, el('td', { text: 'long-run.json' }), el('td', {}, el('pre', { text: JSON.stringify(record, null, 2).slice(0, 4000) }))));
     renderLedger(data.ledger, runId);
   } catch (error) { $('run-state-status').textContent = 'error: ' + error.message; }

@@ -21,7 +21,7 @@ function makeNode() {
 const nodes = new Map();
 const document = {
   getElementById(id) { if (!nodes.has(id)) nodes.set(id, makeNode()); return nodes.get(id); },
-  createElement() { return makeNode(); },
+  createElement(tag) { const node = makeNode(); node.tag = tag; return node; },
   querySelector() { return null; },
   querySelectorAll() { return []; },
   body: { innerText: '' },
@@ -298,4 +298,108 @@ assert.equal(promoteBody.clip, 'C:/tmp/clip.mp4');
 assert.equal(promoteBody.usd, 0.36);
 assert.equal(promoteBody.cap, 1);
 
-console.log('interaction tests: 23 passed');
+const textOf = (node) => {
+  let out = String(node.textContent || '');
+  for (const child of node._appended || []) out += ' ' + textOf(child);
+  return out;
+};
+const hasTag = (node, tag) => {
+  if (node.tag === tag) return true;
+  return (node._appended || []).some((child) => hasTag(child, tag));
+};
+const loadRunFixture = async (stateResponse, assemblyResponse = { assembly: null, provenance: null }) => {
+  const body = document.getElementById('run-state');
+  body.textContent = '';
+  body._appended = [];
+  const base = pending.length;
+  run("S.current='C'; S.model={run_id:'run-9'}; document.getElementById('target-run').value=''; loadRun();");
+  await tick();
+  assert.ok(pending.length >= base + 2, 'run-state and assembly requests issued');
+  respond(base, stateResponse);
+  respond(base + 1, assemblyResponse);
+  await tick();
+  await tick();
+  return body;
+};
+
+// 24. Stale or missing report displays unknown and renders payloads as text only.
+{
+  const body = await loadRunFixture({
+    id: 'C', run: 'run-9',
+    report: { status: 'stale', last_update: null, remedy: '<img src=x onerror=alert(1)>' },
+    progress: { rendered_count: 99, accepted_count: 98 },
+    shots: [{ shot_id: '../escape', start_frame: 0, end_frame: 48, state: 'cached',
+              last_update: null, remedy: '<script>alert(1)</script>' }],
+  });
+  const text = textOf(body);
+  assert.match(document.getElementById('run-state-status').textContent, /run run-9/);
+  assert.ok(text.includes('stale'), 'stale report state shown');
+  assert.ok(!text.includes(' 99 ') && !text.includes(' 98 '), 'stale counts not shown as success');
+  assert.match(text, /Rendered count\s+unknown/);
+  assert.match(text, /Accepted count\s+unknown/);
+  assert.ok(text.includes('../escape'), 'traversal text shown as literal text');
+  assert.ok(text.includes('updated unknown'), 'missing timestamp renders unknown');
+  assert.ok(text.includes('<script>alert(1)</script>'), 'HTML payload rendered as text');
+  assert.ok(!hasTag(body, 'button'), 'no spend/publish/retry button rendered');
+}
+
+// 25. Current report exposes separate rendered and accepted counts from the fixture.
+{
+  const body = await loadRunFixture({
+    id: 'C', run: 'run-9',
+    report: { status: 'current', last_update: '2026-12-18T12:00:00Z', remedy: '' },
+    progress: { rendered_count: 2, accepted_count: 1 },
+    shots: [
+      { shot_id: 'k01', start_frame: 0, end_frame: 48, state: 'cached',
+        last_update: '2026-12-18T11:59:00Z', remedy: '' },
+      { shot_id: 'k02', start_frame: 48, end_frame: 96, state: 'reviewed',
+        last_update: '2026-12-18T12:00:00Z', remedy: 'accepted by Q' },
+    ],
+  });
+  const text = textOf(body);
+  assert.match(text, /Rendered count\s+2/);
+  assert.match(text, /Accepted count\s+1/);
+  assert.match(text, /k01\s+0- 48 \| cached/);
+  assert.match(text, /k02\s+48- 96 \| reviewed/);
+  assert.ok(text.includes('updated 2026-12-18T11:59:00Z'));
+  assert.ok(text.includes('accepted by Q'));
+}
+
+// 26. Projection is removed when the response drifts to another id or run.
+{
+  const body = await loadRunFixture({
+    id: 'OTHER', run: 'run-9',
+    report: { status: 'current' }, progress: { rendered_count: 1, accepted_count: 1 },
+    shots: [{ shot_id: 'k01', start_frame: 0, end_frame: 48, state: 'reviewed' }],
+  });
+  assert.match(document.getElementById('run-state-status').textContent, /drift/);
+  assert.equal(textOf(body).trim(), '');
+}
+
+// 27. Hidden document schedules no extra polling.
+{
+  document.hidden = true;
+  run("S.job='job-1'; S.jobToken=7; S.offset=0; if (S.pollTimer) clearTimeout(S.pollTimer); S.pollTimer=null; pollJob();");
+  await tick();
+  const jobIndex = pending.length - 1;
+  respond(jobIndex, { status: 'running', log: '', next: 1 });
+  await tick();
+  assert.equal(run('S.pollTimer'), null);
+  document.hidden = false;
+}
+
+// 28. Layout and accessibility guards for narrow screens and keyboard focus.
+assert.ok(html.includes('name="viewport"'));
+assert.ok(html.includes(':focus-visible'));
+assert.ok(html.includes('.card{overflow-x:auto}'));
+assert.ok(html.includes('table{width:100%;max-width:100%'));
+assert.ok(html.includes('overflow-wrap:anywhere'));
+assert.ok(html.includes('box-sizing:border-box'));
+const buttons = [...html.matchAll(/<button\b[^>]*>([\s\S]*?)<\/button>/g)];
+for (const match of buttons) {
+  const label = match[1].replace(/<[^>]+>/g, '').trim();
+  assert.ok(label.length > 0 || /aria-label=/.test(match[0]), 'button needs an accessible label');
+}
+assert.ok(!/min-width:\s*(?:3[89]\d|[4-9]\d\d)px/.test(html), 'no fixed width above 375px');
+
+console.log('interaction tests: 28 passed');

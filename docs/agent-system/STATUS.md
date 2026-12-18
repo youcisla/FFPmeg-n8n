@@ -141,3 +141,25 @@ endpoint. Native subagent (`claude-code-guide` + project `architect`), Workflow 
 0 errors), and worktree isolation/cleanup verified; loops/scheduled-task surface present;
 advisor not active in this deployment; full app-restart `/resume` UI not exercised.
 Record: `docs/agent-system/DESKTOP-ENGINEERING-PROFILE.md`.
+
+## Plan 2 (2026-12-18)
+
+| Task | Status | Evidence |
+|---|---|---|
+| CU01 paid boundary | verified (independent security re-review APPROVE) | `tests/test_paid_boundary.py` 30 OK; direct provider/stage/probe/CLI env guards |
+| CU02 portable evidence | verified (independent release review APPROVE) | `scripts/tests/test_publish_run.py` 44 OK (1 skip); strict raw-byte/LF checks |
+| CU03 sourced graphic | verified (independent release review APPROVE) | chapter_11 label FY2011 OPERATING CASH OUTFLOW $998M; claims/rights; `test_claim_labels.py` 7 OK |
+| CU04 cache integrity | verified (independent release review APPROVE) | versioned key/registry/vendor/KIT/GPU/workers, atomic validated cache; `test_asset_compiler.py` 20 OK |
+| CU05 deterministic motion | verified (independent release review APPROVE, residual limitations documented) | contacts/schedule schema/validation, deterministic runtime sampling, pure-JS seek tests, offline joint CSV; rendered crops not produced |
+| CU06 directed benchmark | in progress/partial | fresh run episode copied from U shots for A/B; no fresh render or independent visual/narrative acceptance yet |
+| CU07 profile-aware post | verified (independent release review APPROVE) | `test_shortfilm.py` 24 OK; portrait/landscape ASS, glyph wrapping, caption/shot validation, measured mix/CLI |
+| CU08 render trial | not executed | requires CU06 frozen run and measured trials; no benchmark claim |
+| CU09 independent controls | verified (independent release review APPROVE) | `test_release_evidence.py` 13 OK; `test_independent_qa_fixtures.py` 5 OK; publisher-valid receipt |
+| CU10 editorial delivery | not executed | requires accepted short/chapter builds and audience/viewer evidence; no expanded media or audience claim |
+| CU11 operator parity | verified (independent release review APPROVE) | `main.rs` projection/confined reads; node 28 passed; cargo 40 passed; local 375px/Tab browser check |
+| CU12 H/L handoff | verified fallback | SDK gate failed offline/credential-free; jsonl fallback retained; `test_learning.py` 21 OK; `test_git_github_guard.py` 19 OK |
+
+Plan 2 constraints held locally: $0 paid media/narration/cloud spend, no live provider calls,
+no config/global changes, no publishing. Full pipeline suite passed: 550 tests OK (2 skipped,
+1014.14s). Dashboard cargo 40 passed and node interaction 28 passed. Publisher `check` baseline
+remains blocked by the pre-existing absent manifest and legacy tracked run paths until migration/promotion is executed through `scripts/publish_run.py`.

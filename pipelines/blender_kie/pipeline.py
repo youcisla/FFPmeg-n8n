@@ -31,6 +31,17 @@ STYLE_SUFFIX = (
 )
 
 
+class PaidExecutionDisabled(RuntimeError):
+    """Live paid provider execution is disabled by the local-only $0 boundary."""
+
+
+def refuse_paid_execution(scope="paid provider call"):
+    raise PaidExecutionDisabled(
+        f"{scope} refused: FFPmeg-n8n is local-only at $0; "
+        "no paid provider calls are authorized"
+    )
+
+
 def compose_prompt(spec):
     parts = [spec["prompt"].strip()]
 
@@ -152,6 +163,7 @@ def _request():
 
 
 def upload_to_kie(path, key, remote_name=None):
+    refuse_paid_execution("KIE upload")
     requests = _request()
     name = remote_name or Path(path).name
     with open(path, "rb") as handle:
@@ -170,6 +182,7 @@ def upload_to_kie(path, key, remote_name=None):
 
 
 def create_task(payload, key):
+    refuse_paid_execution("KIE task creation")
     requests = _request()
     response = requests.post(
         KIE_API + "/jobs/createTask",
@@ -185,6 +198,7 @@ def create_task(payload, key):
 
 
 def poll_task(task_id, key, timeout=900, interval=5):
+    refuse_paid_execution("KIE task polling")
     requests = _request()
     deadline = time.time() + timeout
     while time.time() < deadline:
@@ -215,6 +229,7 @@ def poll_task(task_id, key, timeout=900, interval=5):
 
 
 def download(url, destination):
+    refuse_paid_execution("KIE artifact download")
     requests = _request()
     with requests.get(url, stream=True, timeout=600) as response:
         response.raise_for_status()

@@ -321,7 +321,8 @@ class ThreeJsPrevizTests(unittest.TestCase):
             rejected = lp.TtsRejected(
                 "ElevenLabs TTS failed: HTTP 402 Payment Required", 402)
             with mock.patch.object(lp, "elevenlabs_remaining", return_value=10000), \
-                    mock.patch.object(lp, "elevenlabs_tts", side_effect=rejected):
+                    mock.patch.object(lp, "elevenlabs_tts", side_effect=rejected), \
+                    mock.patch.object(lp.pipeline, "refuse_paid_execution"):
                 with self.assertRaises(lp.TtsRejected):
                     lp.stage_voice(run, series, approval, run / "ledger.json", "key")
             ledger = json.loads((run / "ledger.json").read_text(encoding="utf8"))
@@ -342,7 +343,8 @@ class ThreeJsPrevizTests(unittest.TestCase):
                 "ElevenLabs TTS failed: HTTP 402 Payment Required", 402)
             ledger_path = run / "ledger.json"
             with mock.patch.object(lp, "elevenlabs_remaining", return_value=100000), \
-                    mock.patch.object(lp, "elevenlabs_tts", side_effect=rejected):
+                    mock.patch.object(lp, "elevenlabs_tts", side_effect=rejected), \
+                    mock.patch.object(lp.pipeline, "refuse_paid_execution"):
                 with self.assertRaises(lp.TtsRejected):
                     lp.stage_voice(run, series, approval, ledger_path, "key")
             first = json.loads(ledger_path.read_text(encoding="utf8"))
@@ -359,7 +361,8 @@ class ThreeJsPrevizTests(unittest.TestCase):
             with mock.patch.object(lp, "elevenlabs_remaining", return_value=100000), \
                     mock.patch.object(lp, "elevenlabs_tts", side_effect=fake_tts), \
                     mock.patch.object(lp, "ffprobe", return_value={"duration": 10.0}), \
-                    mock.patch.object(lp, "mean_volume", return_value=-20.0):
+                    mock.patch.object(lp, "mean_volume", return_value=-20.0), \
+                    mock.patch.object(lp.pipeline, "refuse_paid_execution"):
                 lp.stage_voice(run, series, approval, ledger_path, "key")
 
             retry_key = f"{run_uuid}-tts-01-a2"

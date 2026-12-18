@@ -11,7 +11,9 @@ is offline: ffmpeg, the frozen timeline contract and the repo media gate only.
 """
 
 import json
+import math
 import os
+import re
 import shutil
 import subprocess
 import sys
@@ -90,8 +92,80 @@ def _kokoro_tts(text, wav, voice, speed, npx=None):
         raise SystemExit(f"kokoro tts failed: {result.stderr[-400:]}")
 
 
+_ONES = ("zero", "one", "two", "three", "four", "five", "six", "seven", "eight",
+         "nine", "ten", "eleven", "twelve", "thirteen", "fourteen", "fifteen",
+         "sixteen", "seventeen", "eighteen", "nineteen")
+_TENS = ("", "", "twenty", "thirty", "forty", "fifty", "sixty", "seventy", "eighty", "ninety")
+
+
+def _below_thousand_words(value):
+    if value < 20:
+        return _ONES[value]
+    if value < 100:
+        tens, rest = divmod(value, 10)
+        return _TENS[tens] + ("-" + _ONES[rest] if rest else "")
+    hundreds, rest = divmod(value, 100)
+    out = _ONES[hundreds] + " hundred"
+    return out + (" " + _below_thousand_words(rest) if rest else "")
+
+
+def _integer_words(value):
+    if value == 0:
+        return "zero"
+    names = ((1_000_000_000, "billion"), (1_000_000, "million"), (1_000, "thousand"))
+    groups = []
+    for scale, name in names:
+        count, value = divmod(value, scale)
+        if count:
+            groups.append(_below_thousand_words(count) + " " + name)
+    if value:
+        groups.append(_below_thousand_words(value))
+    return " ".join(groups)
+
+
+def _year_words(year):
+    value = int(year)
+    if value == 2000:
+        return "two thousand"
+    if 2000 < value < 2010:
+        return "two thousand " + _ONES[value - 2000]
+    if 1900 <= value < 2000:
+        century = "nineteen"
+    else:
+        century = _below_thousand_words(value // 100)
+    remainder = value % 100
+    if remainder == 0:
+        return century + " hundred"
+    if remainder < 10:
+        return century + " oh " + _ONES[remainder]
+    return century + " " + _below_thousand_words(remainder)
+
+
+def speech_input(text):
+    """Pronunciation substitutions for speech only; captions keep the approved text."""
+    out = re.sub(r"\bSasson\b", "Sass-on", text)
+    out = re.sub(r"\bFY\s*((?:19|20)\d{2})\b",
+                 lambda match: "fiscal year " + _year_words(match.group(1)), out)
+
+    def year(match):
+        return _year_words(match.group(0))
+
+    out = re.sub(r"\b(?:19|20)\d{2}\b", year, out)
+
+    def money(match):
+        amount = int(match.group(1).replace(",", ""))
+        scale = match.group(2)
+        words = _integer_words(amount)
+        if scale:
+            words += " " + scale
+        return words + " dollars"
+
+    return re.sub(r"\$([0-9][0-9,]*)(?:\s*(thousand|million|billion))?", money, out,
+                  flags=re.I)
+
+
 def build_narration(run_dir, piper=None, voice=None, length_scale=1.06, sentence_silence=0.30,
-                    gap=0.60, total=None, backend="piper", speed=1.0):
+                    gap=0.60, total=None, backend="piper", speed=0.92):
     """Synthesize each beat locally and lay them out, keeping existing beat starts."""
     run_dir = Path(run_dir)
     doc = json.loads((run_dir / "script.json").read_text(encoding="utf8"))
@@ -103,18 +177,22 @@ def build_narration(run_dir, piper=None, voice=None, length_scale=1.06, sentence
     npx = shutil.which("npx") or shutil.which("npx.cmd") or "npx"
     cache_path = run_dir / "narration_cache.json"
     cache = json.loads(cache_path.read_text(encoding="utf8")) if cache_path.exists() else {}
+    if backend == "kokoro" and not voice:
+        voice = "am_adam"
     for beat in doc["beats"]:
         wav = out / f"{beat['beat_id']}.wav"
-        key = {"text": beat["text"], "backend": backend, "voice": voice, "speed": speed}
+        spoken = speech_input(beat["text"])
+        key = {"text": beat["text"], "speech_text": spoken, "backend": backend,
+               "voice": voice, "speed": speed}
         if wav.exists() and cache.get(beat["beat_id"]) == key:
             durations[beat["beat_id"]] = _duration(wav)
             continue
         if backend == "kokoro":
-            _kokoro_tts(beat["text"], wav, voice, speed, npx)
+            _kokoro_tts(spoken, wav, voice, speed, npx)
         else:
             subprocess.run([str(piper), "--model", str(voice), "--length_scale", str(length_scale),
                             "--sentence_silence", str(sentence_silence), "--output_file", str(wav)],
-                           input=beat["text"].encode("utf8"), check=True,
+                           input=spoken.encode("utf8"), check=True,
                            stdout=subprocess.DEVNULL, stderr=subprocess.DEVNULL)
         cache[beat["beat_id"]] = key
         cache_path.write_text(json.dumps(cache, indent=1), encoding="utf8")
@@ -335,20 +413,69 @@ def align_words(run_dir, model_name="small.en"):
     return doc
 
 
+DEFAULT_WIDTH = 1080
+DEFAULT_HEIGHT = 1920
+PORTRAIT_MARGIN = 220
+LANDSCAPE_MARGIN = 48
+
+
+def _episode_profile(run_dir):
+    width, height = DEFAULT_WIDTH, DEFAULT_HEIGHT
+    episode = Path(run_dir) / "episode.json"
+    if episode.exists():
+        data = json.loads(episode.read_text(encoding="utf8"))
+        width = int(data.get("width", width))
+        height = int(data.get("height", height))
+    if width <= 0 or height <= 0:
+        raise ValueError("episode raster must be positive")
+    portrait = height >= width
+    margin = PORTRAIT_MARGIN if portrait else LANDSCAPE_MARGIN
+    return {"width": width, "height": height, "portrait": portrait,
+            "margin_lr": margin, "margin_v": margin,
+            "font_px": 54 if portrait else 42}
+
+
 def _style_override(ass_text, width, height):
     """The frozen contract fixes structure, not type size. Vertical needs 62px."""
+    portrait = height >= width
+    margin = PORTRAIT_MARGIN if portrait else LANDSCAPE_MARGIN
     out = []
     for line in ass_text.splitlines():
         if line.startswith("Style: Default,"):
             fields = line.split(",")
-            fields[2] = "54" if height > width else "42"
+            fields[2] = "54" if portrait else "42"
             fields[7] = "-1"
             fields[15] = "3"
             fields[16] = "0"
-            fields[21] = "220" if height > width else "48"
+            fields[19] = str(margin)
+            fields[20] = str(margin)
+            fields[21] = str(margin)
             line = ",".join(fields)
         out.append(line)
     return "\n".join(out) + "\n"
+
+
+def _glyph_factor(ch):
+    if ch == " ":
+        return 0.28
+    if ch in "ilI.,:;'|!":
+        return 0.28
+    if ch in "ftjr()-":
+        return 0.36
+    if ch in "mwMW":
+        return 0.88
+    if ch.isupper():
+        return 0.68
+    if ch.isdigit() or ch == "$":
+        return 0.58
+    return 0.54
+
+
+def measure_text_width(text, font_px):
+    """Conservative deterministic Arial-like advance width in pixels."""
+    if font_px <= 0:
+        raise ValueError("font_px must be positive")
+    return round(sum(_glyph_factor(ch) * font_px for ch in text), 3)
 
 
 def _wrap(text, limit):
@@ -367,7 +494,6 @@ def _wrap(text, limit):
 
 def _groups(text, limit):
     """Split text into balanced chunks that each wrap to at most two lines."""
-    import math
     words = text.split()
     if len(words) <= 1:
         return [" ".join(words)]
@@ -392,32 +518,204 @@ def _groups(text, limit):
     return out
 
 
-def refit_for_burn(cues, limit=30):
+def _wrap_width(text, max_width_px, font_px):
+    lines, cur = [], ""
+    for word in text.split():
+        candidate = (cur + " " + word).strip()
+        if cur and measure_text_width(candidate, font_px) > max_width_px:
+            lines.append(cur)
+            cur = word
+        else:
+            cur = candidate
+    if cur:
+        lines.append(cur)
+    return lines
+
+
+def _groups_width(text, max_width_px, font_px):
+    """Split text into balanced chunks that each wrap to at most two lines by width."""
+    words = text.split()
+    if len(words) <= 1:
+        return [" ".join(words)]
+    if len(_wrap_width(text, max_width_px, font_px)) <= 2:
+        return [text]
+    total = measure_text_width(text, font_px)
+    target = total / 2
+    best_index, best_delta, running = 1, None, 0.0
+    for index in range(1, len(words)):
+        running = measure_text_width(" ".join(words[:index]), font_px)
+        delta = abs(running - target)
+        if best_delta is None or delta < best_delta:
+            best_index, best_delta = index, delta
+    left = " ".join(words[:best_index])
+    right = " ".join(words[best_index:])
+    return _groups_width(left, max_width_px, font_px) + _groups_width(right, max_width_px, font_px)
+
+
+def refit_for_burn(cues, limit=30, max_width_px=None, font_px=None):
     """Split cues so every burned caption is at most two lines at the delivery font size."""
+    use_width = max_width_px is not None and font_px is not None
+
+    def units(text):
+        return measure_text_width(text, font_px) if use_width else len(text)
+
+    def split(text):
+        if use_width:
+            return _groups_width(text, max_width_px, font_px)
+        return _groups(text, limit)
+
+    def wrap(text):
+        if use_width:
+            return _wrap_width(text, max_width_px, font_px)
+        return _wrap(text, limit)
+
     out = []
     for cue in cues:
-        groups = _groups(" ".join(cue["lines"]), limit)
+        groups = split(" ".join(cue["lines"]))
         start, end = int(cue["start_frame"]), int(cue["end_frame"])
         span = end - start
-        total = sum(len(g) for g in groups) or 1
+        total = sum(units(g) for g in groups) or 1
         bounds = [start]
         consumed = 0
         for group in groups[:-1]:
-            consumed += len(group)
+            consumed += units(group)
             bounds.append(start + round(span * consumed / total))
         bounds.append(end)
         for index in range(1, len(bounds) - 1):
             bounds[index] = max(bounds[index], bounds[index - 1] + 2)
         for group, a, b in zip(groups, bounds, bounds[1:]):
-            out.append({"start_frame": a, "end_frame": b, "lines": _wrap(group, limit)})
+            out.append({"start_frame": a, "end_frame": b, "lines": wrap(group)})
     for previous, current in zip(out, out[1:]):
         if current["start_frame"] < previous["end_frame"]:
             raise SystemExit("refit produced overlapping cues")
     return out
 
 
+def _parse_ass_time(value):
+    match = re.fullmatch(r"\s*(\d+):(\d{2}):(\d{2})\.(\d{2})\s*", value)
+    if not match:
+        raise ValueError("malformed ASS timestamp: " + repr(value))
+    hours, minutes, seconds, centis = (int(part) for part in match.groups())
+    return ((hours * 60 + minutes) * 60 + seconds) * 100 + centis
+
+
+def parse_ass_dialogues(ass_text):
+    cues = []
+    for line in ass_text.splitlines():
+        if not line.startswith("Dialogue:"):
+            continue
+        parts = line.split(",", 9)
+        if len(parts) != 10:
+            raise ValueError("malformed ASS Dialogue line")
+        raw = parts[9]
+        plain = re.sub(r"\{[^}]*\}", " ", raw).replace("\\N", " ").replace("\\n", " ")
+        words = re.findall(r"[a-z0-9$]+", plain.lower())
+        cues.append({"start_cs": _parse_ass_time(parts[1]), "end_cs": _parse_ass_time(parts[2]),
+                     "text": raw, "words": words})
+    return cues
+
+
+def _caption_words(text):
+    return re.findall(r"[a-z0-9$]+", str(text).lower())
+
+
+def profile_errors(ass_text, width, height):
+    errors = []
+    res_x = re.search(r"^PlayResX:\s*(\d+)\s*$", ass_text, re.M)
+    res_y = re.search(r"^PlayResY:\s*(\d+)\s*$", ass_text, re.M)
+    if not res_x or int(res_x.group(1)) != width:
+        errors.append(f"ASS PlayResX must be {width}")
+    if not res_y or int(res_y.group(1)) != height:
+        errors.append(f"ASS PlayResY must be {height}")
+    portrait = height >= width
+    margin = PORTRAIT_MARGIN if portrait else LANDSCAPE_MARGIN
+    font_px = 54 if portrait else 42
+    style = next((line for line in ass_text.splitlines()
+                  if line.startswith("Style: Default,")), None)
+    if style is None:
+        errors.append("ASS Default style missing")
+    else:
+        fields = style.split(",")
+        if len(fields) < 22:
+            errors.append("ASS Default style malformed")
+        else:
+            if fields[2] != str(font_px):
+                errors.append(f"ASS font size must be {font_px} for {width}x{height}")
+            if fields[21] != str(margin):
+                errors.append(f"ASS MarginV must be {margin} for {width}x{height}")
+            if fields[19] != str(margin) or fields[20] != str(margin):
+                errors.append(f"ASS MarginL/R must be {margin} for {width}x{height}")
+    return errors
+
+
+def validate_ass_profile(ass_text, width, height):
+    errors = profile_errors(ass_text, width, height)
+    if errors:
+        raise ValueError("; ".join(errors))
+
+
+def validate_ass_captions(ass_text, transcript_beats, timeline_beats=None, tolerance_cs=6):
+    """Compare decoded ASS words and cue boundaries to the approved transcript."""
+    errors = []
+    try:
+        cues = parse_ass_dialogues(ass_text)
+    except ValueError as error:
+        return [str(error)]
+    if not cues:
+        return ["ASS contains no Dialogue cues"]
+    previous_end = -1
+    for index, cue in enumerate(cues, start=1):
+        if cue["start_cs"] >= cue["end_cs"]:
+            errors.append(f"cue {index} has non-positive duration")
+        if previous_end >= 0 and cue["start_cs"] < previous_end:
+            errors.append(f"cue {index} overlaps the previous cue")
+        if not cue["words"]:
+            errors.append(f"cue {index} has no words")
+        previous_end = cue["end_cs"]
+    expected = []
+    for beat in transcript_beats:
+        expected.extend(_caption_words(beat.get("text", "")))
+    actual = [word for cue in cues for word in cue["words"]]
+    if actual != expected:
+        errors.append(
+            f"caption words differ from approved transcript "
+            f"(captions {len(actual)} words, transcript {len(expected)})")
+    if timeline_beats is not None:
+        windows = []
+        for beat in timeline_beats:
+            words = _caption_words(beat.get("text", ""))
+            if not words:
+                continue
+            start_cs = round(int(beat["start_frame"]) * 100 / FPS)
+            end_cs = round(int(beat["end_frame"]) * 100 / FPS)
+            windows.append((beat.get("beat_id"), start_cs, end_cs, words))
+        for index, cue in enumerate(cues, start=1):
+            if not any(cue["start_cs"] >= start - tolerance_cs
+                       and cue["end_cs"] <= end + tolerance_cs
+                       for _bid, start, end, _words in windows):
+                errors.append(
+                    f"cue {index} [{cue['start_cs']}cs-{cue['end_cs']}cs] falls outside "
+                    "the approved beat boundaries")
+        for beat_id, start, end, words in windows:
+            assigned = [cue for cue in cues
+                        if cue["start_cs"] >= start - tolerance_cs
+                        and cue["end_cs"] <= end + tolerance_cs]
+            if not assigned:
+                errors.append(f"beat {beat_id} has no burned caption")
+                continue
+            if abs(assigned[0]["start_cs"] - start) > tolerance_cs:
+                errors.append(f"cue starts outside the approved beat boundaries for {beat_id}")
+            if abs(assigned[-1]["end_cs"] - end) > tolerance_cs:
+                errors.append(f"cue ends outside the approved beat boundaries for {beat_id}")
+            beat_actual = [word for cue in assigned for word in cue["words"]]
+            if beat_actual != words:
+                errors.append(f"beat {beat_id} caption words differ from approved transcript")
+    return errors
+
+
 def build_captions(run_dir):
     run_dir = Path(run_dir)
+    profile = _episode_profile(run_dir)
     doc = json.loads((run_dir / "cinematic_timeline.json").read_text(encoding="utf8"))
     cues = timeline.build_cues(doc)
     (run_dir / "subtitles.srt").write_text(timeline.to_srt(cues, FPS_RATIONAL), encoding="utf8")
@@ -425,11 +723,22 @@ def build_captions(run_dir):
     # caption is balanced and never a stray one-word line.
     beat_cues = [{"start_frame": b["start_frame"], "end_frame": b["end_frame"], "lines": [b["text"]]}
                  for b in doc["beats"] if b["text"]]
-    burn = refit_for_burn(beat_cues)
-    ass = timeline.to_ass(burn, FPS_RATIONAL, width=1080, height=1920, margin_v=220)
-    (run_dir / "subtitles.ass").write_text(_style_override(ass, 1080, 1920), encoding="utf8")
+    max_width = profile["width"] - 2 * profile["margin_lr"]
+    burn = refit_for_burn(beat_cues, max_width_px=max_width, font_px=profile["font_px"])
+    ass = timeline.to_ass(burn, FPS_RATIONAL, width=profile["width"], height=profile["height"],
+                          margin_lr=profile["margin_lr"], margin_v=profile["margin_v"])
+    styled = _style_override(ass, profile["width"], profile["height"])
+    validate_ass_profile(styled, profile["width"], profile["height"])
+    script_path = run_dir / "script.json"
+    if script_path.exists():
+        script = json.loads(script_path.read_text(encoding="utf8"))
+        transcript = script.get("beats") or [b for b in doc["beats"] if b["text"]]
+        caption_errors = validate_ass_captions(styled, transcript, doc["beats"])
+        if caption_errors:
+            raise SystemExit("captions invalid: " + "; ".join(caption_errors))
+    (run_dir / "subtitles.ass").write_text(styled, encoding="utf8")
     gaps = timeline.gaps(doc)
-    return {"cues": cues, "gaps": gaps}
+    return {"cues": cues, "gaps": gaps, "profile": profile}
 
 
 def _concat(run_dir, shot_paths, out_path, expected_frames):
@@ -485,23 +794,276 @@ def _episode_shots(run_dir):
     return shortfilm.SHOTS
 
 
-def assemble(run_dir):
+def _parse_rate(value):
+    if isinstance(value, (int, float)) and not isinstance(value, bool):
+        return float(value)
+    if isinstance(value, str) and "/" in value:
+        numerator, denominator = value.split("/", 1)
+        try:
+            top, bottom = float(numerator), float(denominator)
+        except ValueError:
+            return None
+        return top / bottom if bottom else None
+    return None
+
+
+def _probe_shot(path):
+    data = _ffprobe_json(
+        path,
+        "stream=codec_type,nb_read_frames,width,height,r_frame_rate,avg_frame_rate")
+    streams = [s for s in data.get("streams", []) if s.get("codec_type") == "video"]
+    if len(streams) != 1:
+        raise ValueError("expected one video stream")
+    stream = streams[0]
+    rates = [rate for rate in (
+        _parse_rate(stream.get("r_frame_rate")), _parse_rate(stream.get("avg_frame_rate")))
+        if rate is not None and rate > 0]
+    if not rates or max(rates) - min(rates) > 1e-3:
+        raise ValueError("mixed or missing frame rates")
+    return {"frames": int(stream["nb_read_frames"]), "width": int(stream["width"]),
+            "height": int(stream["height"]), "fps": rates[0]}
+
+
+def validate_shot_intervals(shots):
+    errors = []
+    cursor = 0
+    for shot in shots:
+        shot_id = shot.get("shot_id", "?")
+        start, end = int(shot["start"]), int(shot["end"])
+        if end <= start:
+            errors.append(f"{shot_id} has non-positive frame interval {start}-{end}")
+        if start != cursor:
+            errors.append(f"{shot_id} interval starts at {start}, expected {cursor} "
+                          "(gap or overlap)")
+        cursor = end
+    return errors
+
+
+def validate_shot_probes(shots, probes, width=None, height=None, fps=FPS):
+    errors = []
+    total = 0
+    for shot, info in zip(shots, probes):
+        shot_id = shot.get("shot_id", "?")
+        expected_frames = int(shot["end"]) - int(shot["start"])
+        if info["frames"] != expected_frames:
+            errors.append(f"{shot_id} has {info['frames']} frames, expected {expected_frames}")
+        if width is not None and (info["width"], info["height"]) != (width, height):
+            errors.append(f"{shot_id} raster {info['width']}x{info['height']} "
+                          f"does not match declared {width}x{height}")
+        if abs(info["fps"] - fps) > 0.01:
+            errors.append(f"{shot_id} fps {info['fps']} does not match {fps}")
+        total += info["frames"]
+    expected_total = sum(int(s["end"]) - int(s["start"]) for s in shots)
+    if total != expected_total:
+        errors.append(f"total frames {total} do not match declared {expected_total}")
+    return errors
+
+
+def _validate_renders(run_dir, specs, paths, width=None, height=None, fps=FPS):
+    errors = validate_shot_intervals(specs)
+    probes = []
+    for path in paths:
+        try:
+            probes.append(_probe_shot(path))
+        except Exception as error:  # noqa: BLE001 - report every bad shot
+            errors.append(f"{path.name}: {error}")
+    if len(probes) == len(specs):
+        errors.extend(validate_shot_probes(specs, probes, width, height, fps))
+        timeline_path = Path(run_dir) / "cinematic_timeline.json"
+        if timeline_path.exists():
+            doc = json.loads(timeline_path.read_text(encoding="utf8"))
+            declared = (doc.get("project") or {}).get("total_frames")
+            actual = sum(info["frames"] for info in probes)
+            if declared is not None and int(declared) != actual:
+                errors.append(f"timeline total {declared} does not match rendered {actual}")
+    if errors:
+        raise SystemExit("shot validation failed: " + "; ".join(errors))
+    return [info["frames"] for info in probes]
+
+
+def inspect_decoded_burn(run_dir, tolerance_cs=6):
     run_dir = Path(run_dir)
-    shots = [run_dir / "renders" / f"{s['shot_id']}.mp4" for s in _episode_shots(run_dir)]
+    profile = _episode_profile(run_dir)
+    ass_path = run_dir / "subtitles.ass"
+    captioned = run_dir / "final_captioned.mp4"
+    errors = []
+    if not ass_path.exists():
+        errors.append("subtitles.ass missing")
+    if not captioned.exists():
+        errors.append("final_captioned.mp4 missing")
+    if errors:
+        raise SystemExit("burned caption validation failed: " + "; ".join(errors))
+    ass_text = ass_path.read_text(encoding="utf8")
+    errors.extend(profile_errors(ass_text, profile["width"], profile["height"]))
+    doc = json.loads((run_dir / "cinematic_timeline.json").read_text(encoding="utf8"))
+    beats = [b for b in doc.get("beats", []) if b.get("text")]
+    errors.extend(validate_ass_captions(ass_text, beats, doc.get("beats"), tolerance_cs))
+    info = None
+    try:
+        info = _probe_shot(captioned)
+    except Exception as error:  # noqa: BLE001
+        errors.append(f"final_captioned.mp4 probe failed: {error}")
+    if info is not None:
+        if (info["width"], info["height"]) != (profile["width"], profile["height"]):
+            errors.append(f"final_captioned raster {info['width']}x{info['height']} "
+                          f"does not match {profile['width']}x{profile['height']}")
+        if abs(info["fps"] - FPS) > 0.01:
+            errors.append(f"final_captioned fps {info['fps']} does not match {FPS}")
+        expected_frames = (doc.get("project") or {}).get("total_frames")
+        if expected_frames is not None and info["frames"] != int(expected_frames):
+            errors.append(f"final_captioned frames {info['frames']} do not match "
+                          f"timeline {expected_frames}")
+    ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
+    decoded = subprocess.run(
+        [ffmpeg, "-v", "error", "-xerror", "-i", str(captioned), "-f", "null", "-"],
+        capture_output=True, text=True)
+    if decoded.returncode != 0 or decoded.stderr.strip():
+        errors.append("final_captioned decode failed: " + decoded.stderr.strip()[:200])
+    if errors:
+        raise SystemExit("burned caption validation failed: " + "; ".join(errors))
+    return {"cues": len(parse_ass_dialogues(ass_text)),
+            "frames": info["frames"] if info else None,
+            "width": profile["width"], "height": profile["height"], "decoded": True}
+
+
+SAMPLE_RATE = 48000
+
+
+def validate_mix_levels(speech_db, bed_db, duck_db=6.0):
+    errors = []
+    if speech_db - bed_db < 18.0:
+        errors.append("bed must start at least 18 dB below speech")
+    if duck_db < 0 or duck_db > 6.0:
+        errors.append("duck must stay within 0-6 dB")
+    return errors
+
+
+def mix_filter_graph(events, speech_level_db=0.0, sample_rate=SAMPLE_RATE, duck_db=6.0):
+    if not events:
+        raise ValueError("at least one cleared sound source is required")
+    if duck_db < 0 or duck_db > 6.0:
+        raise ValueError("duck must stay within 0-6 dB")
+    for event in events:
+        if not event.get("cleared"):
+            raise ValueError("sound source is not cleared")
+        if event.get("role", "cue") == "bed":
+            target = float(event.get("gain_db", -24.0))
+            if target > -18.0:
+                raise ValueError("bed must start at least 18 dB below speech")
+            if "trim_db" not in event:
+                raise ValueError("bed event needs measured trim_db")
+    chains = [f"[0:a]aresample={sample_rate},asplit=2[sp][sc]"]
+    beds, cues = [], []
+    for index, event in enumerate(events, start=1):
+        start = float(event.get("start", 0.0))
+        end = event.get("end")
+        trim = f"atrim=start={start:.3f}" + (f":end={float(end):.3f}" if end is not None else "")
+        delay_samples = int(round(start * sample_rate))
+        if event.get("role", "cue") == "bed":
+            gain = float(event["trim_db"])
+        else:
+            gain = float(event.get("gain_db", 0.0))
+        label = f"[e{index}]"
+        chains.append(
+            f"[{index}:a]aresample={sample_rate},{trim},asetpts=PTS-STARTPTS,"
+            f"adelay={delay_samples}S:all=1,volume={gain}dB{label}")
+        (beds if event.get("role", "cue") == "bed" else cues).append(label)
+    mix_inputs = ["[sp]"]
+    if beds:
+        if len(beds) == 1:
+            chains.append(f"{beds[0]}anull[bed]")
+        else:
+            chains.append(f"{''.join(beds)}amix=inputs={len(beds)}:normalize=0[bed]")
+        threshold_db = float(speech_level_db) - 2.0 * float(duck_db)
+        chains.append(f"[bed][sc]sidechaincompress=threshold={threshold_db:.1f}dB:ratio=2:"
+                      "attack=20:release=250:makeup=1[bedduck]")
+        mix_inputs.append("[bedduck]")
+    mix_inputs.extend(cues)
+    chains.append(f"{''.join(mix_inputs)}amix=inputs={len(mix_inputs)}:"
+                  "normalize=0:duration=first[mix]")
+    return ";".join(chains)
+
+
+def verify_aac_decode(path):
+    data = _ffprobe_json(path, "stream=codec_name,codec_type")
+    streams = [s for s in data.get("streams", []) if s.get("codec_type") == "audio"]
+    if not streams or streams[0].get("codec_name") != "aac":
+        raise ValueError("expected an AAC audio stream")
+    ffmpeg = shutil.which("ffmpeg") or "ffmpeg"
+    decoded = subprocess.run([ffmpeg, "-v", "error", "-xerror", "-i", str(path), "-f", "null", "-"],
+                             capture_output=True, text=True)
+    if decoded.returncode != 0 or decoded.stderr.strip():
+        raise ValueError("AAC decode failed: " + decoded.stderr.strip()[:200])
+    return True
+
+
+def mix_sound(run_dir, events, duck_db=6.0):
+    run_dir = Path(run_dir)
+    if not (run_dir / "timing.json").exists():
+        raise SystemExit("timing lock must exist before mixing sound")
+    speech = run_dir / "narration.wav"
+    if not speech.exists():
+        raise SystemExit("narration.wav missing")
+    if not events:
+        raise ValueError("at least one cleared sound source is required")
+    speech_db = float(_loudnorm_json(speech)["input_i"])
+    if not math.isfinite(speech_db):
+        raise ValueError("speech loudness could not be measured")
+    prepared = []
+    levels = {"speech_db": round(speech_db, 2), "beds": []}
+    for event in events:
+        path = Path(event["path"])
+        if not event.get("cleared"):
+            raise ValueError("sound source is not cleared")
+        if not path.exists():
+            raise FileNotFoundError("sound source missing: " + str(path))
+        item = {**event, "path": str(path)}
+        if item.get("role", "cue") == "bed":
+            target = float(item.get("gain_db", -24.0))
+            if target > -18.0:
+                raise ValueError("bed must start at least 18 dB below speech")
+            source_db = float(_loudnorm_json(path)["input_i"])
+            if not math.isfinite(source_db):
+                raise ValueError("bed loudness could not be measured")
+            trim_db = speech_db + target - source_db
+            item["trim_db"] = round(trim_db, 3)
+            levels["beds"].append({
+                "path": str(path), "source_db": round(source_db, 2),
+                "target_relative_db": target, "trim_db": round(trim_db, 2),
+            })
+        prepared.append(item)
+    graph = mix_filter_graph(prepared, speech_level_db=speech_db, duck_db=duck_db)
+    raw = run_dir / "narration_mix_raw.wav"
+    args = ["-i", str(speech)]
+    for event in prepared:
+        args += ["-i", event["path"]]
+    _ffmpeg(*args, "-filter_complex", graph, "-map", "[mix]", "-ar", str(SAMPLE_RATE),
+            "-ac", "2", raw)
+    norm = run_dir / "narration_mix_norm.wav"
+    measured = _loudnorm(raw, norm)
+    aac = run_dir / "narration_mix.m4a"
+    _ffmpeg("-i", norm, "-c:a", "aac", "-b:a", "192k", "-ar", str(SAMPLE_RATE),
+            "-movflags", "+faststart", aac)
+    verify_aac_decode(aac)
+    return {"raw": raw, "normalized": norm, "aac": aac,
+            "loudness_measured": measured, "filter": graph, "levels": levels}
+
+
+def assemble(run_dir, mixed_narration=None):
+    run_dir = Path(run_dir)
+    profile = _episode_profile(run_dir)
+    specs = _episode_shots(run_dir)
+    shots = [run_dir / "renders" / f"{s['shot_id']}.mp4" for s in specs]
     missing = [str(p) for p in shots if not p.exists()]
     if missing:
         raise SystemExit("missing shot renders: " + ", ".join(missing))
-    counts = []
-    size = None
-    for p in shots:
-        n, w, h = frame_count(p)
-        counts.append(n)
-        size = size or (w, h)
-        if (w, h) != size:
-            raise SystemExit(f"{p} is {w}x{h}, expected {size}")
+    counts = _validate_renders(run_dir, specs, shots,
+                               profile["width"], profile["height"])
+    size = (profile["width"], profile["height"])
     video = _concat(run_dir, shots, run_dir / "video.mp4", sum(counts))
     norm = run_dir / "narration_norm.wav"
-    measured = _loudnorm(run_dir / "narration.wav", norm)
+    narration = Path(mixed_narration) if mixed_narration else run_dir / "narration.wav"
+    measured = _loudnorm(narration, norm)
     final = run_dir / "final.mp4"
     duration = sum(counts) / FPS
     # apad, not -shortest: the narration is 10 ms shorter than the picture and -shortest
@@ -523,11 +1085,12 @@ def assemble(run_dir):
 def build_animatic(run_dir):
     """Assemble the 540x960 draft renders into the animatic, using the final audio."""
     run_dir = Path(run_dir)
-    shots = [run_dir / "renders_draft" / f"{s['shot_id']}.mp4" for s in _episode_shots(run_dir)]
+    specs = _episode_shots(run_dir)
+    shots = [run_dir / "renders_draft" / f"{s['shot_id']}.mp4" for s in specs]
     missing = [str(p) for p in shots if not p.exists()]
     if missing:
         raise SystemExit("missing draft renders: " + ", ".join(missing))
-    counts = [frame_count(p)[0] for p in shots]
+    counts = _validate_renders(run_dir, specs, shots)
     _concat(run_dir, shots, run_dir / "animatic_video.mp4", sum(counts))
     _ffmpeg("-i", "animatic_video.mp4", "-i", "narration_norm.wav", "-map", "0:v:0", "-map", "1:a:0",
             "-af", "apad", "-c:v", "copy", "-c:a", "aac", "-b:a", "160k", "-ar", "48000",
@@ -645,6 +1208,11 @@ def gate(run_dir):
         report["holds_note"] = ("No near-static holds below the freeze threshold were detected; "
                                 "the picture keeps moving between cuts.")
     (run_dir / "media_quality_report.json").write_text(json.dumps(report, indent=1), encoding="utf8")
+    try:
+        report["burn_validation"] = inspect_decoded_burn(run_dir)
+    except SystemExit as error:
+        report.setdefault("findings", []).append(str(error))
+    (run_dir / "media_quality_report.json").write_text(json.dumps(report, indent=1), encoding="utf8")
     return report
 
 
@@ -656,8 +1224,10 @@ def main(argv):
     args = dict(a.split("=", 1) for a in argv[2:] if "=" in a)
     run_dir = Path(args.get("run", ".")).resolve()
     if cmd == "narration":
-        backend = args.get("backend", "piper")
         piper = args.get("piper") or os.environ.get("PIPER_BIN")
+        legacy_piper = args.get("backend") == "piper" or (
+            "backend" not in args and bool(piper))
+        backend = args.get("backend", "piper" if legacy_piper else "kokoro")
         voice = args.get("voice") or (None if backend == "kokoro" else os.environ.get("PIPER_VOICE"))
         if backend == "kokoro":
             voice = voice or "am_adam"
@@ -666,7 +1236,7 @@ def main(argv):
         print(json.dumps(build_narration(run_dir, piper, voice,
                                          length_scale=float(args.get("scale", 1.06)),
                                          total=float(args["total"]) if "total" in args else None,
-                                         backend=backend, speed=float(args.get("speed", 1.0)))))
+                                         backend=backend, speed=float(args.get("speed", 0.92)))))
         return 0
     if cmd == "align":
         doc = align_words(run_dir, args.get("model", "small.en"))
@@ -682,7 +1252,24 @@ def main(argv):
         print(json.dumps({"cues": len(info["cues"]), "gaps": info["gaps"]}))
         return 0
     if cmd == "assemble":
-        print(json.dumps(assemble(run_dir), indent=1))
+        mixed = args.get("narration")
+        if not mixed and args.get("mix") == "1":
+            mixed = str(run_dir / "narration_mix_norm.wav")
+        print(json.dumps(assemble(run_dir, mixed_narration=mixed), indent=1))
+        return 0
+    if cmd == "mix":
+        events_path = args.get("events")
+        if not events_path:
+            raise SystemExit("mix requires events=<json list of cleared sources>")
+        events = json.loads(Path(events_path).read_text(encoding="utf8"))
+        result = mix_sound(run_dir, events, duck_db=float(args.get("duck_db", 6.0)))
+        print(json.dumps({
+            "aac": str(result["aac"]),
+            "normalized": str(result["normalized"]),
+            "raw": str(result["raw"]),
+            "levels": result["levels"],
+            "filter": result["filter"],
+        }, indent=1))
         return 0
     if cmd == "animatic":
         print(json.dumps(build_animatic(run_dir)))

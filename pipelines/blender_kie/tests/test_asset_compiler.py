@@ -1,8 +1,10 @@
 import copy
+import hashlib
 import json
 import struct
 import sys
 import tempfile
+import time
 import unittest
 from pathlib import Path
 from unittest import mock
@@ -186,15 +188,23 @@ class AssetCompilerTests(unittest.TestCase):
             key = asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
             cache = run / ".shot_cache"
             cache.mkdir()
-            (cache / f"k01-{key}.mp4").write_bytes(b"cached")
+            payload = b"cached"
+            movie = cache / f"k01-{key}.mp4"
+            movie.write_bytes(payload)
+            (cache / f"k01-{key}.json").write_text(json.dumps({
+                "version": asset_compiler.CACHE_VERSION, "key": key,
+                "sha256": hashlib.sha256(payload).hexdigest(), "bytes": len(payload),
+                "width": 540, "height": 960, "fps": 24, "frames": 48}), encoding="utf8")
             out = asset_compiler.render_shot(run, ep, shot, "draft", "renders")
-            self.assertEqual(out.read_bytes(), b"cached")
+            self.assertEqual(out.read_bytes(), payload)
             state = json.loads((run / "asset_render_state.json").read_text(encoding="utf8"))
             self.assertTrue(state["k01"]["cache_hit"])
             self.assertEqual(state["k01"]["hash"], key)
+            out.write_bytes(b"edited-output")
+            self.assertEqual(movie.read_bytes(), payload)
 
     def test_render_shot_passes_gpu_or_software_flag(self):
-        from unittest import mock
+        probe = {"width": 540, "height": 960, "fps": 24.0, "frames": 48, "duration": 2.0}
 
         class FakeProc:
             pid = 0
@@ -209,17 +219,303 @@ class AssetCompilerTests(unittest.TestCase):
             run = Path(tmp)
             shot = asset_shot()
             ep = {"fps": 24, "width": 540, "height": 960, "shots": [shot]}
+
             def fake_popen(cmd, **kwargs):
                 Path(cmd[cmd.index("-o") + 1]).write_bytes(b"fake-mp4")
                 return FakeProc()
 
             for browser_gpu, flag in ((True, "--browser-gpu"), (False, "--no-browser-gpu")):
-                with mock.patch.object(asset_compiler.subprocess, "Popen", side_effect=fake_popen) as popen:
+                with mock.patch.object(asset_compiler, "_probe_video",
+                                       return_value=probe) as probe_mock, \
+                        mock.patch.object(asset_compiler.subprocess, "Popen",
+                                          side_effect=fake_popen) as popen:
                     asset_compiler.render_shot(run, ep, shot, "draft", "renders", force=True,
                                                workers=1, browser_gpu=browser_gpu)
                 cmd = popen.call_args.args[0]
                 self.assertIn(flag, cmd)
                 self.assertNotIn("--no-browser-gpu" if browser_gpu else "--browser-gpu", cmd)
+                probe_mock.assert_called_once_with(Path(cmd[cmd.index("-o") + 1]))
+            for meta_path in (run / ".shot_cache").glob("k01-*.json"):
+                meta = json.loads(meta_path.read_text(encoding="utf8"))
+                self.assertEqual(set(meta), {"version", "key", "sha256", "bytes",
+                                             "width", "height", "fps", "frames"})
+                self.assertEqual(meta["sha256"], hashlib.sha256(b"fake-mp4").hexdigest())
+                self.assertEqual(meta["bytes"], len(b"fake-mp4"))
+
+
+class CacheIntegrityTests(unittest.TestCase):
+    PROBE = {"width": 540, "height": 960, "fps": 24.0, "frames": 48, "duration": 2.0}
+
+    def _setup(self, tmp):
+        run = Path(tmp)
+        shot = asset_shot()
+        ep = {"fps": 24, "width": 540, "height": 960, "shots": [shot]}
+        return run, shot, ep
+
+    def _fake_render(self, payload, calls):
+        class FakeProc:
+            pid = 0
+
+            def __init__(self):
+                self.stdout = iter(["rendered in 1.0s (3 workers)\n"])
+
+            def wait(self):
+                return 0
+
+        def fake_popen(cmd, **kwargs):
+            calls.append(cmd)
+            target = Path(cmd[cmd.index("-o") + 1])
+            value = payload(len(calls)) if callable(payload) else payload
+            target.write_bytes(value)
+            return FakeProc()
+
+        return fake_popen
+
+    def test_hash_changes_for_render_settings_vendor_kit_and_version(self):
+        shot = asset_shot()
+        base = asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
+        self.assertNotEqual(
+            base, asset_compiler.scene_hash(shot, 540, 960, 24, "draft", browser_gpu=False))
+        self.assertNotEqual(
+            base, asset_compiler.scene_hash(shot, 540, 960, 24, "draft", workers=1))
+        with mock.patch.object(asset_compiler, "CACHE_VERSION", "ffpmeg.shot-cache/test"):
+            self.assertNotEqual(base, asset_compiler.scene_hash(shot, 540, 960, 24, "draft"))
+        with mock.patch.object(asset_compiler, "HYPERFRAMES", "hyperframes@9.9.9"):
+            self.assertNotEqual(base, asset_compiler.scene_hash(shot, 540, 960, 24, "draft"))
+        with mock.patch.object(asset_compiler.shortfilm, "KIT_JS",
+                               asset_compiler.shortfilm.KIT_JS + "\n// altered"):
+            self.assertNotEqual(base, asset_compiler.scene_hash(shot, 540, 960, 24, "draft"))
+        with tempfile.TemporaryDirectory() as tmp:
+            vendor = Path(tmp)
+            for rel in asset_compiler.VENDOR_FILES:
+                source = asset_compiler.shortfilm.VENDOR / rel
+                target = vendor / rel
+                target.parent.mkdir(parents=True, exist_ok=True)
+                target.write_bytes(source.read_bytes())
+            with mock.patch.object(asset_compiler.shortfilm, "VENDOR", vendor):
+                reference = asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
+                self.assertEqual(base, reference)
+                target = vendor / "gsap.min.js"
+                target.write_bytes(target.read_bytes() + b"\n// altered")
+                altered = asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
+                self.assertNotEqual(reference, altered)
+                target.unlink()
+                with self.assertRaises(FileNotFoundError):
+                    asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
+
+    def test_stale_registry_rejected_before_hashing(self):
+        shot = asset_shot()
+        prefabs = asset_compiler.load_prefabs()
+        library = asset_compiler.load_library()
+        _, used = asset_compiler.resolve_scene(shot, library, prefabs)
+        registry_paths = {entry["path"] for asset in library["assets"].values()
+                          for entry in asset.get("files", [])}
+        target = sorted(rel for rel in used if rel in registry_paths)[0]
+        stale_digest = copy.deepcopy(library)
+        for asset in stale_digest["assets"].values():
+            for entry in asset.get("files", []):
+                if entry["path"] == target:
+                    entry["sha256"] = "0" * 64
+        with self.assertRaises(ValueError):
+            asset_compiler.scene_hash(shot, 540, 960, 24, "draft", stale_digest, prefabs)
+        stale_size = copy.deepcopy(library)
+        for asset in stale_size["assets"].values():
+            for entry in asset.get("files", []):
+                if entry["path"] == target:
+                    entry["bytes"] = entry["bytes"] + 1
+        with self.assertRaises(ValueError):
+            asset_compiler.scene_hash(shot, 540, 960, 24, "draft", stale_size, prefabs)
+
+    def test_nonempty_junk_interrupted_pair_and_corrupt_digest_are_misses(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, shot, ep = self._setup(tmp)
+            key = asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
+            cache_dir = run / ".shot_cache"
+            cache_dir.mkdir()
+            movie_path = cache_dir / f"k01-{key}.mp4"
+            meta_path = cache_dir / f"k01-{key}.json"
+            movie_path.write_bytes(b"nonempty-junk")
+            calls = []
+            with mock.patch.object(asset_compiler, "_probe_video", return_value=self.PROBE), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen",
+                                      side_effect=self._fake_render(b"fresh-movie", calls)):
+                out = asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(out.read_bytes(), b"fresh-movie")
+            meta = json.loads(meta_path.read_text(encoding="utf8"))
+            self.assertEqual(set(meta), {"version", "key", "sha256", "bytes",
+                                         "width", "height", "fps", "frames"})
+            self.assertEqual(meta["sha256"], hashlib.sha256(b"fresh-movie").hexdigest())
+            movie_path.unlink()
+            calls.clear()
+            with mock.patch.object(asset_compiler, "_probe_video", return_value=self.PROBE), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen",
+                                      side_effect=self._fake_render(b"second-movie", calls)):
+                out = asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(out.read_bytes(), b"second-movie")
+            calls.clear()
+            for _ in range(2):
+                with mock.patch.object(asset_compiler.subprocess, "Popen",
+                                       side_effect=AssertionError("renderer called")):
+                    out = asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+                self.assertEqual(out.read_bytes(), b"second-movie")
+            state = json.loads((run / "asset_render_state.json").read_text(encoding="utf8"))
+            self.assertTrue(state["k01"]["cache_hit"])
+            movie_path.write_bytes(b"corrupt-movie")
+            calls.clear()
+            with mock.patch.object(asset_compiler, "_probe_video", return_value=self.PROBE), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen",
+                                      side_effect=self._fake_render(b"third-movie", calls)):
+                out = asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(out.read_bytes(), b"third-movie")
+            meta = json.loads(meta_path.read_text(encoding="utf8"))
+            self.assertEqual(meta["sha256"], hashlib.sha256(b"third-movie").hexdigest())
+
+    def test_wrong_mode_or_workers_does_not_reuse_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, shot, ep = self._setup(tmp)
+            calls = []
+            with mock.patch.object(asset_compiler, "_probe_video", return_value=self.PROBE), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen",
+                                      side_effect=self._fake_render(
+                                          lambda n: f"movie-{n}".encode(), calls)):
+                asset_compiler.render_shot(run, ep, shot, "draft", "renders",
+                                           workers=3, browser_gpu=True)
+                asset_compiler.render_shot(run, ep, shot, "draft", "renders",
+                                           workers=3, browser_gpu=False)
+                asset_compiler.render_shot(run, ep, shot, "draft", "renders",
+                                           workers=1, browser_gpu=True)
+                hit = asset_compiler.render_shot(run, ep, shot, "draft", "renders",
+                                                 workers=3, browser_gpu=True)
+            self.assertEqual(len(calls), 3)
+            self.assertEqual(hit.read_bytes(), b"movie-1")
+            self.assertEqual(len(list((run / ".shot_cache").glob("k01-*.mp4"))), 3)
+
+    def test_failed_video_validation_keeps_previous_output_and_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, shot, ep = self._setup(tmp)
+            key = asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
+            cache_dir = run / ".shot_cache"
+            calls = []
+            with mock.patch.object(asset_compiler, "_probe_video", return_value=self.PROBE), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen",
+                                      side_effect=self._fake_render(b"good-movie", calls)):
+                out = asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+            meta_before = (cache_dir / f"k01-{key}.json").read_bytes()
+            cache_before = (cache_dir / f"k01-{key}.mp4").read_bytes()
+            calls.clear()
+            bad_probe = dict(self.PROBE, frames=47)
+            with mock.patch.object(asset_compiler, "_probe_video", return_value=bad_probe), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen",
+                                      side_effect=self._fake_render(b"bad-movie", calls)):
+                with self.assertRaises(ValueError):
+                    asset_compiler.render_shot(run, ep, shot, "draft", "renders", force=True)
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(out.read_bytes(), b"good-movie")
+            self.assertEqual((cache_dir / f"k01-{key}.mp4").read_bytes(), cache_before)
+            self.assertEqual((cache_dir / f"k01-{key}.json").read_bytes(), meta_before)
+            leftovers = [p.name for p in list(cache_dir.iterdir()) + list((run / "renders").iterdir())
+                         if ".tmp" in p.name]
+            self.assertEqual(leftovers, [])
+
+    def test_warm_median_under_five_percent_of_cold_wall(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run = Path(tmp)
+            shot = asset_shot(env="easy_share")
+            ep = {"fps": 24, "width": 540, "height": 960, "shots": [shot]}
+            calls = []
+
+            class FakeProc:
+                pid = 0
+
+                def __init__(self):
+                    self.stdout = iter(["rendered in 20.0s (3 workers)\n"])
+
+                def wait(self):
+                    return 0
+
+            def slow_render(cmd, **kwargs):
+                calls.append(cmd)
+                time.sleep(20.0)
+                Path(cmd[cmd.index("-o") + 1]).write_bytes(b"warm-movie")
+                return FakeProc()
+
+            with mock.patch.object(asset_compiler, "_probe_video", return_value=self.PROBE), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen", side_effect=slow_render):
+                start = time.perf_counter()
+                asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+                cold = time.perf_counter() - start
+            self.assertEqual(len(calls), 1)
+            warm = []
+            with mock.patch.object(asset_compiler.subprocess, "Popen",
+                                   side_effect=AssertionError("renderer called")):
+                for _ in range(3):
+                    start = time.perf_counter()
+                    asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+                    warm.append(time.perf_counter() - start)
+            warm.sort()
+            self.assertLess(warm[len(warm) // 2], cold * 0.05)
+
+    def test_truncated_output_is_rejected_before_publishing_cache(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, shot, ep = self._setup(tmp)
+            key = asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
+            calls = []
+            with mock.patch.object(
+                    asset_compiler, "_probe_video",
+                    side_effect=ValueError("ffprobe failed: moov atom not found")), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen",
+                                      side_effect=self._fake_render(b"trunc", calls)):
+                with self.assertRaises(ValueError):
+                    asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+            self.assertEqual(len(calls), 1)
+            self.assertFalse((run / "renders" / "k01.mp4").exists())
+            cache_dir = run / ".shot_cache"
+            self.assertFalse((cache_dir / f"k01-{key}.mp4").exists())
+            self.assertFalse((cache_dir / f"k01-{key}.json").exists())
+            self.assertEqual([p.name for p in list(cache_dir.iterdir()) + list((run / "renders").iterdir())
+                              if ".tmp" in p.name], [])
+
+    def test_truncated_cache_entry_is_a_miss_and_gets_rerendered(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, shot, ep = self._setup(tmp)
+            key = asset_compiler.scene_hash(shot, 540, 960, 24, "draft")
+            cache_dir = run / ".shot_cache"
+            cache_dir.mkdir()
+            payload = b"valid-cache-movie"
+            movie_path = cache_dir / f"k01-{key}.mp4"
+            movie_path.write_bytes(payload[:-5])
+            (cache_dir / f"k01-{key}.json").write_text(json.dumps({
+                "version": asset_compiler.CACHE_VERSION, "key": key,
+                "sha256": hashlib.sha256(payload).hexdigest(), "bytes": len(payload),
+                "width": 540, "height": 960, "fps": 24, "frames": 48}), encoding="utf8")
+            calls = []
+            with mock.patch.object(asset_compiler, "_probe_video", return_value=self.PROBE), \
+                    mock.patch.object(asset_compiler.subprocess, "Popen",
+                                      side_effect=self._fake_render(b"fresh-movie", calls)):
+                out = asset_compiler.render_shot(run, ep, shot, "draft", "renders")
+            self.assertEqual(len(calls), 1)
+            self.assertEqual(out.read_bytes(), b"fresh-movie")
+            meta = json.loads((cache_dir / f"k01-{key}.json").read_text(encoding="utf8"))
+            self.assertEqual(meta["bytes"], len(b"fresh-movie"))
+            self.assertEqual(meta["sha256"], hashlib.sha256(b"fresh-movie").hexdigest())
+
+    def test_path_escape_and_reparse_points_rejected(self):
+        with tempfile.TemporaryDirectory() as tmp:
+            run, shot, ep = self._setup(tmp)
+            for bad_subdir in ("../escape", "/absolute", "a/../../b"):
+                with self.assertRaises(ValueError):
+                    asset_compiler.render_shot(run, ep, shot, "draft", bad_subdir)
+            bad_shot = copy.deepcopy(shot)
+            bad_shot["shot_id"] = "../escape"
+            with self.assertRaises(ValueError):
+                asset_compiler.render_shot(run, ep, bad_shot, "draft", "renders")
+            with mock.patch.object(asset_compiler, "_is_reparse_point",
+                                   side_effect=lambda p: Path(p).name == ".shot_cache"):
+                with self.assertRaises(ValueError):
+                    asset_compiler.render_shot(run, ep, shot, "draft", "renders")
 
 
 class TextureMaterialTests(unittest.TestCase):
